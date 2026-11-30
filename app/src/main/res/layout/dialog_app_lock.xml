@@ -7,12 +7,13 @@
     android:layout_height="match_parent">
 
     <ImageView
+        android:id="@+id/imgLockWaves"
         android:layout_width="match_parent"
         android:layout_height="@dimen/lock_wave_height"
         android:layout_gravity="bottom"
         android:importantForAccessibility="no"
         android:scaleType="fitXY"
-        android:src="@drawable/bg_lock_waves" />
+        android:src="@drawable/avd_lock_waves" />
 
     <!-- Scrolls only when it cannot fit: short screens, large font sizes. -->
     <androidx.core.widget.NestedScrollView
@@ -34,7 +35,7 @@
                 android:layout_width="@dimen/lock_orb_size"
                 android:layout_height="@dimen/lock_orb_size"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_lock_orb"
+                android:src="@drawable/avd_lock_orb"
                 app:layout_constraintBottom_toTopOf="@id/tvLockTitle"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
