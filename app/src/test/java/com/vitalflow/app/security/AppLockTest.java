@@ -154,4 +154,38 @@ public class AppLockTest {
 
         assertFalse(lock.isLocked());
     }
+
+    @Test
+    public void isLocked_leftDuringAConfirmationInSettingsAndStayedAway_true() {
+        // Settings asks to confirm identity while the app is unlocked. Walking away at that moment must
+        // not leave the app open.
+        unlockThroughThePrompt();
+        lock.onPromptShown();
+
+        leaveTheAppFor(AppLock.RELOCK_AFTER_MS);
+        lock.onPromptDismissed();
+
+        assertTrue(lock.isLocked());
+    }
+
+    @Test
+    public void isLocked_slowConfirmationInSettingsThatSucceeds_false() {
+        unlockThroughThePrompt();
+        lock.onPromptShown();
+        leaveTheAppFor(AppLock.RELOCK_AFTER_MS);
+
+        lock.onUnlocked();
+
+        assertFalse(lock.isLocked());
+    }
+
+    @Test
+    public void isLocked_cancelledConfirmationInSettings_false() {
+        unlockThroughThePrompt();
+        lock.onPromptShown();
+
+        lock.onPromptDismissed();
+
+        assertFalse(lock.isLocked());
+    }
 }
