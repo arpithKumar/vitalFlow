@@ -12,6 +12,7 @@ import com.vitalflow.app.data.entity.PeriodLog;
 import com.vitalflow.app.data.entity.Report;
 import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.data.repository.GeminiRepository;
+import com.vitalflow.app.utils.OnlyOnce;
 
 import java.util.Comparator;
 import java.util.List;
@@ -35,6 +36,8 @@ public class ReportViewModel extends ViewModel {
     private final MutableLiveData<Report> reportState = new MutableLiveData<>();
     private final MutableLiveData<Boolean> isLoading = new MutableLiveData<>(false);
     private final MutableLiveData<String> errorState = new MutableLiveData<>();
+    private final OnlyOnce<Report> exported = new OnlyOnce<>();
+    private final OnlyOnce<String> reportedErrors = new OnlyOnce<>();
 
     @Inject
     public ReportViewModel(AppDao appDao, GeminiRepository geminiRepository) {
@@ -56,6 +59,16 @@ public class ReportViewModel extends ViewModel {
 
     public LiveData<String> getErrorState() {
         return errorState;
+    }
+
+    /** @return true if this report still has to be saved as a file; later deliveries return false */
+    public boolean claimForExport(Report report) {
+        return exported.claim(report);
+    }
+
+    /** @return true if this error has not been shown yet */
+    public boolean claimError(String message) {
+        return reportedErrors.claim(message);
     }
 
     public void generateFullReport() {

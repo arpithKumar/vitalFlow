@@ -160,5 +160,6 @@ and check:
       switch as it was; on a device without a screen lock it cannot be turned on
 - [ ] App lock results: confirm the switch after turning the phone, and unlock after having opened
       Settings; the setting changes only when you confirmed a change
+- [ ] Home > Export as PDF saves exactly one file; coming back to Home or rotating adds none
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise
       (Firestore documents, Gson request/response classes) are kept, not renamed
