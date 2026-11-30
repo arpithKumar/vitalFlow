@@ -40,6 +40,7 @@ import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.repository.SyncRepository;
 import com.vitalflow.app.databinding.FragmentProfileBinding;
 import com.vitalflow.app.diagnostics.CrashReporting;
+import com.vitalflow.app.security.AppLock;
 import com.vitalflow.app.utils.DataExportHelper;
 import com.vitalflow.app.utils.DataImportHelper;
 import com.vitalflow.app.utils.NotificationHelper;
@@ -74,6 +75,9 @@ public class ProfileFragment extends Fragment {
 
     @Inject
     CrashReporting crashReporting;
+
+    @Inject
+    AppLock appLock;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -499,6 +503,8 @@ public class ProfileFragment extends Fragment {
             prefs.edit().putBoolean("biometric_enabled", isChecked).apply();
 
             if (isChecked) {
+                // The person switching the lock on is using the app now; lock from the next absence on.
+                appLock.onUnlocked();
                 Toast.makeText(getContext(), "App Lock Enabled 🔒", Toast.LENGTH_SHORT).show();
             } else {
                 Toast.makeText(getContext(), "App Lock Disabled 🔓", Toast.LENGTH_SHORT).show();

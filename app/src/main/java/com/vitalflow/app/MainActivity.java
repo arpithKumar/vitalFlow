@@ -1,6 +1,7 @@
 package com.vitalflow.app;
 
 import android.Manifest;
+import android.app.KeyguardManager;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -15,7 +16,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
-import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -32,8 +32,11 @@ import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.ActivityMainBinding;
+import com.vitalflow.app.security.AppLock;
+import com.vitalflow.app.security.UnlockAuthenticators;
 import com.vitalflow.app.ui.chatbot.FloatingChatManager;
 import com.vitalflow.app.ui.custom.PermissionBottomSheet;
+import com.vitalflow.app.ui.lock.AppLockDialogFragment;
 import com.vitalflow.app.utils.MedicationWorker;
 import com.vitalflow.app.utils.NotificationHelper;
 
@@ -47,20 +50,19 @@ import javax.inject.Inject;
 import dagger.hilt.android.AndroidEntryPoint;
 
 @AndroidEntryPoint
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements AppLockDialogFragment.Host {
 
     private ActivityMainBinding binding;
     private int currentTabId = R.id.homeFragment;
-    /** True once the user has passed biometric verification in this session. */
-    private boolean isAuthenticated = false;
-    /** Guard flag — prevents showing the biometric prompt a second time while it's already on screen. */
-    private boolean isPromptShowing = false;
 
     @Inject
     GeminiRepository geminiRepository;
     @Inject
     AppDao appDao;
+    @Inject
+    AppLock appLock;
     private FloatingChatManager chatManager;
+    private BiometricPrompt unlockPrompt;
 
     private final ActivityResultLauncher<String[]> multiplePermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -104,6 +106,9 @@ public class MainActivity extends AppCompatActivity {
 
         // Capture any notification deep-link from cold start
         pendingNavigation = getIntent().getStringExtra(NotificationHelper.EXTRA_NAVIGATE_TO);
+
+        // Created on every onCreate so that a prompt left open across a rotation reports to this activity.
+        unlockPrompt = createUnlockPrompt();
 
         setupNavigation();
         setupOfflineBanner();
@@ -196,6 +201,9 @@ public class MainActivity extends AppCompatActivity {
                         id == R.id.splashFragment ||
                         id == R.id.loginFragment);
                 if (chatManager != null) chatManager.setVisibility(!hideChat);
+
+                // Posted: the lock cover is a fragment and must not be added while a navigation runs.
+                binding.getRoot().post(this::enforceAppLock);
             });
 
             // Pending meds badge on the Meds nav tab
@@ -442,98 +450,103 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // -------------------------------------------------------------------------
-    // BIOMETRIC LOCK
+    // APP LOCK (decisions live in security/AppLock)
     // -------------------------------------------------------------------------
+    @Override
+    protected void onStart() {
+        super.onStart();
+        appLock.onAppForegrounded();
+        updateLockScreen(); // cover the content before it is drawn again
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
-        checkBiometricLock();
+        enforceAppLock();
     }
 
-    /**
-     * Shows a {@link BiometricPrompt} when the user has enabled biometric lock in Profile and
-     * has not yet authenticated in this session. Only fires while on the 4 main tabs or
-     * the profile screen — never interrupts the splash/login/onboarding flow.
-     */
-    private void checkBiometricLock() {
-        if (isAuthenticated) return;
-        if (isPromptShowing) return;
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (!isChangingConfigurations()) appLock.onAppBackgrounded();
+    }
 
-        SharedPreferences prefs = getSharedPreferences("vital_prefs", MODE_PRIVATE);
-        if (!prefs.getBoolean("biometric_enabled", false)) return;
-
-        // Only enforce once the user is past splash/login/onboarding
-        NavHostFragment nhf = (NavHostFragment)
-                getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
-        if (nhf == null || nhf.getNavController().getCurrentDestination() == null) return;
-        int destId = nhf.getNavController().getCurrentDestination().getId();
-        boolean onProtectedScreen = (destId == R.id.homeFragment   ||
-                                     destId == R.id.medsFragment   ||
-                                     destId == R.id.vitalsFragment ||
-                                     destId == R.id.periodFragment ||
-                                     destId == R.id.profileFragment ||
-                                     destId == R.id.reportFragment);
-        if (!onProtectedScreen) return;
-
-        // Confirm the hardware is ready before showing the prompt
-        BiometricManager biometricManager = BiometricManager.from(this);
-        int canAuth = biometricManager.canAuthenticate(
-                BiometricManager.Authenticators.BIOMETRIC_STRONG |
-                BiometricManager.Authenticators.DEVICE_CREDENTIAL);
-        if (canAuth != BiometricManager.BIOMETRIC_SUCCESS) {
-            // Hardware absent or not enrolled — treat as passed so the user isn't locked out
-            isAuthenticated = true;
-            return;
+    /** Covers or uncovers the screen, and opens the unlock prompt when it is due. */
+    private void enforceAppLock() {
+        if (updateLockScreen() && appLock.shouldAutoPrompt()
+                && !getSupportFragmentManager().isStateSaved()) {
+            showUnlockPrompt();
         }
-
-        BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder()
-                .setTitle("VitalFlow Locked")
-                .setSubtitle("Verify your identity to continue")
-                .setAllowedAuthenticators(
-                        BiometricManager.Authenticators.BIOMETRIC_STRONG |
-                        BiometricManager.Authenticators.DEVICE_CREDENTIAL)
-                .build();
-
-        BiometricPrompt biometricPrompt = new BiometricPrompt(this,
-                new BiometricPrompt.AuthenticationCallback() {
-                    @Override
-                    public void onAuthenticationSucceeded(
-                            @NonNull BiometricPrompt.AuthenticationResult result) {
-                        isAuthenticated = true;
-                        isPromptShowing = false;
-                    }
-
-                    @Override
-                    public void onAuthenticationError(int errorCode,
-                            @NonNull CharSequence errString) {
-                        isPromptShowing = false;
-                        // User explicitly cancelled or pressed Back — send to login
-                        if (errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON ||
-                                errorCode == BiometricPrompt.ERROR_USER_CANCELED) {
-                            navigateToLogin();
-                        }
-                        // Hardware lockout or other errors: let the user retry on next resume
-                    }
-
-                    @Override
-                    public void onAuthenticationFailed() {
-                        // Single failed attempt — let the prompt handle retries naturally
-                    }
-                });
-
-        isPromptShowing = true;
-        biometricPrompt.authenticate(promptInfo);
     }
 
-    /** Pops the entire back stack and lands the user on the login screen. */
-    private void navigateToLogin() {
+    /** @return true if the lock cover is needed right now */
+    private boolean updateLockScreen() {
+        boolean locked = isLockEnabled() && appLock.isLocked() && isOnProtectedScreen();
+        if (locked && !isDeviceSecure()) {
+            // No screen lock on the device: there is nothing to unlock with, so do not shut the user out.
+            appLock.onUnlocked();
+            locked = false;
+        }
+        AppLockDialogFragment.sync(getSupportFragmentManager(), locked);
+        return locked;
+    }
+
+    private boolean isLockEnabled() {
+        return getSharedPreferences("vital_prefs", MODE_PRIVATE).getBoolean("biometric_enabled", false);
+    }
+
+    /** Splash, onboarding and login show no personal data, so the lock does not cover them. */
+    private boolean isOnProtectedScreen() {
         NavHostFragment nhf = (NavHostFragment)
                 getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
-        if (nhf == null) return;
-        nhf.getNavController().navigate(R.id.loginFragment, null,
-                new NavOptions.Builder()
-                        .setPopUpTo(R.id.nav_graph, true)
-                        .build());
+        if (nhf == null || nhf.getNavController().getCurrentDestination() == null) return false;
+        int destId = nhf.getNavController().getCurrentDestination().getId();
+        return destId == R.id.homeFragment
+                || destId == R.id.medsFragment
+                || destId == R.id.vitalsFragment
+                || destId == R.id.periodFragment
+                || destId == R.id.profileFragment
+                || destId == R.id.reportFragment;
+    }
+
+    private boolean isDeviceSecure() {
+        KeyguardManager keyguard = getSystemService(KeyguardManager.class);
+        return keyguard != null && keyguard.isDeviceSecure();
+    }
+
+    @Override
+    public void onUnlockRequested() {
+        showUnlockPrompt();
+    }
+
+    private void showUnlockPrompt() {
+        appLock.onPromptShown();
+        unlockPrompt.authenticate(new BiometricPrompt.PromptInfo.Builder()
+                .setTitle(getString(R.string.app_lock_prompt_title))
+                .setSubtitle(getString(R.string.app_lock_prompt_subtitle))
+                .setAllowedAuthenticators(UnlockAuthenticators.forSdk(Build.VERSION.SDK_INT))
+                .build());
+    }
+
+    private BiometricPrompt createUnlockPrompt() {
+        return new BiometricPrompt(this, new BiometricPrompt.AuthenticationCallback() {
+            @Override
+            public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
+                appLock.onUnlocked();
+                updateLockScreen();
+            }
+
+            @Override
+            public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
+                // Cancelled, too many attempts or taken away by the system: stay locked. The cover
+                // keeps the content hidden and offers the Unlock button.
+                appLock.onPromptDismissed();
+                if (errorCode != BiometricPrompt.ERROR_USER_CANCELED
+                        && errorCode != BiometricPrompt.ERROR_CANCELED) {
+                    Toast.makeText(MainActivity.this, errString, Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
     }
 
     @Override
