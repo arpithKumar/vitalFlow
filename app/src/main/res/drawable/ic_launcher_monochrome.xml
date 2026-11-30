@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Themed-icon layer (Android 13 and newer). The launcher recolours it with one colour and keeps the
+    transparency, so the left capsule is lighter to keep the two flows apart.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:fillAlpha="0.55"
+        android:fillColor="@color/white"
+        android:pathData="M63.09,58.80 L48.09,36.80 A11,11 0 0 0 29.91,49.20 L44.91,71.20 A11,11 0 0 0 63.09,58.80 Z" />
+
+    <path
+        android:fillColor="@color/white"
+        android:pathData="M63.09,71.20 L78.09,49.20 A11,11 0 0 0 59.91,36.80 L44.91,58.80 A11,11 0 0 0 63.09,71.20 Z" />
+</vector>
