@@ -49,7 +49,7 @@ public class ReminderWorker extends Worker {
 
         // 3. Build Notification
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationHelper.CHANNEL_ID_WATER)
-                .setSmallIcon(R.drawable.ic_logo_splash)
+                .setSmallIcon(R.drawable.ic_stat_vitalflow)
                 .setContentTitle("Stay Hydrated! \uD83D\uDCA7")
                 .setContentText("You haven't logged water in a while.")
                 .setColor(context.getResources().getColor(R.color.primary, null))

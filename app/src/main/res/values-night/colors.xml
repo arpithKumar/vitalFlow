@@ -203,4 +203,6 @@
     <color name="chip_bg_tips">#16283A</color>
     <color name="text_chip_tips">#7FA8CC</color>
 
+    <color name="splash_background">#0A0911</color>
+
 </resources>

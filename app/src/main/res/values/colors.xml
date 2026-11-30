@@ -206,4 +206,11 @@
     <color name="chip_bg_tips">#DCE7EE</color>
     <color name="text_chip_tips">#29506E</color>
 
+    <!-- Brand mark (launcher icon and splash). The same in light and dark. -->
+    <color name="brand_paper">#F8F5EF</color>
+    <color name="brand_coral">#E5502F</color>
+    <color name="brand_violet">#7B63D6</color>
+    <color name="brand_overlap">#FFC2AE</color>
+    <color name="splash_background">#F8F5EF</color>
+
 </resources>
