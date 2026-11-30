@@ -32,6 +32,7 @@ import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.ActivityMainBinding;
 import com.vitalflow.app.security.AppLock;
+import com.vitalflow.app.security.LockOrientation;
 import com.vitalflow.app.security.ScreenLock;
 import com.vitalflow.app.ui.chatbot.FloatingChatManager;
 import com.vitalflow.app.ui.custom.PermissionBottomSheet;
@@ -487,6 +488,7 @@ public class MainActivity extends AppCompatActivity implements AppLockDialogFrag
             locked = false;
         }
         AppLockDialogFragment.sync(getSupportFragmentManager(), locked);
+        setRequestedOrientation(LockOrientation.forState(locked, appLock.isPromptShowing()));
         return locked;
     }
 
@@ -511,6 +513,11 @@ public class MainActivity extends AppCompatActivity implements AppLockDialogFrag
     @Override
     public void onUnlockRequested() {
         showUnlockPrompt();
+    }
+
+    @Override
+    public void onLockStateChanged() {
+        updateLockScreen();
     }
 
     private void showUnlockPrompt() {

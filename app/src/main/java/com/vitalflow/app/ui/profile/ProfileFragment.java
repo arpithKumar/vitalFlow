@@ -528,6 +528,7 @@ public class ProfileFragment extends Fragment {
         switch (AppLockToggle.stepFor(turnOn, ScreenLock.isSet(requireContext()))) {
             case CONFIRM_IDENTITY -> {
                 appLock.onPromptShown();
+                refreshLockState();
                 lockConfirmation.authenticate(ScreenLock.promptInfo(
                         getString(R.string.app_lock_confirm_title),
                         getString(turnOn ? R.string.app_lock_confirm_on : R.string.app_lock_confirm_off)));
@@ -545,7 +546,7 @@ public class ProfileFragment extends Fragment {
                 appLock.onUnlocked();
                 if (getContext() == null) return;
                 // The lock cover may have appeared if the confirmation took long.
-                AppLockDialogFragment.sync(requireActivity().getSupportFragmentManager(), false);
+                refreshLockState();
                 // A flip always means "the other value", which also holds after a rotation.
                 saveLockSetting(!isLockEnabled());
             }
@@ -553,13 +554,19 @@ public class ProfileFragment extends Fragment {
             @Override
             public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
                 appLock.onPromptDismissed();
-                if (getContext() != null
-                        && errorCode != BiometricPrompt.ERROR_USER_CANCELED
+                if (getContext() == null) return;
+                refreshLockState();
+                if (errorCode != BiometricPrompt.ERROR_USER_CANCELED
                         && errorCode != BiometricPrompt.ERROR_CANCELED) {
                     Toast.makeText(getContext(), errString, Toast.LENGTH_SHORT).show();
                 }
             }
         });
+    }
+
+    /** The activity covers or uncovers the screen and sets which way up it may be. */
+    private void refreshLockState() {
+        ((AppLockDialogFragment.Host) requireActivity()).onLockStateChanged();
     }
 
     private boolean isLockEnabled() {
