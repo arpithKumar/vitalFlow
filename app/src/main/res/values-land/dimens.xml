@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App-lock screen: less height to work with -->
+    <dimen name="lock_orb_size">112dp</dimen>
+    <dimen name="lock_wave_height">112dp</dimen>
+</resources>

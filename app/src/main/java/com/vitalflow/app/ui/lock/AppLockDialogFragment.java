@@ -11,6 +11,9 @@ import androidx.activity.ComponentDialog;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -47,7 +50,7 @@ public class AppLockDialogFragment extends DialogFragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setStyle(STYLE_NO_FRAME, R.style.Theme_VitalFlow);
+        setStyle(STYLE_NO_FRAME, R.style.Theme_VitalFlow_AppLock);
         setCancelable(false);
     }
 
@@ -71,6 +74,13 @@ public class AppLockDialogFragment extends DialogFragment {
                              @Nullable Bundle savedInstanceState) {
         DialogAppLockBinding binding = DialogAppLockBinding.inflate(inflater, container, false);
         binding.btnUnlock.setOnClickListener(v -> ((Host) requireActivity()).onUnlockRequested());
+        // The waves run to the screen edges; the content stays clear of the system bars and cutouts.
+        ViewCompat.setOnApplyWindowInsetsListener(binding.lockContent, (content, insets) -> {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            content.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
         return binding.getRoot();
     }
 

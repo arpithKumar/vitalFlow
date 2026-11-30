@@ -8,6 +8,7 @@
 
     <!-- App lock -->
     <string name="app_lock_title">VitalFlow is locked</string>
+    <string name="app_lock_subtitle">Your health data stays hidden until you unlock.</string>
     <string name="app_lock_unlock">Unlock</string>
     <string name="app_lock_prompt_title">VitalFlow Locked</string>
     <string name="app_lock_prompt_subtitle">Verify your identity to continue</string>
