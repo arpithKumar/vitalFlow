@@ -34,3 +34,5 @@ local.properties
 # Local-only files: AI assistant instructions and private design/planning docs
 CLAUDE.md
 docs/
+
+AGENTS.md
