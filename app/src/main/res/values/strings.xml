@@ -6,6 +6,19 @@
     <string name="settings_crash_reports_summary">Anonymous. Sends the crash details, device model and Android version to help fix bugs. Off by default.</string>
     <string name="daily_reminders">Daily Reminders</string>
 
+    <!-- App lock -->
+    <string name="app_lock_title">VitalFlow is locked</string>
+    <string name="app_lock_subtitle">Your health data stays hidden until you unlock.</string>
+    <string name="app_lock_unlock">Unlock</string>
+    <string name="app_lock_prompt_title">VitalFlow Locked</string>
+    <string name="app_lock_prompt_subtitle">Verify your identity to continue</string>
+    <string name="app_lock_confirm_title">Confirm it is you</string>
+    <string name="app_lock_confirm_on">To switch App Lock on</string>
+    <string name="app_lock_confirm_off">To switch App Lock off</string>
+    <string name="app_lock_needs_screen_lock">Set a screen lock (PIN, pattern or fingerprint) on your phone first.</string>
+    <string name="app_lock_enabled">App Lock Enabled 🔒</string>
+    <string name="app_lock_disabled">App Lock Disabled 🔓</string>
+
     <!-- Gemini API key entry -->
     <string name="gemini_key_invalid">That does not look like a Gemini API key. Copy it again from Google AI Studio.</string>
 </resources>

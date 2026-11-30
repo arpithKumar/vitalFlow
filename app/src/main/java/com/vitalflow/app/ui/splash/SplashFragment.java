@@ -13,7 +13,6 @@ import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.view.animation.LinearInterpolator;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -27,7 +26,6 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.vitalflow.app.R;
 import com.vitalflow.app.enums.AppState;
-import com.vitalflow.app.utils.BiometricAuthListener;
 
 import dagger.hilt.android.AndroidEntryPoint;
 
@@ -62,33 +60,11 @@ public class SplashFragment extends Fragment {
 
         SharedPreferences prefs = requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
         boolean isFirstRun = prefs.getBoolean("IS_FIRST_RUN", true);
-        boolean isBiometricEnabled = prefs.getBoolean("biometric_enabled", false);
 
-        Runnable navigationRunnable = () -> {
-            int destination = getDestination(isFirstRun);
-            if (destination == R.id.action_splash_to_home && isBiometricEnabled) {
-                showBiometricPrompt(view);
-            } else {
-                navigate(view, destination);
-            }
-        };
+        // The app lock is enforced by MainActivity when a screen with personal data is reached.
+        Runnable navigationRunnable = () -> navigate(view, getDestination(isFirstRun));
 
         getViewLifecycleOwner().getLifecycle().addObserver(new SplashTimer(3000, navigationRunnable));
-    }
-
-    private void showBiometricPrompt(View view) {
-        new BiometricAuthListener(requireActivity(), new BiometricAuthListener.OnAuthListener() {
-            @Override
-            public void onSuccess() {
-                Toast.makeText(requireContext(), "Unlocked! 🔓", Toast.LENGTH_SHORT).show();
-                navigate(view, R.id.action_splash_to_home);
-            }
-
-            @Override
-            public void onError(String error) {
-                requireActivity().finishAffinity();
-            }
-        }).startAuth();
     }
 
     private void navigate(View view, int destinationId) {

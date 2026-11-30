@@ -55,6 +55,7 @@ reports and the release R8 mapping are uploaded as artifacts (`reports`, `r8-map
 | `data/network` | Retrofit interfaces and API models | contain business rules |
 | `di` | Hilt modules | contain logic |
 | `diagnostics` | Crash reporting and other opt-in observability, behind small interfaces | send data before the user has opted in |
+| `security` | Rules that protect local data, such as when the app lock is due | touch Views or read preferences itself |
 | `ui/<feature>` | Fragments, adapters, ViewModels, sheets of one feature | access a DAO directly; hold business rules |
 | `workers` | WorkManager workers | live anywhere else |
 | `receivers` | BroadcastReceivers | do long work without `goAsync()` |
@@ -151,5 +152,14 @@ and check:
 - [ ] Notifications and the water/medication widgets update
 - [ ] Dark mode, rotation and the offline banner behave
 - [ ] Settings > "Share crash reports" is **off** on a fresh install; switching it on and off works
+- [ ] App lock (device with a screen lock): a cold start asks to unlock; cancelling leaves the cover with an
+      Unlock button; Back leaves the app; returning within 30 seconds does not ask, returning later does; an
+      open bottom sheet is covered too; on a phone, the lock screen and the PIN prompt stay upright when it
+      is turned, and other screens rotate again after unlocking
+- [ ] App lock switch: turning it on and turning it off both ask for fingerprint or PIN; cancelling leaves the
+      switch as it was; on a device without a screen lock it cannot be turned on
+- [ ] App lock results: confirm the switch after turning the phone, and unlock after having opened
+      Settings; the setting changes only when you confirmed a change
+- [ ] Home > Export as PDF saves exactly one file; coming back to Home or rotating adds none
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise
       (Firestore documents, Gson request/response classes) are kept, not renamed

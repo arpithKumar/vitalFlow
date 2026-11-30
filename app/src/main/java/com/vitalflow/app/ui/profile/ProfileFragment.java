@@ -75,6 +75,17 @@ public class ProfileFragment extends Fragment {
     @Inject
     CrashReporting crashReporting;
 
+    /** Implemented by the activity, which owns the app lock and its only prompt. */
+    public interface Host {
+        void onAppLockSwitchRequested(boolean turnOn);
+    }
+
+    // SharedPreferences holds its listeners weakly, so this one has to be a field.
+    private final SharedPreferences.OnSharedPreferenceChangeListener lockSettingListener =
+            (changed, key) -> {
+                if ("biometric_enabled".equals(key) && binding != null) showLockSwitch(isLockEnabled());
+            };
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -118,6 +129,7 @@ public class ProfileFragment extends Fragment {
 
         // 1. Initialize Preferences
         prefs = requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
+        prefs.registerOnSharedPreferenceChangeListener(lockSettingListener);
 
         // 2. Setup Animations (Cascade Effect for a premium feel)
         animateEntry(binding.cardProfile, 0);
@@ -493,22 +505,32 @@ public class ProfileFragment extends Fragment {
             else NotificationHelper.cancelReminders(requireContext());
         });
 
-        // 3. Biometric Lock
-        binding.switchBiometric.setChecked(prefs.getBoolean("biometric_enabled", false));
-        binding.switchBiometric.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            prefs.edit().putBoolean("biometric_enabled", isChecked).apply();
-
-            if (isChecked) {
-                Toast.makeText(getContext(), "App Lock Enabled 🔒", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(getContext(), "App Lock Disabled 🔓", Toast.LENGTH_SHORT).show();
-            }
-        });
+        // 3. App lock. Switching it on or off needs a fingerprint or the screen lock.
+        showLockSwitch(isLockEnabled());
 
         // 4. Anonymous crash reports (opt-in, off by default)
         binding.switchCrashReports.setChecked(crashReporting.isEnabled());
         binding.switchCrashReports.setOnCheckedChangeListener(
                 (buttonView, isChecked) -> crashReporting.setEnabled(isChecked));
+    }
+
+    /** Shows the saved state on the switch without treating that as the user flipping it. */
+    private void showLockSwitch(boolean enabled) {
+        binding.switchBiometric.setOnCheckedChangeListener(null);
+        binding.switchBiometric.setChecked(enabled);
+        binding.switchBiometric.setOnCheckedChangeListener(
+                (buttonView, turnOn) -> onLockSwitchFlipped(turnOn));
+    }
+
+    private void onLockSwitchFlipped(boolean turnOn) {
+        // The switch goes back to the saved state; it moves when the setting really changes.
+        showLockSwitch(!turnOn);
+        ((Host) requireActivity()).onAppLockSwitchRequested(turnOn);
+    }
+
+    private boolean isLockEnabled() {
+        return requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE)
+                .getBoolean("biometric_enabled", false);
     }
 
     private void animateEntry(View view, int delay) {
@@ -540,6 +562,7 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        prefs.unregisterOnSharedPreferenceChangeListener(lockSettingListener);
         // Stop the clock when leaving the screen
         if (timeHandler != null && timeRunnable != null) {
             timeHandler.removeCallbacks(timeRunnable);

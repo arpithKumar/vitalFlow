@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Notification small icon: the "Heart V" mark in one colour. Android keeps only the transparency of a
+    small icon, so the left capsule is lighter to keep the two flows apart.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+
+    <group
+        android:translateX="-26"
+        android:translateY="-26">
+
+        <path
+            android:fillAlpha="0.55"
+            android:fillColor="@color/white"
+            android:pathData="M63.09,58.80 L48.09,36.80 A11,11 0 0 0 29.91,49.20 L44.91,71.20 A11,11 0 0 0 63.09,58.80 Z" />
+
+        <path
+            android:fillColor="@color/white"
+            android:pathData="M63.09,71.20 L78.09,49.20 A11,11 0 0 0 59.91,36.80 L44.91,58.80 A11,11 0 0 0 63.09,71.20 Z" />
+    </group>
+</vector>

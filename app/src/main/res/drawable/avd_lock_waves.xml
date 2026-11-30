@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Two waves drifting along the bottom of the app-lock screen, in opposite directions. Each shape
+    repeats every 200 units (the viewport width), so sliding it by 200 loops without a seam.
+-->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="200dp"
+            android:height="140dp"
+            android:viewportWidth="200"
+            android:viewportHeight="140">
+
+            <group android:name="backWave">
+                <path
+                    android:fillColor="@color/lumen_wash_violet"
+                    android:pathData="M0,38 C33,12 67,12 100,38 C133,64 167,64 200,38 C233,12 267,12 300,38 C333,64 367,64 400,38 V140 H0 Z" />
+            </group>
+
+            <group android:name="frontWave">
+                <path
+                    android:fillColor="@color/lumen_wash_rose"
+                    android:pathData="M0,74 C33,94 67,94 100,74 C133,54 167,54 200,74 C233,94 267,94 300,74 C333,54 367,54 400,74 V140 H0 Z" />
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <target android:name="backWave">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="5500"
+                android:interpolator="@android:interpolator/linear"
+                android:propertyName="translateX"
+                android:repeatCount="infinite"
+                android:valueFrom="0"
+                android:valueTo="-200"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="frontWave">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="7500"
+                android:interpolator="@android:interpolator/linear"
+                android:propertyName="translateX"
+                android:repeatCount="infinite"
+                android:valueFrom="-200"
+                android:valueTo="0"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+</animated-vector>
