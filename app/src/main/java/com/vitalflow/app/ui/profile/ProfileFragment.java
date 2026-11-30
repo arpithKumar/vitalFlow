@@ -22,7 +22,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
-import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
@@ -41,10 +40,6 @@ import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.repository.SyncRepository;
 import com.vitalflow.app.databinding.FragmentProfileBinding;
 import com.vitalflow.app.diagnostics.CrashReporting;
-import com.vitalflow.app.security.AppLock;
-import com.vitalflow.app.security.AppLockToggle;
-import com.vitalflow.app.security.ScreenLock;
-import com.vitalflow.app.ui.lock.AppLockDialogFragment;
 import com.vitalflow.app.utils.DataExportHelper;
 import com.vitalflow.app.utils.DataImportHelper;
 import com.vitalflow.app.utils.NotificationHelper;
@@ -80,16 +75,20 @@ public class ProfileFragment extends Fragment {
     @Inject
     CrashReporting crashReporting;
 
-    @Inject
-    AppLock appLock;
+    /** Implemented by the activity, which owns the app lock and its only prompt. */
+    public interface Host {
+        void onAppLockSwitchRequested(boolean turnOn);
+    }
 
-    private BiometricPrompt lockConfirmation;
+    // SharedPreferences holds its listeners weakly, so this one has to be a field.
+    private final SharedPreferences.OnSharedPreferenceChangeListener lockSettingListener =
+            (changed, key) -> {
+                if ("biometric_enabled".equals(key) && binding != null) showLockSwitch(isLockEnabled());
+            };
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Created on every onCreate so that a prompt left open across a rotation reports to this screen.
-        lockConfirmation = createLockConfirmation();
         // appDao is injected by Hilt in onAttach(), so it is safe to capture here
         importFileLauncher = registerForActivityResult(
                 new ActivityResultContracts.GetContent(), uri -> {
@@ -130,6 +129,7 @@ public class ProfileFragment extends Fragment {
 
         // 1. Initialize Preferences
         prefs = requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
+        prefs.registerOnSharedPreferenceChangeListener(lockSettingListener);
 
         // 2. Setup Animations (Cascade Effect for a premium feel)
         animateEntry(binding.cardProfile, 0);
@@ -523,63 +523,14 @@ public class ProfileFragment extends Fragment {
     }
 
     private void onLockSwitchFlipped(boolean turnOn) {
-        // The switch goes back to the saved state until the change is confirmed.
+        // The switch goes back to the saved state; it moves when the setting really changes.
         showLockSwitch(!turnOn);
-        switch (AppLockToggle.stepFor(turnOn, ScreenLock.isSet(requireContext()))) {
-            case CONFIRM_IDENTITY -> {
-                appLock.onPromptShown();
-                refreshLockState();
-                lockConfirmation.authenticate(ScreenLock.promptInfo(
-                        getString(R.string.app_lock_confirm_title),
-                        getString(turnOn ? R.string.app_lock_confirm_on : R.string.app_lock_confirm_off)));
-            }
-            case APPLY_NOW -> saveLockSetting(turnOn);
-            case NEEDS_SCREEN_LOCK -> Toast.makeText(requireContext(),
-                    R.string.app_lock_needs_screen_lock, Toast.LENGTH_LONG).show();
-        }
-    }
-
-    private BiometricPrompt createLockConfirmation() {
-        return new BiometricPrompt(this, new BiometricPrompt.AuthenticationCallback() {
-            @Override
-            public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
-                appLock.onUnlocked();
-                if (getContext() == null) return;
-                // The lock cover may have appeared if the confirmation took long.
-                refreshLockState();
-                // A flip always means "the other value", which also holds after a rotation.
-                saveLockSetting(!isLockEnabled());
-            }
-
-            @Override
-            public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
-                appLock.onPromptDismissed();
-                if (getContext() == null) return;
-                refreshLockState();
-                if (errorCode != BiometricPrompt.ERROR_USER_CANCELED
-                        && errorCode != BiometricPrompt.ERROR_CANCELED) {
-                    Toast.makeText(getContext(), errString, Toast.LENGTH_SHORT).show();
-                }
-            }
-        });
-    }
-
-    /** The activity covers or uncovers the screen and sets which way up it may be. */
-    private void refreshLockState() {
-        ((AppLockDialogFragment.Host) requireActivity()).onLockStateChanged();
+        ((Host) requireActivity()).onAppLockSwitchRequested(turnOn);
     }
 
     private boolean isLockEnabled() {
         return requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE)
                 .getBoolean("biometric_enabled", false);
-    }
-
-    private void saveLockSetting(boolean enabled) {
-        requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE)
-                .edit().putBoolean("biometric_enabled", enabled).apply();
-        if (binding != null) showLockSwitch(enabled);
-        Toast.makeText(requireContext(),
-                enabled ? R.string.app_lock_enabled : R.string.app_lock_disabled, Toast.LENGTH_SHORT).show();
     }
 
     private void animateEntry(View view, int delay) {
@@ -611,6 +562,7 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        prefs.unregisterOnSharedPreferenceChangeListener(lockSettingListener);
         // Stop the clock when leaving the screen
         if (timeHandler != null && timeRunnable != null) {
             timeHandler.removeCallbacks(timeRunnable);

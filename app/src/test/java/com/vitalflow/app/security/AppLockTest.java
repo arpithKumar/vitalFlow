@@ -1,6 +1,8 @@
 package com.vitalflow.app.security;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -210,5 +212,71 @@ public class AppLockTest {
         unlockThroughThePrompt();
 
         assertFalse(lock.isPromptShowing());
+    }
+
+    @Test
+    public void onPromptSucceeded_unlocks() {
+        lock.onPromptShown();
+
+        lock.onPromptSucceeded();
+
+        assertFalse(lock.isLocked());
+    }
+
+    @Test
+    public void onPromptSucceeded_afterAnUnlockPrompt_changesNoSetting() {
+        lock.onPromptShown();
+
+        assertNull(lock.onPromptSucceeded());
+    }
+
+    @Test
+    public void onPromptSucceeded_afterConfirmingSwitchingOff_returnsOff() {
+        unlockThroughThePrompt();
+        lock.onConfirmationShown(false);
+
+        assertEquals(Boolean.FALSE, lock.onPromptSucceeded());
+    }
+
+    @Test
+    public void onPromptSucceeded_afterConfirmingSwitchingOn_returnsOn() {
+        lock.onConfirmationShown(true);
+
+        assertEquals(Boolean.TRUE, lock.onPromptSucceeded());
+    }
+
+    @Test
+    public void onPromptSucceeded_aSecondTime_changesNoSetting() {
+        lock.onConfirmationShown(true);
+        lock.onPromptSucceeded();
+
+        assertNull(lock.onPromptSucceeded());
+    }
+
+    @Test
+    public void onPromptSucceeded_unlockingAfterACancelledConfirmation_changesNoSetting() {
+        lock.onConfirmationShown(false);
+        lock.onPromptDismissed();
+        lock.onPromptShown();
+
+        assertNull(lock.onPromptSucceeded());
+    }
+
+    @Test
+    public void onPromptSucceeded_unlockingAfterLeavingDuringAConfirmation_changesNoSetting() {
+        unlockThroughThePrompt();
+        lock.onConfirmationShown(false);
+
+        leaveTheAppFor(AppLock.RELOCK_AFTER_MS); // Android may drop the prompt without telling us
+        lock.onPromptShown();
+
+        assertNull(lock.onPromptSucceeded());
+    }
+
+    @Test
+    public void isPromptShowing_duringAConfirmation_true() {
+        lock.onConfirmationShown(true);
+
+        assertTrue(lock.isPromptShowing());
     }
 }
