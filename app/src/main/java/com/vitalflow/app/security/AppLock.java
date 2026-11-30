@@ -1,0 +1,82 @@
+package com.vitalflow.app.security;
+
+import java.util.function.LongSupplier;
+
+/**
+ * Decides when the app lock has to be asked for, and when the unlock prompt may open by itself.
+ *
+ * <p>One instance lives as long as the process. A new process therefore starts locked, and an activity
+ * that is recreated (rotation, theme change) keeps the current state. Whether the user switched the lock
+ * on at all is not this class's business.
+ */
+public class AppLock {
+
+    /** Short trips to another app (camera, photo picker, share sheet) do not lock the app. */
+    public static final long RELOCK_AFTER_MS = 30_000L;
+
+    private static final long NOT_AWAY = -1L;
+
+    private final LongSupplier elapsedRealtime;
+    private boolean unlocked;
+    private boolean promptShowing;
+    private boolean autoPromptPending = true;
+    private boolean inBackground;
+    private long leftAt = NOT_AWAY;
+
+    /** @param elapsedRealtime a monotonic clock in milliseconds that also runs while the device sleeps */
+    public AppLock(LongSupplier elapsedRealtime) {
+        this.elapsedRealtime = elapsedRealtime;
+    }
+
+    public boolean isLocked() {
+        return !unlocked;
+    }
+
+    /** True when the prompt should open by itself. After a dismissed prompt the user asks for it again. */
+    public boolean shouldAutoPrompt() {
+        return !unlocked && !promptShowing && autoPromptPending;
+    }
+
+    public void onPromptShown() {
+        promptShowing = true;
+        autoPromptPending = false;
+    }
+
+    /** The prompt closed without unlocking: cancelled, failed too often, or taken away by the system. */
+    public void onPromptDismissed() {
+        promptShowing = false;
+        // Cancelled because the user left the app: ask again when they come back.
+        if (inBackground) {
+            autoPromptPending = true;
+        }
+    }
+
+    public void onUnlocked() {
+        unlocked = true;
+        promptShowing = false;
+        autoPromptPending = false;
+        leftAt = NOT_AWAY;
+    }
+
+    /** The app left the foreground. Do not call this for a configuration change. */
+    public void onAppBackgrounded() {
+        inBackground = true;
+        // While the prompt is showing, the app can be stopped by the prompt's own PIN screen.
+        if (!promptShowing) {
+            leftAt = elapsedRealtime.getAsLong();
+        }
+    }
+
+    public void onAppForegrounded() {
+        inBackground = false;
+        if (leftAt == NOT_AWAY) {
+            return;
+        }
+        boolean awayTooLong = elapsedRealtime.getAsLong() - leftAt >= RELOCK_AFTER_MS;
+        leftAt = NOT_AWAY;
+        if (awayTooLong) {
+            unlocked = false;
+        }
+        autoPromptPending = !unlocked;
+    }
+}

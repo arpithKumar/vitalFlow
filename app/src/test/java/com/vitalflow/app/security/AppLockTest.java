@@ -1,0 +1,157 @@
+package com.vitalflow.app.security;
+
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+/** When the app lock has to be asked for, and when the prompt may open by itself. */
+public class AppLockTest {
+
+    private long now = 1_000_000L;
+    private final AppLock lock = new AppLock(() -> now);
+
+    private void leaveTheAppFor(long millis) {
+        lock.onAppBackgrounded();
+        now += millis;
+        lock.onAppForegrounded();
+    }
+
+    private void unlockThroughThePrompt() {
+        lock.onPromptShown();
+        lock.onUnlocked();
+    }
+
+    @Test
+    public void isLocked_newProcess_true() {
+        assertTrue(lock.isLocked());
+    }
+
+    @Test
+    public void isLocked_afterUnlocking_false() {
+        unlockThroughThePrompt();
+
+        assertFalse(lock.isLocked());
+    }
+
+    @Test
+    public void isLocked_backFromAShortTripToAnotherApp_false() {
+        unlockThroughThePrompt();
+
+        leaveTheAppFor(AppLock.RELOCK_AFTER_MS - 1);
+
+        assertFalse(lock.isLocked());
+    }
+
+    @Test
+    public void isLocked_awayForTheRelockTime_true() {
+        unlockThroughThePrompt();
+
+        leaveTheAppFor(AppLock.RELOCK_AFTER_MS);
+
+        assertTrue(lock.isLocked());
+    }
+
+    @Test
+    public void isLocked_foregroundedWithoutHavingLeft_false() {
+        unlockThroughThePrompt();
+        now += 10 * AppLock.RELOCK_AFTER_MS;
+
+        lock.onAppForegrounded(); // for example the activity was recreated after a rotation
+
+        assertFalse(lock.isLocked());
+    }
+
+    @Test
+    public void isLocked_longAfterAShortTrip_false() {
+        unlockThroughThePrompt();
+        leaveTheAppFor(1);
+        now += 10 * AppLock.RELOCK_AFTER_MS;
+
+        lock.onAppForegrounded(); // the earlier trip must not be counted again
+
+        assertFalse(lock.isLocked());
+    }
+
+    @Test
+    public void isLocked_unlockedAgainAfterARelock_false() {
+        unlockThroughThePrompt();
+        leaveTheAppFor(AppLock.RELOCK_AFTER_MS);
+
+        unlockThroughThePrompt();
+
+        assertFalse(lock.isLocked());
+    }
+
+    @Test
+    public void shouldAutoPrompt_newProcess_true() {
+        assertTrue(lock.shouldAutoPrompt());
+    }
+
+    @Test
+    public void shouldAutoPrompt_unlockedApp_false() {
+        unlockThroughThePrompt();
+
+        assertFalse(lock.shouldAutoPrompt());
+    }
+
+    @Test
+    public void shouldAutoPrompt_whileThePromptIsShowing_false() {
+        lock.onPromptShown();
+
+        assertFalse(lock.shouldAutoPrompt());
+    }
+
+    @Test
+    public void shouldAutoPrompt_afterThePromptWasDismissed_false() {
+        lock.onPromptShown();
+
+        lock.onPromptDismissed(); // the user taps Unlock to try again; no loop of prompts
+
+        assertFalse(lock.shouldAutoPrompt());
+        assertTrue(lock.isLocked());
+    }
+
+    @Test
+    public void shouldAutoPrompt_comingBackToAStillLockedApp_true() {
+        lock.onPromptShown();
+        lock.onPromptDismissed();
+
+        leaveTheAppFor(1);
+
+        assertTrue(lock.shouldAutoPrompt());
+    }
+
+    @Test
+    public void shouldAutoPrompt_promptCancelledBecauseTheUserLeft_true() {
+        lock.onPromptShown();
+        lock.onAppBackgrounded(); // Home button while the prompt is open
+        lock.onPromptDismissed(); // Android cancels the prompt while the app is away
+
+        lock.onAppForegrounded();
+
+        assertTrue(lock.shouldAutoPrompt());
+    }
+
+    @Test
+    public void shouldAutoPrompt_returningFromThePromptsOwnScreen_false() {
+        // On some Android versions the PIN screen is a separate activity, so the app is stopped and
+        // started again while the prompt is still waiting for its result.
+        lock.onPromptShown();
+
+        leaveTheAppFor(5 * AppLock.RELOCK_AFTER_MS);
+        lock.onPromptDismissed();
+
+        assertFalse(lock.shouldAutoPrompt());
+    }
+
+    @Test
+    public void isLocked_slowPinEntryOnTheSeparateScreen_false() {
+        lock.onPromptShown();
+        leaveTheAppFor(5 * AppLock.RELOCK_AFTER_MS);
+
+        lock.onUnlocked();
+
+        assertFalse(lock.isLocked());
+    }
+}
