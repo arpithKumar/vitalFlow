@@ -158,5 +158,7 @@ and check:
       is turned, and other screens rotate again after unlocking
 - [ ] App lock switch: turning it on and turning it off both ask for fingerprint or PIN; cancelling leaves the
       switch as it was; on a device without a screen lock it cannot be turned on
+- [ ] App lock results: confirm the switch after turning the phone, and unlock after having opened
+      Settings; the setting changes only when you confirmed a change
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise
       (Firestore documents, Gson request/response classes) are kept, not renamed

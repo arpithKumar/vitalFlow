@@ -39,9 +39,6 @@ public class AppLockDialogFragment extends DialogFragment {
     /** Implemented by the activity that shows the cover. */
     public interface Host {
         void onUnlockRequested();
-
-        /** A prompt opened or closed elsewhere (the confirmation in Settings). */
-        void onLockStateChanged();
     }
 
     /** Shows or removes the cover. Call it from activity callbacks, not during a fragment transaction. */

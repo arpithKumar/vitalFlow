@@ -32,11 +32,13 @@ import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.ActivityMainBinding;
 import com.vitalflow.app.security.AppLock;
+import com.vitalflow.app.security.AppLockToggle;
 import com.vitalflow.app.security.LockOrientation;
 import com.vitalflow.app.security.ScreenLock;
 import com.vitalflow.app.ui.chatbot.FloatingChatManager;
 import com.vitalflow.app.ui.custom.PermissionBottomSheet;
 import com.vitalflow.app.ui.lock.AppLockDialogFragment;
+import com.vitalflow.app.ui.profile.ProfileFragment;
 import com.vitalflow.app.utils.MedicationWorker;
 import com.vitalflow.app.utils.NotificationHelper;
 
@@ -50,7 +52,8 @@ import javax.inject.Inject;
 import dagger.hilt.android.AndroidEntryPoint;
 
 @AndroidEntryPoint
-public class MainActivity extends AppCompatActivity implements AppLockDialogFragment.Host {
+public class MainActivity extends AppCompatActivity
+        implements AppLockDialogFragment.Host, ProfileFragment.Host {
 
     private ActivityMainBinding binding;
     private int currentTabId = R.id.homeFragment;
@@ -62,7 +65,9 @@ public class MainActivity extends AppCompatActivity implements AppLockDialogFrag
     @Inject
     AppLock appLock;
     private FloatingChatManager chatManager;
-    private BiometricPrompt unlockPrompt;
+    // The app's only prompt. androidx.biometric keeps one callback per activity, so a second
+    // BiometricPrompt anywhere (a fragment included) would receive this one's results.
+    private BiometricPrompt lockPrompt;
 
     private final ActivityResultLauncher<String[]> multiplePermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -108,7 +113,7 @@ public class MainActivity extends AppCompatActivity implements AppLockDialogFrag
         pendingNavigation = getIntent().getStringExtra(NotificationHelper.EXTRA_NAVIGATE_TO);
 
         // Created on every onCreate so that a prompt left open across a rotation reports to this activity.
-        unlockPrompt = createUnlockPrompt();
+        lockPrompt = createLockPrompt();
 
         setupNavigation();
         setupOfflineBanner();
@@ -515,23 +520,43 @@ public class MainActivity extends AppCompatActivity implements AppLockDialogFrag
         showUnlockPrompt();
     }
 
+    /** The switch in Settings was flipped. Changing it needs a fingerprint or the screen lock. */
     @Override
-    public void onLockStateChanged() {
-        updateLockScreen();
+    public void onAppLockSwitchRequested(boolean turnOn) {
+        switch (AppLockToggle.stepFor(turnOn, ScreenLock.isSet(this))) {
+            case CONFIRM_IDENTITY -> {
+                appLock.onConfirmationShown(turnOn);
+                updateLockScreen(); // upright before the PIN screen opens
+                lockPrompt.authenticate(ScreenLock.promptInfo(
+                        getString(R.string.app_lock_confirm_title),
+                        getString(turnOn ? R.string.app_lock_confirm_on : R.string.app_lock_confirm_off)));
+            }
+            case APPLY_NOW -> saveLockSetting(turnOn);
+            case NEEDS_SCREEN_LOCK ->
+                    Toast.makeText(this, R.string.app_lock_needs_screen_lock, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void saveLockSetting(boolean enabled) {
+        getSharedPreferences("vital_prefs", MODE_PRIVATE)
+                .edit().putBoolean("biometric_enabled", enabled).apply();
+        Toast.makeText(this,
+                enabled ? R.string.app_lock_enabled : R.string.app_lock_disabled, Toast.LENGTH_SHORT).show();
     }
 
     private void showUnlockPrompt() {
         appLock.onPromptShown();
-        unlockPrompt.authenticate(ScreenLock.promptInfo(
+        lockPrompt.authenticate(ScreenLock.promptInfo(
                 getString(R.string.app_lock_prompt_title),
                 getString(R.string.app_lock_prompt_subtitle)));
     }
 
-    private BiometricPrompt createUnlockPrompt() {
+    private BiometricPrompt createLockPrompt() {
         return new BiometricPrompt(this, new BiometricPrompt.AuthenticationCallback() {
             @Override
             public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
-                appLock.onUnlocked();
+                Boolean newSetting = appLock.onPromptSucceeded();
+                if (newSetting != null) saveLockSetting(newSetting);
                 updateLockScreen();
             }
 
@@ -540,6 +565,7 @@ public class MainActivity extends AppCompatActivity implements AppLockDialogFrag
                 // Cancelled, too many attempts or taken away by the system: stay locked. The cover
                 // keeps the content hidden and offers the Unlock button.
                 appLock.onPromptDismissed();
+                updateLockScreen();
                 if (errorCode != BiometricPrompt.ERROR_USER_CANCELED
                         && errorCode != BiometricPrompt.ERROR_CANCELED) {
                     Toast.makeText(MainActivity.this, errString, Toast.LENGTH_SHORT).show();
