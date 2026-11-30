@@ -61,8 +61,9 @@ public class AppLock {
     /** The app left the foreground. Do not call this for a configuration change. */
     public void onAppBackgrounded() {
         inBackground = true;
-        // While the prompt is showing, the app can be stopped by the prompt's own PIN screen.
-        if (!promptShowing) {
+        // While locked, a showing prompt can stop the app with its own PIN screen, which is not an
+        // absence. While unlocked (a confirmation in Settings) the time away counts as usual.
+        if (!promptShowing || unlocked) {
             leftAt = elapsedRealtime.getAsLong();
         }
     }
