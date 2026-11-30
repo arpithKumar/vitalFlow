@@ -1,11 +1,15 @@
 package com.vitalflow.app.ui.lock;
 
+import android.animation.ValueAnimator;
 import android.app.Dialog;
+import android.graphics.drawable.Animatable;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.ImageView;
 
 import androidx.activity.ComponentDialog;
 import androidx.activity.OnBackPressedCallback;
@@ -29,6 +33,8 @@ import com.vitalflow.app.databinding.DialogAppLockBinding;
 public class AppLockDialogFragment extends DialogFragment {
 
     private static final String TAG = "app_lock";
+
+    private DialogAppLockBinding binding;
 
     /** Implemented by the activity that shows the cover. */
     public interface Host {
@@ -72,13 +78,15 @@ public class AppLockDialogFragment extends DialogFragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        DialogAppLockBinding binding = DialogAppLockBinding.inflate(inflater, container, false);
+        binding = DialogAppLockBinding.inflate(inflater, container, false);
         binding.btnUnlock.setOnClickListener(v -> ((Host) requireActivity()).onUnlockRequested());
         // The waves run to the screen edges; the content stays clear of the system bars and cutouts.
+        // Both sides get the same padding, so a cutout on one side does not push it off centre.
         ViewCompat.setOnApplyWindowInsetsListener(binding.lockContent, (content, insets) -> {
             Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            content.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            int side = Math.max(bars.left, bars.right);
+            content.setPadding(side, bars.top, side, bars.bottom);
             return insets;
         });
         return binding.getRoot();
@@ -91,6 +99,37 @@ public class AppLockDialogFragment extends DialogFragment {
         Window window = dialog != null ? dialog.getWindow() : null;
         if (window != null) {
             window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        }
+        setWavesMoving(true);
+    }
+
+    @Override
+    public void onStop() {
+        setWavesMoving(false);
+        super.onStop();
+    }
+
+    @Override
+    public void onDestroyView() {
+        binding = null;
+        super.onDestroyView();
+    }
+
+    /** Runs the waves while the cover can be seen, unless the phone is set to remove animations. */
+    private void setWavesMoving(boolean visible) {
+        if (binding == null) {
+            return;
+        }
+        boolean move = visible && ValueAnimator.areAnimatorsEnabled();
+        for (ImageView image : new ImageView[]{binding.imgLockOrb, binding.imgLockWaves}) {
+            Drawable drawable = image.getDrawable();
+            if (drawable instanceof Animatable) {
+                if (move) {
+                    ((Animatable) drawable).start();
+                } else {
+                    ((Animatable) drawable).stop();
+                }
+            }
         }
     }
 }
