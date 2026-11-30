@@ -1,34 +1,101 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Cover shown while the app lock is closed (ui/lock/AppLockDialogFragment). -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bg_page_gradient"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="32dp">
+    android:layout_height="match_parent">
 
     <ImageView
-        android:layout_width="64dp"
-        android:layout_height="64dp"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/lock_wave_height"
+        android:layout_gravity="bottom"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_lock"
-        app:tint="@color/primary" />
+        android:scaleType="fitXY"
+        android:src="@drawable/bg_lock_waves" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:gravity="center"
-        android:text="@string/app_lock_title"
-        android:textAppearance="@style/TextAppearance.VitalFlow.Headline"
-        android:textColor="@color/text_primary" />
+    <!-- Scrolls only when it cannot fit: short screens, large font sizes. -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/lockContent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnUnlock"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="@string/app_lock_unlock" />
-</LinearLayout>
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="24dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="24dp">
+
+            <ImageView
+                android:id="@+id/imgLockOrb"
+                android:layout_width="@dimen/lock_orb_size"
+                android:layout_height="@dimen/lock_orb_size"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_lock_orb"
+                app:layout_constraintBottom_toTopOf="@id/tvLockTitle"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_chainStyle="packed" />
+
+            <TextView
+                android:id="@+id/tvLockTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:accessibilityHeading="true"
+                android:fontFamily="serif"
+                android:gravity="center"
+                android:text="@string/app_lock_title"
+                android:textColor="@color/lumen_ink"
+                android:textSize="26sp"
+                app:layout_constraintBottom_toTopOf="@id/tvLockSubtitle"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/imgLockOrb"
+                tools:targetApi="p" />
+
+            <TextView
+                android:id="@+id/tvLockSubtitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="sans-serif"
+                android:gravity="center"
+                android:lineSpacingMultiplier="1.3"
+                android:text="@string/app_lock_subtitle"
+                android:textColor="@color/lumen_muted"
+                android:textSize="14sp"
+                app:layout_constraintBottom_toTopOf="@id/btnUnlock"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvLockTitle"
+                app:layout_constraintWidth_max="300dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnUnlock"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0"
+                android:minHeight="56dp"
+                android:text="@string/app_lock_unlock"
+                android:textColor="@color/lumen_on_action"
+                android:textSize="16sp"
+                app:backgroundTint="@color/lumen_action"
+                app:cornerRadius="28dp"
+                app:icon="@drawable/ic_fingerprint"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp"
+                app:iconTint="@color/lumen_on_action"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintWidth_max="400dp" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>

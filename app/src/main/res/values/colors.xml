@@ -213,4 +213,16 @@
     <color name="brand_overlap">#FFC2AE</color>
     <color name="splash_background">#F8F5EF</color>
 
+    <!-- Lumen design tokens. Used by the app-lock screen; the rest of the app moves to them later. -->
+    <color name="lumen_paper">#F8F5EF</color>
+    <color name="lumen_card">#FFFFFF</color>
+    <color name="lumen_hairline">#E7E0D3</color>
+    <color name="lumen_ink">#211E32</color>
+    <color name="lumen_muted">#6B6680</color>
+    <color name="lumen_signal">#E5502F</color>
+    <color name="lumen_action">#C93C1E</color>
+    <color name="lumen_on_action">#FFFFFF</color>
+    <color name="lumen_wash_violet">#E9E3FB</color>
+    <color name="lumen_wash_rose">#FDE3E6</color>
+
 </resources>
