@@ -154,7 +154,8 @@ and check:
 - [ ] Settings > "Share crash reports" is **off** on a fresh install; switching it on and off works
 - [ ] App lock (device with a screen lock): a cold start asks to unlock; cancelling leaves the cover with an
       Unlock button; Back leaves the app; returning within 30 seconds does not ask, returning later does; an
-      open bottom sheet is covered too; rotating while the prompt is open still unlocks
+      open bottom sheet is covered too; on a phone, the lock screen and the PIN prompt stay upright when it
+      is turned, and other screens rotate again after unlocking
 - [ ] App lock switch: turning it on and turning it off both ask for fingerprint or PIN; cancelling leaves the
       switch as it was; on a device without a screen lock it cannot be turned on
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise

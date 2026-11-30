@@ -188,4 +188,27 @@ public class AppLockTest {
 
         assertFalse(lock.isLocked());
     }
+
+    @Test
+    public void isPromptShowing_whileThePromptIsOpen_true() {
+        lock.onPromptShown();
+
+        assertTrue(lock.isPromptShowing());
+    }
+
+    @Test
+    public void isPromptShowing_afterThePromptWasDismissed_false() {
+        lock.onPromptShown();
+
+        lock.onPromptDismissed();
+
+        assertFalse(lock.isPromptShowing());
+    }
+
+    @Test
+    public void isPromptShowing_afterUnlocking_false() {
+        unlockThroughThePrompt();
+
+        assertFalse(lock.isPromptShowing());
+    }
 }

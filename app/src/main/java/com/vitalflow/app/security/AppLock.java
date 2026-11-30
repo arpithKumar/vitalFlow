@@ -32,6 +32,11 @@ public class AppLock {
         return !unlocked;
     }
 
+    /** True while an unlock or confirmation prompt is open. */
+    public boolean isPromptShowing() {
+        return promptShowing;
+    }
+
     /** True when the prompt should open by itself. After a dismissed prompt the user asks for it again. */
     public boolean shouldAutoPrompt() {
         return !unlocked && !promptShowing && autoPromptPending;
