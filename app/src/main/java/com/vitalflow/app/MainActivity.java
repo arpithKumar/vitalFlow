@@ -1,7 +1,6 @@
 package com.vitalflow.app;
 
 import android.Manifest;
-import android.app.KeyguardManager;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -33,7 +32,7 @@ import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.ActivityMainBinding;
 import com.vitalflow.app.security.AppLock;
-import com.vitalflow.app.security.UnlockAuthenticators;
+import com.vitalflow.app.security.ScreenLock;
 import com.vitalflow.app.ui.chatbot.FloatingChatManager;
 import com.vitalflow.app.ui.custom.PermissionBottomSheet;
 import com.vitalflow.app.ui.lock.AppLockDialogFragment;
@@ -482,7 +481,7 @@ public class MainActivity extends AppCompatActivity implements AppLockDialogFrag
     /** @return true if the lock cover is needed right now */
     private boolean updateLockScreen() {
         boolean locked = isLockEnabled() && appLock.isLocked() && isOnProtectedScreen();
-        if (locked && !isDeviceSecure()) {
+        if (locked && !ScreenLock.isSet(this)) {
             // No screen lock on the device: there is nothing to unlock with, so do not shut the user out.
             appLock.onUnlocked();
             locked = false;
@@ -509,11 +508,6 @@ public class MainActivity extends AppCompatActivity implements AppLockDialogFrag
                 || destId == R.id.reportFragment;
     }
 
-    private boolean isDeviceSecure() {
-        KeyguardManager keyguard = getSystemService(KeyguardManager.class);
-        return keyguard != null && keyguard.isDeviceSecure();
-    }
-
     @Override
     public void onUnlockRequested() {
         showUnlockPrompt();
@@ -521,11 +515,9 @@ public class MainActivity extends AppCompatActivity implements AppLockDialogFrag
 
     private void showUnlockPrompt() {
         appLock.onPromptShown();
-        unlockPrompt.authenticate(new BiometricPrompt.PromptInfo.Builder()
-                .setTitle(getString(R.string.app_lock_prompt_title))
-                .setSubtitle(getString(R.string.app_lock_prompt_subtitle))
-                .setAllowedAuthenticators(UnlockAuthenticators.forSdk(Build.VERSION.SDK_INT))
-                .build());
+        unlockPrompt.authenticate(ScreenLock.promptInfo(
+                getString(R.string.app_lock_prompt_title),
+                getString(R.string.app_lock_prompt_subtitle)));
     }
 
     private BiometricPrompt createUnlockPrompt() {
