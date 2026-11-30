@@ -1,44 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The "Heart V" mark: two capsules that flow together into a heart and a V, with the overlap lit up.
+    Used as the adaptive icon foreground and as the splash screen icon. It is centred on the 108 dp
+    canvas and stays inside the 66 dp safe circle, so no launcher mask can clip it.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <group
-        android:pivotX="54"
-        android:pivotY="54"
-        android:scaleX="0.58"
-        android:scaleY="0.58"
-        android:translateX="4.0"
-        android:translateY="5.0">
+    <!-- Left capsule -->
+    <path
+        android:fillColor="@color/brand_coral"
+        android:pathData="M63.09,58.80 L48.09,36.80 A11,11 0 0 0 29.91,49.20 L44.91,71.20 A11,11 0 0 0 63.09,58.80 Z" />
 
-        <path
-            android:fillColor="@color/white"
-            android:pathData="M50,8 C50,8 18,45 18,66 C18,84 32,98 50,98 C68,98 82,84 82,66 C82,45 50,8 50,8Z" />
+    <!-- Right capsule -->
+    <path
+        android:fillColor="@color/brand_violet"
+        android:pathData="M63.09,71.20 L78.09,49.20 A11,11 0 0 0 59.91,36.80 L44.91,58.80 A11,11 0 0 0 63.09,71.20 Z" />
 
+    <!-- Overlap: the right capsule again, drawn only where the left one is -->
+    <group>
+        <clip-path android:pathData="M63.09,58.80 L48.09,36.80 A11,11 0 0 0 29.91,49.20 L44.91,71.20 A11,11 0 0 0 63.09,58.80 Z" />
         <path
-            android:strokeColor="@color/primary"
-            android:strokeWidth="4"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round"
-            android:pathData="M12,58 H32 L38,48 L46,75 L56,38 L62,58 H88" />
-
-        <path
-            android:fillColor="@color/white"
-            android:pathData="M12,58 m-4,0 a4,4 0 1,1 8,0 a4,4 0 1,1 -8,0" />
-        <path
-            android:fillColor="@color/white"
-            android:pathData="M88,58 m-4,0 a4,4 0 1,1 8,0 a4,4 0 1,1 -8,0" />
-
-        <path
-            android:fillColor="@color/primary"
-            android:pathData="M50,88 C44,88 36,82 36,74 C36,68 40,64 45,64 C48,64 49,66 50,67 C51,66 52,64 55,64 C60,64 64,68 64,74 C64,82 56,88 50,88Z" />
-
-        <path
-            android:strokeColor="@color/primary"
-            android:strokeWidth="3.5"
-            android:strokeLineCap="round"
-            android:pathData="M28,72 Q30,82 40,86" />
-
+            android:fillColor="@color/brand_overlap"
+            android:pathData="M63.09,71.20 L78.09,49.20 A11,11 0 0 0 59.91,36.80 L44.91,58.80 A11,11 0 0 0 63.09,71.20 Z" />
     </group>
 </vector>

@@ -457,8 +457,9 @@ public class HomeFragment extends Fragment implements SensorEventListener {
             bottomSheet.show(getChildFragmentManager(), "HomeMenuSheet");
         });
 
+        // Both are delivered again to every new view (back from another screen, rotation).
         reportViewModel.getReportData().observe(getViewLifecycleOwner(), reportData -> {
-            if (reportData != null) {
+            if (reportViewModel.claimForExport(reportData)) {
                 Uri pdfUri = PdfReportManager.createReport(requireContext(), reportData);
                 if (pdfUri != null) {
                     NotificationHelper.showDownloadComplete(requireContext(), pdfUri);
@@ -469,7 +470,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         });
 
         reportViewModel.getErrorState().observe(getViewLifecycleOwner(), errorMsg -> {
-            if (errorMsg != null) {
+            if (reportViewModel.claimError(errorMsg)) {
                 Toast.makeText(getContext(), errorMsg, Toast.LENGTH_LONG).show();
             }
         });

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The app-lock orb: the Heart V mark in a water orb, inside a ring. Decorative. The two waves in
+    the orb drift in opposite directions; each repeats every 164 units, so the loop has no seam.
+-->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="164dp"
+            android:height="164dp"
+            android:viewportWidth="164"
+            android:viewportHeight="164">
+
+            <!-- Ring, with a coral arc over three quarters of it -->
+            <path
+                android:pathData="M82,3 A79,79 0 1,1 82,161 A79,79 0 1,1 82,3 Z"
+                android:strokeColor="@color/lumen_hairline"
+                android:strokeWidth="3" />
+            <path
+                android:pathData="M82,3 A79,79 0 1,1 14,122"
+                android:strokeColor="@color/lumen_signal"
+                android:strokeLineCap="round"
+                android:strokeWidth="3" />
+
+            <path
+                android:fillColor="@color/lumen_card"
+                android:pathData="M82,14 A68,68 0 1,1 82,150 A68,68 0 1,1 82,14 Z" />
+
+            <group>
+                <clip-path android:pathData="M82,14 A68,68 0 1,1 82,150 A68,68 0 1,1 82,14 Z" />
+
+                <group android:name="backWave">
+                    <path
+                        android:fillColor="@color/lumen_wash_violet"
+                        android:pathData="M0,100 C27,86 55,86 82,100 C109,114 137,114 164,100 C191,86 219,86 246,100 C273,114 301,114 328,100 V164 H0 Z" />
+                </group>
+
+                <group android:name="frontWave">
+                    <path
+                        android:fillColor="@color/lumen_wash_rose"
+                        android:pathData="M0,122 C27,134 55,134 82,122 C109,110 137,110 164,122 C191,134 219,134 246,122 C273,110 301,110 328,122 V164 H0 Z" />
+                </group>
+            </group>
+
+            <!-- Same shapes as ic_brand_mark, scaled by 1.35 and centred at (82, 74) -->
+            <group
+                android:scaleX="1.35"
+                android:scaleY="1.35"
+                android:translateX="9.1"
+                android:translateY="1.1">
+
+                <path
+                    android:fillColor="@color/brand_coral"
+                    android:pathData="M63.09,58.80 L48.09,36.80 A11,11 0 0 0 29.91,49.20 L44.91,71.20 A11,11 0 0 0 63.09,58.80 Z" />
+
+                <path
+                    android:fillColor="@color/brand_violet"
+                    android:pathData="M63.09,71.20 L78.09,49.20 A11,11 0 0 0 59.91,36.80 L44.91,58.80 A11,11 0 0 0 63.09,71.20 Z" />
+
+                <group>
+                    <clip-path android:pathData="M63.09,58.80 L48.09,36.80 A11,11 0 0 0 29.91,49.20 L44.91,71.20 A11,11 0 0 0 63.09,58.80 Z" />
+                    <path
+                        android:fillColor="@color/brand_overlap"
+                        android:pathData="M63.09,71.20 L78.09,49.20 A11,11 0 0 0 59.91,36.80 L44.91,58.80 A11,11 0 0 0 63.09,71.20 Z" />
+                </group>
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <target android:name="backWave">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="3000"
+                android:interpolator="@android:interpolator/linear"
+                android:propertyName="translateX"
+                android:repeatCount="infinite"
+                android:valueFrom="0"
+                android:valueTo="-164"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="frontWave">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="4000"
+                android:interpolator="@android:interpolator/linear"
+                android:propertyName="translateX"
+                android:repeatCount="infinite"
+                android:valueFrom="-164"
+                android:valueTo="0"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

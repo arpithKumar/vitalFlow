@@ -2,13 +2,12 @@ package com.vitalflow.app.utils;
 
 import android.content.ContentValues;
 import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
 import android.os.Build;
@@ -18,6 +17,8 @@ import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.widget.Toast;
+
+import androidx.core.content.ContextCompat;
 
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.DailyHealth;
@@ -61,11 +62,11 @@ public class PdfReportManager {
 
         int yPosition = MARGIN;
 
-        // 1. Header
-        Bitmap logo = BitmapFactory.decodeResource(context.getResources(), R.drawable.ic_heart);
+        // 1. Header: the brand mark is a vector, so it is drawn rather than decoded as a bitmap.
+        Drawable logo = ContextCompat.getDrawable(context, R.drawable.ic_brand_mark);
         if (logo != null) {
-            Bitmap scaledLogo = Bitmap.createScaledBitmap(logo, 40, 40, false);
-            canvas.drawBitmap(scaledLogo, MARGIN, yPosition, paint);
+            logo.setBounds(MARGIN, yPosition + 3, MARGIN + 40, yPosition + 37);
+            logo.draw(canvas);
         }
 
         titlePaint.setTextSize(24);
