@@ -16,8 +16,7 @@ import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 /**
- * Last step of signing in: restore the account's data from the cloud, then open Home. Shared by the
- * login screen and the verify-email screen.
+ * Last step of signing in: restore the account's data from the cloud, then open Home.
  */
 final class AccountRestore {
 

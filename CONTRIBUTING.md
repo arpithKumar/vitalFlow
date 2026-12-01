@@ -173,7 +173,5 @@ and check:
 - [ ] Login: a malformed email or empty password is marked on its field; a wrong password says "Wrong email
       or password"; Sign Up ticks the password checks live and refuses common passwords without calling
       Firebase; "Forgot password?" sends a reset link without saying whether the account exists
-- [ ] A new email-and-password account lands on "Check your inbox" and stays there until the link is
-      opened (debug builds exempt the accounts in VERIFICATION_EXEMPT_EMAILS; release builds exempt none)
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise
       (Firestore documents, Gson request/response classes) are kept, not renamed

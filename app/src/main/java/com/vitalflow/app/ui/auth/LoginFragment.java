@@ -35,12 +35,10 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.vitalflow.app.R;
 import com.vitalflow.app.auth.AuthProblem;
 import com.vitalflow.app.auth.CredentialRules;
-import com.vitalflow.app.auth.EmailVerification;
 import com.vitalflow.app.data.repository.SyncRepository;
 import com.vitalflow.app.databinding.FragmentLoginBinding;
 
@@ -131,7 +129,6 @@ public class LoginFragment extends Fragment {
         }
         binding.tvForgotPassword.setVisibility(isLogin ? View.VISIBLE : View.GONE);
         binding.layoutPasswordRules.setVisibility(isLogin ? View.GONE : View.VISIBLE);
-        binding.tvSignupNote.setVisibility(isLogin ? View.GONE : View.VISIBLE);
         clearError(binding.layoutEmail);
         clearError(binding.layoutPassword);
         updatePasswordRules();
@@ -184,16 +181,15 @@ public class LoginFragment extends Fragment {
             mAuth.signInWithEmailAndPassword(email, password).addOnCompleteListener(task -> {
                 if (binding == null) return;
                 setLoading(false);
-                if (task.isSuccessful()) continueAfterSignIn(false);
+                if (task.isSuccessful()) navigateToHome();
                 else showProblem(AuthProblem.from(task.getException()));
             });
         } else {
             mAuth.createUserWithEmailAndPassword(email, password).addOnCompleteListener(task -> {
                 if (binding == null) return;
                 setLoading(false);
-                if (task.isSuccessful() && mAuth.getCurrentUser() != null) {
-                    mAuth.getCurrentUser().sendEmailVerification();
-                    continueAfterSignIn(true);
+                if (task.isSuccessful()) {
+                    navigateToHome();
                 } else {
                     showProblem(AuthProblem.from(task.getException()));
                 }
@@ -237,18 +233,6 @@ public class LoginFragment extends Fragment {
                     binding.layoutPassword.setError(getString(problem.message));
             case EMAIL_IN_USE -> binding.layoutEmail.setError(getString(problem.message));
             default -> Toast.makeText(requireContext(), problem.message, Toast.LENGTH_LONG).show();
-        }
-    }
-
-    /** Email-and-password accounts confirm their email first; everyone else goes on to Home. */
-    private void continueAfterSignIn(boolean justSentVerification) {
-        FirebaseUser user = mAuth.getCurrentUser();
-        if (user != null && EmailVerification.isRequired(user)) {
-            Bundle args = new Bundle();
-            args.putBoolean("justSent", justSentVerification);
-            Navigation.findNavController(requireView()).navigate(R.id.action_login_to_verify, args);
-        } else {
-            navigateToHome();
         }
     }
 
@@ -417,7 +401,7 @@ public class LoginFragment extends Fragment {
                     setLoading(false);
                     if (binding == null) return;
                     if (task.isSuccessful()) {
-                        continueAfterSignIn(false);
+                        navigateToHome();
                     } else {
                         Toast.makeText(requireContext(), AuthProblem.from(task.getException()).message,
                                 Toast.LENGTH_LONG).show();
