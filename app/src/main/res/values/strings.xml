@@ -23,7 +23,7 @@
     <string name="health_data_title">Your health data in VitalFlow</string>
     <string name="health_data_intro">What VitalFlow reads from Health Connect, and what it does with it.</string>
     <string name="health_data_reads_title">What it reads</string>
-    <string name="health_data_reads_body">Steps, heart rate, sleep and active calories. It only reads; it never adds or changes anything in Health Connect.</string>
+    <string name="health_data_reads_body">Steps, heart rate, sleep, active calories, blood pressure, blood oxygen (SpO2) and weight. It only reads; it never adds or changes anything in Health Connect.</string>
     <string name="health_data_why_title">Why</string>
     <string name="health_data_why_body">To show your day on Home and Vitals, and to keep your streaks and trends.</string>
     <string name="health_data_where_title">Where it goes</string>
