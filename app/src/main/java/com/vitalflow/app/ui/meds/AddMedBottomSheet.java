@@ -21,6 +21,7 @@ import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.BottomSheetAddMedBinding;
+import com.vitalflow.app.privacy.AiConsent;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -155,8 +156,8 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
             return;
         }
 
-        // If editing, skip AI check (assuming user knows)
-        if (medToEdit != null) {
+        // If editing, or AI is off, skip the AI interaction check.
+        if (medToEdit != null || !AiConsent.isAllowed(requireContext())) {
             finalizeSave(name, dosage);
             return;
         }

@@ -176,5 +176,9 @@ and check:
 - [ ] Log out: backs up, then this phone has none of the account's data (Home empty after signing in with
       another account); signing back in to the first account restores it; offline, it asks before logging
       out
+- [ ] AI consent: on a fresh install nothing is sent to Gemini until "Allow AI features" is tapped; "Not
+      now" keeps tips local; Settings > AI features off sends nothing, on asks again first
+- [ ] Delete account (use a throwaway account): a wrong password is refused and nothing is deleted; the
+      right one removes the cloud backup, the sign-in and this phone's data, then opens the login screen
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise
       (Firestore documents, Gson request/response classes) are kept, not renamed
