@@ -117,4 +117,7 @@
     <!-- Gemini API key entry -->
     <string name="gemini_key_not_saved">This phone could not store the key securely, so it was not saved. Try again.</string>
     <string name="gemini_key_invalid">That does not look like a Gemini API key. Copy it again from Google AI Studio.</string>
+
+    <!-- Vitals -->
+    <string name="add_vital_devices_hint">Readings from your watch, blood pressure cuff or scale appear automatically when its app saves them to Health Connect.</string>
 </resources>

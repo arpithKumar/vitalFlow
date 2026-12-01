@@ -12,13 +12,13 @@ an AI health coach into a single glassmorphism-designed Android app.
 | Category                   | What it does                                                                                                               |
 |----------------------------|----------------------------------------------------------------------------------------------------------------------------|
 | 💊 **Medications**         | Schedule reminders, track pill inventory, swipe to mark as taken, scan prescriptions via camera                            |
-| 📊 **Vitals**              | Log Heart Rate, Blood Pressure, SpO2 & Weight — manually or via Bluetooth BLE devices (auto-reconnects last paired device) |
+| 📊 **Vitals**              | Log Heart Rate, Blood Pressure, SpO2 & Weight by hand, or get them from your watch, cuff or scale through Health Connect |
 | 🌊 **Hydration**           | Track daily water intake with animated progress, customisable goal, home-screen widget                                     |
 | 🌸 **Cycle Tracking**      | Period calendar with drag-to-select, AI cycle predictions, symptom logging, phase-aware "Today in Cycle" card              |
 | 🤖 **AI Coach**            | Gemini-powered floating chatbot, daily health tips, food log analysis via camera, AI-generated health reports              |
 | 🍎 **Food Logging**        | Snap a photo → Gemini identifies food + estimates macros; 7-day calorie bar chart                                          |
 | 📈 **Reports**             | AI doctor summary + 30-day stats; export to PDF or Excel                                                                   |
-| ❤️ **Health Connect**      | Steps, heart rate & sleep pulled from Health Connect                                                                       |
+| ❤️ **Health Connect**      | Steps, heart rate, sleep, blood pressure, SpO2 & weight read from Health Connect (read only)                               |
 | 🔔 **Smart Notifications** | Medication reminders, water nudges, low-stock alerts (≤ 7 pills left), snooze support                                      |
 | 🏠 **Widgets**             | Water intake widget + Next Medication widget for the home screen                                                           |
 
@@ -50,7 +50,6 @@ an AI health coach into a single glassmorphism-designed Android app.
 | Cloud sync       | Firebase Firestore (two-way via `SyncRepository`)                |
 | AI               | Gemini REST API via Retrofit (`gemini-3-flash-preview`)          |
 | Charts           | MPAndroidChart                                                   |
-| BLE              | Android GATT stack — HR / SpO2 / BP / Weight scales              |
 | Workers          | WorkManager (`MedicationWorker`, `ReminderWorker`, `SyncWorker`) |
 | Animations       | Lottie + ObjectAnimator                                          |
 | Image loading    | Glide                                                            |
@@ -76,7 +75,7 @@ app/src/main/java/com/vitalflow/app/
 ├── ui/
 │   ├── home/                  — HomeFragment + HomeViewModel
 │   ├── meds/                  — MedsFragment + MedsViewModel + AddMedBottomSheet
-│   ├── vitals/                — VitalsFragment + VitalsViewModel + AddVitalBottomSheet (BLE)
+│   ├── vitals/                — VitalsFragment + VitalsViewModel + AddVitalBottomSheet
 │   ├── period/                — PeriodFragment + PeriodViewModel
 │   ├── profile/               — ProfileFragment
 │   ├── report/                — ReportFragment + ReportViewModel
@@ -140,7 +139,7 @@ release smoke test are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Home                                                                                | Medications                                                       | Vitals                                                                 |
 |-------------------------------------------------------------------------------------|-------------------------------------------------------------------|------------------------------------------------------------------------|
-| Hero greeting, hydration ring, stat cards, adherence score, food log, calorie chart | Glass cards, status strip, swipe-to-take/delete, skeleton shimmer | Multi-type chart (HR/BP/SpO2/Weight), BLE scanner, tap-to-detail popup |
+| Hero greeting, hydration ring, stat cards, adherence score, food log, calorie chart | Glass cards, status strip, swipe-to-take/delete, skeleton shimmer | Multi-type chart (HR/BP/SpO2/Weight), Health Connect readings, tap-to-detail popup |
 
 | Cycle                                                  | Report                                                           | Profile                                                                 |
 |--------------------------------------------------------|------------------------------------------------------------------|-------------------------------------------------------------------------|
@@ -157,7 +156,6 @@ release smoke test are in [CONTRIBUTING.md](CONTRIBUTING.md).
 | `vital_prefs` | `sleep_goal_hours`    | Sleep goal set during onboarding |
 | `theme_prefs` | `is_dark_mode`        | Dark mode toggle                 |
 | `theme_prefs` | `oled_mode`           | OLED true-black mode             |
-| `ble_prefs`   | `last_device_address` | Last paired BLE device MAC       |
 
 ---
 
