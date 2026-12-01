@@ -65,6 +65,7 @@ import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.FoodLog;
 import com.vitalflow.app.data.entity.Medication;
+import com.vitalflow.app.data.repair.StoredDateRepairJob;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.FragmentHomeBinding;
 import com.vitalflow.app.privacy.AiConsent;
@@ -74,11 +75,13 @@ import com.vitalflow.app.ui.story.WrappedDialogFragment;
 import com.vitalflow.app.utils.BitmapUtils;
 import com.vitalflow.app.utils.DataExportHelper;
 import com.vitalflow.app.utils.DataImportHelper;
+import com.vitalflow.app.utils.DateKeys;
 import com.vitalflow.app.utils.FileShareUtils;
 import com.vitalflow.app.utils.HealthConnectManager;
 import com.vitalflow.app.utils.HealthConnectVitals;
 import com.vitalflow.app.utils.HealthDataPermissions;
 import com.vitalflow.app.utils.InsightEngine;
+import com.vitalflow.app.utils.MedSchedule;
 import com.vitalflow.app.utils.NotificationHelper;
 import com.vitalflow.app.utils.PdfReportManager;
 import com.vitalflow.app.utils.UiUtils;
@@ -91,6 +94,9 @@ import java.text.MessageFormat;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -102,6 +108,7 @@ import java.util.Locale;
 import java.util.Set;
 
 import dagger.hilt.android.AndroidEntryPoint;
+import javax.inject.Inject;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
@@ -112,6 +119,9 @@ public class HomeFragment extends Fragment implements SensorEventListener {
 
     /** Phone setting: the Health Connect permissions the user has been asked about. */
     private static final String KEY_HC_ASKED_FOR = "hc_perms_asked_for";
+
+    @Inject
+    StoredDateRepairJob dateRepair;
 
     private HomeViewModel viewModel;
     private GeminiRepository geminiRepository;
@@ -219,7 +229,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         documentPickerLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
             if (uri != null) {
                 showLoadingDialog();
-                DataImportHelper.restoreFromExcel(requireContext(), uri, viewModel.getAppDao(), new DataImportHelper.ImportCallback() {
+                DataImportHelper.restoreFromExcel(requireContext(), uri, viewModel.getAppDao(), dateRepair, new DataImportHelper.ImportCallback() {
                     @Override
                     public void onSuccess(int itemsRestored) {
                         if (getActivity() != null) getActivity().runOnUiThread(() -> {
@@ -262,8 +272,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         updateGreeting();
 
         // 1. Calculate Today's Date Key (YYYY-MM-DD)
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-        todayDateKey = sdf.format(new Date());
+        todayDateKey = DateKeys.today();
         viewModel.setDate(todayDateKey);
 
         displayStreak();
@@ -726,7 +735,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
                             summary.append(a.amount_ml).append("ml Water, ");
                             actionsLogged++;
                         } else if ("FOOD".equals(a.action)) {
-                            String time = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
+                            String time = DateKeys.clock(LocalTime.now());
                             FoodLog log = new FoodLog(todayDateKey, time, a.food_name, a.calories, a.macros);
                             viewModel.insertFoodLog(log);
                             summary.append(a.food_name).append(", ");
@@ -819,15 +828,14 @@ public class HomeFragment extends Fragment implements SensorEventListener {
 
         // Last 7 days: build labels
         java.time.LocalDate today = java.time.LocalDate.now();
-        java.time.format.DateTimeFormatter storeFmt = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd");
         java.time.format.DateTimeFormatter labelFmt = java.time.format.DateTimeFormatter.ofPattern("EEE", java.util.Locale.getDefault());
-        String startDate = today.minusDays(6).format(storeFmt);
+        String startDate = DateKeys.day(today.minusDays(6));
         String[] labels = new String[7];
         java.util.Map<String, Integer> dayIndex = new java.util.LinkedHashMap<>();
         for (int i = 0; i < 7; i++) {
             java.time.LocalDate d = today.minusDays(6 - i);
             labels[i] = d.format(labelFmt);
-            dayIndex.put(d.format(storeFmt), i);
+            dayIndex.put(DateKeys.day(d), i);
         }
         chart.getXAxis().setValueFormatter(new com.github.mikephil.charting.formatter.IndexAxisValueFormatter(labels));
 
@@ -929,9 +937,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         String lastStreakDate = prefs.getString("last_streak_date", "");
 
         // Check if they missed yesterday. If so, visually reset the streak to 0.
-        Calendar cal = Calendar.getInstance();
-        cal.add(Calendar.DAY_OF_YEAR, -1);
-        String yesterday = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(cal.getTime());
+        String yesterday = DateKeys.day(LocalDate.now().minusDays(1));
 
         if (!lastStreakDate.equals(todayDateKey) && !lastStreakDate.equals(yesterday) && !lastStreakDate.isEmpty()) {
             currentStreak = 0;
@@ -947,9 +953,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
 
         // If they haven't already earned it today
         if (!lastStreakDate.equals(todayDateKey)) {
-            Calendar cal = Calendar.getInstance();
-            cal.add(Calendar.DAY_OF_YEAR, -1);
-            String yesterday = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(cal.getTime());
+            String yesterday = DateKeys.day(LocalDate.now().minusDays(1));
 
             if (lastStreakDate.equals(yesterday)) {
                 currentStreak++;
@@ -1056,7 +1060,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
                 .setIcon(R.drawable.ic_check_circle) // Ensure you have this icon
                 .setPositiveButton("Add to Log", (dialog, which) -> {
 
-                    String time = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
+                    String time = DateKeys.clock(LocalTime.now());
 
                     FoodLog log = new FoodLog(
                             todayDateKey,
@@ -1201,22 +1205,16 @@ public class HomeFragment extends Fragment implements SensorEventListener {
             return;
         }
 
-        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
-        String currentDayOfWeek = new SimpleDateFormat("EEE", Locale.getDefault()).format(new Date());
+        LocalDate todayDate = LocalDate.now();
+        String today = DateKeys.day(todayDate);
 
         Medication nextMed = null;
+        LocalTime nextDose = null;
         long minDiffMillis = Long.MAX_VALUE;
         boolean hasActiveMeds = false;
 
         for (Medication m : meds) {
-            if (m.getEndDate() != null && !m.getEndDate().equalsIgnoreCase("Forever") && m.getEndDate().compareTo(today) < 0)
-                continue;
-
-            String scheduledDays = m.getSelectedDays();
-            if (scheduledDays != null && !scheduledDays.equals("Everyday") && !scheduledDays.contains(currentDayOfWeek)) {
-                continue;
-            }
-
+            if (!MedSchedule.isScheduledOn(m, todayDate)) continue;
             hasActiveMeds = true;
 
             int takenCount = 0;
@@ -1225,55 +1223,27 @@ public class HomeFragment extends Fragment implements SensorEventListener {
 
             if (takenCount >= m.getFrequencyPerDay()) continue;
 
-            try {
-                SimpleDateFormat sdfTime = new SimpleDateFormat("hh:mm a", Locale.getDefault());
-                Date startTime = sdfTime.parse(m.getTime());
+            LocalTime firstDose = DateKeys.parseDoseTime(m.getTime());
+            if (firstDose == null) continue;
+            // Later doses of the day follow every 6 hours.
+            LocalTime dose = firstDose.plusHours(takenCount * 6L);
+            Calendar target = Calendar.getInstance();
+            target.set(Calendar.HOUR_OF_DAY, firstDose.getHour());
+            target.set(Calendar.MINUTE, firstDose.getMinute());
+            target.set(Calendar.SECOND, 0);
+            target.add(Calendar.HOUR_OF_DAY, takenCount * 6);
 
-                if (startTime != null) {
-                    Calendar doseTime = Calendar.getInstance();
-                    doseTime.setTime(startTime);
-                    Calendar target = Calendar.getInstance();
-                    target.set(Calendar.HOUR_OF_DAY, doseTime.get(Calendar.HOUR_OF_DAY));
-                    target.set(Calendar.MINUTE, doseTime.get(Calendar.MINUTE));
-                    target.set(Calendar.SECOND, 0);
-
-                    int intervalHours = 6;
-                    target.add(Calendar.HOUR_OF_DAY, takenCount * intervalHours);
-
-                    long now = System.currentTimeMillis();
-                    long diff = target.getTimeInMillis() - now;
-
-                    if (diff >= 0 && diff < minDiffMillis) {
-                        minDiffMillis = diff;
-                        nextMed = m;
-                    }
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
+            long diff = target.getTimeInMillis() - System.currentTimeMillis();
+            if (diff >= 0 && diff < minDiffMillis) {
+                minDiffMillis = diff;
+                nextMed = m;
+                nextDose = dose;
             }
         }
 
         if (nextMed != null) {
             binding.tvNextMedName.setText(nextMed.getName());
-            try {
-                int taken = 0;
-                if (nextMed.getLastActionDate() != null && nextMed.getLastActionDate().equals(today)) {
-                    taken = nextMed.getTimesTakenToday();
-                }
-
-                SimpleDateFormat sdfTime = new SimpleDateFormat("hh:mm a", Locale.getDefault());
-                Date baseTime = sdfTime.parse(nextMed.getTime());
-                Calendar c = Calendar.getInstance();
-                c.setTime(baseTime);
-                c.add(Calendar.HOUR_OF_DAY, taken * 6);
-
-                String displayTime = sdfTime.format(c.getTime());
-                binding.tvNextMedTime.setText(displayTime);
-
-            } catch (Exception e) {
-                binding.tvNextMedTime.setText(nextMed.getTime());
-            }
-
+            binding.tvNextMedTime.setText(nextDose.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)));
         } else if (hasActiveMeds) {
             binding.tvNextMedName.setText("All Done");
             binding.tvNextMedTime.setText("See you tomorrow");
@@ -1641,14 +1611,8 @@ public class HomeFragment extends Fragment implements SensorEventListener {
                     int index = 0;
                     for (DailyHealth day : history) {
                         entries.add(new BarEntry(index, day.getWaterIntakeMl()));
-                        try {
-                            SimpleDateFormat inFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-                            SimpleDateFormat outFormat = new SimpleDateFormat("EEE", Locale.getDefault());
-                            Date date = inFormat.parse(day.getDate());
-                            if (date != null) labels.add(outFormat.format(date));
-                        } catch (Exception e) {
-                            labels.add("?");
-                        }
+                        LocalDate date = DateKeys.parseDay(day.getDate());
+                        labels.add(date == null ? "?" : date.format(DateTimeFormatter.ofPattern("EEE", Locale.getDefault())));
                         index++;
                     }
                     updateChartUI(entries, labels);
@@ -1733,9 +1697,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
     }
 
     private void loadYesterdayTrend() {
-        Calendar cal = Calendar.getInstance();
-        cal.add(Calendar.DAY_OF_YEAR, -1);
-        String yesterday = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(cal.getTime());
+        String yesterday = DateKeys.day(LocalDate.now().minusDays(1));
 
         disposables.add(viewModel.getAppDao().getDailyHealthSync(yesterday)
                 .subscribeOn(io.reactivex.rxjava3.schedulers.Schedulers.io())
@@ -1857,7 +1819,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
 
         // 1. Show Loading State
         SharedPreferences prefs = requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
-        String todayDateKey = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+        String todayDateKey = DateKeys.today();
 
         String savedDate = prefs.getString("daily_tip_date", "");
         String savedTip = prefs.getString("daily_tip_content", "");

@@ -81,7 +81,7 @@ public class CycleHelper {
 
     private static List<Date> getSortedFlowDates(List<PeriodLog> logs) {
         List<Date> dates = new ArrayList<>();
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
         sdf.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
 
         for (PeriodLog log : logs) {

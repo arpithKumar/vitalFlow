@@ -152,7 +152,7 @@ public class BottomSheetPeriodLog extends BottomSheetDialogFragment {
     private String formatDatePretty(String dateKey) {
         try {
             return new SimpleDateFormat("MMM dd", Locale.getDefault()).format(
-                    new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).parse(dateKey)
+                    new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).parse(dateKey)
             );
         } catch (Exception e) {
             return dateKey;

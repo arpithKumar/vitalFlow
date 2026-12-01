@@ -111,7 +111,7 @@ public class PeriodFragment extends Fragment {
     private float initialTouchY = 0f;
     private final Map<String, Integer> cyclePhaseMap = new HashMap<>();
 
-    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
 
     @Nullable
     @Override
@@ -918,7 +918,7 @@ public class PeriodFragment extends Fragment {
         }
 
         // --- NEW: FETCH FOOD & SLEEP DATA ---
-        String todayKey = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+        String todayKey = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
 
         disposables.add(
                 io.reactivex.rxjava3.core.Single.zip(

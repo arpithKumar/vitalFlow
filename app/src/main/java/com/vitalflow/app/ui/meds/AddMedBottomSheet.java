@@ -1,5 +1,11 @@
 package com.vitalflow.app.ui.meds;
 
+import java.time.format.FormatStyle;
+import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
+import com.vitalflow.app.utils.MedSchedule;
+import com.vitalflow.app.data.repair.StoredDateRepair;
+import com.vitalflow.app.utils.DateKeys;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.os.Bundle;
@@ -56,6 +62,11 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
 
     private String autoName, autoDosage, autoType, savedPrescriptionUri;
     private int autoFreq = 1;
+
+    /** Shown in the phone's date format, saved as ISO ("2026-12-01"). A null end date means no end. */
+    private LocalDate startDate = LocalDate.now();
+    @Nullable
+    private LocalDate endDate;
 
     public interface OnMedicationAddedListener {
         void onMedicationAdded(Medication medication);
@@ -236,10 +247,12 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         binding.etHospital.setText(medToEdit.getHospitalName());
         binding.etQuantity.setText(String.valueOf(medToEdit.getPillsLeft()));
         binding.tvSelectedTime.setText(medToEdit.getTime());
-        binding.tvStartDate.setText(medToEdit.getStartDate());
+        LocalDate savedStart = readSavedDate(medToEdit.getStartDate());
+        startDate = savedStart != null ? savedStart : LocalDate.now();
+        endDate = readSavedDate(medToEdit.getEndDate());
+        showDates();
         frequency = medToEdit.getFrequencyPerDay();
         binding.tvFrequency.setText(String.valueOf(frequency));
-        binding.tvEndDate.setText(medToEdit.getEndDate());
 
         String type = medToEdit.getType();
         if (type != null) {
@@ -294,8 +307,8 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         String doctor = binding.etDoctor.getText().toString().trim();
         String hospital = binding.etHospital.getText().toString().trim();
         String time = binding.tvSelectedTime.getText().toString();
-        String startDate = binding.tvStartDate.getText().toString();
-        String endDate = binding.tvEndDate.getText().toString();
+        String startDate = DateKeys.day(this.startDate);
+        String endDate = this.endDate == null ? MedSchedule.NO_END : DateKeys.day(this.endDate);
 
         String qtyStr = binding.etQuantity.getText().toString().trim();
         int quantity = 30;
@@ -360,7 +373,9 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     private void setDefaultDateTime() {
         Calendar c = Calendar.getInstance();
         updateTimeLabel(c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE));
-        updateDateLabel("", c);
+        startDate = LocalDate.now();
+        endDate = null;
+        showDates();
     }
 
     private void showTimePicker() {
@@ -371,31 +386,36 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     }
 
     private void updateTimeLabel(int hourOfDay, int minute) {
-        String amPm = (hourOfDay >= 12) ? "PM" : "AM";
-        int hour12 = (hourOfDay > 12) ? hourOfDay - 12 : hourOfDay;
-        if (hour12 == 0) hour12 = 12;
-        binding.tvSelectedTime.setText(String.format(Locale.getDefault(), "%02d:%02d %s", hour12, minute, amPm));
+        // Shown and saved as "08:05 PM" in Western digits, whatever the phone's language.
+        binding.tvSelectedTime.setText(DateKeys.doseTime(java.time.LocalTime.of(hourOfDay, minute)));
     }
 
     private void showDatePicker(String type) {
-        Calendar c = Calendar.getInstance();
+        boolean end = "end".equals(type);
+        LocalDate shown = end && endDate != null ? endDate : startDate;
+        // DatePickerDialog months are 0-based.
         new DatePickerDialog(requireContext(), (view, year, month, day) -> {
-            Calendar selected = Calendar.getInstance();
-            selected.set(year, month, day);
-            updateDateLabel(type, selected);
-        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show();
+            LocalDate picked = LocalDate.of(year, month + 1, day);
+            if (end) {
+                endDate = picked;
+            } else {
+                startDate = picked;
+            }
+            showDates();
+        }, shown.getYear(), shown.getMonthValue() - 1, shown.getDayOfMonth()).show();
     }
 
-    private void updateDateLabel(String type, Calendar c) {
-        String dateStr = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(c.getTime());
-        if ("start".equals(type)) {
-            binding.tvStartDate.setText(dateStr);
-        } else if ("end".equals(type)) {
-            binding.tvEndDate.setText(dateStr);
-        } else {
-            binding.tvStartDate.setText(dateStr);
-            binding.tvEndDate.setText("Forever");
-        }
+    private void showDates() {
+        DateTimeFormatter format = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM);
+        binding.tvStartDate.setText(startDate.format(format));
+        binding.tvEndDate.setText(endDate == null ? MedSchedule.NO_END : endDate.format(format));
+    }
+
+    /** A saved start or end date; older versions saved the on-screen text ("Dec 31, 2026"). */
+    @Nullable
+    private static LocalDate readSavedDate(@Nullable String saved) {
+        LocalDate date = DateKeys.parseDay(saved);
+        return date != null ? date : DateKeys.parseDay(StoredDateRepair.medDate(saved, Locale.getDefault()));
     }
 
     @Override

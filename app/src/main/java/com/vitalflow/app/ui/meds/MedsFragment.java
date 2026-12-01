@@ -1,5 +1,7 @@
 package com.vitalflow.app.ui.meds;
 
+import java.time.LocalDate;
+import com.vitalflow.app.utils.MedSchedule;
 import static androidx.core.content.ContextCompat.getDrawable;
 
 import androidx.core.content.ContextCompat;
@@ -9,7 +11,6 @@ import android.os.Build;
 import android.view.HapticFeedbackConstants;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -49,11 +50,8 @@ import com.vitalflow.app.utils.UiUtils;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Collectors;
 
 import dagger.hilt.android.AndroidEntryPoint;
@@ -267,15 +265,9 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
     }
 
     private void applyFilters() {
-        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
-        String currentDayOfWeek = new SimpleDateFormat("EEE", Locale.getDefault()).format(new Date());
-
+        LocalDate today = LocalDate.now();
         List<Medication> activeMeds = allMeds.stream()
-                .filter(m -> m.getEndDate() == null || m.getEndDate().equals("Forever") || m.getEndDate().compareTo(today) >= 0)
-                .filter(m -> {
-                    String days = m.getSelectedDays();
-                    return days == null || days.equals("Everyday") || days.contains(currentDayOfWeek);
-                })
+                .filter(m -> MedSchedule.isScheduledOn(m, today))
                 .collect(Collectors.toList());
 
         int checkedId = binding.chipGroupFilters.getCheckedChipId();

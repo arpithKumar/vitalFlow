@@ -312,7 +312,7 @@ public class VitalsFragment extends Fragment {
 
                 String displayDate = tapped.getDate();
                 try {
-                    java.text.SimpleDateFormat parser = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault());
+                    java.text.SimpleDateFormat parser = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ROOT);
                     java.text.SimpleDateFormat display = new java.text.SimpleDateFormat("dd MMM yyyy, h:mm a", java.util.Locale.getDefault());
                     displayDate = display.format(parser.parse(tapped.getDate()));
                 } catch (Exception ignored) {}

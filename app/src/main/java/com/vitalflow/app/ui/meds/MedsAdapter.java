@@ -108,11 +108,11 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
         if (med.getStartDate() != null && !med.getStartDate().isEmpty()) {
             if (extra.length() > 0) extra.append(" • ");
 
-            extra.append(med.getStartDate());
+            extra.append(displayDate(med.getStartDate()));
 
             // Only add End Date if it's NOT "Forever"
             if (med.getEndDate() != null && !med.getEndDate().isEmpty() && !med.getEndDate().equalsIgnoreCase("Forever")) {
-                extra.append(" - ").append(med.getEndDate());
+                extra.append(" - ").append(displayDate(med.getEndDate()));
             }
         }
         holder.binding.tvExtraInfo.setText(extra.toString());
@@ -251,5 +251,12 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
             super(binding.getRoot());
             this.binding = binding;
         }
+    }
+
+    /** Stored dates are ISO ("2026-12-31"); show them in the phone's format. */
+    private static String displayDate(String stored) {
+        java.time.LocalDate date = com.vitalflow.app.utils.DateKeys.parseDay(stored);
+        return date == null ? stored
+                : date.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM));
     }
 }
