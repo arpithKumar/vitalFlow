@@ -36,5 +36,6 @@
     <string name="health_data_back">Back</string>
 
     <!-- Gemini API key entry -->
+    <string name="gemini_key_not_saved">This phone could not store the key securely, so it was not saved. Try again.</string>
     <string name="gemini_key_invalid">That does not look like a Gemini API key. Copy it again from Google AI Studio.</string>
 </resources>
