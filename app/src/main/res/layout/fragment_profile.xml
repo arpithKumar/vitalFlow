@@ -883,7 +883,7 @@
                 android:layout_height="60dp"
                 android:layout_marginHorizontal="24dp"
                 android:layout_marginTop="40dp"
-                android:text="Log Out"
+                android:text="@string/logout_button"
                 android:textColor="@color/warning_red"
                 app:backgroundTint="@color/bg_swipe_delete"
                 app:cornerRadius="12dp"

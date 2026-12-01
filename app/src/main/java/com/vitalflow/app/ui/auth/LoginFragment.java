@@ -39,6 +39,7 @@ import com.google.firebase.auth.GoogleAuthProvider;
 import com.vitalflow.app.R;
 import com.vitalflow.app.auth.AuthProblem;
 import com.vitalflow.app.auth.CredentialRules;
+import com.vitalflow.app.data.account.LocalAccountData;
 import com.vitalflow.app.data.repository.SyncRepository;
 import com.vitalflow.app.databinding.FragmentLoginBinding;
 
@@ -62,6 +63,9 @@ public class LoginFragment extends Fragment {
 
     @Inject
     SyncRepository syncRepository;
+
+    @Inject
+    LocalAccountData localAccountData;
 
     @Nullable
     @Override
@@ -412,7 +416,7 @@ public class LoginFragment extends Fragment {
     private void navigateToHome() {
         setLoading(true);
         binding.btnAuthAction.setText("Restoring Data...");
-        disposables.add(AccountRestore.thenOpenHome(this, syncRepository, R.id.action_login_to_home,
+        disposables.add(AccountRestore.thenOpenHome(this, syncRepository, localAccountData, R.id.action_login_to_home,
                 () -> {
                     if (binding == null) return;
                     setLoading(false);

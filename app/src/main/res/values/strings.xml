@@ -35,6 +35,18 @@
     <string name="health_data_done">Done</string>
     <string name="health_data_back">Back</string>
 
+    <!-- Log out -->
+    <string name="logout_button">Log Out</string>
+    <string name="logout_title">Log out?</string>
+    <string name="logout_message">Your data is backed up to your account first, then removed from this phone. Log in again to get it back.</string>
+    <string name="logout_confirm">Back up and log out</string>
+    <string name="logout_in_progress">Backing up…</string>
+    <string name="logout_backup_failed_title">Couldn\'t back up</string>
+    <string name="logout_backup_failed_message">Check your internet connection. If you log out now, changes since your last backup will be lost.</string>
+    <string name="logout_anyway">Log out anyway</string>
+    <string name="logout_stay">Stay logged in</string>
+    <string name="logout_failed">Couldn\'t log out. Try again.</string>
+
     <!-- Sign-in and sign-up -->
     <string name="auth_email_hint">Email Address</string>
     <string name="auth_forgot_password">Forgot password?</string>
