@@ -1,7 +1,9 @@
 package com.vitalflow.app.ui.profile;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -41,6 +43,10 @@ import com.vitalflow.app.data.account.LocalAccountData;
 import com.vitalflow.app.data.repository.SyncRepository;
 import com.vitalflow.app.databinding.FragmentProfileBinding;
 import com.vitalflow.app.diagnostics.CrashReporting;
+import com.vitalflow.app.privacy.AiConsent;
+import com.vitalflow.app.ui.healthdata.HealthDataUseActivity;
+import com.vitalflow.app.ui.privacy.AiConsentSheet;
+import com.vitalflow.app.ui.privacy.DeleteAccountSheet;
 import com.vitalflow.app.utils.DataExportHelper;
 import com.vitalflow.app.utils.DataImportHelper;
 import com.vitalflow.app.utils.NotificationHelper;
@@ -581,6 +587,41 @@ public class ProfileFragment extends Fragment {
         binding.switchCrashReports.setChecked(crashReporting.isEnabled());
         binding.switchCrashReports.setOnCheckedChangeListener(
                 (buttonView, isChecked) -> crashReporting.setEnabled(isChecked));
+
+        // 5. Privacy & account
+        showAiSwitch(AiConsent.isAllowed(requireContext()));
+        binding.rowPrivacyPolicy.setOnClickListener(v -> openPrivacyPolicy());
+        binding.rowHealthData.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), HealthDataUseActivity.class)));
+        binding.rowDeleteAccount.setOnClickListener(v -> DeleteAccountSheet.show(getChildFragmentManager(),
+                getViewLifecycleOwner(), () -> {
+                    if (binding == null) return;
+                    Navigation.findNavController(binding.getRoot()).navigate(R.id.action_profile_to_login);
+                }));
+    }
+
+    /** Shows the saved choice without treating that as the user flipping the switch. */
+    private void showAiSwitch(boolean allowed) {
+        binding.switchAiFeatures.setOnCheckedChangeListener(null);
+        binding.switchAiFeatures.setChecked(allowed);
+        binding.switchAiFeatures.setOnCheckedChangeListener((buttonView, turnOn) -> {
+            if (turnOn) {
+                // Turning AI on shows what is sent first; the switch follows the answer.
+                showAiSwitch(false);
+                AiConsentSheet.ask(getChildFragmentManager(), getViewLifecycleOwner(),
+                        allowed2 -> { if (binding != null) showAiSwitch(allowed2); });
+            } else {
+                AiConsent.set(requireContext(), AiConsent.State.DECLINED);
+            }
+        });
+    }
+
+    private void openPrivacyPolicy() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.privacy_policy_url))));
+        } catch (android.content.ActivityNotFoundException e) {
+            Toast.makeText(requireContext(), R.string.privacy_policy_url, Toast.LENGTH_LONG).show();
+        }
     }
 
     /** Shows the saved state on the switch without treating that as the user flipping it. */

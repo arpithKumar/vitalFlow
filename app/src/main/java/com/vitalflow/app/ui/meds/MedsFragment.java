@@ -40,6 +40,7 @@ import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.entity.MedicationHistory;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.FragmentMedsBinding;
+import com.vitalflow.app.ui.privacy.AiConsentSheet;
 import com.vitalflow.app.utils.BitmapUtils;
 import com.vitalflow.app.utils.FileShareUtils;
 import com.vitalflow.app.utils.NotificationHelper;
@@ -101,7 +102,9 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
         geminiRepository = viewModel.getGeminiRepository();
 
         binding.btnBack.setOnClickListener(v -> Navigation.findNavController(view).popBackStack());
-        binding.fabScanMed.setOnClickListener(v -> launchCamera());
+        // The prescription photo goes to Gemini: ask first.
+        binding.fabScanMed.setOnClickListener(v -> AiConsentSheet.ensure(getChildFragmentManager(),
+                getViewLifecycleOwner(), requireContext(), this::launchCamera));
 
         setupRecyclerView();
 

@@ -21,17 +21,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
-import androidx.credentials.CredentialManager;
-import androidx.credentials.CustomCredential;
-import androidx.credentials.GetCredentialRequest;
-import androidx.credentials.GetCredentialResponse;
-import androidx.credentials.exceptions.GetCredentialException;
-import androidx.credentials.exceptions.NoCredentialException;
 import androidx.fragment.app.Fragment;
-import androidx.navigation.Navigation;
 
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
@@ -39,12 +30,11 @@ import com.google.firebase.auth.GoogleAuthProvider;
 import com.vitalflow.app.R;
 import com.vitalflow.app.auth.AuthProblem;
 import com.vitalflow.app.auth.CredentialRules;
+import com.vitalflow.app.auth.GoogleIdTokens;
 import com.vitalflow.app.data.account.LocalAccountData;
 import com.vitalflow.app.data.repository.SyncRepository;
 import com.vitalflow.app.databinding.FragmentLoginBinding;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 import javax.inject.Inject;
 
@@ -57,8 +47,6 @@ public class LoginFragment extends Fragment {
     private FragmentLoginBinding binding;
     private FirebaseAuth mAuth;
     private boolean isLoginMode = true; // True = Login, False = SignUp
-    private CredentialManager credentialManager;
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final CompositeDisposable disposables = new CompositeDisposable();
 
     @Inject
@@ -86,9 +74,6 @@ public class LoginFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         mAuth = FirebaseAuth.getInstance();
-
-        // 1. Initialize Credential Manager
-        credentialManager = CredentialManager.create(requireContext());
 
         // Click Listeners
         binding.btnAuthAction.setOnClickListener(v -> handleEmailAuth());
@@ -242,49 +227,32 @@ public class LoginFragment extends Fragment {
 
     private void launchGoogleSignIn() {
         setLoading(true);
+        GoogleIdTokens.request(requireActivity(), new GoogleIdTokens.Callback() {
+            @Override
+            public void onToken(String idToken) {
+                if (binding != null) firebaseAuthWithGoogle(idToken);
+            }
 
-        // 1. Create the Google ID Option
-        GetGoogleIdOption googleIdOption = new GetGoogleIdOption.Builder()
-                .setFilterByAuthorizedAccounts(false) // Show all accounts, not just previously used ones
-                .setServerClientId(getString(R.string.default_web_client_id)) // From google-services.json
-                .setAutoSelectEnabled(false) // Always show the picker sheet
-                .build();
+            @Override
+            public void onNoAccount() {
+                if (binding == null) return;
+                setLoading(false);
+                showAddAccountSnackbar();
+            }
 
-        // 2. Create the Request
-        GetCredentialRequest request = new GetCredentialRequest.Builder()
-                .addCredentialOption(googleIdOption)
-                .build();
+            @Override
+            public void onCancelled() {
+                if (binding != null) setLoading(false);
+            }
 
-        // 3. Launch the Credential Manager (Async)
-        credentialManager.getCredentialAsync(
-                requireContext(),
-                request,
-                new android.os.CancellationSignal(),
-                executor, // Run in background thread
-                new androidx.credentials.CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
-                    @Override
-                    public void onResult(GetCredentialResponse result) {
-                        // Handle Success on UI Thread
-                        requireActivity().runOnUiThread(() -> handleSignIn(result));
-                    }
-
-                    @Override
-                    public void onError(GetCredentialException e) {
-                        if (!isAdded()) return;
-
-                        requireActivity().runOnUiThread(() -> {
-                            setLoading(false);
-
-                            if (e instanceof NoCredentialException) {
-                                showAddAccountSnackbar();
-                            } else {
-                                Log.e("Auth", "Credential Manager Error", e);
-                                Toast.makeText(requireContext(), "Sign In Failed", Toast.LENGTH_SHORT).show();
-                            }
-                        });
-                    }
-                }
-        );
+            @Override
+            public void onError(Exception e) {
+                if (binding == null) return;
+                setLoading(false);
+                Log.e("Auth", "Google sign-in failed", e);
+                Toast.makeText(requireContext(), "Sign In Failed", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void showAddAccountSnackbar() {
@@ -364,37 +332,6 @@ public class LoginFragment extends Fragment {
             startActivity(intent);
         } catch (ActivityNotFoundException ex) {
             Toast.makeText(requireContext(), "Please go to Settings -> Accounts", Toast.LENGTH_LONG).show();
-        }
-    }
-
-    private void handleSignIn(GetCredentialResponse result) {
-        // 4. Parse the Result
-        if (result.getCredential() instanceof CustomCredential) {
-            CustomCredential credential = (CustomCredential) result.getCredential();
-
-            // Check if it's a Google ID Token
-            if (credential.getType().equals(GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL)) {
-                try {
-                    // Extract the ID Token
-                    GoogleIdTokenCredential googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.getData());
-                    String idToken = googleIdTokenCredential.getIdToken();
-
-                    // 5. Authenticate with Firebase
-                    firebaseAuthWithGoogle(idToken);
-
-                } catch (Exception e) {
-                    // Changed from GoogleIdTokenParsingException to Exception
-                    setLoading(false);
-                    Log.e("Auth", "Invalid Google Token", e);
-                    Toast.makeText(getContext(), "Invalid Google Token", Toast.LENGTH_SHORT).show();
-                }
-            } else {
-                setLoading(false);
-                Toast.makeText(getContext(), "Unexpected credential type", Toast.LENGTH_SHORT).show();
-            }
-        } else {
-            setLoading(false);
-            Toast.makeText(getContext(), "Unexpected credential type", Toast.LENGTH_SHORT).show();
         }
     }
 
