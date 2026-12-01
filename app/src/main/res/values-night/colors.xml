@@ -209,6 +209,7 @@
     <color name="lumen_paper">#0A0911</color>
     <color name="lumen_card">#15131E</color>
     <color name="lumen_hairline">#2B2738</color>
+    <color name="lumen_outline">#4A4560</color>
     <color name="lumen_ink">#F5F2FC</color>
     <color name="lumen_muted">#A29DB6</color>
     <color name="lumen_signal">#FF8F70</color>
@@ -216,5 +217,11 @@
     <color name="lumen_on_action">#2A100B</color>
     <color name="lumen_wash_violet">#271F4A</color>
     <color name="lumen_wash_rose">#46202F</color>
+    <color name="lumen_wash_green">#1E3B2A</color>
+    <color name="lumen_wash_blue">#173145</color>
+    <color name="lumen_hue_green">#8FE27A</color>
+    <color name="lumen_hue_violet">#B4A4FF</color>
+    <color name="lumen_hue_blue">#6FD0FF</color>
+    <color name="lumen_hue_rose">#FF8DA5</color>
 
 </resources>

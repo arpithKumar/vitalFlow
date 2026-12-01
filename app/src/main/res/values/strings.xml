@@ -19,6 +19,22 @@
     <string name="app_lock_enabled">App Lock Enabled 🔒</string>
     <string name="app_lock_disabled">App Lock Disabled 🔓</string>
 
+    <!-- How health data is used (opened from Health Connect and Android's permission settings) -->
+    <string name="health_data_title">Your health data in VitalFlow</string>
+    <string name="health_data_intro">What VitalFlow reads from Health Connect, and what it does with it.</string>
+    <string name="health_data_reads_title">What it reads</string>
+    <string name="health_data_reads_body">Steps, heart rate, sleep and active calories. It only reads; it never adds or changes anything in Health Connect.</string>
+    <string name="health_data_why_title">Why</string>
+    <string name="health_data_why_body">To show your day on Home and Vitals, and to keep your streaks and trends.</string>
+    <string name="health_data_where_title">Where it goes</string>
+    <string name="health_data_where_body">It\'s stored on this phone. Backup copies it to your own VitalFlow cloud account. When you create an AI report, your sleep and recent heart rate are sent to Google Gemini to write it.</string>
+    <string name="health_data_never_title">What never happens</string>
+    <string name="health_data_never_body">It isn\'t sold, used for ads, or shared with anyone else.</string>
+    <string name="health_data_change_access">Change access at any time in Health Connect.</string>
+    <string name="health_data_open_health_connect">Open Health Connect</string>
+    <string name="health_data_done">Done</string>
+    <string name="health_data_back">Back</string>
+
     <!-- Gemini API key entry -->
     <string name="gemini_key_invalid">That does not look like a Gemini API key. Copy it again from Google AI Studio.</string>
 </resources>

@@ -217,6 +217,8 @@
     <color name="lumen_paper">#F8F5EF</color>
     <color name="lumen_card">#FFFFFF</color>
     <color name="lumen_hairline">#E7E0D3</color>
+    <!-- Outline of secondary buttons: must stay visible on paper and on cards. -->
+    <color name="lumen_outline">#CFC6B6</color>
     <color name="lumen_ink">#211E32</color>
     <color name="lumen_muted">#6B6680</color>
     <color name="lumen_signal">#E5502F</color>
@@ -224,5 +226,11 @@
     <color name="lumen_on_action">#FFFFFF</color>
     <color name="lumen_wash_violet">#E9E3FB</color>
     <color name="lumen_wash_rose">#FDE3E6</color>
+    <color name="lumen_wash_green">#E3F3DE</color>
+    <color name="lumen_wash_blue">#DFF0FA</color>
+    <color name="lumen_hue_green">#3F8A2E</color>
+    <color name="lumen_hue_violet">#6650C0</color>
+    <color name="lumen_hue_blue">#2578AD</color>
+    <color name="lumen_hue_rose">#C23F58</color>
 
 </resources>

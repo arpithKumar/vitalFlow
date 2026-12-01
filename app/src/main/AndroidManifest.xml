@@ -82,13 +82,26 @@
             </intent-filter>
         </activity>
 
-        <activity-alias
-            android:name="ViewPermissionActivity"
+        <!-- How VitalFlow uses health data. Health Connect closes its permission screen at once unless
+             both entries exist: the rationale action (Android 13 and older) and the permission-usage
+             alias (Android 14 and newer, only the system may start it). -->
+        <activity
+            android:name=".ui.healthdata.HealthDataUseActivity"
             android:exported="true"
-            android:targetActivity=".MainActivity"
-            android:permission="android.permission.health.BETA_PERMISSION_DEFINITION_ASSESSMENT">
+            android:theme="@style/Theme.VitalFlow.Paper">
             <intent-filter>
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".ui.healthdata.HealthDataUseActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
 
