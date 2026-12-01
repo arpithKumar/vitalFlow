@@ -166,5 +166,7 @@ and check:
       opens the photo picker
 - [ ] Medication and water reminders ring and vibrate (on a phone, not the emulator); Settings > Apps >
       VitalFlow > Notifications lists Medication Alerts, Daily Reminders and Downloads & Reports once each
+- [ ] Health Connect (Android 14+): on first Home visit its permission screen opens and stays open; its
+      "privacy policy" link opens "Your health data in VitalFlow"; after Allow, the app returns to Home
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise
       (Firestore documents, Gson request/response classes) are kept, not renamed
