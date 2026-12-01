@@ -1,9 +1,11 @@
 name: Android CI
 
+# Runs on pull requests only. "Protect main" lets a pull request merge only when its branch is up to
+# date with main and this check passed on the merged result, and blocks direct pushes, so a run after
+# the merge would test the same code again. Use "Run workflow" in the Actions tab to run it on main.
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 # A newer run on the same branch/PR supersedes the older one.
 concurrency:
