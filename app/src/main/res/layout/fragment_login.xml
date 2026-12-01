@@ -298,18 +298,6 @@
                 app:backgroundTint="@color/primary"
                 app:cornerRadius="16dp" />
 
-            <!-- Sign Up mode only -->
-            <TextView
-                android:id="@+id/tvSignupNote"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:gravity="center"
-                android:text="@string/auth_signup_note"
-                android:textAppearance="@style/TextAppearance.VitalFlow.Caption"
-                android:textColor="@color/text_secondary"
-                android:visibility="gone" />
-
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
