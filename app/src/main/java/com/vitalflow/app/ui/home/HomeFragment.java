@@ -140,7 +140,6 @@ public class HomeFragment extends Fragment implements SensorEventListener {
     // Launcher for Camera
     private ActivityResultLauncher<Uri> takePictureLauncher;
     // Launcher for Camera Permission
-    private ActivityResultLauncher<String> requestCameraPermissionLauncher;
 
     private ActivityResultLauncher<String> requestStepPermissionLauncher;
     private ActivityResultLauncher<String[]> requestHealthConnectLauncher;
@@ -179,15 +178,6 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         // Camera Launcher
         takePictureLauncher = registerForActivityResult(new ActivityResultContracts.TakePicture(), success -> {
             if (success && currentPhotoUri != null) analyzeFood(currentPhotoUri);
-        });
-
-        // --- SPECIFIC CAMERA PERMISSION LAUNCHER ---
-        requestCameraPermissionLauncher = registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
-            if (isGranted) {
-                launchCamera();
-            } else {
-                Toast.makeText(getContext(), "Camera permission needed to scan food", Toast.LENGTH_SHORT).show();
-            }
         });
 
         // --- SPECIFIC STEP PERMISSION LAUNCHER ---
@@ -897,7 +887,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
                 .setTitle("Log Nutrition")
                 .setItems(options, (dialog, which) -> {
                     if (which == 0) {
-                        checkCameraPermissionAndLaunch();
+                        launchCamera();
                     } else if (which == 1) {
                         pickMediaLauncher.launch(new PickVisualMediaRequest.Builder()
                                 .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
@@ -971,14 +961,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         }
     }
 
-    private void checkCameraPermissionAndLaunch() {
-        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-            launchCamera();
-        } else {
-            requestCameraPermissionLauncher.launch(Manifest.permission.CAMERA);
-        }
-    }
-
+    /** Opens the phone's camera app, which needs no camera permission from this app. */
     private void launchCamera() {
         try {
             File photoFile = FileShareUtils.newScanFile(requireContext(), "food_scan_");
@@ -987,6 +970,8 @@ public class HomeFragment extends Fragment implements SensorEventListener {
             takePictureLauncher.launch(currentPhotoUri);
         } catch (IOException e) {
             Toast.makeText(getContext(), "Error creating image file", Toast.LENGTH_SHORT).show();
+        } catch (android.content.ActivityNotFoundException e) {
+            Toast.makeText(getContext(), "No camera app found. Choose a photo instead.", Toast.LENGTH_SHORT).show();
         }
     }
 
