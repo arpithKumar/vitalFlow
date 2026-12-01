@@ -91,7 +91,7 @@ public class Medication {
 
     // 1. Reset Logic: Resets counter if it's a new day
     public void checkDailyReset() {
-        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
         if (!today.equals(lastActionDate)) {
             timesTakenToday = 0;
             dbStatus = "PENDING";

@@ -1,5 +1,11 @@
 package com.vitalflow.app.widget;
 
+import java.time.format.FormatStyle;
+import java.time.format.DateTimeFormatter;
+import java.time.LocalTime;
+import java.time.LocalDate;
+import com.vitalflow.app.utils.MedSchedule;
+import com.vitalflow.app.utils.DateKeys;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
@@ -10,13 +16,8 @@ import android.widget.RemoteViews;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Medication;
-import com.vitalflow.app.di.DatabaseModule;
 
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 import dagger.hilt.EntryPoint;
 import dagger.hilt.InstallIn;
@@ -40,30 +41,21 @@ public class MedWidgetProvider extends AppWidgetProvider {
                 AppDao dao = ep.getAppDao();
                 List<Medication> meds = dao.getAllMedicationsSync().blockingGet();
 
-                String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
-                String todayDow = new SimpleDateFormat("EEE", Locale.getDefault()).format(new Date());
-                int nowHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+                LocalDate today = LocalDate.now();
+                LocalTime now = LocalTime.now().withSecond(0).withNano(0);
 
+                // The earliest dose still to come today. (Dose times are stored as "08:00 AM"; this used to
+                // look for words like "morning" and so always assumed 8 AM.)
                 Medication next = null;
+                LocalTime nextTime = null;
                 for (Medication m : meds) {
-                    if (m.getEndDate() != null && !m.getEndDate().equalsIgnoreCase("Forever")
-                            && m.getEndDate().compareTo(today) < 0) continue;
-                    String days = m.getSelectedDays();
-                    if (days != null && !days.equals("Everyday") && !days.contains(todayDow)) continue;
+                    if (!MedSchedule.isScheduledOn(m, today)) continue;
                     if ("TAKEN".equalsIgnoreCase(m.getStatus())) continue;
-                    String timeSlot = m.getTime() != null ? m.getTime().toLowerCase(Locale.ROOT) : "";
-                    int slotHour = timeSlot.contains("morning") ? 8
-                            : timeSlot.contains("afternoon") ? 13
-                            : timeSlot.contains("evening") ? 18
-                            : timeSlot.contains("night") ? 21 : 8;
-                    if (slotHour >= nowHour) {
-                        if (next == null) next = m;
-                        else {
-                            int prevHour = next.getTime() != null && next.getTime().toLowerCase(Locale.ROOT).contains("morning") ? 8
-                                    : next.getTime() != null && next.getTime().toLowerCase(Locale.ROOT).contains("afternoon") ? 13
-                                    : next.getTime() != null && next.getTime().toLowerCase(Locale.ROOT).contains("evening") ? 18 : 21;
-                            if (slotHour < prevHour) next = m;
-                        }
+                    LocalTime dose = DateKeys.parseDoseTime(m.getTime());
+                    if (dose == null || dose.isBefore(now)) continue;
+                    if (nextTime == null || dose.isBefore(nextTime)) {
+                        next = m;
+                        nextTime = dose;
                     }
                 }
 
@@ -72,7 +64,7 @@ public class MedWidgetProvider extends AppWidgetProvider {
                     if (next != null) {
                         rv.setTextViewText(R.id.tvWidgetMedName, next.getName());
                         rv.setTextViewText(R.id.tvWidgetMedTime,
-                                next.getTime() != null ? next.getTime() : "—");
+                                nextTime.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)));
                         rv.setTextViewText(R.id.tvWidgetMedDosage,
                                 next.getDosage() != null ? next.getDosage() : "");
                     } else {

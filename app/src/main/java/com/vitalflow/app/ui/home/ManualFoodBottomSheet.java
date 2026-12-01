@@ -79,8 +79,8 @@ public class ManualFoodBottomSheet extends BottomSheetDialogFragment {
             }
             binding.tilCalories.setError(null);
 
-            String date = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
-            String time = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
+            String date = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
+            String time = new SimpleDateFormat("HH:mm", Locale.ROOT).format(new Date());
             FoodLog log = new FoodLog(date, time, name, calories, macros.isEmpty() ? null : macros);
 
             if (callback != null) callback.onFoodLogged(log);

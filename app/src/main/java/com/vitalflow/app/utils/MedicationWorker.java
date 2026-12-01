@@ -10,11 +10,9 @@ import androidx.work.WorkerParameters;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Medication;
 
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 import dagger.hilt.EntryPoint;
 import dagger.hilt.InstallIn;
@@ -60,20 +58,13 @@ public class MedicationWorker extends Worker {
     }
 
     private void checkMedications(Context context, List<Medication> meds) {
-        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
-        String currentDayOfWeek = new SimpleDateFormat("EEE", Locale.getDefault()).format(new Date());
+        java.time.LocalDate todayDate = java.time.LocalDate.now();
+        String today = DateKeys.day(todayDate);
         long nowMillis = System.currentTimeMillis();
 
         for (Medication m : meds) {
-            // A. Check Expiry
-            if (m.getEndDate() != null && !m.getEndDate().equalsIgnoreCase("Forever") && m.getEndDate().compareTo(today) < 0) {
-                continue;
-            }
-
-            String scheduledDays = m.getSelectedDays();
-            if (scheduledDays != null && !scheduledDays.equals("Everyday") && !scheduledDays.contains(currentDayOfWeek)) {
-                continue;
-            }
+            // A. Due today: within its start and end dates, and on one of its days
+            if (!MedSchedule.isScheduledOn(m, todayDate)) continue;
 
             // B. Check if already completed today
             int taken = 0;
@@ -84,18 +75,14 @@ public class MedicationWorker extends Worker {
 
             // C. Calculate Time
             try {
-                SimpleDateFormat sdfTime = new SimpleDateFormat("hh:mm a", Locale.getDefault());
-                Date startTime = sdfTime.parse(m.getTime());
+                java.time.LocalTime startTime = DateKeys.parseDoseTime(m.getTime());
 
                 if (startTime != null) {
-                    Calendar startCal = Calendar.getInstance();
-                    startCal.setTime(startTime);
-
                     Calendar target = Calendar.getInstance();
                     target.setTimeInMillis(nowMillis); // Base on current day
 
-                    target.set(Calendar.HOUR_OF_DAY, startCal.get(Calendar.HOUR_OF_DAY));
-                    target.set(Calendar.MINUTE, startCal.get(Calendar.MINUTE));
+                    target.set(Calendar.HOUR_OF_DAY, startTime.getHour());
+                    target.set(Calendar.MINUTE, startTime.getMinute());
                     target.set(Calendar.SECOND, 0);
 
                     int intervalHours = 12 / Math.max(1, m.getFrequencyPerDay());
@@ -105,7 +92,8 @@ public class MedicationWorker extends Worker {
                     long diffMinutes = diff / (1000 * 60);
 
                     if (diffMinutes >= -5 && diffMinutes <= 20) {
-                        String doseDisplayTime = sdfTime.format(target.getTime());
+                        String doseDisplayTime = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
+                                .format(target.getTime());
                         NotificationHelper.sendMedicationReminder(context, m, doseDisplayTime);
                     }
                 }

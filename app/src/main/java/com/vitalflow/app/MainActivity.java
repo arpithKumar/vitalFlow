@@ -1,5 +1,6 @@
 package com.vitalflow.app;
 
+import com.vitalflow.app.utils.MedSchedule;
 import android.Manifest;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -237,18 +238,11 @@ public class MainActivity extends AppCompatActivity
         java.util.Calendar cal = java.util.Calendar.getInstance();
         int hour = cal.get(java.util.Calendar.HOUR_OF_DAY);
         String currentCategory = hour < 12 ? "Morning" : (hour < 17 ? "Afternoon" : "Night");
-        String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
-                .format(new java.util.Date());
-        String currentDayOfWeek = new java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault())
-                .format(new java.util.Date());
+        java.time.LocalDate today = java.time.LocalDate.now();
 
         int count = 0;
         for (Medication m : meds) {
-            // Must be active today
-            if (m.getEndDate() != null && !m.getEndDate().equals("Forever")
-                    && m.getEndDate().compareTo(today) < 0) continue;
-            String days = m.getSelectedDays();
-            if (days != null && !days.equals("Everyday") && !days.contains(currentDayOfWeek)) continue;
+            if (!MedSchedule.isScheduledOn(m, today)) continue;
             // Must match current time category and be PENDING
             if (m.getTimeCategory().equals(currentCategory)
                     && !"TAKEN".equals(m.getStatus())

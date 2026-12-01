@@ -18,6 +18,7 @@ import com.vitalflow.app.data.entity.FoodLog;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.entity.PeriodLog;
 import com.vitalflow.app.data.entity.Vital;
+import com.vitalflow.app.data.repair.StoredDateRepairJob;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,6 +38,7 @@ public class SyncRepository {
     private final AppDao appDao;
     private final FirebaseFirestore firestore;
     private final FirebaseAuth auth;
+    private final StoredDateRepairJob dateRepair;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     public interface OnSyncListener {
@@ -46,8 +48,9 @@ public class SyncRepository {
     }
 
     @Inject
-    public SyncRepository(AppDao appDao) {
+    public SyncRepository(AppDao appDao, StoredDateRepairJob dateRepair) {
         this.appDao = appDao;
+        this.dateRepair = dateRepair;
         this.firestore = FirebaseFirestore.getInstance();
         this.auth = FirebaseAuth.getInstance();
     }
@@ -122,7 +125,8 @@ public class SyncRepository {
         skipped += restoreCollection(uid, "daily_health", DailyHealth.class, appDao::insertDailyHealth);
         skipped += restoreCollection(uid, "period_logs", PeriodLog.class, appDao::insertPeriodLog);
         skipped += restoreCollection(uid, "food_logs", FoodLog.class, appDao::insertFoodLog);
-
+        // The backup may hold dates written by an older version in the phone's language.
+        dateRepair.run();
 
         notifyProgress(listener, 3, 4); // Progress 75%
         uploadCollection(uid, "medications", appDao.getAllMedicationsSync().blockingGet());
