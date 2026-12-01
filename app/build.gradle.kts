@@ -31,7 +31,13 @@ android {
     }
 
     buildTypes {
+        // Test accounts that may skip email verification. Debug builds only: release builds always
+        // require it. Comma-separated.
+        debug {
+            buildConfigField("String", "VERIFICATION_EXEMPT_EMAILS", "\"test1@test.com\"")
+        }
         release {
+            buildConfigField("String", "VERIFICATION_EXEMPT_EMAILS", "\"\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

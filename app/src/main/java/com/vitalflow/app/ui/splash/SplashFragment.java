@@ -25,6 +25,7 @@ import androidx.navigation.Navigation;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.vitalflow.app.R;
+import com.vitalflow.app.auth.EmailVerification;
 import com.vitalflow.app.enums.AppState;
 
 import dagger.hilt.android.AndroidEntryPoint;
@@ -91,7 +92,8 @@ public class SplashFragment extends Fragment {
                 : (currentUser != null ? AppState.LOGGED_IN : AppState.LOGGED_OUT);
         return switch (state) {
             case FIRST_RUN -> R.id.action_splash_to_onboarding;
-            case LOGGED_IN -> R.id.action_splash_to_home;
+            case LOGGED_IN -> EmailVerification.isRequired(currentUser)
+                    ? R.id.action_splash_to_verify : R.id.action_splash_to_home;
             case LOGGED_OUT -> R.id.action_splash_to_login;
         };
     }

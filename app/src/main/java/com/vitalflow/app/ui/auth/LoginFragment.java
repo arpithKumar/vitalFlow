@@ -28,7 +28,6 @@ import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialException;
 import androidx.credentials.exceptions.NoCredentialException;
 import androidx.fragment.app.Fragment;
-import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
@@ -36,8 +35,12 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.vitalflow.app.R;
+import com.vitalflow.app.auth.AuthProblem;
+import com.vitalflow.app.auth.CredentialRules;
+import com.vitalflow.app.auth.EmailVerification;
 import com.vitalflow.app.data.repository.SyncRepository;
 import com.vitalflow.app.databinding.FragmentLoginBinding;
 
@@ -47,10 +50,7 @@ import java.util.concurrent.Executors;
 import javax.inject.Inject;
 
 import dagger.hilt.android.AndroidEntryPoint;
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
-import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
-import io.reactivex.rxjava3.schedulers.Schedulers;
 
 @AndroidEntryPoint
 public class LoginFragment extends Fragment {
@@ -91,6 +91,16 @@ public class LoginFragment extends Fragment {
         // Click Listeners
         binding.btnAuthAction.setOnClickListener(v -> handleEmailAuth());
         binding.btnGoogle.setOnClickListener(v -> launchGoogleSignIn());
+        binding.tvForgotPassword.setOnClickListener(v ->
+                ForgotPasswordBottomSheet.withEmail(textOf(binding.etEmail.getText(), true))
+                        .show(getChildFragmentManager(), "ForgotPassword"));
+
+        // Errors go away as soon as the user edits the field; sign-up shows the password rules live.
+        binding.etEmail.addTextChangedListener(afterChange(() -> clearError(binding.layoutEmail)));
+        binding.etPassword.addTextChangedListener(afterChange(() -> {
+            clearError(binding.layoutPassword);
+            updatePasswordRules();
+        }));
 
         // Toggle Switcher Logic
         binding.toggleAuthMode.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
@@ -119,40 +129,126 @@ public class LoginFragment extends Fragment {
             binding.tvSubHeader.setText("Join us to start your healthy journey.");
             binding.btnAuthAction.setText("Sign Up");
         }
+        binding.tvForgotPassword.setVisibility(isLogin ? View.VISIBLE : View.GONE);
+        binding.layoutPasswordRules.setVisibility(isLogin ? View.GONE : View.VISIBLE);
+        binding.tvSignupNote.setVisibility(isLogin ? View.GONE : View.VISIBLE);
+        clearError(binding.layoutEmail);
+        clearError(binding.layoutPassword);
+        updatePasswordRules();
+    }
+
+    /** Ticks each sign-up rule as the password meets it. */
+    private void updatePasswordRules() {
+        String password = textOf(binding.etPassword.getText(), false);
+        showRule(binding.tvRuleLength, CredentialRules.isLongEnough(password));
+        showRule(binding.tvRuleCommon, !password.isEmpty() && !CredentialRules.isCommon(password));
+    }
+
+    private void showRule(TextView rule, boolean met) {
+        int color = ContextCompat.getColor(requireContext(), met ? R.color.trend_up : R.color.text_secondary);
+        rule.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                met ? R.drawable.ic_rule_met : R.drawable.ic_rule_unmet, 0, 0, 0);
+        androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(rule,
+                android.content.res.ColorStateList.valueOf(color));
+        rule.setTextColor(color);
+    }
+
+    /** Removes the error and the space it took, so the form does not keep a gap. */
+    private static void clearError(com.google.android.material.textfield.TextInputLayout layout) {
+        layout.setError(null);
+        layout.setErrorEnabled(false);
+    }
+
+    /** Field text, never null. Emails are trimmed; passwords are taken exactly as typed. */
+    private static String textOf(@Nullable CharSequence text, boolean trim) {
+        if (text == null) return "";
+        return trim ? text.toString().trim() : text.toString();
+    }
+
+    private static android.text.TextWatcher afterChange(Runnable action) {
+        return new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+            @Override public void afterTextChanged(android.text.Editable s) { action.run(); }
+        };
     }
 
     // --- EMAIL / PASSWORD AUTH ---
     private void handleEmailAuth() {
-        String email = binding.etEmail.getText().toString().trim();
-        String password = binding.etPassword.getText().toString().trim();
-
-        if (email.isEmpty() || password.isEmpty()) {
-            Toast.makeText(getContext(), "Please fill all fields", Toast.LENGTH_SHORT).show();
-            return;
-        }
+        String email = textOf(binding.etEmail.getText(), true);
+        String password = textOf(binding.etPassword.getText(), false);
+        if (!inputLooksRight(email, password)) return;
 
         setLoading(true);
-
         if (isLoginMode) {
-            mAuth.signInWithEmailAndPassword(email, password)
-                    .addOnCompleteListener(task -> {
-                        setLoading(false);
-                        if (task.isSuccessful()) {
-                            navigateToHome();
-                        } else {
-                            Toast.makeText(getContext(), "Error: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
-                        }
-                    });
+            mAuth.signInWithEmailAndPassword(email, password).addOnCompleteListener(task -> {
+                if (binding == null) return;
+                setLoading(false);
+                if (task.isSuccessful()) continueAfterSignIn(false);
+                else showProblem(AuthProblem.from(task.getException()));
+            });
         } else {
-            mAuth.createUserWithEmailAndPassword(email, password)
-                    .addOnCompleteListener(task -> {
-                        setLoading(false);
-                        if (task.isSuccessful()) {
-                            navigateToHome();
-                        } else {
-                            Toast.makeText(getContext(), "Error: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
-                        }
-                    });
+            mAuth.createUserWithEmailAndPassword(email, password).addOnCompleteListener(task -> {
+                if (binding == null) return;
+                setLoading(false);
+                if (task.isSuccessful() && mAuth.getCurrentUser() != null) {
+                    mAuth.getCurrentUser().sendEmailVerification();
+                    continueAfterSignIn(true);
+                } else {
+                    showProblem(AuthProblem.from(task.getException()));
+                }
+            });
+        }
+    }
+
+    /** Checks the fields before asking Firebase, and marks the field that needs fixing. */
+    private boolean inputLooksRight(String email, String password) {
+        boolean ok = true;
+        if (email.isEmpty()) {
+            binding.layoutEmail.setError(getString(R.string.auth_email_required));
+            ok = false;
+        } else if (!CredentialRules.isValidEmail(email)) {
+            binding.layoutEmail.setError(getString(R.string.auth_email_invalid));
+            ok = false;
+        }
+        if (password.isEmpty()) {
+            binding.layoutPassword.setError(getString(R.string.auth_password_required));
+            ok = false;
+        } else if (!isLoginMode) {
+            switch (CredentialRules.newPasswordProblem(password)) {
+                case TOO_SHORT -> {
+                    binding.layoutPassword.setError(getString(R.string.auth_password_too_short));
+                    ok = false;
+                }
+                case TOO_COMMON -> {
+                    binding.layoutPassword.setError(getString(R.string.auth_password_too_common));
+                    ok = false;
+                }
+                case NONE -> { }
+            }
+        }
+        return ok;
+    }
+
+    /** Shows the problem on the field it is about, or as a short message. */
+    private void showProblem(AuthProblem problem) {
+        switch (problem) {
+            case WRONG_EMAIL_OR_PASSWORD, WEAK_PASSWORD ->
+                    binding.layoutPassword.setError(getString(problem.message));
+            case EMAIL_IN_USE -> binding.layoutEmail.setError(getString(problem.message));
+            default -> Toast.makeText(requireContext(), problem.message, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** Email-and-password accounts confirm their email first; everyone else goes on to Home. */
+    private void continueAfterSignIn(boolean justSentVerification) {
+        FirebaseUser user = mAuth.getCurrentUser();
+        if (user != null && EmailVerification.isRequired(user)) {
+            Bundle args = new Bundle();
+            args.putBoolean("justSent", justSentVerification);
+            Navigation.findNavController(requireView()).navigate(R.id.action_login_to_verify, args);
+        } else {
+            navigateToHome();
         }
     }
 
@@ -319,41 +415,25 @@ public class LoginFragment extends Fragment {
         mAuth.signInWithCredential(credential)
                 .addOnCompleteListener(task -> {
                     setLoading(false);
+                    if (binding == null) return;
                     if (task.isSuccessful()) {
-                        navigateToHome();
+                        continueAfterSignIn(false);
                     } else {
-                        Toast.makeText(getContext(), "Firebase Auth Failed", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(requireContext(), AuthProblem.from(task.getException()).message,
+                                Toast.LENGTH_LONG).show();
                     }
                 });
     }
 
     private void navigateToHome() {
-
         setLoading(true);
         binding.btnAuthAction.setText("Restoring Data...");
-
-        disposables.add(
-                Single.fromCallable(() -> syncRepository.syncDataBlocking())
-                        .subscribeOn(Schedulers.io())
-                        .observeOn(AndroidSchedulers.mainThread())
-                        .subscribe(
-                                success -> {
-                                    NavController navController = Navigation.findNavController(requireView());
-                                    try {
-                                        navController.navigate(R.id.action_login_to_home);
-                                    } catch (Exception e) {
-                                        navController.navigate(R.id.homeFragment);
-                                    }
-                                    Toast.makeText(getContext(),
-                                            success ? "Account Synced Successfully ✅" : "Welcome Back! (Offline Mode)",
-                                            Toast.LENGTH_SHORT).show();
-                                },
-                                error -> {
-                                    setLoading(false);
-                                    Toast.makeText(getContext(), "Sync failed. Try again.", Toast.LENGTH_SHORT).show();
-                                }
-                        )
-        );
+        disposables.add(AccountRestore.thenOpenHome(this, syncRepository, R.id.action_login_to_home,
+                () -> {
+                    if (binding == null) return;
+                    setLoading(false);
+                    updateUiMode(isLoginMode);
+                }));
     }
 
     private void setLoading(boolean isLoading) {
@@ -363,5 +443,6 @@ public class LoginFragment extends Fragment {
         binding.etEmail.setEnabled(!isLoading);
         binding.etPassword.setEnabled(!isLoading);
         binding.toggleAuthMode.setEnabled(!isLoading);
+        binding.tvForgotPassword.setEnabled(!isLoading);
     }
 }
