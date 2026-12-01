@@ -50,6 +50,13 @@ public final class SecurePrefsHelper {
         return store.put(KEY_GEMINI_API_KEY, key);
     }
 
+    /** Removes every stored secret (log out). The Keystore key stays; it protects nothing by itself. */
+    public static void clearAll(Context context) {
+        Context app = context.getApplicationContext();
+        app.deleteSharedPreferences(SECRETS_FILE);
+        app.deleteSharedPreferences(LEGACY_ENCRYPTED_FILE);
+    }
+
     private static SecretStore store(Context context) {
         SharedPreferences prefs = context.getApplicationContext()
                 .getSharedPreferences(SECRETS_FILE, Context.MODE_PRIVATE);

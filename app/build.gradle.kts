@@ -133,10 +133,6 @@ dependencies {
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.swiperefreshlayout)
 
-    // Apache POI
-    implementation(libs.poi)
-    implementation(libs.poi.ooxml)
-
     // Shimmer skeleton loading
     implementation(libs.shimmer)
 
