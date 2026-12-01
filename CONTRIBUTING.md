@@ -180,5 +180,8 @@ and check:
       now" keeps tips local; Settings > AI features off sends nothing, on asks again first
 - [ ] Delete account (use a throwaway account): a wrong password is refused and nothing is deleted; the
       right one removes the cloud backup, the sign-in and this phone's data, then opens the login screen
+- [ ] Health Connect vitals: a blood pressure, SpO2 or weight reading saved in Health Connect appears in Vitals
+      (marked "Health Connect") after pull to refresh, once only; a reading deleted in VitalFlow does not
+      come back; updating the app asks for the three new permissions once, without repeating older refusals
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise
       (Firestore documents, Gson request/response classes) are kept, not renamed

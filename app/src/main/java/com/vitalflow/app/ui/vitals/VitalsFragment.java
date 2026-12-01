@@ -106,6 +106,7 @@ public class VitalsFragment extends Fragment {
                     new androidx.work.OneTimeWorkRequest.Builder(
                             com.vitalflow.app.workers.SyncWorker.class).build();
             androidx.work.WorkManager.getInstance(requireContext()).enqueue(syncWork);
+            com.vitalflow.app.workers.HealthSyncWorker.schedule(requireContext());
             // LiveData from Room auto-updates; just stop spinner
             binding.swipeRefresh.postDelayed(
                     () -> { if (binding != null) binding.swipeRefresh.setRefreshing(false); },

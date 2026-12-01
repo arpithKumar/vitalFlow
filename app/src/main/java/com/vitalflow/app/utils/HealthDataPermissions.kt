@@ -2,13 +2,16 @@ package com.vitalflow.app.utils
 
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.WeightRecord
 
 /** The Health Connect permissions VitalFlow asks for. It only reads, and nothing is written back. */
 object HealthDataPermissions {
-    /** Needed to show the data on Home and Vitals. */
+    /** Day stats for Home, and readings from cuffs, oximeters and scales for Vitals. */
     @JvmField
     val READ: Set<String> =
         setOf(
@@ -16,6 +19,20 @@ object HealthDataPermissions {
             HealthPermission.getReadPermission(HeartRateRecord::class),
             HealthPermission.getReadPermission(SleepSessionRecord::class),
             HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class),
+            HealthPermission.getReadPermission(BloodPressureRecord::class),
+            HealthPermission.getReadPermission(OxygenSaturationRecord::class),
+            HealthPermission.getReadPermission(WeightRecord::class),
+        )
+
+    /** What versions before the vitals import asked for, on phones that only stored "asked: yes". */
+    @JvmField
+    val ASKED_BEFORE_VITALS: Set<String> =
+        setOf(
+            HealthPermission.getReadPermission(StepsRecord::class),
+            HealthPermission.getReadPermission(HeartRateRecord::class),
+            HealthPermission.getReadPermission(SleepSessionRecord::class),
+            HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class),
+            HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND,
         )
 
     /**
@@ -25,4 +42,12 @@ object HealthDataPermissions {
     @JvmStatic
     fun toRequest(backgroundSupported: Boolean): Set<String> =
         if (backgroundSupported) READ + HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND else READ
+
+    /** Missing permissions the user has not been asked about yet. */
+    @JvmStatic
+    fun notYetAsked(
+        wanted: Set<String>,
+        granted: Set<String>,
+        askedBefore: Set<String>,
+    ): Set<String> = wanted - granted - askedBefore
 }
