@@ -47,6 +47,11 @@
     <string name="ai_off_message">AI features are off.</string>
     <string name="ai_off_tap_to_turn_on">AI is off. Tap to turn it on ✨</string>
 
+    <!-- Chat -->
+    <string name="chat_title">VitalBot</string>
+    <string name="chat_input_hint">Ask VitalBot…</string>
+    <string name="chat_powered_by">Powered by Google Gemini</string>
+
     <!-- Log out -->
     <string name="logout_button">Log Out</string>
     <string name="logout_title">Log out?</string>
