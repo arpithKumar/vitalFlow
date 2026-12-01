@@ -10,7 +10,7 @@ import android.os.Looper
 import android.util.Log
 import androidx.core.content.edit
 import androidx.health.connect.client.HealthConnectClient
-import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
@@ -50,18 +50,20 @@ class HealthConnectManager(
 
     fun isAvailable(): Boolean = client != null || hasStepSensor()
 
+    /** True when Health Connect itself can be used; [isAvailable] also counts the phone's step sensor. */
+    fun hasHealthConnect(): Boolean = client != null
+
     private fun hasStepSensor(): Boolean {
         val sm = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         return sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null
     }
 
-    fun getRequiredPermissions(): Set<String> =
-        setOf(
-            HealthPermission.getReadPermission(StepsRecord::class),
-            HealthPermission.getReadPermission(HeartRateRecord::class),
-            HealthPermission.getReadPermission(SleepSessionRecord::class),
-            HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class),
-        )
+    /** The permissions to ask for on this phone; see [HealthDataPermissions]. */
+    fun getPermissionsToRequest(): Set<String> = HealthDataPermissions.toRequest(isBackgroundReadingSupported())
+
+    private fun isBackgroundReadingSupported(): Boolean =
+        client?.features?.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND) ==
+            HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
 
     suspend fun checkPermissions(): Set<String> = client?.permissionController?.getGrantedPermissions() ?: emptySet()
 
