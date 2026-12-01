@@ -76,7 +76,7 @@ public class MainActivity extends AppCompatActivity
 
                 // Mark every denied permission so we never ask for it again.
                 // This prevents the "toast every cold start" loop on devices where
-                // shouldShowRequestPermissionRationale() always returns true (e.g. BODY_SENSORS
+                // shouldShowRequestPermissionRationale() always returns true (for example
                 // on Samsung / restricted OEMs).
                 android.content.SharedPreferences permPrefs =
                         getSharedPreferences("perm_prefs", MODE_PRIVATE);
@@ -291,7 +291,7 @@ public class MainActivity extends AppCompatActivity
         // On subsequent cold starts we only re-request a permission when
         // shouldShowRequestPermissionRationale() is still true — meaning the user denied
         // it once but hasn't permanently dismissed it.  Permanently-denied permissions
-        // (BODY_SENSORS on restricted devices, etc.) are silently skipped.
+        // (for example on restricted devices) are silently skipped.
         android.content.SharedPreferences permPrefs =
                 getSharedPreferences("perm_prefs", MODE_PRIVATE);
         boolean firstAsk = !permPrefs.getBoolean("permissions_requested", false);
@@ -301,8 +301,6 @@ public class MainActivity extends AppCompatActivity
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             maybeAdd(permissionsToRequest, Manifest.permission.ACTIVITY_RECOGNITION, firstAsk);
         }
-
-        maybeAdd(permissionsToRequest, Manifest.permission.BODY_SENSORS, firstAsk);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             maybeAdd(permissionsToRequest, Manifest.permission.POST_NOTIFICATIONS, firstAsk);
@@ -315,15 +313,6 @@ public class MainActivity extends AppCompatActivity
             maybeAdd(permissionsToRequest, Manifest.permission.BLUETOOTH_CONNECT, firstAsk);
         } else {
             maybeAdd(permissionsToRequest, Manifest.permission.ACCESS_FINE_LOCATION, firstAsk);
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            maybeAdd(permissionsToRequest, Manifest.permission.READ_MEDIA_IMAGES, firstAsk);
-            maybeAdd(permissionsToRequest, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED, firstAsk);
-        } else if (Build.VERSION.SDK_INT == Build.VERSION_CODES.TIRAMISU) {
-            maybeAdd(permissionsToRequest, Manifest.permission.READ_MEDIA_IMAGES, firstAsk);
-        } else {
-            maybeAdd(permissionsToRequest, Manifest.permission.READ_EXTERNAL_STORAGE, firstAsk);
         }
 
         if (!permissionsToRequest.isEmpty()) {
