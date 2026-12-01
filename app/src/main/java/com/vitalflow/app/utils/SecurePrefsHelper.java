@@ -4,109 +4,79 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
-import androidx.security.crypto.EncryptedSharedPreferences;
-import androidx.security.crypto.MasterKey;
+import androidx.annotation.Nullable;
 
-import java.io.IOException;
-import java.security.GeneralSecurityException;
+import com.vitalflow.app.security.KeystoreCipher;
+import com.vitalflow.app.security.SecretStore;
+
+import java.security.KeyStore;
 
 /**
- * Helper for storing sensitive values (currently: Gemini API key) in
- * {@link EncryptedSharedPreferences} backed by AES-256-GCM.
+ * The Gemini API key, kept encrypted with a Keystore key (see {@link KeystoreCipher}).
  *
- * <p>On first read, performs a one-time silent migration: if the key exists in plaintext
- * {@code vital_prefs} it is copied to the encrypted store and removed from plaintext.
- *
- * <p>All methods fall back to plaintext {@code vital_prefs} if the KeyStore is unavailable
- * (rare, but possible on some heavily-modified OEM builds), so the app never crashes.
+ * <p>Two older forms are handled once: a plain-text key in {@code vital_prefs} is moved into the new
+ * store, and the deprecated EncryptedSharedPreferences file and its master key are deleted. A key that
+ * was only in that file cannot be read without the deprecated library, so the user enters it again.
  */
-public class SecurePrefsHelper {
+public final class SecurePrefsHelper {
 
     private static final String TAG = "SecurePrefsHelper";
-    private static final String SECURE_PREFS_FILE  = "secure_vital_prefs";
+    private static final String SECRETS_FILE = "vital_secrets";
     private static final String KEY_GEMINI_API_KEY = "user_gemini_key";
-    /** Legacy plaintext file — used only for migration and fallback. */
-    private static final String LEGACY_PREFS_FILE  = "vital_prefs";
+    private static final String LEGACY_PLAIN_FILE = "vital_prefs";
+    private static final String LEGACY_ENCRYPTED_FILE = "secure_vital_prefs";
+    private static final String LEGACY_MASTER_KEY = "_androidx_security_master_key_";
 
-    /** Cached instance — EncryptedSharedPreferences is expensive to construct. */
-    private static SharedPreferences cachedSecurePrefs = null;
+    private static volatile boolean legacyCleaned;
 
-    // -----------------------------------------------------------------------
-    // Public API
-    // -----------------------------------------------------------------------
+    private SecurePrefsHelper() {
+    }
 
-    /**
-     * Reads the Gemini API key from encrypted storage.
-     * Transparently migrates a plaintext key on first call.
-     *
-     * @return The API key string, or {@code null} if not set.
-     */
+    @Nullable
     public static String getGeminiKey(Context context) {
-        try {
-            SharedPreferences secure = getSecurePrefs(context);
-            // One-time migration from plaintext vital_prefs
-            if (!secure.contains(KEY_GEMINI_API_KEY)) {
-                SharedPreferences plain = context.getSharedPreferences(LEGACY_PREFS_FILE, Context.MODE_PRIVATE);
-                String plainKey = plain.getString(KEY_GEMINI_API_KEY, null);
-                if (plainKey != null && !plainKey.isEmpty()) {
-                    secure.edit().putString(KEY_GEMINI_API_KEY, plainKey).apply();
-                    plain.edit().remove(KEY_GEMINI_API_KEY).apply();
-                }
-            }
-            return secure.getString(KEY_GEMINI_API_KEY, null);
-        } catch (Exception e) {
-            Log.e(TAG, "KeyStore unavailable — falling back to plaintext for read", e);
-            cachedSecurePrefs = null; // force re-init on next attempt
-            return context.getSharedPreferences(LEGACY_PREFS_FILE, Context.MODE_PRIVATE)
-                    .getString(KEY_GEMINI_API_KEY, null);
-        }
+        SecretStore store = store(context);
+        cleanUpLegacy(context, store);
+        return store.get(KEY_GEMINI_API_KEY);
     }
 
     /**
-     * Saves the Gemini API key to encrypted storage and removes any plaintext copy.
+     * Saves the key, or clears it when {@code key} is null or empty.
      *
-     * @param key The API key, or {@code null} / empty string to clear it.
+     * @return false if the device could not encrypt it; nothing was saved then
      */
-    public static void setGeminiKey(Context context, String key) {
-        try {
-            SharedPreferences secure = getSecurePrefs(context);
-            if (key == null || key.isEmpty()) {
-                secure.edit().remove(KEY_GEMINI_API_KEY).apply();
-            } else {
-                secure.edit().putString(KEY_GEMINI_API_KEY, key).apply();
-            }
-            // Always scrub plaintext copy regardless of outcome above
-            context.getSharedPreferences(LEGACY_PREFS_FILE, Context.MODE_PRIVATE)
-                    .edit().remove(KEY_GEMINI_API_KEY).apply();
-        } catch (Exception e) {
-            Log.e(TAG, "KeyStore unavailable — falling back to plaintext for write", e);
-            cachedSecurePrefs = null; // force re-init on next attempt
-            context.getSharedPreferences(LEGACY_PREFS_FILE, Context.MODE_PRIVATE)
-                    .edit().putString(KEY_GEMINI_API_KEY, key).apply();
-        }
+    public static boolean setGeminiKey(Context context, @Nullable String key) {
+        SecretStore store = store(context);
+        cleanUpLegacy(context, store);
+        return store.put(KEY_GEMINI_API_KEY, key);
     }
 
-    // -----------------------------------------------------------------------
-    // Private
-    // -----------------------------------------------------------------------
+    private static SecretStore store(Context context) {
+        SharedPreferences prefs = context.getApplicationContext()
+                .getSharedPreferences(SECRETS_FILE, Context.MODE_PRIVATE);
+        return new SecretStore(prefs, new KeystoreCipher());
+    }
 
-    // security-crypto 1.1.0 stable deprecated MasterKey/EncryptedSharedPreferences in favor of
-    // rolling your own Tink-based storage — a much larger migration than an incidental fix here.
-    // Suppressing until that migration is deliberately scoped.
-    @SuppressWarnings("deprecation")
-    private static SharedPreferences getSecurePrefs(Context context)
-            throws GeneralSecurityException, IOException {
-        if (cachedSecurePrefs != null) return cachedSecurePrefs;
-        MasterKey masterKey = new MasterKey.Builder(context.getApplicationContext())
-                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-                .build();
-        cachedSecurePrefs = EncryptedSharedPreferences.create(
-                context.getApplicationContext(),
-                SECURE_PREFS_FILE,
-                masterKey,
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-        );
-        return cachedSecurePrefs;
+    private static synchronized void cleanUpLegacy(Context context, SecretStore store) {
+        if (legacyCleaned) return;
+        Context app = context.getApplicationContext();
+
+        SharedPreferences plain = app.getSharedPreferences(LEGACY_PLAIN_FILE, Context.MODE_PRIVATE);
+        String plainKey = plain.getString(KEY_GEMINI_API_KEY, null);
+        if (plainKey != null) {
+            // Remove the plain-text copy only once it is safely encrypted.
+            if (plainKey.isEmpty() || store.put(KEY_GEMINI_API_KEY, plainKey)) {
+                plain.edit().remove(KEY_GEMINI_API_KEY).apply();
+            }
+        }
+
+        app.deleteSharedPreferences(LEGACY_ENCRYPTED_FILE);
+        try {
+            KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
+            keyStore.load(null);
+            if (keyStore.containsAlias(LEGACY_MASTER_KEY)) keyStore.deleteEntry(LEGACY_MASTER_KEY);
+        } catch (Exception e) {
+            Log.w(TAG, "Could not delete the old master key", e);
+        }
+        legacyCleaned = true;
     }
 }

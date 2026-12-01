@@ -82,24 +82,32 @@ public class GeminiKeyBottomSheet extends BottomSheetDialogFragment {
 
         // 2. Save Key Logic
         binding.btnSaveKey.setOnClickListener(v -> {
-            String key = binding.etApiKey.getText().toString().trim();
-            String model = binding.autoCompleteModel.getText().toString().trim();
+            // getText() may return null; String.valueOf would turn that into "null", so check it.
+            String key = textOf(binding.etApiKey.getText());
+            String model = textOf(binding.autoCompleteModel.getText());
 
-            if (GeminiKeyFormat.looksValid(key)) {
-                saveKey(key, model);
+            if (!GeminiKeyFormat.looksValid(key)) {
+                binding.etApiKey.setError(getString(R.string.gemini_key_invalid));
+            } else if (!saveKey(key, model)) {
+                binding.etApiKey.setError(getString(R.string.gemini_key_not_saved));
+            } else {
                 if (listener != null) listener.onKeySaved();
                 dismiss();
                 Toast.makeText(getContext(), "Gemini Connected! 🌟", Toast.LENGTH_SHORT).show();
-            } else {
-                binding.etApiKey.setError(getString(R.string.gemini_key_invalid));
             }
         });
     }
 
-    private void saveKey(String key, String model) {
-        // API key stored encrypted; model is non-sensitive, stays in vital_prefs
-        SecurePrefsHelper.setGeminiKey(requireContext(), key);
+    private static String textOf(@Nullable CharSequence text) {
+        return text == null ? "" : text.toString().trim();
+    }
+
+    /** @return false if the key could not be stored encrypted; nothing is saved then */
+    private boolean saveKey(String key, String model) {
+        // The API key is stored encrypted; the model name is not sensitive and stays in vital_prefs.
+        if (!SecurePrefsHelper.setGeminiKey(requireContext(), key)) return false;
         requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE)
                 .edit().putString("user_gemini_model", model).apply();
+        return true;
     }
 }
