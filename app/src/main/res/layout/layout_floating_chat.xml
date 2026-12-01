@@ -27,7 +27,9 @@
             <LinearLayout
                 android:id="@+id/chatHeader"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
+                android:layout_height="wrap_content"
+                android:minHeight="60dp"
+                android:paddingVertical="8dp"
                 android:background="@color/primary"
                 android:gravity="center_vertical"
                 android:paddingHorizontal="16dp"
@@ -39,15 +41,30 @@
                     android:src="@drawable/ic_robot_face"
                     app:tint="@null" />
 
-                <TextView
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:text="VitalFlow Assistant"
-                    android:textColor="@color/text_on_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/chat_title"
+                        android:textColor="@color/text_on_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <!-- Says who answers. Text only: Google's brand rules do not allow its logo here. -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:alpha="0.85"
+                        android:text="@string/chat_powered_by"
+                        android:textColor="@color/text_on_primary"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <ImageButton
                     android:id="@+id/btnCloseChat"
@@ -124,7 +141,7 @@
                     android:layout_marginHorizontal="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_chat_input"
-                    android:hint="Ask Gemini..."
+                    android:hint="@string/chat_input_hint"
                     android:inputType="textCapSentences|textMultiLine"
                     android:maxLines="4"
                     android:paddingHorizontal="16dp"
