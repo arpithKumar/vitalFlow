@@ -39,6 +39,7 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.health.connect.client.PermissionController;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -76,6 +77,7 @@ import com.vitalflow.app.utils.DataExportHelper;
 import com.vitalflow.app.utils.DataImportHelper;
 import com.vitalflow.app.utils.FileShareUtils;
 import com.vitalflow.app.utils.HealthConnectManager;
+import com.vitalflow.app.utils.HealthDataPermissions;
 import com.vitalflow.app.utils.InsightEngine;
 import com.vitalflow.app.utils.NotificationHelper;
 import com.vitalflow.app.utils.PdfReportManager;
@@ -142,7 +144,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
     // Launcher for Camera Permission
 
     private ActivityResultLauncher<String> requestStepPermissionLauncher;
-    private ActivityResultLauncher<String[]> requestHealthConnectLauncher;
+    private ActivityResultLauncher<Set<String>> requestHealthConnectLauncher;
 
     private ActivityResultLauncher<Intent> speechLauncher;
     private List<Medication> activeMedsList = new ArrayList<>();
@@ -187,19 +189,12 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         });
 
         // Health Connect Permissions
+        // Health Connect's own request screen. A generic runtime-permission request does not show it.
         requestHealthConnectLauncher = registerForActivityResult(
-                new ActivityResultContracts.RequestMultiplePermissions(),
-                result -> {
-                    boolean allGranted = true;
-                    for (Boolean granted : result.values()) {
-                        if (!granted) {
-                            allGranted = false;
-                            break;
-                        }
-                    }
-                    if (allGranted) fetchHealthConnectData();
-                    // Silently skip if denied — Health Connect is optional.
-                    // Mark as asked so we never prompt again automatically.
+                PermissionController.createRequestPermissionResultContract(),
+                granted -> {
+                    // Background reading is optional; the data shows once the read permissions are granted.
+                    if (granted.containsAll(HealthDataPermissions.READ)) fetchHealthConnectData();
                 });
 
         // Speech-to-Text Launcher
@@ -1275,11 +1270,8 @@ public class HomeFragment extends Fragment implements SensorEventListener {
     private void checkHealthConnectPermissions() {
         if (!healthConnectManager.isAvailable()) return;
 
-        Set<String> perms = healthConnectManager.getRequiredPermissions();
-        String[] permsArray = perms.toArray(new String[0]);
-
         healthConnectManager.checkPermissions(granted -> {
-            if (granted.containsAll(perms)) {
+            if (granted.containsAll(HealthDataPermissions.READ)) {
                 // Already granted — fetch data immediately
                 fetchHealthConnectData();
             } else {
@@ -1288,9 +1280,9 @@ public class HomeFragment extends Fragment implements SensorEventListener {
                 android.content.SharedPreferences prefs =
                         requireContext().getSharedPreferences("vital_prefs", android.content.Context.MODE_PRIVATE);
                 boolean alreadyAsked = prefs.getBoolean("hc_perms_asked", false);
-                if (!alreadyAsked) {
+                if (!alreadyAsked && healthConnectManager.hasHealthConnect()) {
                     prefs.edit().putBoolean("hc_perms_asked", true).apply();
-                    requestHealthConnectLauncher.launch(permsArray);
+                    requestHealthConnectLauncher.launch(healthConnectManager.getPermissionsToRequest());
                 }
                 // If already asked once and still denied → silently skip; user can grant
                 // from Settings if they change their mind.
