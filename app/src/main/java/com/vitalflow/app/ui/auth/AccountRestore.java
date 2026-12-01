@@ -8,7 +8,10 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.vitalflow.app.R;
+import com.vitalflow.app.data.account.LocalAccountData;
 import com.vitalflow.app.data.repository.SyncRepository;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
@@ -16,7 +19,8 @@ import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 /**
- * Last step of signing in: restore the account's data from the cloud, then open Home.
+ * Last step of signing in: make sure the phone holds only this account's data, restore the account's
+ * data from the cloud, then open Home.
  */
 final class AccountRestore {
 
@@ -24,9 +28,15 @@ final class AccountRestore {
     }
 
     /** @param onFailure runs on the main thread if the restore could not run at all */
-    static Disposable thenOpenHome(Fragment fragment, SyncRepository syncRepository,
+    static Disposable thenOpenHome(Fragment fragment, SyncRepository syncRepository, LocalAccountData localData,
                                    @IdRes int actionToHome, Runnable onFailure) {
-        return Single.fromCallable(syncRepository::syncDataBlocking)
+        return Single.fromCallable(() -> {
+                    FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+                    if (user == null) return false;
+                    // Another account's data must never be uploaded into this one.
+                    localData.prepareForSignIn(user.getUid());
+                    return syncRepository.syncDataBlocking();
+                })
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(

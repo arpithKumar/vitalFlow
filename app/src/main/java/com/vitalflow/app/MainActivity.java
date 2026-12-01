@@ -31,6 +31,7 @@ import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.ActivityMainBinding;
+import com.vitalflow.app.data.account.LocalAccountData;
 import com.vitalflow.app.security.AppLock;
 import com.vitalflow.app.security.AppLockToggle;
 import com.vitalflow.app.security.LockOrientation;
@@ -64,6 +65,8 @@ public class MainActivity extends AppCompatActivity
     AppDao appDao;
     @Inject
     AppLock appLock;
+    @Inject
+    LocalAccountData localAccountData;
     private FloatingChatManager chatManager;
     // The app's only prompt. androidx.biometric keeps one callback per activity, so a second
     // BiometricPrompt anywhere (a fragment included) would receive this one's results.
@@ -98,6 +101,10 @@ public class MainActivity extends AppCompatActivity
                 AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO);
         SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
+        // Record whose data is on this phone if that is not known yet (see LocalDataOwner).
+        com.google.firebase.auth.FirebaseUser signedIn =
+                com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+        localAccountData.adoptOnAppStart(signedIn != null ? signedIn.getUid() : null);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 

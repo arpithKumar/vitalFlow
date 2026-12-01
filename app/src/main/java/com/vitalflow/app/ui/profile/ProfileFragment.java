@@ -37,6 +37,7 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.dao.AppDao;
+import com.vitalflow.app.data.account.LocalAccountData;
 import com.vitalflow.app.data.repository.SyncRepository;
 import com.vitalflow.app.databinding.FragmentProfileBinding;
 import com.vitalflow.app.diagnostics.CrashReporting;
@@ -52,6 +53,11 @@ import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 
 import dagger.hilt.android.AndroidEntryPoint;
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.core.Completable;
+import io.reactivex.rxjava3.core.Single;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import io.reactivex.rxjava3.schedulers.Schedulers;
 
 @AndroidEntryPoint
 public class ProfileFragment extends Fragment {
@@ -68,6 +74,12 @@ public class ProfileFragment extends Fragment {
 
     @Inject
     SyncRepository syncRepository;
+
+    @Inject
+    LocalAccountData localAccountData;
+
+    private static final long LOGOUT_BACKUP_TIMEOUT_S = 30;
+    private final CompositeDisposable disposables = new CompositeDisposable();
 
     @Inject
     AppDao appDao;
@@ -187,12 +199,69 @@ public class ProfileFragment extends Fragment {
 
         // 10. Preferences (Dark Mode/Notifs) & Logout
         setupPreferences();
-        binding.btnLogout.setOnClickListener(v -> {
-            prefs.edit().putBoolean("biometric_enabled", false).apply();
-            FirebaseAuth.getInstance().signOut();
-            NavController navController = Navigation.findNavController(view);
-            navController.navigate(R.id.action_profile_to_login);
-        });
+        binding.btnLogout.setOnClickListener(v -> confirmLogOut());
+    }
+
+    // ------------------------------------------------------------------------
+    // SECTION: LOG OUT (back up, then erase this phone's copy of the account)
+    // ------------------------------------------------------------------------
+
+    private void confirmLogOut() {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.logout_title)
+                .setMessage(R.string.logout_message)
+                .setPositiveButton(R.string.logout_confirm, (d, w) -> backUpThenLogOut())
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void backUpThenLogOut() {
+        showLoggingOut(true);
+        disposables.add(Single.fromCallable(syncRepository::syncDataBlocking)
+                // Offline, a cloud write can wait indefinitely.
+                .timeout(LOGOUT_BACKUP_TIMEOUT_S, TimeUnit.SECONDS)
+                .onErrorReturnItem(false)
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(backedUp -> {
+                    if (binding == null) return;
+                    if (backedUp) {
+                        logOut();
+                    } else {
+                        askLogOutAnyway();
+                    }
+                }));
+    }
+
+    private void askLogOutAnyway() {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.logout_backup_failed_title)
+                .setMessage(R.string.logout_backup_failed_message)
+                .setPositiveButton(R.string.logout_anyway, (d, w) -> logOut())
+                .setNegativeButton(R.string.logout_stay, (d, w) -> showLoggingOut(false))
+                .setOnCancelListener(d -> showLoggingOut(false))
+                .show();
+    }
+
+    private void logOut() {
+        disposables.add(Completable.fromAction(localAccountData::wipe)
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(() -> {
+                    FirebaseAuth.getInstance().signOut();
+                    if (binding == null) return;
+                    Navigation.findNavController(binding.getRoot()).navigate(R.id.action_profile_to_login);
+                }, error -> {
+                    if (binding == null) return;
+                    showLoggingOut(false);
+                    Toast.makeText(requireContext(), R.string.logout_failed, Toast.LENGTH_LONG).show();
+                }));
+    }
+
+    private void showLoggingOut(boolean busy) {
+        if (binding == null) return;
+        binding.btnLogout.setEnabled(!busy);
+        binding.btnLogout.setText(busy ? R.string.logout_in_progress : R.string.logout_button);
     }
 
     // ------------------------------------------------------------------------
@@ -562,6 +631,7 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        disposables.clear();
         prefs.unregisterOnSharedPreferenceChangeListener(lockSettingListener);
         // Stop the clock when leaving the screen
         if (timeHandler != null && timeRunnable != null) {
