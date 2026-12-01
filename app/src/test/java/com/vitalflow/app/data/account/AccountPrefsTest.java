@@ -14,11 +14,12 @@ public class AccountPrefsTest {
         Set<String> stored = Set.of(
                 "streak_count", "daily_water_goal_ml", "onboard_name", "ai_persona", "is_pro_member",
                 "last_sync_timestamp", "biometric_enabled", "user_gemini_model",
-                "IS_FIRST_RUN", "is_first_time_menu_hint_shown", "hc_perms_asked");
+                "hc_vitals_changed_after",
+                "IS_FIRST_RUN", "is_first_time_menu_hint_shown", "hc_perms_asked", "hc_perms_asked_for");
 
         assertEquals(Set.of(
                         "streak_count", "daily_water_goal_ml", "onboard_name", "ai_persona", "is_pro_member",
-                        "last_sync_timestamp", "biometric_enabled", "user_gemini_model"),
+                        "last_sync_timestamp", "biometric_enabled", "user_gemini_model", "hc_vitals_changed_after"),
                 AccountPrefs.keysToRemove(stored));
     }
 

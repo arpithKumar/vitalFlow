@@ -15,7 +15,8 @@ public final class AccountPrefs {
     private static final Set<String> PHONE_KEYS = Set.of(
             "IS_FIRST_RUN",                     // onboarding done
             "is_first_time_menu_hint_shown",    // one-time hint
-            "hc_perms_asked");                  // Health Connect permissions are per app, not per account
+            "hc_perms_asked",                   // Health Connect permissions are per app, not per account
+            "hc_perms_asked_for");              // (the older yes/no and the newer list of what was asked)
 
     private AccountPrefs() {
     }

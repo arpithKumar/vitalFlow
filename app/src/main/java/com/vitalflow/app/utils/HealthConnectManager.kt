@@ -8,13 +8,19 @@ import android.hardware.SensorManager
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.annotation.WorkerThread
 import androidx.core.content.edit
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
+import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.OxygenSaturationRecord
+import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -22,10 +28,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import com.vitalflow.app.data.entity.Vital
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.reflect.KClass
 
 class HealthConnectManager(
     private val context: Context,
@@ -46,6 +56,9 @@ class HealthConnectManager(
         private const val KEY_BASELINE = "baseline_steps"
         private const val KEY_LAST_DATE = "last_step_date"
         private const val KEY_LAST_SENSOR_VAL = "last_sensor_value"
+
+        /** How far back the first import looks. */
+        private val VITALS_LOOKBACK: Duration = Duration.ofDays(30)
     }
 
     fun isAvailable(): Boolean = client != null || hasStepSensor()
@@ -242,5 +255,62 @@ class HealthConnectManager(
                 callback(granted)
             }
         }
+    }
+
+    // --- 4. READINGS FOR VITALS (blood pressure, SpO2, weight) ---
+
+    /**
+     * Readings from the last 30 days that were added or changed after [changedAfter], as Vitals
+     * entries. Types the user has not allowed are skipped. Blocks: call it off the main thread.
+     *
+     * @throws Exception when Health Connect could not be read, so the caller keeps its place and tries again
+     */
+    @WorkerThread
+    @Throws(Exception::class)
+    fun readNewVitalsBlocking(changedAfter: Instant): List<Vital> =
+        runBlocking {
+            val c = client ?: return@runBlocking emptyList()
+            val granted = c.permissionController.getGrantedPermissions()
+            val range = TimeRangeFilter.after(Instant.now().minus(VITALS_LOOKBACK))
+            val vitals = HealthConnectVitals(ZoneId.systemDefault())
+            val out = mutableListOf<Vital>()
+
+            if (HealthPermission.getReadPermission(BloodPressureRecord::class) in granted) {
+                readChanged(c, BloodPressureRecord::class, range, changedAfter).mapTo(out) {
+                    vitals.bloodPressure(
+                        it.metadata.id,
+                        it.time,
+                        it.systolic.inMillimetersOfMercury,
+                        it.diastolic.inMillimetersOfMercury,
+                    )
+                }
+            }
+            if (HealthPermission.getReadPermission(OxygenSaturationRecord::class) in granted) {
+                readChanged(c, OxygenSaturationRecord::class, range, changedAfter).mapTo(out) {
+                    vitals.oxygen(it.metadata.id, it.time, it.percentage.value)
+                }
+            }
+            if (HealthPermission.getReadPermission(WeightRecord::class) in granted) {
+                readChanged(c, WeightRecord::class, range, changedAfter).mapTo(out) {
+                    vitals.weight(it.metadata.id, it.time, it.weight.inKilograms)
+                }
+            }
+            out
+        }
+
+    private suspend fun <T : Record> readChanged(
+        c: HealthConnectClient,
+        type: KClass<T>,
+        range: TimeRangeFilter,
+        changedAfter: Instant,
+    ): List<T> {
+        val records = mutableListOf<T>()
+        var pageToken: String? = null
+        do {
+            val response = c.readRecords(ReadRecordsRequest(type, range, pageToken = pageToken))
+            response.records.filterTo(records) { it.metadata.lastModifiedTime.isAfter(changedAfter) }
+            pageToken = response.pageToken
+        } while (pageToken != null)
+        return records
     }
 }

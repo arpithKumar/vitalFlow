@@ -119,7 +119,7 @@ Delete what is no longer used; do not comment it out or leave it "just in case".
    the same pull request that stops using it. Do not leave the old copy behind.
 4. Rebuild debug **and** release and run the tests before pushing.
 5. Never delete: anything reached by reflection, XML or the manifest, generated code, or code that a planned
-   phase removes on purpose (for example Bluetooth in Phase 2). Branches are never deleted either.
+   phase removes on purpose. Branches are never deleted either.
 
 ## 8. Tests
 
@@ -161,7 +161,7 @@ and check:
 - [ ] App lock results: confirm the switch after turning the phone, and unlock after having opened
       Settings; the setting changes only when you confirmed a change
 - [ ] Home > Export as PDF saves exactly one file; coming back to Home or rotating adds none
-- [ ] Permissions: a fresh install asks only for activity, notifications (and Bluetooth until it is removed);
+- [ ] Permissions: a fresh install asks only for activity and notifications (no Bluetooth or location);
       scanning food or a prescription opens the camera app without a permission prompt; choosing a photo
       opens the photo picker
 - [ ] Medication and water reminders ring and vibrate (on a phone, not the emulator); Settings > Apps >
@@ -180,5 +180,8 @@ and check:
       now" keeps tips local; Settings > AI features off sends nothing, on asks again first
 - [ ] Delete account (use a throwaway account): a wrong password is refused and nothing is deleted; the
       right one removes the cloud backup, the sign-in and this phone's data, then opens the login screen
+- [ ] Health Connect vitals: a blood pressure, SpO2 or weight reading saved in Health Connect appears in Vitals
+      after pull to refresh, once only (tapping it on the chart shows "Health Connect"); updating the app
+      asks once for the three new permissions only, without repeating older refusals
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise
       (Firestore documents, Gson request/response classes) are kept, not renamed

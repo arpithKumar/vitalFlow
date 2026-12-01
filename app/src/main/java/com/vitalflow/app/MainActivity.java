@@ -315,13 +315,6 @@ public class MainActivity extends AppCompatActivity
             NotificationHelper.createNotificationChannel(this);
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            maybeAdd(permissionsToRequest, Manifest.permission.BLUETOOTH_SCAN, firstAsk);
-            maybeAdd(permissionsToRequest, Manifest.permission.BLUETOOTH_CONNECT, firstAsk);
-        } else {
-            maybeAdd(permissionsToRequest, Manifest.permission.ACCESS_FINE_LOCATION, firstAsk);
-        }
-
         if (!permissionsToRequest.isEmpty()) {
             permPrefs.edit().putBoolean("permissions_requested", true).apply();
 

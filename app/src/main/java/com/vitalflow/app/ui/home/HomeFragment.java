@@ -49,8 +49,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.work.ExistingPeriodicWorkPolicy;
-import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
 import com.bumptech.glide.Glide;
@@ -67,7 +65,6 @@ import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.FoodLog;
 import com.vitalflow.app.data.entity.Medication;
-import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.FragmentHomeBinding;
 import com.vitalflow.app.privacy.AiConsent;
@@ -79,6 +76,7 @@ import com.vitalflow.app.utils.DataExportHelper;
 import com.vitalflow.app.utils.DataImportHelper;
 import com.vitalflow.app.utils.FileShareUtils;
 import com.vitalflow.app.utils.HealthConnectManager;
+import com.vitalflow.app.utils.HealthConnectVitals;
 import com.vitalflow.app.utils.HealthDataPermissions;
 import com.vitalflow.app.utils.InsightEngine;
 import com.vitalflow.app.utils.NotificationHelper;
@@ -91,14 +89,17 @@ import java.io.File;
 import java.io.IOException;
 import java.text.MessageFormat;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.concurrent.TimeUnit;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -108,6 +109,9 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 
 @AndroidEntryPoint
 public class HomeFragment extends Fragment implements SensorEventListener {
+
+    /** Phone setting: the Health Connect permissions the user has been asked about. */
+    private static final String KEY_HC_ASKED_FOR = "hc_perms_asked_for";
 
     private HomeViewModel viewModel;
     private GeminiRepository geminiRepository;
@@ -196,7 +200,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
                 PermissionController.createRequestPermissionResultContract(),
                 granted -> {
                     // Background reading is optional; the data shows once the read permissions are granted.
-                    if (granted.containsAll(HealthDataPermissions.READ)) fetchHealthConnectData();
+                    if (!granted.isEmpty()) fetchHealthConnectData();
                 });
 
         // Speech-to-Text Launcher
@@ -1283,21 +1287,25 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         if (!healthConnectManager.isAvailable()) return;
 
         healthConnectManager.checkPermissions(granted -> {
-            if (granted.containsAll(HealthDataPermissions.READ)) {
-                // Already granted — fetch data immediately
-                fetchHealthConnectData();
-            } else {
-                // Only ever prompt the user once automatically.
-                // If they denied previously, respect that decision and never prompt again.
-                android.content.SharedPreferences prefs =
-                        requireContext().getSharedPreferences("vital_prefs", android.content.Context.MODE_PRIVATE);
-                boolean alreadyAsked = prefs.getBoolean("hc_perms_asked", false);
-                if (!alreadyAsked && healthConnectManager.hasHealthConnect()) {
-                    prefs.edit().putBoolean("hc_perms_asked", true).apply();
-                    requestHealthConnectLauncher.launch(healthConnectManager.getPermissionsToRequest());
-                }
-                // If already asked once and still denied → silently skip; user can grant
-                // from Settings if they change their mind.
+            if (!isAdded()) return null;
+            // Show whatever is allowed; each read skips what is not.
+            if (!granted.isEmpty()) fetchHealthConnectData();
+
+            // Ask once for each permission: again only when an update adds new ones, never to repeat a refusal.
+            android.content.SharedPreferences prefs =
+                    requireContext().getSharedPreferences("vital_prefs", android.content.Context.MODE_PRIVATE);
+            Set<String> askedBefore = prefs.getStringSet(KEY_HC_ASKED_FOR, null);
+            if (askedBefore == null) {
+                askedBefore = prefs.getBoolean("hc_perms_asked", false)
+                        ? HealthDataPermissions.ASKED_BEFORE_VITALS : Collections.emptySet();
+            }
+            Set<String> wanted = healthConnectManager.getPermissionsToRequest();
+            if (healthConnectManager.hasHealthConnect()
+                    && !HealthDataPermissions.notYetAsked(wanted, granted, askedBefore).isEmpty()) {
+                Set<String> asked = new HashSet<>(askedBefore);
+                asked.addAll(wanted);
+                prefs.edit().putStringSet(KEY_HC_ASKED_FOR, asked).apply();
+                requestHealthConnectLauncher.launch(wanted);
             }
             return null;
         });
@@ -1314,15 +1322,11 @@ public class HomeFragment extends Fragment implements SensorEventListener {
             return null; // Required for Kotlin Interop
         });
 
-        // 2. Fetch Heart Rate
+        // 2. Today's average heart rate: one Vitals entry per day, updated as the day goes on
         healthConnectManager.readAvgHeartRate(avgBpm -> {
-            if (avgBpm > 0 && isAdded() && getActivity() != null) {
-                getActivity().runOnUiThread(() -> {
-                    String date = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
-                    // Check if we already have this reading to avoid duplicates (optional logic)
-                    Vital hrVital = new Vital("Heart Rate", String.valueOf(avgBpm), null, "bpm", date, System.currentTimeMillis(), "Health Connect", null);
-                    viewModel.insertVital(hrVital);
-                });
+            if (avgBpm > 0 && isAdded()) {
+                viewModel.insertVital(new HealthConnectVitals(ZoneId.systemDefault())
+                        .dailyHeartRate(LocalDate.now(), avgBpm, Instant.now()));
             }
             return null;
         });
@@ -1341,16 +1345,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
             return null;
         });
 
-        PeriodicWorkRequest healthSyncWork = new PeriodicWorkRequest.Builder(
-                HealthSyncWorker.class, 4, TimeUnit.HOURS
-        ).build();
-
-        WorkManager.getInstance(requireContext())
-                .enqueueUniquePeriodicWork(
-                        "HealthConnectAutoSync",
-                        ExistingPeriodicWorkPolicy.KEEP,
-                        healthSyncWork
-                );
+        HealthSyncWorker.schedule(requireContext());
     }
 
     private void loadUserData() {
