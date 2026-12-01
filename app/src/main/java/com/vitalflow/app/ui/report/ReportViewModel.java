@@ -12,6 +12,7 @@ import com.vitalflow.app.data.entity.PeriodLog;
 import com.vitalflow.app.data.entity.Report;
 import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.data.repository.GeminiRepository;
+import com.vitalflow.app.privacy.AiNotAllowedException;
 import com.vitalflow.app.utils.OnlyOnce;
 
 import java.util.Comparator;
@@ -113,7 +114,10 @@ public class ReportViewModel extends ViewModel {
                                     @Override
                                     public void onError(Throwable t) {
                                         // Fallback report without AI summary if network fails
-                                        Report report = new Report(userName, data.cycles, data.health, data.vitals, data.meds, "AI Insights unavailable (Offline).");
+                                        String summary = t instanceof AiNotAllowedException
+                                                ? "AI summary is off. Turn on AI features in Settings to include one."
+                                                : "AI Insights unavailable (Offline).";
+                                        Report report = new Report(userName, data.cycles, data.health, data.vitals, data.meds, summary);
                                         report.regularityScore = calculateRegularity(data.cycles);
                                         emitter.onSuccess(report);
                                     }

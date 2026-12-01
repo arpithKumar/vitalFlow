@@ -24,6 +24,8 @@ import com.vitalflow.app.data.entity.gemini.GeminiRequest;
 import com.vitalflow.app.data.entity.gemini.GeminiResponse;
 import com.vitalflow.app.data.network.GeminiApiService;
 import com.vitalflow.app.utils.BitmapUtils;
+import com.vitalflow.app.privacy.AiConsent;
+import com.vitalflow.app.privacy.AiNotAllowedException;
 import com.vitalflow.app.utils.SecurePrefsHelper;
 
 import java.io.ByteArrayOutputStream;
@@ -69,6 +71,16 @@ public class GeminiRepository {
         return "Act as a friendly, motivational health coach. ";
     }
 
+    /**
+     * Why a call must not be made, or null. Checked first in every public method, before any data is
+     * read or sent: without the user's yes (AiConsent) nothing reaches Gemini.
+     */
+    private Throwable refusal(String apiKey) {
+        if (!AiConsent.isAllowed(context)) return new AiNotAllowedException();
+        if (apiKey == null || apiKey.isEmpty()) return new SecurityException("API_KEY_MISSING");
+        return null;
+    }
+
     private String getUserApiKey() {
         return SecurePrefsHelper.getGeminiKey(context);
     }
@@ -82,8 +94,9 @@ public class GeminiRepository {
 
         String apiKey = getUserApiKey();
 
-        if (apiKey == null || apiKey.isEmpty()) {
-            callback.onError(new SecurityException("API_KEY_MISSING"));
+        Throwable refused = refusal(apiKey);
+        if (refused != null) {
+            callback.onError(refused);
             return;
         }
         // Construct a persona-based prompt
@@ -105,8 +118,9 @@ public class GeminiRepository {
                                    HealthPlanCallback callback) {
         String apiKey = getUserApiKey();
 
-        if (apiKey == null || apiKey.isEmpty()) {
-            callback.onError(new SecurityException("API_KEY_MISSING"));
+        Throwable refused = refusal(apiKey);
+        if (refused != null) {
+            callback.onError(refused);
             return;
         }
 
@@ -211,8 +225,9 @@ public class GeminiRepository {
 
         String apiKey = getUserApiKey();
 
-        if (apiKey == null || apiKey.isEmpty()) {
-            callback.onError(new SecurityException("API_KEY_MISSING"));
+        Throwable refused = refusal(apiKey);
+        if (refused != null) {
+            callback.onError(refused);
             return;
         }
 
@@ -304,8 +319,9 @@ public class GeminiRepository {
 
     public void analyzeFoodImage(Bitmap image, FoodAnalysisCallback callback) {
         String apiKey = getUserApiKey();
-        if (apiKey == null) {
-            callback.onError(new SecurityException("API_KEY_MISSING"));
+        Throwable refused = refusal(apiKey);
+        if (refused != null) {
+            callback.onError(refused);
             return;
         }
 
@@ -372,8 +388,9 @@ public class GeminiRepository {
 
     public void analyzePrescription(Bitmap image, PrescriptionCallback callback) {
         String apiKey = getUserApiKey();
-        if (apiKey == null) {
-            callback.onError(new SecurityException("API_KEY_MISSING"));
+        Throwable refused = refusal(apiKey);
+        if (refused != null) {
+            callback.onError(refused);
             return;
         }
 
@@ -441,8 +458,9 @@ public class GeminiRepository {
 
     public void analyzeVoiceCommand(String spokenText, List<Medication> activeMeds, VoiceCommandCallback callback) {
         String apiKey = getUserApiKey();
-        if (apiKey == null) {
-            callback.onError(new SecurityException("API_KEY_MISSING"));
+        Throwable refused = refusal(apiKey);
+        if (refused != null) {
+            callback.onError(refused);
             return;
         }
 

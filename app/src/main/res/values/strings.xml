@@ -35,6 +35,18 @@
     <string name="health_data_done">Done</string>
     <string name="health_data_back">Back</string>
 
+    <!-- AI consent -->
+    <string name="ai_consent_title">Use AI features?</string>
+    <string name="ai_consent_intro">Tips, chat, food and prescription scans, voice logging and reports use Google Gemini, with your own API key.</string>
+    <string name="ai_consent_point_sent">Sent to Google: what that feature needs, like your recent stats, cycle logs, messages or the photo you choose.</string>
+    <string name="ai_consent_point_google">Google handles it under the terms of your API key. VitalFlow keeps no copy on any server.</string>
+    <string name="ai_consent_point_advice">AI answers can be wrong. They are not medical advice.</string>
+    <string name="ai_consent_allow">Allow AI features</string>
+    <string name="ai_consent_not_now">Not now</string>
+    <string name="ai_consent_footnote">Change this any time in Settings. Without AI, tips come from the app itself.</string>
+    <string name="ai_off_message">AI features are off.</string>
+    <string name="ai_off_tap_to_turn_on">AI is off. Tap to turn it on ✨</string>
+
     <!-- Log out -->
     <string name="logout_button">Log Out</string>
     <string name="logout_title">Log out?</string>

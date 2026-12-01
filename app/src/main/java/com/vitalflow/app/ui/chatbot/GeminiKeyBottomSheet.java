@@ -4,10 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
-
-import com.vitalflow.app.R;
-import com.vitalflow.app.utils.GeminiKeyFormat;
-import com.vitalflow.app.utils.SecurePrefsHelper;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -19,7 +15,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.vitalflow.app.R;
 import com.vitalflow.app.databinding.BottomSheetGeminiKeyBinding;
+import com.vitalflow.app.ui.privacy.AiConsentSheet;
+import com.vitalflow.app.utils.GeminiKeyFormat;
+import com.vitalflow.app.utils.SecurePrefsHelper;
 
 public class GeminiKeyBottomSheet extends BottomSheetDialogFragment {
 
@@ -92,6 +92,8 @@ public class GeminiKeyBottomSheet extends BottomSheetDialogFragment {
                 binding.etApiKey.setError(getString(R.string.gemini_key_not_saved));
             } else {
                 if (listener != null) listener.onKeySaved();
+                // A key alone sends nothing: ask now whether AI may be used.
+                AiConsentSheet.askIfUndecided(getParentFragmentManager(), requireContext());
                 dismiss();
                 Toast.makeText(getContext(), "Gemini Connected! 🌟", Toast.LENGTH_SHORT).show();
             }
