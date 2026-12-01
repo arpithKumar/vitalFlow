@@ -204,7 +204,8 @@ public class MainActivity extends AppCompatActivity
 
                 boolean hideChat = (id == R.id.onboardingFragment ||
                         id == R.id.splashFragment ||
-                        id == R.id.loginFragment);
+                        id == R.id.loginFragment ||
+                        id == R.id.verifyEmailFragment);
                 if (chatManager != null) chatManager.setVisibility(!hideChat);
 
                 // Posted: the lock cover is a fragment and must not be added while a navigation runs.
