@@ -161,5 +161,10 @@ and check:
 - [ ] App lock results: confirm the switch after turning the phone, and unlock after having opened
       Settings; the setting changes only when you confirmed a change
 - [ ] Home > Export as PDF saves exactly one file; coming back to Home or rotating adds none
+- [ ] Permissions: a fresh install asks only for activity, notifications (and Bluetooth until it is removed);
+      scanning food or a prescription opens the camera app without a permission prompt; choosing a photo
+      opens the photo picker
+- [ ] Medication and water reminders ring and vibrate (on a phone, not the emulator); Settings > Apps >
+      VitalFlow > Notifications lists Medication Alerts, Daily Reminders and Downloads & Reports once each
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise
       (Firestore documents, Gson request/response classes) are kept, not renamed
