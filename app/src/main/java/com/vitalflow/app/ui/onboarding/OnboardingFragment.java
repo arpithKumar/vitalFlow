@@ -179,7 +179,7 @@ public class OnboardingFragment extends Fragment {
 
         private final String[] descriptionPerPage = {
                 "Never miss a dose again. Set schedules, track inventory, and get timely reminders.",
-                "Connect devices via Bluetooth or log manually to keep track of Heart Rate, BP, and Weight.",
+                "Log readings yourself, or bring them in from your watch, cuff or scale through Health Connect: Heart Rate, BP, SpO2 and Weight.",
                 "AI-powered insights for your cycle and hydration to keep your health in perfect flow.",
                 "Connect your Gemini API key now to unlock personalized health tips and a 24/7 chat assistant.",
                 "Personalise VitalFlow with your name and daily targets."

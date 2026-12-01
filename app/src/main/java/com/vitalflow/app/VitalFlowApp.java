@@ -34,5 +34,8 @@ public class VitalFlowApp extends Application {
         if (prefs.getBoolean("oled_mode", false) && prefs.getBoolean("is_dark_mode", false)) {
             setTheme(R.style.Theme_VitalFlow_OLED);
         }
+
+        // Bluetooth pairing was removed; forget the last paired device older versions saved.
+        deleteSharedPreferences("ble_prefs");
     }
 }

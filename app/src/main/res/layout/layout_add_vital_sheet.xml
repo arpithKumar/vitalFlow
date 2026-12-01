@@ -211,110 +211,14 @@
                 </com.google.android.material.chip.ChipGroup>
             </HorizontalScrollView>
 
-            <LinearLayout
+            <!-- Device readings (watch, cuff, scale) arrive through Health Connect, not here. -->
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1"
-                    android:background="@color/divider_color" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="16dp"
-                    android:text="OR"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1"
-                    android:background="@color/divider_color" />
-            </LinearLayout>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardBluetoothContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="20dp"
                 android:layout_marginBottom="24dp"
-                app:cardBackgroundColor="@color/chip_bg_selected"
-                app:cardCornerRadius="16dp"
-                app:strokeWidth="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/layoutBtInitial"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="Connect Device via Bluetooth"
-                        android:textColor="@color/primary"
-                        android:textStyle="bold"
-                        android:drawablePadding="12dp"
-                        app:drawableStartCompat="@drawable/ic_bluetooth"
-                        app:drawableTint="@color/primary" />
-
-                    <LinearLayout
-                        android:id="@+id/layoutBtScanning"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:visibility="gone">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <ProgressBar
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
-                                android:indeterminateTint="@color/primary" />
-
-                            <TextView
-                                android:id="@+id/tvBtStatus"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
-                                android:text="Searching for health devices..."
-                                android:textColor="@color/primary"
-                                android:textSize="13sp" />
-                        </LinearLayout>
-
-                        <androidx.recyclerview.widget.RecyclerView
-                            android:id="@+id/rvBtDevices"
-                            android:layout_width="match_parent"
-                            android:layout_height="120dp"
-                            android:layout_marginTop="12dp"
-                            android:background="@color/glass_card_bg_elevated"
-                            android:padding="4dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnCancelBt"
-                            style="@style/Widget.MaterialComponents.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="end"
-                            android:text="Cancel"
-                            android:textColor="@color/warning_red" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                android:text="@string/add_vital_devices_hint"
+                android:textAppearance="@style/TextAppearance.VitalFlow.Caption" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
