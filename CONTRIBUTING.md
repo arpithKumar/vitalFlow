@@ -183,5 +183,8 @@ and check:
 - [ ] Health Connect vitals: a blood pressure, SpO2 or weight reading saved in Health Connect appears in Vitals
       after pull to refresh, once only (tapping it on the chart shows "Health Connect"); updating the app
       asks once for the three new permissions only, without repeating older refusals
+- [ ] Dates in another language: switch the phone to Thai or Arabic, add a medication with an end date, log
+      water and a meal; Home, the streak, Meds and the widget behave as in English, and the medication
+      disappears from Meds the day after its end date (not before its start date)
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise
       (Firestore documents, Gson request/response classes) are kept, not renamed

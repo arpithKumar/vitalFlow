@@ -96,7 +96,7 @@ public class WrappedDialogFragment extends DialogFragment {
         // Calculate last month (e.g., "2026-02")
         Calendar cal = Calendar.getInstance();
         cal.add(Calendar.MONTH, -1);
-        String lastMonthPrefix = new SimpleDateFormat("yyyy-MM", Locale.getDefault()).format(cal.getTime());
+        String lastMonthPrefix = new SimpleDateFormat("yyyy-MM", Locale.ROOT).format(cal.getTime());
         String monthName = new SimpleDateFormat("MMMM", Locale.getDefault()).format(cal.getTime());
 
         disposables.add(appDao.getDailyHealthForMonthSync(lastMonthPrefix)

@@ -40,6 +40,7 @@ import com.google.firebase.auth.UserProfileChangeRequest;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.account.LocalAccountData;
+import com.vitalflow.app.data.repair.StoredDateRepairJob;
 import com.vitalflow.app.data.repository.SyncRepository;
 import com.vitalflow.app.databinding.FragmentProfileBinding;
 import com.vitalflow.app.diagnostics.CrashReporting;
@@ -84,6 +85,9 @@ public class ProfileFragment extends Fragment {
     @Inject
     LocalAccountData localAccountData;
 
+    @Inject
+    StoredDateRepairJob dateRepair;
+
     private static final long LOGOUT_BACKUP_TIMEOUT_S = 30;
     private final CompositeDisposable disposables = new CompositeDisposable();
 
@@ -112,7 +116,7 @@ public class ProfileFragment extends Fragment {
                 new ActivityResultContracts.GetContent(), uri -> {
                     if (uri == null || !isAdded()) return;
                     Toast.makeText(requireContext(), "Importing…", Toast.LENGTH_SHORT).show();
-                    DataImportHelper.restoreFromExcel(requireContext(), uri, appDao,
+                    DataImportHelper.restoreFromExcel(requireContext(), uri, appDao, dateRepair,
                             new DataImportHelper.ImportCallback() {
                                 @Override
                                 public void onSuccess(int itemsRestored) {

@@ -80,7 +80,7 @@ public class WaterWidgetProvider extends AppWidgetProvider {
         setupColors(context, views);
         setupActions(context, views);
 
-        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
 
         Single.zip(
                         appDao.getDailyHealthSync(today)
@@ -108,7 +108,7 @@ public class WaterWidgetProvider extends AppWidgetProvider {
                     // Period
                     if (data.period.date != null && !data.period.date.isEmpty()) {
                         try {
-                            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+                            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
                             Date date = sdf.parse(data.period.date);
                             if (date != null) {
                                 Calendar c = Calendar.getInstance();
@@ -142,7 +142,7 @@ public class WaterWidgetProvider extends AppWidgetProvider {
         super.onReceive(context, intent);
 
         AppDao appDao = getAppDao(context);
-        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
 
         if (ACTION_ADD_WATER.equals(intent.getAction())) {
             appDao.getDailyHealthSync(today)

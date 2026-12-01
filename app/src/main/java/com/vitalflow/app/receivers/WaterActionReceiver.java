@@ -37,7 +37,7 @@ public class WaterActionReceiver extends BroadcastReceiver {
             // 1. Get Extras
             int amountToAdd = intent.getIntExtra("amount", 250);
             int notificationId = intent.getIntExtra("notification_id", 1);
-            String todayKey = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+            String todayKey = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
 
             // 2. Go Async (Keeps Receiver alive for background work)
             final PendingResult pendingResult = goAsync();
