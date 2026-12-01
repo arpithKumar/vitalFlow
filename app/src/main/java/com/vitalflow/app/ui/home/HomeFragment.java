@@ -70,6 +70,8 @@ import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.FragmentHomeBinding;
+import com.vitalflow.app.privacy.AiConsent;
+import com.vitalflow.app.ui.privacy.AiConsentSheet;
 import com.vitalflow.app.ui.report.ReportViewModel;
 import com.vitalflow.app.ui.story.WrappedDialogFragment;
 import com.vitalflow.app.utils.BitmapUtils;
@@ -684,6 +686,13 @@ public class HomeFragment extends Fragment implements SensorEventListener {
     }
 
     private void launchSpeechRecognizer() {
+        // The spoken text goes to Gemini: ask first.
+        if (!AiConsent.isAllowed(requireContext())) {
+            AiConsentSheet.ask(getChildFragmentManager(), getViewLifecycleOwner(), allowed -> {
+                if (allowed) launchSpeechRecognizer();
+            });
+            return;
+        }
         try {
             Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
@@ -881,12 +890,15 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Log Nutrition")
                 .setItems(options, (dialog, which) -> {
+                    // Photos go to Gemini for analysis: ask first. Logging by hand needs no AI.
                     if (which == 0) {
-                        launchCamera();
+                        AiConsentSheet.ensure(getChildFragmentManager(), getViewLifecycleOwner(),
+                                requireContext(), this::launchCamera);
                     } else if (which == 1) {
-                        pickMediaLauncher.launch(new PickVisualMediaRequest.Builder()
-                                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
-                                .build());
+                        AiConsentSheet.ensure(getChildFragmentManager(), getViewLifecycleOwner(),
+                                requireContext(), () -> pickMediaLauncher.launch(new PickVisualMediaRequest.Builder()
+                                        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                                        .build()));
                     } else {
                         showManualFoodSheet();
                     }
@@ -1837,6 +1849,16 @@ public class HomeFragment extends Fragment implements SensorEventListener {
 
     private void generateGeminiTip() {
         if (currentDayData == null) return;
+
+        // Ask once, if a key is set and the user has not decided yet; the tip is fetched after a yes.
+        AiConsent.State consent = AiConsent.get(requireContext());
+        String key = com.vitalflow.app.utils.SecurePrefsHelper.getGeminiKey(requireContext());
+        if (AiConsent.askOnStart(consent, key != null && !key.isEmpty())) {
+            AiConsentSheet.ask(getChildFragmentManager(), getViewLifecycleOwner(), allowed -> {
+                if (binding != null) generateGeminiTip();
+            });
+            return;
+        }
 
         // 1. Show Loading State
         SharedPreferences prefs = requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);

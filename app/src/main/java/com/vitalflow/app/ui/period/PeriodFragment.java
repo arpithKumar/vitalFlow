@@ -47,7 +47,9 @@ import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.FragmentPeriodBinding;
 import com.vitalflow.app.databinding.ItemCalendarDayBinding;
 import com.vitalflow.app.databinding.ItemCycleHistoryBinding;
+import com.vitalflow.app.privacy.AiNotAllowedException;
 import com.vitalflow.app.ui.chatbot.GeminiKeyBottomSheet;
+import com.vitalflow.app.ui.privacy.AiConsentSheet;
 import com.vitalflow.app.utils.CycleHelper;
 
 import java.text.SimpleDateFormat;
@@ -1011,7 +1013,11 @@ public class PeriodFragment extends Fragment {
     private void handleAiError(Throwable t, List<PeriodLog> logs) {
         if (getActivity() == null) return;
         getActivity().runOnUiThread(() -> {
-            if (t.getMessage() != null && t.getMessage().contains("API_KEY_MISSING")) {
+            if (t instanceof AiNotAllowedException) {
+                binding.tvAiText.setText(R.string.ai_off_tap_to_turn_on);
+                binding.tvAiText.setOnClickListener(v -> AiConsentSheet.ensure(getChildFragmentManager(),
+                        getViewLifecycleOwner(), requireContext(), () -> askAiForInsights(logs)));
+            } else if (t.getMessage() != null && t.getMessage().contains("API_KEY_MISSING")) {
                 binding.tvAiText.setText("Tap to activate AI Coach ✨");
                 binding.tvAiText.setOnClickListener(v -> {
                     GeminiKeyBottomSheet sheet = new GeminiKeyBottomSheet();

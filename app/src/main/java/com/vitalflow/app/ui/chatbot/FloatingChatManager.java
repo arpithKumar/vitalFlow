@@ -32,6 +32,8 @@ import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.gemini.ChatMessage;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.enums.UploadType;
+import com.vitalflow.app.privacy.AiNotAllowedException;
+import com.vitalflow.app.ui.privacy.AiConsentSheet;
 
 public class FloatingChatManager {
 
@@ -197,7 +199,10 @@ public class FloatingChatManager {
             String text = etInput.getText().toString().trim();
             if (text.isEmpty() && selectedFileUri == null) return;
 
-            sendMessage(text, selectedFileUri);
+            Uri attachment = selectedFileUri;
+            // Nothing goes to Gemini without the user's yes.
+            AiConsentSheet.ensure(activity.getSupportFragmentManager(), activity, activity,
+                    () -> sendMessage(text, attachment));
         });
     }
 
@@ -234,7 +239,9 @@ public class FloatingChatManager {
                 activity.runOnUiThread(() -> {
                     adapter.removeLoading();
                     String msg = t.getMessage();
-                    if (t instanceof SecurityException ||
+                    if (t instanceof AiNotAllowedException) {
+                        Toast.makeText(activity, R.string.ai_off_message, Toast.LENGTH_SHORT).show();
+                    } else if (t instanceof SecurityException ||
                             (msg != null && msg.contains("API_KEY_MISSING"))) {
 
                         Toast.makeText(activity, "Gemini Key Required!", Toast.LENGTH_SHORT).show();
