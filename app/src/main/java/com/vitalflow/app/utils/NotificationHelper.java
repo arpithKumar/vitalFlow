@@ -1,6 +1,5 @@
 package com.vitalflow.app.utils;
 
-import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -24,9 +23,9 @@ import java.util.concurrent.TimeUnit;
 
 public class NotificationHelper {
 
-    private static final String CHANNEL_ID_MEDS = "med_inventory_channel";
-    private static final String CHANNEL_ID_DOWNLOADS = "download_channel"; // New Channel
-    public static final String CHANNEL_ID_WATER = "health_reminders";
+    private static final String CHANNEL_ID_MEDS = NotificationChannels.MEDS.id;
+    private static final String CHANNEL_ID_DOWNLOADS = NotificationChannels.DOWNLOADS.id;
+    public static final String CHANNEL_ID_WATER = NotificationChannels.WATER.id;
     private static final int DOWNLOAD_NOTIF_ID = 999; // Unique ID for updating
 
 
@@ -48,21 +47,7 @@ public class NotificationHelper {
     public static void createNotificationChannel(Context context) {
         NotificationManager notificationManager = context.getSystemService(NotificationManager.class);
         if (notificationManager == null) return;
-
-        NotificationChannel medChannel = new NotificationChannel(
-                CHANNEL_ID_MEDS, "Medication Alerts", NotificationManager.IMPORTANCE_HIGH);
-        medChannel.setDescription("Reminders to take medications and refill stock");
-        notificationManager.createNotificationChannel(medChannel);
-
-        NotificationChannel downloadChannel = new NotificationChannel(
-                CHANNEL_ID_DOWNLOADS, "Downloads & Reports", NotificationManager.IMPORTANCE_LOW);
-        downloadChannel.setDescription("Progress status for PDF reports");
-        notificationManager.createNotificationChannel(downloadChannel);
-
-        NotificationChannel waterChannel = new NotificationChannel(
-                CHANNEL_ID_WATER, "Daily Reminders", NotificationManager.IMPORTANCE_DEFAULT);
-        waterChannel.setDescription("Hydration and health reminders");
-        notificationManager.createNotificationChannel(waterChannel);
+        NotificationChannels.register(notificationManager);
     }
 
     public static final String EXTRA_NAVIGATE_TO = "navigate_to";
