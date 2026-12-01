@@ -173,5 +173,8 @@ and check:
 - [ ] Login: a malformed email or empty password is marked on its field; a wrong password says "Wrong email
       or password"; Sign Up ticks the password checks live and refuses common passwords without calling
       Firebase; "Forgot password?" sends a reset link without saying whether the account exists
+- [ ] Log out: backs up, then this phone has none of the account's data (Home empty after signing in with
+      another account); signing back in to the first account restores it; offline, it asks before logging
+      out
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise
       (Firestore documents, Gson request/response classes) are kept, not renamed
