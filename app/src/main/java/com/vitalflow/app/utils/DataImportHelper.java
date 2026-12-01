@@ -4,6 +4,7 @@ import android.content.Context;
 import android.net.Uri;
 
 import com.vitalflow.app.data.dao.AppDao;
+import com.vitalflow.app.data.repair.StoredDateRepairJob;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.entity.PeriodLog;
 
@@ -33,9 +34,14 @@ public class DataImportHelper {
      * Delivers the result on the main thread via {@code callback}.
      * No raw threads — uses RxJava {@code Single.fromCallable}.
      */
-    public static void restoreFromExcel(Context context, Uri excelUri,
-                                        AppDao appDao, ImportCallback callback) {
-        Single.fromCallable(() -> doImport(context, excelUri, appDao))
+    public static void restoreFromExcel(Context context, Uri excelUri, AppDao appDao,
+                                        StoredDateRepairJob dateRepair, ImportCallback callback) {
+        Single.fromCallable(() -> {
+                    int restored = doImport(context, excelUri, appDao);
+                    // Files exported by older versions hold dates in the phone's language.
+                    dateRepair.run();
+                    return restored;
+                })
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(
@@ -84,7 +90,7 @@ public class DataImportHelper {
                     String scheduledDays = cell(row, 5);
                     String startDate     = cell(row, 6);
                     if (startDate.isEmpty()) {
-                        startDate = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                        startDate = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT)
                                 .format(new Date());
                     }
                     String endDate = cell(row, 7);

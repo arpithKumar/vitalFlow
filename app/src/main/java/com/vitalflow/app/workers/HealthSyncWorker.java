@@ -60,7 +60,7 @@ public class HealthSyncWorker extends Worker {
         HealthConnectManager hcManager = new HealthConnectManager(getApplicationContext());
         if (!hcManager.isAvailable()) return Result.success();
 
-        String todayDateKey = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        String todayDateKey = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT)
                 .format(new Date());
         DailyHealth dailyHealth;
 

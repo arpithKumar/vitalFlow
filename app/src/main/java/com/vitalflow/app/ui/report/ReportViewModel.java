@@ -220,7 +220,7 @@ public class ReportViewModel extends ViewModel {
         }
 
         List<Integer> lengths = new java.util.ArrayList<>();
-        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault());
+        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT);
 
         for (int i = 0; i < logs.size() - 1; i++) {
             try {

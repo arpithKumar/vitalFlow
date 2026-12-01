@@ -124,7 +124,7 @@ public class AddVitalBottomSheet extends BottomSheetDialogFragment {
             if (c != null) symptoms.append(c.getText()).append(", ");
         }
 
-        String date = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date());
+        String date = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(new Date());
 
         // Create Object
         Vital nv = new Vital(type, val1, val2.isEmpty() ? null : val2, unit, date, System.currentTimeMillis(), ctx.toString().trim(), symptoms.toString().trim());

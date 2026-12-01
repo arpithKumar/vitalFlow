@@ -74,7 +74,7 @@ public class VitalsAdapter extends RecyclerView.Adapter<VitalsAdapter.VitalViewH
 
         holder.binding.tvTitle.setText(item.getType().toUpperCase(java.util.Locale.ROOT));
         try {
-            Date parsed = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).parse(item.getDate());
+            Date parsed = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).parse(item.getDate());
             holder.binding.tvDate.setText(new SimpleDateFormat("MMM d, h:mm a", Locale.getDefault()).format(parsed));
         } catch (ParseException e) {
             holder.binding.tvDate.setText(item.getDate());

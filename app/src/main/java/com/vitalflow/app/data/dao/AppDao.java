@@ -6,6 +6,7 @@ import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+import androidx.room.Update;
 
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.FoodLog;
@@ -48,6 +49,9 @@ public interface AppDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     Completable insertDailyHealth(DailyHealth health);
 
+    @Query("DELETE FROM daily_health WHERE date = :date")
+    Completable deleteDailyHealth(String date);
+
     @Query("SELECT * FROM daily_health WHERE date = :date")
     LiveData<DailyHealth> getDailyHealth(String date);
 
@@ -70,6 +74,9 @@ public interface AppDao {
     @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
     Completable insertPeriodLog(PeriodLog log);
 
+    @Query("DELETE FROM period_logs WHERE date = :date")
+    Completable deletePeriodLog(String date);
+
     @Query("SELECT * FROM period_logs WHERE isFlow = 1 ORDER BY date DESC LIMIT 1")
     Maybe<PeriodLog> getLastPeriodLogSync();
 
@@ -89,6 +96,9 @@ public interface AppDao {
 
     @Delete
     Completable deleteFoodLog(FoodLog log);
+
+    @Update
+    Completable updateFoodLog(FoodLog log);
 
     @Query("SELECT * FROM food_logs WHERE date = :date ORDER BY time DESC")
     LiveData<List<FoodLog>> getFoodLogsForDate(String date);
