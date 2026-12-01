@@ -52,6 +52,34 @@
     <string name="chat_input_hint">Ask VitalBot…</string>
     <string name="chat_powered_by">Powered by Google Gemini</string>
 
+    <!-- Settings: privacy and account -->
+    <string name="settings_privacy_section">Privacy &amp; account</string>
+    <string name="settings_ai_title">AI features</string>
+    <string name="settings_ai_summary">Send data to Google Gemini</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_delete_account">Delete account</string>
+    <string name="privacy_policy_url" translatable="false">https://github.com/arpithKumar/vitalFlow/blob/main/docs/privacy-policy.md</string>
+
+    <!-- Delete account -->
+    <string name="delete_title">Delete your account?</string>
+    <string name="delete_intro">This permanently deletes:</string>
+    <string name="delete_item_cloud">Your cloud backup: medications, vitals, daily stats, cycle and food logs</string>
+    <string name="delete_item_phone">Everything VitalFlow stores on this phone</string>
+    <string name="delete_item_signin">Your sign-in</string>
+    <string name="delete_cannot_undo">This can\'t be undone. Use Export My Data first if you want a copy.</string>
+    <string name="delete_confirm_password">To confirm, enter your password.</string>
+    <string name="delete_confirm_google">To confirm, choose your Google account again.</string>
+    <string name="delete_password_hint">Password</string>
+    <string name="delete_confirm_button">Delete everything</string>
+    <string name="delete_wrong_password">That password isn\'t right.</string>
+    <string name="delete_wrong_google_account">That\'s a different Google account. Choose the one you signed in with.</string>
+    <string name="delete_no_google_account">No Google account is set up on this phone.</string>
+    <string name="delete_unsupported">This account can\'t be confirmed here. Log out and sign in again, then try again.</string>
+    <string name="delete_in_progress">Deleting…</string>
+    <string name="delete_done">Your account and its data have been deleted.</string>
+    <string name="delete_failed_cloud">Couldn\'t delete your backup, so nothing was deleted. Check your connection and try again.</string>
+    <string name="delete_failed_signin">Your backup was deleted, but the account couldn\'t be. Try again; your data is still on this phone.</string>
+
     <!-- Log out -->
     <string name="logout_button">Log Out</string>
     <string name="logout_title">Log out?</string>

@@ -59,8 +59,10 @@ policy, including the Limited Use requirements.
 
 ## AI features
 
-Tips, the chat assistant, meal and prescription scans, voice logging and health reports use Google's
-Gemini API, with an API key that you create and enter yourself. When one of these features runs, the
+Tips, the chat assistant (VitalBot), meal and prescription scans, voice logging and health reports use
+Google's Gemini API, with an API key that you create and enter yourself. Nothing is sent until you say
+yes: the app asks before the first AI feature runs, and **Settings > Privacy & account > AI features**
+turns them off again at any time. Without AI, tips come from the app itself. When one of these features runs, the
 app sends Google what it needs: for example your recent stats, cycle logs, medications, your message,
 or the photo you chose. Google processes it under the terms that apply to your API key. VitalFlow
 keeps no copy on any server of its own.
@@ -86,9 +88,12 @@ health records. You can turn them off again at any time.
 - **Log out** backs up your data to your account, then erases it from the phone. Logging in again
   restores it.
 - **Export My Data** gives you a copy of your records as an Excel file.
-- To **delete your account and your cloud backup**, email arpithk3@gmail.com from the address you
-  signed up with. Your account and backup are deleted within 30 days. Uninstalling the app erases
-  everything stored on the phone.
+- **Settings > Privacy & account > Delete account** deletes your cloud backup, your sign-in and
+  everything VitalFlow stores on the phone, straight away. You confirm with your password or Google
+  account first. This cannot be undone.
+- If you can no longer sign in, email arpithk3@gmail.com from the address you signed up with, and your
+  account and backup are deleted within 30 days. Uninstalling the app erases everything stored on the
+  phone.
 
 ## Security
 
