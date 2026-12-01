@@ -10,6 +10,7 @@ import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.firestore.Source;
 import com.google.firebase.firestore.WriteBatch;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.DailyHealth;
@@ -21,6 +22,7 @@ import com.vitalflow.app.data.entity.Vital;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -131,6 +133,34 @@ public class SyncRepository {
         uploadCollection(uid, "period_logs", appDao.getAllLogsSync().blockingGet());
         uploadCollection(uid, "food_logs", appDao.getAllFoodLogsSync().blockingGet());
         return skipped;
+    }
+
+    // --- 4. ACCOUNT DELETION ---
+    /** Every collection the backup writes under users/{uid}. Keep in step with performFullSync. */
+    private static final String[] BACKUP_COLLECTIONS =
+            {"medications", "vitals", "daily_health", "period_logs", "food_logs"};
+    private static final long DELETE_TIMEOUT_S = 30;
+
+    /**
+     * Deletes the signed-in account's whole backup, reading from the server (not the local cache) so
+     * nothing is missed. Throws if any part fails, so the account is not deleted with data left behind.
+     */
+    public void deleteAllCloudDataBlocking() throws Exception {
+        if (auth.getCurrentUser() == null) throw new IllegalStateException("Not signed in");
+        String uid = auth.getCurrentUser().getUid();
+        for (String name : BACKUP_COLLECTIONS) {
+            CollectionReference ref = firestore.collection("users").document(uid).collection(name);
+            List<DocumentSnapshot> docs = Tasks.await(ref.get(Source.SERVER), DELETE_TIMEOUT_S, TimeUnit.SECONDS)
+                    .getDocuments();
+            for (int start = 0; start < docs.size(); start += 400) {
+                WriteBatch batch = firestore.batch();
+                for (DocumentSnapshot doc : docs.subList(start, Math.min(start + 400, docs.size()))) {
+                    batch.delete(doc.getReference());
+                }
+                Tasks.await(batch.commit(), DELETE_TIMEOUT_S, TimeUnit.SECONDS);
+            }
+        }
+        Tasks.await(firestore.collection("users").document(uid).delete(), DELETE_TIMEOUT_S, TimeUnit.SECONDS);
     }
 
     // --- HELPER: UPLOAD ---
