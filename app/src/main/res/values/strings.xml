@@ -35,6 +35,28 @@
     <string name="health_data_done">Done</string>
     <string name="health_data_back">Back</string>
 
+    <!-- Sign-in and sign-up -->
+    <string name="auth_email_hint">Email Address</string>
+    <string name="auth_forgot_password">Forgot password?</string>
+    <string name="auth_rule_length">At least 8 characters</string>
+    <string name="auth_rule_common">Not a common password</string>
+    <string name="auth_email_invalid">Enter a valid email, like name@example.com</string>
+    <string name="auth_email_required">Enter your email</string>
+    <string name="auth_password_required">Enter your password</string>
+    <string name="auth_password_too_short">Use at least 8 characters</string>
+    <string name="auth_password_too_common">This password is too common. Choose another.</string>
+    <string name="reset_title">Reset your password</string>
+    <string name="reset_body">We\'ll email you a link to choose a new one.</string>
+    <string name="reset_send">Send link</string>
+    <string name="reset_sent">If an account exists for that email, a reset link is on its way. Check your spam folder too.</string>
+    <string name="auth_error_wrong_credentials">Wrong email or password.</string>
+    <string name="auth_error_disabled">This account has been turned off. Contact support.</string>
+    <string name="auth_error_email_in_use">An account with this email already exists. Log in instead.</string>
+    <string name="auth_error_weak_password">Choose a stronger password.</string>
+    <string name="auth_error_no_internet">No internet connection. Check it and try again.</string>
+    <string name="auth_error_too_many_attempts">Too many attempts. Wait a few minutes and try again.</string>
+    <string name="auth_error_unknown">Something went wrong. Try again.</string>
+
     <!-- Gemini API key entry -->
     <string name="gemini_key_not_saved">This phone could not store the key securely, so it was not saved. Try again.</string>
     <string name="gemini_key_invalid">That does not look like a Gemini API key. Copy it again from Google AI Studio.</string>
