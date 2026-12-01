@@ -55,7 +55,7 @@ an AI health coach into a single glassmorphism-designed Android app.
 | Animations       | Lottie + ObjectAnimator                                          |
 | Image loading    | Glide                                                            |
 | Skeleton loading | Facebook Shimmer                                                 |
-| Reports          | Custom PDF via `PdfReportManager`, Excel via Apache POI          |
+| Reports          | Custom PDF via `PdfReportManager`, Excel via `utils/xlsx` (no library) |
 | Min SDK          | 26 (Android 8.0)                                                 |
 | Target SDK       | 36                                                               |
 
@@ -87,7 +87,7 @@ app/src/main/java/com/vitalflow/app/
 │   ├── MedicationWorker.java  — Periodic reminders + low-stock alerts
 │   ├── NotificationHelper.java
 │   ├── PdfReportManager.java
-│   ├── DataExportHelper.java  — Excel export (Apache POI)
+│   ├── DataExportHelper.java  — Excel export (utils/xlsx)
 │   └── HealthConnectManager.kt
 └── widget/
     ├── WaterWidgetProvider.java
