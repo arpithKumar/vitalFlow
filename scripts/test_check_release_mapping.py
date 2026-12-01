@@ -81,6 +81,8 @@ class CheckTest(unittest.TestCase):
 
 
 class ThirdPartyTest(unittest.TestCase):
+    # The mechanism for libraries that look up their own classes by name. No such library is in use
+    # now; these examples come from Apache POI, the last one.
     POI = "org.apache.poi.xssf.usermodel.XSSFWorkbook"
     XMLBEANS = "org.apache.xmlbeans.impl.schema.SchemaTypeSystemImpl"
     PREFIXES = ("org.apache.poi.", "org.apache.xmlbeans.")

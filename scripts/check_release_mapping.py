@@ -31,17 +31,13 @@ EXTRA_PROTECTED_CLASSES = [
 ]
 
 # Third-party libraries that look up their own classes by name. Their classes must keep their names
-# too. Drop an entry together with its -keep rule in proguard-rules.pro if the library is removed.
-THIRD_PARTY_PREFIXES = (
-    "org.apache.poi.",
-    "org.apache.xmlbeans.",
-    "org.openxmlformats.schemas.",
-    "com.microsoft.schemas.",
-)
+# too: add the prefix here together with its -keep rule in proguard-rules.pro. None at the moment
+# (Apache POI, the last one, was replaced by utils/xlsx).
+THIRD_PARTY_PREFIXES = ()
 
 # These prefixes must appear in the mapping, otherwise the check would pass without checking anything
 # (the library was removed, or R8 dropped it).
-REQUIRED_THIRD_PARTY_PREFIXES = ("org.apache.poi.", "org.apache.xmlbeans.")
+REQUIRED_THIRD_PARTY_PREFIXES = ()
 
 # Fewer expected classes than this means the source layout moved and the check would pass vacuously.
 MIN_EXPECTED_CLASSES = 10
@@ -174,9 +170,12 @@ def main(argv):
               "(models belong in data/entity).")
         return 1
 
-    third_party = sum(1 for name in parse_mapping(mapping_text) if name.startswith(THIRD_PARTY_PREFIXES))
-    print(f"OK: {len(expected)} model classes and {third_party} third-party classes "
-          "(POI, XMLBeans) kept their names and members in the release build.")
+    if THIRD_PARTY_PREFIXES:
+        third_party = sum(1 for name in parse_mapping(mapping_text) if name.startswith(THIRD_PARTY_PREFIXES))
+        print(f"OK: {len(expected)} model classes and {third_party} third-party classes "
+              "kept their names and members in the release build.")
+    else:
+        print(f"OK: {len(expected)} model classes kept their names and members in the release build.")
     return 0
 
 

@@ -7,12 +7,7 @@ import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.entity.PeriodLog;
 
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.DateUtil;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import com.vitalflow.app.utils.xlsx.XlsxReader;
 
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
@@ -20,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
@@ -55,55 +51,58 @@ public class DataImportHelper {
 
     /** Returns the total number of records restored, or throws on failure. */
     private static int doImport(Context context, Uri excelUri, AppDao appDao) throws Exception {
-        InputStream inputStream = context.getContentResolver().openInputStream(excelUri);
-        if (inputStream == null) {
-            throw new Exception("Could not open the file. It might be inaccessible or deleted.");
+        Map<String, List<List<String>>> workbook;
+        try (InputStream inputStream = context.getContentResolver().openInputStream(excelUri)) {
+            if (inputStream == null) {
+                throw new Exception("Could not open the file. It might be inaccessible or deleted.");
+            }
+            workbook = XlsxReader.read(inputStream);
+        } catch (java.io.IOException e) {
+            throw new Exception("This file can't be read. Choose a VitalFlow Excel export (.xlsx).", e);
         }
-
-        Workbook workbook = new XSSFWorkbook(inputStream);
         List<Medication> restoredMeds    = new ArrayList<>();
         List<PeriodLog>  restoredPeriods = new ArrayList<>();
 
         // ---- Medications sheet ----
-        Sheet sheetMeds = workbook.getSheet("Medications");
+        List<List<String>> sheetMeds = workbook.get("Medications");
         if (sheetMeds != null) {
-            for (int i = 1; i <= sheetMeds.getLastRowNum(); i++) {
-                Row row = sheetMeds.getRow(i);
-                if (row == null) continue;
+            for (int i = 1; i < sheetMeds.size(); i++) {
+                List<String> row = sheetMeds.get(i);
+                if (row.isEmpty()) continue;
                 try {
-                    String name = getCellText(row.getCell(0));
+                    String name = cell(row, 0);
                     if (name.isEmpty()) continue;
 
-                    String dosage        = getCellText(row.getCell(1));
-                    String type          = getCellText(row.getCell(2));
+                    String dosage        = cell(row, 1);
+                    String type          = cell(row, 2);
                     if (type.isEmpty()) type = "Pill";
-                    String time          = getCellText(row.getCell(3));
+                    String time          = cell(row, 3);
 
-                    String freqStr = getCellText(row.getCell(4)).replaceAll("[^0-9]", "");
+                    String freqStr = cell(row, 4).replaceAll("[^0-9]", "");
                     int frequency  = freqStr.isEmpty() ? 1 : Integer.parseInt(freqStr);
 
-                    String scheduledDays = getCellText(row.getCell(5));
-                    String startDate     = getCellText(row.getCell(6));
+                    String scheduledDays = cell(row, 5);
+                    String startDate     = cell(row, 6);
                     if (startDate.isEmpty()) {
                         startDate = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
                                 .format(new Date());
                     }
-                    String endDate = getCellText(row.getCell(7));
+                    String endDate = cell(row, 7);
                     if (endDate.isEmpty()) endDate = "Forever";
 
-                    String doctor   = getCellText(row.getCell(8));
-                    String hospital = getCellText(row.getCell(9));
+                    String doctor   = cell(row, 8);
+                    String hospital = cell(row, 9);
 
-                    String pillsStr = getCellText(row.getCell(10)).replaceAll("[^0-9]", "");
+                    String pillsStr = cell(row, 10).replaceAll("[^0-9]", "");
                     int pillsLeft   = pillsStr.isEmpty() ? 30 : Integer.parseInt(pillsStr);
 
-                    String takenStr = getCellText(row.getCell(11)).replaceAll("[^0-9]", "");
+                    String takenStr = cell(row, 11).replaceAll("[^0-9]", "");
                     int takenToday  = takenStr.isEmpty() ? 0 : Integer.parseInt(takenStr);
 
-                    String status        = getCellText(row.getCell(12));
+                    String status        = cell(row, 12);
                     if (status.isEmpty()) status = "PENDING";
-                    String lastActionDate = getCellText(row.getCell(13));
-                    String rxUri         = getCellText(row.getCell(14));
+                    String lastActionDate = cell(row, 13);
+                    String rxUri         = cell(row, 14);
 
                     Medication med = new Medication(
                             name, dosage, type, time,
@@ -121,33 +120,30 @@ public class DataImportHelper {
         }
 
         // ---- Cycle History sheet ----
-        Sheet sheetCycle = workbook.getSheet("Cycle History");
+        List<List<String>> sheetCycle = workbook.get("Cycle History");
         if (sheetCycle != null) {
-            for (int i = 1; i <= sheetCycle.getLastRowNum(); i++) {
-                Row row = sheetCycle.getRow(i);
-                if (row == null) continue;
+            for (int i = 1; i < sheetCycle.size(); i++) {
+                List<String> row = sheetCycle.get(i);
+                if (row.isEmpty()) continue;
                 try {
-                    String date = getCellText(row.getCell(0));
+                    String date = cell(row, 0);
                     if (date.isEmpty()) continue;
 
-                    boolean isFlow = getCellText(row.getCell(1)).equalsIgnoreCase("Yes");
+                    boolean isFlow = cell(row, 1).equalsIgnoreCase("Yes");
 
-                    String intensityStr = getCellText(row.getCell(2));
+                    String intensityStr = cell(row, 2);
                     int intensity = 0;
                     if (intensityStr.equalsIgnoreCase("Light"))  intensity = 1;
                     else if (intensityStr.equalsIgnoreCase("Medium")) intensity = 2;
                     else if (intensityStr.equalsIgnoreCase("Heavy"))  intensity = 3;
 
-                    String symptoms = getCellText(row.getCell(3));
+                    String symptoms = cell(row, 3);
                     restoredPeriods.add(new PeriodLog(date, isFlow, intensity, symptoms));
                 } catch (Exception ignored) {
                     // Skip corrupted rows silently
                 }
             }
         }
-
-        workbook.close();
-        inputStream.close();
 
         // ---- Persist to Room (blocking is fine — we're on Schedulers.io()) ----
         int total = 0;
@@ -166,25 +162,8 @@ public class DataImportHelper {
         return total;
     }
 
-    // -----------------------------------------------------------------------
-    // Cell parser
-    // -----------------------------------------------------------------------
-    private static String getCellText(Cell cell) {
-        if (cell == null) return "";
-        switch (cell.getCellType()) {
-            case STRING:
-                return cell.getStringCellValue().trim();
-            case NUMERIC:
-                if (DateUtil.isCellDateFormatted(cell)) {
-                    return new SimpleDateFormat("yyyy-MM-dd", Locale.US)
-                            .format(cell.getDateCellValue());
-                }
-                double val = cell.getNumericCellValue();
-                return val == (long) val ? String.valueOf((long) val) : String.valueOf(val);
-            case BOOLEAN:
-                return String.valueOf(cell.getBooleanCellValue());
-            default:
-                return "";
-        }
+    /** The cell's text, or "" if the row is shorter. */
+    private static String cell(List<String> row, int column) {
+        return column < row.size() ? row.get(column) : "";
     }
 }
