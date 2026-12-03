@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.shape.ShapeAppearanceModel;
+import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.HealthPlan;
 import com.vitalflow.app.databinding.LayoutBottomSheetHealthPlanBinding;
@@ -31,6 +32,12 @@ public class HealthPlanBottomSheet extends BottomSheetDialogFragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setStyle(BottomSheetDialogFragment.STYLE_NORMAL, R.style.CustomBottomSheetDialogTheme);
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        UiUtils.expandFully(this);
     }
 
     @Nullable

@@ -186,5 +186,9 @@ and check:
 - [ ] Dates in another language: switch the phone to Thai or Arabic, add a medication with an end date, log
       water and a meal; Home, the streak, Meds and the widget behave as in English, and the medication
       disappears from Meds the day after its end date (not before its start date)
+- [ ] Meds: a medication past its end date is listed under Ended, one starting later under Upcoming; both
+      fold; Restart asks only for dates, keeps everything else, and moves it back to the active list,
+      also after turning the phone while the sheet is open
+- [ ] Bottom sheets in landscape open fully, at a readable width in the middle, and scroll
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise
       (Firestore documents, Gson request/response classes) are kept, not renamed

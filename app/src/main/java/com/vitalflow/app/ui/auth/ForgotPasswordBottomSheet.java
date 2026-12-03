@@ -12,6 +12,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.FirebaseTooManyRequestsException;
 import com.google.firebase.auth.FirebaseAuth;
+import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.R;
 import com.vitalflow.app.auth.AuthProblem;
 import com.vitalflow.app.auth.CredentialRules;
@@ -39,6 +40,12 @@ public class ForgotPasswordBottomSheet extends BottomSheetDialogFragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setStyle(STYLE_NORMAL, R.style.CustomBottomSheetDialogTheme);
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        UiUtils.expandFully(this);
     }
 
     @Nullable

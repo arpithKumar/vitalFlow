@@ -15,6 +15,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.R;
 import com.vitalflow.app.databinding.BottomSheetGeminiKeyBinding;
 import com.vitalflow.app.ui.privacy.AiConsentSheet;
@@ -51,6 +52,12 @@ public class GeminiKeyBottomSheet extends BottomSheetDialogFragment {
 
     public void setListener(OnKeySavedListener listener) {
         this.listener = listener;
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        UiUtils.expandFully(this);
     }
 
     @Nullable
