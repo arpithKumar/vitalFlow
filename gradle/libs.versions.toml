@@ -1,6 +1,6 @@
 [versions]
 agp = "9.5.3"
-biometric = "1.1.0"
+biometric = "1.4.0"
 swipeRefreshLayout = "1.2.0"
 commonsIo = "2.22.0"
 coreKtx = "1.19.1"
@@ -14,7 +14,7 @@ activity = "1.13.0"
 constraintlayout = "2.2.2"
 
 # VitalFlow Specific Versions
-hilt = "2.60.1"
+hilt = "2.61"
 room = "2.8.5"
 navigation = "2.10.2"
 firebaseBom = "35.2.0"
