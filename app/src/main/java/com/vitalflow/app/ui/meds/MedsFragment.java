@@ -22,6 +22,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import com.facebook.shimmer.ShimmerFrameLayout;
+import android.util.Log;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -265,13 +266,12 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(() -> {
-                    // 1. Show Feedback
+                    if (binding == null) return;
                     Toast.makeText(getContext(), "Medication Saved", Toast.LENGTH_SHORT).show();
-
-                    // 2. FORCE WORKER CHECK (The Fix)
-                    NotificationHelper.triggerImmediateMedicationCheck(requireContext());
-
-                }, Throwable::printStackTrace));
+                    // Reminders are set by MedReminderScheduler when the table changes; on Android 12+
+                    // ask once whether they may ring at the exact minute.
+                    ExactAlarmSheet.askOnce(getChildFragmentManager(), requireContext());
+                }, e -> Log.e("MedsFragment", "Medication not saved", e)));
     }
 
     private void applyFilters() {

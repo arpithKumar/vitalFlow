@@ -143,6 +143,19 @@
     <string name="add_med_dose_duplicate">Each dose needs its own time.</string>
     <string name="add_med_dose_row_description">Dose %1$d at %2$s. Change time</string>
 
+    <!-- Exact medication reminders -->
+    <string name="exact_alarm_title">Get reminders on time?</string>
+    <string name="exact_alarm_intro">Android needs your OK for VitalFlow to ring at the exact minute of each dose.</string>
+    <string name="exact_alarm_point_only_meds">Only used for medication reminders</string>
+    <string name="exact_alarm_point_late">Without it, Android may deliver reminders up to an hour late</string>
+    <string name="exact_alarm_allow">Allow on-time reminders</string>
+    <string name="exact_alarm_not_now">Not now</string>
+    <string name="exact_alarm_footer">Change this any time in Settings.</string>
+    <string name="settings_exact_alarm_title">On-time reminders</string>
+    <string name="settings_exact_alarm_on">On</string>
+    <string name="settings_exact_alarm_off">Off · reminders can be up to an hour late</string>
+    <string name="settings_exact_alarm_allow">Allow</string>
+
     <!-- Vitals -->
     <string name="add_vital_devices_hint">Readings from your watch, blood pressure cuff or scale appear automatically when its app saves them to Health Connect.</string>
 </resources>

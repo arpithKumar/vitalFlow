@@ -37,6 +37,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
+import com.vitalflow.app.ui.meds.ExactAlarmSheet;
+import com.vitalflow.app.reminders.MedReminderScheduler;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.account.LocalAccountData;
@@ -663,6 +665,23 @@ public class ProfileFragment extends Fragment {
     public void onResume() {
         super.onResume();
         startLiveTimeUpdater();
+        // Refreshed here: the user may come back from Android's "Alarms & reminders" setting.
+        showExactAlarmState();
+    }
+
+    /** "On-time reminders": exact medication alarms need the user's OK on Android 12+. */
+    private void showExactAlarmState() {
+        if (binding == null) return;
+        boolean applies = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S;
+        binding.rowExactAlarm.setVisibility(applies ? View.VISIBLE : View.GONE);
+        binding.dividerExactAlarm.setVisibility(applies ? View.VISIBLE : View.GONE);
+        if (!applies) return;
+        boolean onTime = MedReminderScheduler.canRingOnTime(requireContext());
+        binding.tvExactAlarmState.setText(onTime ? R.string.settings_exact_alarm_on : R.string.settings_exact_alarm_off);
+        binding.tvExactAlarmState.setTextColor(ContextCompat.getColor(requireContext(),
+                onTime ? R.color.med_status_taken : R.color.med_status_pending));
+        binding.btnAllowExactAlarm.setVisibility(onTime ? View.GONE : View.VISIBLE);
+        binding.btnAllowExactAlarm.setOnClickListener(v -> ExactAlarmSheet.openSystemSetting(requireContext()));
     }
 
     @Override

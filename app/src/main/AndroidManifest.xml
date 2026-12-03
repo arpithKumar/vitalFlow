@@ -27,6 +27,11 @@
 
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- Medication reminders ring at the exact minute when the user allows it (Android 12+:
+         "Alarms & reminders"); they are set again after a reboot. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
     </queries>
@@ -117,6 +122,25 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="ACTION_ADD_WATER" />
+            </intent-filter>
+        </receiver>
+
+        <!-- A dose's alarm; only this app's own PendingIntents reach it. -->
+        <receiver
+            android:name=".reminders.MedReminderReceiver"
+            android:exported="false" />
+
+        <!-- Sets reminders again after reboot and clock, time zone or exact-alarm permission changes.
+             Exported so the system can deliver these broadcasts; only the system may send them. -->
+        <receiver
+            android:name=".reminders.ReminderRescheduleReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
 
