@@ -132,7 +132,8 @@ Delete what is no longer used; do not comment it out or leave it "just in case".
   `./gradlew connectedDebugAndroidTest`, which removes the app afterwards. To keep the app installed, run
   `./gradlew assembleDebugAndroidTest`, `adb install -t` the test APK, then
   `adb shell am instrument -w com.vitalflow.app.test/androidx.test.runner.AndroidJUnitRunner`.
-- Every Room schema change ships with a migration and a migration test.
+- Every Room schema change ships with a migration and a migration test (`app/src/androidTest/.../data/MigrationTest`,
+  which reads the exported schemas in `app/schemas`).
 - Bug fixes start with a test that fails for the bug.
 - Delete the temporary files you create (downloads, screenshots, logs, test APKs) as soon as they are no
   longer needed.
@@ -190,5 +191,16 @@ and check:
       fold; Restart asks only for dates, keeps everything else, and moves it back to the active list,
       also after turning the phone while the sheet is open
 - [ ] Bottom sheets in landscape open fully, at a readable width in the middle, and scroll
+- [ ] Medication reminders (on a phone): a medication with 3 doses shows 3 time rows; each reminder rings at
+      its own time, also after a reboot and after changing the time zone; a dose already taken does not
+      ring; the card shows the next dose. After the first save on Android 12+, "Get reminders on time?"
+      appears once; Settings > On-time reminders shows the state and "Allow" opens Android's setting
+- [ ] Repeats: every few days, every few weeks on chosen days and monthly on a date (try the 31st) save, show
+      their summary on the card, ring only on their days, and stay under "Not today" with their next
+      date on other days; Export My Data and Restore from Excel keep dose times and repeats
+- [ ] Add/edit medication with the phone turned while the sheet is open: what was typed, the dose times,
+      dates and repeat are kept, and Save adds (or updates) exactly one medication
+- [ ] Database upgrade: install the previous release, add medications, install this build; they are
+      still there and get reminders (also run `MigrationTest`, see Tests)
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise
       (Firestore documents, Gson request/response classes) are kept, not renamed

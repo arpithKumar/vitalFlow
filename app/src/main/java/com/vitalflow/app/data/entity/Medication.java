@@ -20,13 +20,24 @@ public class Medication {
     private String name;
     private String dosage;
     private String type;
+    /** The first dose, "08:00 AM", shown on the card. Every dose's time is in {@link #doseTimes}. */
     private String time;
+    /**
+     * Each dose's time as minutes after midnight, in day order ("480,1200" = 08:00 and 20:00); see
+     * DoseSchedule. Null in records saved before version 11 until the stored-data repair fills it in.
+     */
+    private String doseTimes;
     private int frequencyPerDay;
     private int timesTakenToday;
     private String startDate;
     private String endDate;
 
     private String selectedDays;
+    /**
+     * Every N days, every N weeks on {@link #selectedDays}, or monthly on a date ("every_days:2",
+     * "every_weeks:2", "monthly:15"; see Recurrence). Null: the days of the week decide (version 12).
+     */
+    private String repeatRule;
     private String prescriptionUri;
 
     // Extra details
@@ -162,6 +173,22 @@ public class Medication {
 
     public void setTime(String time) {
         this.time = time;
+    }
+
+    public String getDoseTimes() {
+        return doseTimes;
+    }
+
+    public void setDoseTimes(String doseTimes) {
+        this.doseTimes = doseTimes;
+    }
+
+    public String getRepeatRule() {
+        return repeatRule;
+    }
+
+    public void setRepeatRule(String repeatRule) {
+        this.repeatRule = repeatRule;
     }
 
     public String getDoctorName() {

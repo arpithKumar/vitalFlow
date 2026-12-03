@@ -34,12 +34,22 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
         this.listener = listener;
     }
 
+    /**
+     * What each card showed when the list was last set. Compared against new data instead of the old
+     * Medication objects, because the edit sheet changes those objects in place before the new data
+     * arrives, which would make an edit look like no change.
+     */
+    private List<String> shownIds = new ArrayList<>();
+    private List<String> shownContent = new ArrayList<>();
+
     // Database-Driven Update: Just replace the list
     public void updateList(List<Medication> newList) {
+        List<String> oldIds = shownIds;
+        List<String> oldContent = shownContent;
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
             @Override
             public int getOldListSize() {
-                return list.size();
+                return oldIds.size();
             }
 
             @Override
@@ -49,24 +59,34 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
 
             @Override
             public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                // Assuming Name is unique. If you have an ID, use med.id instead.
-                return list.get(oldItemPosition).getName().equals(newList.get(newItemPosition).getName());
+                return oldIds.get(oldItemPosition).equals(newList.get(newItemPosition).getId());
             }
 
             @Override
             public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                Medication oldItem = list.get(oldItemPosition);
-                Medication newItem = newList.get(newItemPosition);
-
-                // Check fields that affect the UI
-                return oldItem.getStatus().equals(newItem.getStatus()) &&
-                        oldItem.getPillsLeft() == newItem.getPillsLeft() &&
-                        oldItem.getTimesTakenToday() == newItem.getTimesTakenToday();
+                return oldContent.get(oldItemPosition).equals(shown(newList.get(newItemPosition)));
             }
         });
 
         this.list = new ArrayList<>(newList);
+        shownIds = new ArrayList<>();
+        shownContent = new ArrayList<>();
+        for (Medication m : newList) {
+            shownIds.add(m.getId());
+            shownContent.add(shown(m));
+        }
         diffResult.dispatchUpdatesTo(this);
+    }
+
+    /** Everything a card shows; any change to it must redraw the card. */
+    private static String shown(Medication m) {
+        return String.join("|", String.valueOf(m.getStatus()), String.valueOf(m.getPillsLeft()),
+                String.valueOf(m.getTimesTakenToday()), String.valueOf(m.getFrequencyPerDay()),
+                String.valueOf(m.getName()), String.valueOf(m.getDosage()), String.valueOf(m.getType()),
+                String.valueOf(m.getTime()), String.valueOf(m.getDoseTimes()), String.valueOf(m.getStartDate()),
+                String.valueOf(m.getEndDate()), String.valueOf(m.getSelectedDays()), String.valueOf(m.getRepeatRule()),
+                String.valueOf(m.getDoctorName()),
+                String.valueOf(m.getLastActionDate()));
     }
 
     public Medication getItem(int position) {
@@ -91,17 +111,17 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
 
         holder.binding.tvMedName.setText(med.getName());
         holder.binding.tvDosage.setText(MessageFormat.format("{0} ({1})", med.getDosage(), med.getType()));
-        holder.binding.tvTime.setText(med.getTime());
+        holder.binding.tvTime.setText(nextDoseLabel(med));
 
         // Extra Info Logic
         StringBuilder extra = new StringBuilder();
         if (med.getDoctorName() != null && !med.getDoctorName().isEmpty())
             extra.append(med.getDoctorName());
 
-        String scheduledDays = med.getSelectedDays();
-        if (scheduledDays != null && !scheduledDays.equals("Everyday")) {
+        String repeats = RepeatSummary.of(holder.binding.getRoot().getContext(), med);
+        if (repeats != null) {
             if (extra.length() > 0) extra.append(" • ");
-            extra.append(scheduledDays);
+            extra.append(repeats);
         }
 
         // 2. Dates (Start - End)
@@ -258,5 +278,16 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
         java.time.LocalDate date = com.vitalflow.app.utils.DateKeys.parseDay(stored);
         return date == null ? stored
                 : date.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM));
+    }
+
+    /** The next dose not taken yet today (the last one once all are taken), in the phone's time format. */
+    private static String nextDoseLabel(Medication med) {
+        java.util.List<Integer> doses = com.vitalflow.app.utils.DoseSchedule.forMedication(
+                med.getDoseTimes(), med.getTime(), med.getFrequencyPerDay());
+        boolean today = com.vitalflow.app.utils.DateKeys.today().equals(med.getLastActionDate());
+        Integer next = com.vitalflow.app.utils.DoseSchedule.nextDose(doses, today ? med.getTimesTakenToday() : 0);
+        int minutes = next != null ? next : doses.get(doses.size() - 1);
+        return com.vitalflow.app.utils.DoseSchedule.time(minutes)
+                .format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT));
     }
 }

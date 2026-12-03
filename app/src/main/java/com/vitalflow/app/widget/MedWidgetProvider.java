@@ -6,6 +6,7 @@ import java.time.LocalTime;
 import java.time.LocalDate;
 import com.vitalflow.app.utils.MedSchedule;
 import com.vitalflow.app.utils.DateKeys;
+import com.vitalflow.app.utils.DoseSchedule;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
@@ -44,15 +45,19 @@ public class MedWidgetProvider extends AppWidgetProvider {
                 LocalDate today = LocalDate.now();
                 LocalTime now = LocalTime.now().withSecond(0).withNano(0);
 
-                // The earliest dose still to come today. (Dose times are stored as "08:00 AM"; this used to
-                // look for words like "morning" and so always assumed 8 AM.)
+                // The earliest dose still to come today: each medication's next dose not taken yet.
+                String todayKey = DateKeys.day(today);
                 Medication next = null;
                 LocalTime nextTime = null;
                 for (Medication m : meds) {
                     if (!MedSchedule.isScheduledOn(m, today)) continue;
                     if ("TAKEN".equalsIgnoreCase(m.getStatus())) continue;
-                    LocalTime dose = DateKeys.parseDoseTime(m.getTime());
-                    if (dose == null || dose.isBefore(now)) continue;
+                    int taken = todayKey.equals(m.getLastActionDate()) ? m.getTimesTakenToday() : 0;
+                    Integer minutes = DoseSchedule.nextDose(
+                            DoseSchedule.forMedication(m.getDoseTimes(), m.getTime(), m.getFrequencyPerDay()), taken);
+                    if (minutes == null) continue;
+                    LocalTime dose = DoseSchedule.time(minutes);
+                    if (dose.isBefore(now)) continue;
                     if (nextTime == null || dose.isBefore(nextTime)) {
                         next = m;
                         nextTime = dose;

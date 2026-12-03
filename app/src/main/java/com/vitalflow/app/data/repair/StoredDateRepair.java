@@ -3,6 +3,7 @@ package com.vitalflow.app.data.repair;
 import androidx.annotation.Nullable;
 
 import com.vitalflow.app.utils.DateKeys;
+import com.vitalflow.app.utils.DoseSchedule;
 import com.vitalflow.app.utils.MedSchedule;
 
 import java.text.DateFormat;
@@ -97,5 +98,10 @@ public final class StoredDateRepair {
         ParsePosition position = new ParsePosition(0);
         Date date = format.parse(text, position);
         return date != null && position.getIndex() == text.length() ? date : null;
+    }
+
+    /** A medication's dose times ("480,1200"), filled in or resized as {@link DoseSchedule#forMedication}. */
+    public static String doseTimes(@Nullable String stored, @Nullable String time, int perDay) {
+        return DoseSchedule.format(DoseSchedule.forMedication(stored, time, perDay));
     }
 }

@@ -41,10 +41,6 @@ public class MedsViewModel extends ViewModel {
 
     public LiveData<List<Medication>> getAllMedications() { return allMedications; }
 
-    public Completable insertMedicationCompletable(Medication m) {
-        return appDao.insertMedication(m);
-    }
-
     public void insertMedication(Medication m) {
         disposables.add(appDao.insertMedication(m).subscribeOn(Schedulers.io()).subscribe());
     }

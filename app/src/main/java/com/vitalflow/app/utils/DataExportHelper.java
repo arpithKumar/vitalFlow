@@ -61,7 +61,7 @@ public class DataExportHelper {
                 "Name", "Dosage", "Type", "Time", "Frequency/Day",
                 "Scheduled Days", "Start Date", "End Date", "Doctor Name",
                 "Hospital Name", "Pills Left", "Times Taken Today", "Status",
-                "Last Action Date", "Prescription URI (Rx)");
+                "Last Action Date", "Prescription URI (Rx)", "Dose Times", "Repeats");
         for (Medication m : meds) {
             sheetMeds.row(
                     m.getName(),
@@ -78,7 +78,9 @@ public class DataExportHelper {
                     m.getTimesTakenToday(),
                     m.getDbStatus() != null ? m.getDbStatus() : "PENDING",
                     m.getLastActionDate() != null ? m.getLastActionDate() : "",
-                    m.getPrescriptionUri() != null ? m.getPrescriptionUri() : "");
+                    m.getPrescriptionUri() != null ? m.getPrescriptionUri() : "",
+                    DoseSchedule.toText(DoseSchedule.forMedication(m.getDoseTimes(), m.getTime(), m.getFrequencyPerDay())),
+                    m.getRepeatRule() != null ? m.getRepeatRule() : "");
         }
 
         XlsxWriter.Sheet sheetVitals = workbook.sheet("Vitals").row("Date", "Type", "Value", "Unit", "Context/Notes");

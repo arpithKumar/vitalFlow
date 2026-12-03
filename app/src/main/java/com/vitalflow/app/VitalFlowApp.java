@@ -1,5 +1,11 @@
 package com.vitalflow.app;
 
+import java.util.Set;
+import com.vitalflow.app.reminders.MedReminderScheduler;
+import com.vitalflow.app.data.AppDatabase;
+import androidx.work.WorkManager;
+import androidx.room.InvalidationTracker;
+import androidx.annotation.NonNull;
 import android.annotation.SuppressLint;
 import android.app.Application;
 import android.content.SharedPreferences;
@@ -26,6 +32,12 @@ public class VitalFlowApp extends Application {
     @Inject
     StoredDateRepairJob dateRepair;
 
+    @Inject
+    MedReminderScheduler reminders;
+
+    @Inject
+    AppDatabase database;
+
     // The start-up date repair is fire and forget for the life of the process; nothing ever cancels it.
     @SuppressLint("CheckResult")
     @Override
@@ -51,8 +63,23 @@ public class VitalFlowApp extends Application {
 
         // Dates saved by older versions in the phone's language are rewritten in the fixed format.
         // Fire and forget: it runs once per start, and screens cope with an unrepaired value meanwhile.
+        // Then set every medication reminder (dose times are filled in by the repair).
         Completable.fromAction(dateRepair::run)
+                .andThen(Completable.fromAction(reminders::rescheduleAll))
                 .subscribeOn(Schedulers.io())
-                .subscribe(() -> { }, e -> Log.e("VitalFlowApp", "Stored date repair failed", e));
+                .subscribe(() -> { }, e -> Log.e("VitalFlowApp", "Start-up repair or reminders failed", e));
+
+        // Reminders follow every change to medications: added, edited, taken, restarted, deleted, restored.
+        database.getInvalidationTracker().addObserver(new InvalidationTracker.Observer("medications") {
+            @Override
+            public void onInvalidated(@NonNull Set<String> tables) {
+                Completable.fromAction(reminders::rescheduleAll)
+                        .subscribeOn(Schedulers.io())
+                        .subscribe(() -> { }, e -> Log.e("VitalFlowApp", "Reminders not updated", e));
+            }
+        });
+
+        // Reminders used to come from a check every 15 minutes; alarms replace it.
+        WorkManager.getInstance(this).cancelUniqueWork("MedicationCheck");
     }
 }

@@ -41,7 +41,6 @@ import com.vitalflow.app.ui.chatbot.FloatingChatManager;
 import com.vitalflow.app.ui.custom.PermissionBottomSheet;
 import com.vitalflow.app.ui.lock.AppLockDialogFragment;
 import com.vitalflow.app.ui.profile.ProfileFragment;
-import com.vitalflow.app.utils.MedicationWorker;
 import com.vitalflow.app.utils.NotificationHelper;
 
 import java.util.ArrayList;
@@ -112,7 +111,6 @@ public class MainActivity extends AppCompatActivity
         if (savedInstanceState == null) {
             checkAndRequestAllPermissions();
         }
-        startMedicationScheduler();
 
         chatManager = new FloatingChatManager(this, geminiRepository);
         binding.getRoot().post(() -> chatManager.attachToActivity());
@@ -277,15 +275,6 @@ public class MainActivity extends AppCompatActivity
                 .start();
     }
 
-    private void startMedicationScheduler() {
-        PeriodicWorkRequest medRequest =
-                new PeriodicWorkRequest.Builder(MedicationWorker.class, 15, TimeUnit.MINUTES)
-                        .build();
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-                "MedicationCheck",
-                ExistingPeriodicWorkPolicy.KEEP,
-                medRequest);
-    }
 
     private void checkAndRequestAllPermissions() {
         // "perm_prefs / permissions_requested" is set to true after the first ask.

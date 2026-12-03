@@ -214,13 +214,6 @@ public class NotificationHelper {
         manager.notify(9001, builder.build());
     }
 
-    public static void triggerImmediateMedicationCheck(Context context) {
-        androidx.work.OneTimeWorkRequest checkRequest =
-                new androidx.work.OneTimeWorkRequest.Builder(MedicationWorker.class)
-                        .build();
-        WorkManager.getInstance(context).enqueue(checkRequest);
-    }
-
     /** Fire once at 7-, 30-, and 100-day streak milestones. */
     public static void sendStreakMilestoneNotification(Context context, int streakDays) {
         String emoji;

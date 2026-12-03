@@ -9,7 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** Whether a medication is due on a given day: within its start and end dates, and on one of its days. */
+/** Whether a medication is due on a given day: within its start and end dates, and on one of its days (or its repeat rule). */
 public final class MedSchedule {
 
     /** Stored as the end date of a medication without one. */
@@ -26,6 +26,9 @@ public final class MedSchedule {
         if (start != null && day.isBefore(start)) return false;
         LocalDate end = DateKeys.parseDay(med.getEndDate());
         if (end != null && day.isAfter(end)) return false;
+
+        Recurrence rule = Recurrence.parse(med.getRepeatRule());
+        if (rule != null) return rule.isDue(day, start, med.getSelectedDays());
 
         String days = med.getSelectedDays();
         if (days == null || days.isEmpty() || EVERY_DAY.equals(days)) return true;
@@ -77,5 +80,32 @@ public final class MedSchedule {
         med.setTimesTakenToday(0);
         med.setDbStatus("PENDING");
         med.setLastActionDate(DateKeys.day(today));
+    }
+
+    /** How far ahead {@link #nextDue} looks; a monthly or every-few-weeks rule repeats well within it. */
+    private static final int LOOK_AHEAD_DAYS = 400;
+
+    /**
+     * Active medications (started, not ended) that are not due on {@code day}, such as weekday, every-N
+     * or monthly ones on their off days. Soonest next due date first.
+     */
+    public static List<Medication> notToday(List<Medication> meds, LocalDate day) {
+        return meds.stream()
+                .filter(m -> !isEnded(m, day) && !isUpcoming(m, day) && !isScheduledOn(m, day))
+                .sorted(Comparator.comparing((Medication m) -> {
+                    LocalDate next = nextDue(m, day);
+                    return next == null ? LocalDate.MAX : next;
+                }))
+                .collect(Collectors.toList());
+    }
+
+    /** The first day after {@code day} on which the medication is due, or null if there is none. */
+    @Nullable
+    public static LocalDate nextDue(Medication med, LocalDate day) {
+        LocalDate d = day.plusDays(1);
+        for (int i = 0; i < LOOK_AHEAD_DAYS; i++, d = d.plusDays(1)) {
+            if (isScheduledOn(med, d)) return d;
+        }
+        return null;
     }
 }

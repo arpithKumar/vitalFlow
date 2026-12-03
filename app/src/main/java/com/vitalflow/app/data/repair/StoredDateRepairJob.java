@@ -27,7 +27,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext;
 
 /**
  * Rewrites dates and times saved by older versions in the phone's language into the fixed formats of
- * {@link com.vitalflow.app.utils.DateKeys}. Safe to run any number of times: values already in the
+ * {@link com.vitalflow.app.utils.DateKeys}, and fills in each medication's dose times (version 11). Safe to run any number of times: values already in the
  * right format are left alone. Runs at app start, and after data comes back from the cloud backup or
  * an Excel file, which may hold values written by an older version.
  */
@@ -60,6 +60,8 @@ public class StoredDateRepairJob {
             if (time != null) { m.setTime(time); changed = true; }
             String lastAction = repaired(m.getLastActionDate(), StoredDateRepair::dayKey);
             if (lastAction != null) { m.setLastActionDate(lastAction); changed = true; }
+            String doses = StoredDateRepair.doseTimes(m.getDoseTimes(), m.getTime(), m.getFrequencyPerDay());
+            if (!doses.equals(m.getDoseTimes())) { m.setDoseTimes(doses); changed = true; }
             if (changed) { dao.insertMedication(m).blockingAwait(); fixed++; }
         }
 

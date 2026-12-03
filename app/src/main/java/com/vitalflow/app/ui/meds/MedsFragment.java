@@ -22,6 +22,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import com.facebook.shimmer.ShimmerFrameLayout;
+import android.util.Log;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -63,7 +64,7 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 @AndroidEntryPoint
-public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedicationAddedListener {
+public class MedsFragment extends Fragment {
 
     private MedsViewModel viewModel;
     private GeminiRepository geminiRepository;
@@ -72,6 +73,8 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
     private MedsAdapter adapter;
     /** Shown instead of the active list when only upcoming or ended medications exist. */
     private MedSectionHeaderAdapter nothingDueHeader;
+    private MedSectionHeaderAdapter notTodayHeader;
+    private InactiveMedsAdapter notTodayAdapter;
     private MedSectionHeaderAdapter upcomingHeader;
     private InactiveMedsAdapter upcomingAdapter;
     private MedSectionHeaderAdapter endedHeader;
@@ -133,6 +136,14 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
                                 .withEndAction(() -> showAddSheet(null)).start()).start());
 
         setupSwipeToDelete();
+        // The add/edit sheet saves by itself and reports here, also after the phone was turned.
+        getChildFragmentManager().setFragmentResultListener(AddMedBottomSheet.RESULT_SAVED, getViewLifecycleOwner(),
+                (key, result) -> {
+                    Toast.makeText(requireContext(), "Medication Saved", Toast.LENGTH_SHORT).show();
+                    // Reminders are set by MedReminderScheduler when the table changes; on Android 12+
+                    // ask once whether they may ring at the exact minute.
+                    ExactAlarmSheet.askOnce(getChildFragmentManager(), requireContext());
+                });
         // Re-attach to a restart sheet that was open when the screen was recreated.
         RestartMedBottomSheet.listen(getChildFragmentManager(), getViewLifecycleOwner(), this::restartMedication);
         setupPullToRefresh();
@@ -200,10 +211,9 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
                                             if (getActivity() != null)
                                                 getActivity().runOnUiThread(() -> {
                                                     dismissLoadingDialog();
-                                                    AddMedBottomSheet sheet = new AddMedBottomSheet();
-                                                    sheet.setAutoFillData(result.name, result.dosage, result.type, result.frequency, finalVaultUri);
-                                                    sheet.setListener(MedsFragment.this);
-                                                    sheet.show(getParentFragmentManager(), "AddMedSheet");
+                                                    if (binding == null) return;
+                                                    AddMedBottomSheet.showScanned(getChildFragmentManager(), result.name,
+                                                            result.dosage, result.type, result.frequency, finalVaultUri);
                                                 });
                                         }
 
@@ -253,25 +263,8 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
     }
 
     private void showAddSheet(Medication medToEdit) {
-        AddMedBottomSheet sheet = new AddMedBottomSheet();
-        if (medToEdit != null) sheet.setMedToEdit(medToEdit);
-        sheet.setListener(this);
-        sheet.show(getParentFragmentManager(), "AddMedSheet");
-    }
-
-    @Override
-    public void onMedicationAdded(Medication medication) {
-        disposables.add(viewModel.insertMedicationCompletable(medication)
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(() -> {
-                    // 1. Show Feedback
-                    Toast.makeText(getContext(), "Medication Saved", Toast.LENGTH_SHORT).show();
-
-                    // 2. FORCE WORKER CHECK (The Fix)
-                    NotificationHelper.triggerImmediateMedicationCheck(requireContext());
-
-                }, Throwable::printStackTrace));
+        if (medToEdit == null) AddMedBottomSheet.showNew(getChildFragmentManager());
+        else AddMedBottomSheet.showEdit(getChildFragmentManager(), medToEdit.getId());
     }
 
     private void applyFilters() {
@@ -294,13 +287,16 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
 
         updateChipVisuals(binding.chipGroupFilters.getCheckedChipId(), filteredList.size());
 
+        List<Medication> notToday = MedSchedule.notToday(allMeds, today);
+        notTodayHeader.show(notToday.isEmpty() ? null : getString(R.string.meds_section_not_today, notToday.size()));
+        notTodayAdapter.submitList(notTodayHeader.isExpanded() ? notToday : Collections.emptyList());
         List<Medication> upcoming = MedSchedule.upcoming(allMeds, today);
         List<Medication> ended = MedSchedule.ended(allMeds, today);
         upcomingHeader.show(upcoming.isEmpty() ? null : getString(R.string.meds_section_upcoming, upcoming.size()));
         upcomingAdapter.submitList(upcomingHeader.isExpanded() ? upcoming : Collections.emptyList());
         endedHeader.show(ended.isEmpty() ? null : getString(R.string.meds_section_ended, ended.size()));
         endedAdapter.submitList(endedHeader.isExpanded() ? ended : Collections.emptyList());
-        boolean hasInactive = !upcoming.isEmpty() || !ended.isEmpty();
+        boolean hasInactive = !notToday.isEmpty() || !upcoming.isEmpty() || !ended.isEmpty();
 
         if (filteredList.isEmpty() && !hasInactive) {
             if (allMeds.isEmpty()) {
@@ -421,14 +417,16 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
             }
         };
         nothingDueHeader = new MedSectionHeaderAdapter(null);
+        notTodayHeader = new MedSectionHeaderAdapter(expanded -> applyFilters());
+        notTodayAdapter = new InactiveMedsAdapter(InactiveMedsAdapter.Mode.NOT_TODAY, inactiveListener);
         upcomingHeader = new MedSectionHeaderAdapter(expanded -> applyFilters());
-        upcomingAdapter = new InactiveMedsAdapter(false, inactiveListener);
+        upcomingAdapter = new InactiveMedsAdapter(InactiveMedsAdapter.Mode.UPCOMING, inactiveListener);
         endedHeader = new MedSectionHeaderAdapter(expanded -> applyFilters());
-        endedAdapter = new InactiveMedsAdapter(true, inactiveListener);
+        endedAdapter = new InactiveMedsAdapter(InactiveMedsAdapter.Mode.ENDED, inactiveListener);
 
         binding.rvMeds.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.rvMeds.setAdapter(new ConcatAdapter(nothingDueHeader, adapter,
-                upcomingHeader, upcomingAdapter, endedHeader, endedAdapter));
+                notTodayHeader, notTodayAdapter, upcomingHeader, upcomingAdapter, endedHeader, endedAdapter));
     }
 
     /** Brings an ended medication back with new dates; everything else about it is kept. */

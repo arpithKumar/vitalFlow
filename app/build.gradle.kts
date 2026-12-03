@@ -6,6 +6,10 @@ plugins {
 }
 
 android {
+    // Migration tests read the exported Room schemas (app/schemas) from the test APK's assets.
+    sourceSets {
+        getByName("androidTest").assets.directories.add("$projectDir/schemas")
+    }
     namespace = "com.vitalflow.app"
     compileSdk {
         version = release(37)
@@ -78,6 +82,7 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
+    androidTestImplementation(libs.androidx.room.testing)
 
     implementation(libs.mpAndroidChart)
 

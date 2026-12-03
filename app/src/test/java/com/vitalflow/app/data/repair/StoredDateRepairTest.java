@@ -67,4 +67,21 @@ public class StoredDateRepairTest {
         assertEquals("19:05", StoredDateRepair.clock("۱۹:۰۵"));
         assertNull(StoredDateRepair.clock("soon"));
     }
+
+    @Test
+    public void doseTimes_missing_isBuiltFromTheOldTimeAndCount() {
+        assertEquals("540,1260", StoredDateRepair.doseTimes(null, "09:00 AM", 2));
+        assertEquals("480", StoredDateRepair.doseTimes("", "Morning", 1));
+    }
+
+    @Test
+    public void doseTimes_countChanged_isResized() {
+        assertEquals("480,840,1200", StoredDateRepair.doseTimes("480,1200", "08:00 AM", 3));
+        assertEquals("480", StoredDateRepair.doseTimes("480,1200", "08:00 AM", 1));
+    }
+
+    @Test
+    public void doseTimes_alreadyRight_isLeftAlone() {
+        assertEquals("480,1260", StoredDateRepair.doseTimes("480,1260", "08:00 AM", 2));
+    }
 }
