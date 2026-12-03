@@ -6,6 +6,8 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
+import com.google.firebase.firestore.Exclude;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -48,6 +50,12 @@ public class Medication {
     @ColumnInfo(name = "status")
     private String dbStatus;
     private String lastActionDate;
+    /** When this record last changed on a phone (ms since 1970); the newer change wins when syncing. */
+    @ColumnInfo(defaultValue = "0")
+    private long updatedAt;
+    /** This phone changed the record and has not uploaded it yet. Never uploaded itself. */
+    @ColumnInfo(defaultValue = "0")
+    private boolean pendingSync;
 
     @Ignore
     public Medication() {
@@ -116,21 +124,6 @@ public class Medication {
         if (timesTakenToday >= frequencyPerDay && frequencyPerDay > 0) return "TAKEN"; // Fully Done
         if ("SKIPPED".equals(dbStatus)) return "SKIPPED";
         return "PENDING";
-    }
-
-    // Helper Logic: Categorize time for the UI
-    public String getTimeCategory() {
-        if (time == null) return "Night";
-        String t = time.toUpperCase(java.util.Locale.ROOT);
-        if (t.contains("AM")) return "Morning";
-        if (t.contains("PM")) {
-            try {
-                int hour = Integer.parseInt(t.split(":")[0].trim());
-                if (hour == 12 || (hour >= 1 && hour <= 4)) return "Afternoon";
-            } catch (Exception ignored) {
-            }
-        }
-        return "Night";
     }
 
     // --- GETTERS & SETTERS ---
@@ -279,5 +272,23 @@ public class Medication {
 
     public void setPrescriptionUri(String prescriptionUri) {
         this.prescriptionUri = prescriptionUri;
+    }
+
+    public long getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(long updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    @Exclude
+    public boolean isPendingSync() {
+        return pendingSync;
+    }
+
+    @Exclude
+    public void setPendingSync(boolean pendingSync) {
+        this.pendingSync = pendingSync;
     }
 }

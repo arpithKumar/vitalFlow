@@ -150,6 +150,9 @@ and check:
 - [ ] Log a vital (HR and BP) and see it in the list and chart
 - [ ] AI chat returns a reply (the Gemini response model survives R8)
 - [ ] Sync Now succeeds; reinstall, sign in, and confirm the data comes back with correct field values
+- [ ] Two phones on one account: a change, an addition and a deletion made on one appear on the other after
+      Sync Now on both; a change made offline is kept and uploaded (not overwritten by the older backup);
+      a second Sync Now right after moves nothing (debug log `SyncRepo`: downloaded 0, uploading 0)
 - [ ] Notifications and the water/medication widgets update
 - [ ] Dark mode, rotation and the offline banner behave
 - [ ] Settings > "Share crash reports" is **off** on a fresh install; switching it on and off works
@@ -191,6 +194,7 @@ and check:
       fold; Restart asks only for dates, keeps everything else, and moves it back to the active list,
       also after turning the phone while the sheet is open
 - [ ] Bottom sheets in landscape open fully, at a readable width in the middle, and scroll
+- [ ] Meds filters: a medication with doses at 8 AM and 8 PM shows under both Morning and Night
 - [ ] Medication reminders (on a phone): a medication with 3 doses shows 3 time rows; each reminder rings at
       its own time, also after a reboot and after changing the time zone; a dose already taken does not
       ring; the card shows the next dose. After the first save on Android 12+, "Get reminders on time?"

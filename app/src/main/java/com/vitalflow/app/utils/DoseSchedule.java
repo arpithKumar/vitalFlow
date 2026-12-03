@@ -127,6 +127,23 @@ public final class DoseSchedule {
         return new ArrayList<>(doses);
     }
 
+    public static final String MORNING = "Morning";
+    public static final String AFTERNOON = "Afternoon";
+    public static final String NIGHT = "Night";
+
+    /** The Meds filter a dose time belongs to: before noon, noon to 4:59 PM, or 5 PM onwards. */
+    public static String timeOfDay(int minutes) {
+        if (minutes < 12 * 60) return MORNING;
+        return minutes < 17 * 60 ? AFTERNOON : NIGHT;
+    }
+
+    /** Every filter any of these doses belongs to, so a medication shows under each of its times. */
+    public static java.util.Set<String> timesOfDay(List<Integer> doses) {
+        java.util.Set<String> times = new java.util.LinkedHashSet<>();
+        for (int m : new TreeSet<>(doses)) times.add(timeOfDay(m));
+        return times;
+    }
+
     public static int minutes(LocalTime time) {
         return time.getHour() * 60 + time.getMinute();
     }

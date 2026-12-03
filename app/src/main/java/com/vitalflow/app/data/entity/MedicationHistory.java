@@ -2,6 +2,7 @@ package com.vitalflow.app.data.entity;
 
 import androidx.room.Entity;
 import androidx.room.Ignore;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
 /**
@@ -10,7 +11,7 @@ import androidx.room.PrimaryKey;
  *
  * <p>DB version 10 — see {@link com.vitalflow.app.data.Migrations#MIGRATION_9_10}.
  */
-@Entity(tableName = "medication_history")
+@Entity(tableName = "medication_history", indices = {@Index("medId"), @Index("timestamp")})
 public class MedicationHistory {
 
     @PrimaryKey(autoGenerate = true)

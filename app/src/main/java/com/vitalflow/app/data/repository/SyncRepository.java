@@ -1,45 +1,89 @@
 package com.vitalflow.app.data.repository;
 
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import androidx.annotation.WorkerThread;
+
 import com.google.android.gms.tasks.Tasks;
+import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.firestore.Source;
 import com.google.firebase.firestore.WriteBatch;
+import com.vitalflow.app.BuildConfig;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.FoodLog;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.entity.PeriodLog;
+import com.vitalflow.app.data.entity.SyncDeletion;
 import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.data.repair.StoredDateRepairJob;
+import com.vitalflow.app.data.sync.SyncMerge;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
-import java.util.concurrent.ExecutionException;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import java.util.function.ToLongFunction;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
+import dagger.hilt.android.qualifiers.ApplicationContext;
 import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
+/**
+ * Two-way sync of the five record types with the signed-in account's Firestore backup
+ * ({@code users/{uid}/<collection>/<id>}).
+ *
+ * <p>Each sync downloads only documents written since the last one (by their server-side
+ * {@code syncedAt}), applies them where they are newer than this phone's copy ({@link SyncMerge}),
+ * then uploads the records changed on this phone ({@code pendingSync}) and its pending deletions.
+ * What to upload is never decided by comparing times, so phones whose clocks differ cannot cause a
+ * downloaded record to be sent back, or a deletion to be undone. A deletion
+ * is uploaded as a marker ({@code deleted: true}) so the user's other phones delete the record too.
+ * The first sync on a phone, or after signing in, exchanges everything.
+ */
 @Singleton
 public class SyncRepository {
 
+    private static final String TAG = "SyncRepo";
+    private static final String SYNCED_AT = "syncedAt";
+    private static final String DELETED = "deleted";
+    private static final String UPDATED_AT = "updatedAt";
+    private static final long TIMEOUT_S = 30;
+    /** Each record is two writes (the record, then its server time); Firestore allows 500 per batch. */
+    private static final int RECORDS_PER_BATCH = 200;
+
+    /** Account settings (erased on log out, so signing in again starts with a full exchange). */
+    private static final String PREFS = "vital_prefs";
+    private static final String KEY_PULLED_PREFIX = "sync_pulled_";
+
+    private final Context context;
     private final AppDao appDao;
     private final FirebaseFirestore firestore;
     private final FirebaseAuth auth;
     private final StoredDateRepairJob dateRepair;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final List<Synced<?>> collections = new ArrayList<>();
 
     public interface OnSyncListener {
         void onProgress(int current, int total);
@@ -48,46 +92,53 @@ public class SyncRepository {
     }
 
     @Inject
-    public SyncRepository(AppDao appDao, StoredDateRepairJob dateRepair) {
+    public SyncRepository(@ApplicationContext Context context, AppDao appDao, StoredDateRepairJob dateRepair) {
+        this.context = context;
         this.appDao = appDao;
         this.dateRepair = dateRepair;
         this.firestore = FirebaseFirestore.getInstance();
         this.auth = FirebaseAuth.getInstance();
+
+        collections.add(new Synced<>(SyncDeletion.MEDICATIONS, Medication.class, Medication::getId,
+                Medication::getUpdatedAt, () -> appDao.getAllMedicationsSync().blockingGet(),
+                appDao::putMedication, appDao::removeMedication, Medication::isPendingSync, appDao::markMedicationUploaded));
+        collections.add(new Synced<>(SyncDeletion.VITALS, Vital.class, Vital::getId,
+                Vital::getUpdatedAt, () -> appDao.getAllVitalsSync().blockingGet(),
+                appDao::putVital, appDao::removeVital, Vital::isPendingSync, appDao::markVitalUploaded));
+        collections.add(new Synced<>(SyncDeletion.DAILY_HEALTH, DailyHealth.class, DailyHealth::getDate,
+                DailyHealth::getUpdatedAt, () -> appDao.getAllDailyHealthSync().blockingGet(),
+                appDao::putDailyHealth, appDao::removeDailyHealth, DailyHealth::isPendingSync, appDao::markDailyHealthUploaded));
+        collections.add(new Synced<>(SyncDeletion.PERIOD_LOGS, PeriodLog.class, log -> log.date,
+                log -> log.updatedAt, () -> appDao.getAllLogsSync().blockingGet(),
+                appDao::putPeriodLog, appDao::removePeriodLog, log -> log.pendingSync, appDao::markPeriodLogUploaded));
+        collections.add(new Synced<>(SyncDeletion.FOOD_LOGS, FoodLog.class, log -> log.id,
+                log -> log.updatedAt, () -> appDao.getAllFoodLogsSync().blockingGet(),
+                appDao::putFoodLog, appDao::removeFoodLog, log -> log.pendingSync, appDao::markFoodLogUploaded));
     }
 
-    // --- 1. BLOCKING SYNC (For WorkManager & Login Restore) ---
+    // --- 1. BLOCKING SYNC (WorkManager, log out, sign-in restore) ---
+    @WorkerThread
     public boolean syncDataBlocking() {
         if (auth.getCurrentUser() == null) return false;
         try {
-            int skipped = performFullSync(null);
+            int skipped = performSync(null);
             // A retry cannot fix a record that does not map to the entity, so this is not a failure.
-            if (skipped > 0) Log.w("SyncRepo", skipped + " cloud records could not be restored");
+            if (skipped > 0) Log.w(TAG, skipped + " cloud records could not be restored");
             return true;
         } catch (Exception e) {
-            Log.e("SyncRepo", "Sync Failed", e);
+            Log.e(TAG, "Sync failed", e);
             return false;
         }
     }
 
-    // --- 2. ASYNC SYNC (For Profile UI) ---
-
-    // --- 3. DELETE PROPAGATION (called from ViewModels on local delete) ---
-    // Local Room deletes never removed the matching Firestore doc, so the next
-    // download-merge-upload sync would re-download and resurrect the deleted item.
-    public void deleteFromCloud(String collectionName, String docId) {
-        if (auth.getCurrentUser() == null || docId == null || docId.trim().isEmpty()) return;
-        String uid = auth.getCurrentUser().getUid();
-        firestore.collection("users").document(uid).collection(collectionName).document(docId)
-                .delete()
-                .addOnFailureListener(e -> Log.e("SyncRepo", "Cloud delete failed for " + collectionName + "/" + docId, e));
-    }
-
+    // --- 2. ASYNC SYNC (Settings > Sync Now) ---
+    @SuppressLint("CheckResult") // runs to completion; the singleton outlives every screen
     public void syncDataToCloud(OnSyncListener listener) {
         if (auth.getCurrentUser() == null) {
             notifyComplete(listener, false, "User not logged in");
             return;
         }
-        Single.fromCallable(() -> performFullSync(listener))
+        Single.fromCallable(() -> performSync(listener))
                 .subscribeOn(Schedulers.io())
                 .subscribe(
                         skipped -> {
@@ -101,157 +152,205 @@ public class SyncRepository {
                             }
                         },
                         e -> {
-                            Log.e("SyncRepo", "Async Sync Error", e);
+                            Log.e(TAG, "Sync failed", e);
                             notifyComplete(listener, false, e.getMessage());
-                        }
-                );
+                        });
     }
 
-    // --- THE CORE LOGIC (Safe Order: Download -> Merge -> Upload) ---
     /**
-     * Downloads, merges and uploads everything.
+     * Downloads changes, applies them, uploads this phone's changes and deletions. Throws on any
+     * network or write failure, so nothing is marked as uploaded that was not.
      *
      * @return how many cloud documents could not be turned back into local records (0 = a clean sync)
      */
-    private int performFullSync(OnSyncListener listener) throws ExecutionException, InterruptedException {
-        String uid = auth.getCurrentUser() != null ? auth.getCurrentUser().getUid() : null;
+    @WorkerThread
+    private synchronized int performSync(OnSyncListener listener) throws Exception {
+        if (auth.getCurrentUser() == null) throw new IllegalStateException("Not signed in");
+        String uid = auth.getCurrentUser().getUid();
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+
+        Map<String, Long> pendingDeletions = new HashMap<>();
+        for (SyncDeletion d : appDao.getAllDeletionsSync().blockingGet()) {
+            pendingDeletions.put(key(d.collection, d.docId), d.deletedAt);
+        }
+
+        int steps = collections.size() + 2;
+        int step = 0;
         int skipped = 0;
-
-        notifyProgress(listener, 1, 4); // Progress 25%
-        skipped += restoreCollection(uid, "medications", Medication.class, appDao::insertMedication);
-        skipped += restoreCollection(uid, "vitals", Vital.class, appDao::insertVital);
-
-        notifyProgress(listener, 2, 4); // Progress 50%
-        skipped += restoreCollection(uid, "daily_health", DailyHealth.class, appDao::insertDailyHealth);
-        skipped += restoreCollection(uid, "period_logs", PeriodLog.class, appDao::insertPeriodLog);
-        skipped += restoreCollection(uid, "food_logs", FoodLog.class, appDao::insertFoodLog);
+        for (Synced<?> c : collections) {
+            notifyProgress(listener, ++step, steps);
+            skipped += download(uid, c, prefs, pendingDeletions);
+        }
         // The backup may hold dates written by an older version in the phone's language.
         dateRepair.run();
 
-        notifyProgress(listener, 3, 4); // Progress 75%
-        uploadCollection(uid, "medications", appDao.getAllMedicationsSync().blockingGet());
-        uploadCollection(uid, "vitals", appDao.getAllVitalsSync().blockingGet());
-        uploadCollection(uid, "daily_health", appDao.getAllDailyHealthSync().blockingGet());
-
-        notifyProgress(listener, 4, 4); // Progress 100%
-        uploadCollection(uid, "period_logs", appDao.getAllLogsSync().blockingGet());
-        uploadCollection(uid, "food_logs", appDao.getAllFoodLogsSync().blockingGet());
+        notifyProgress(listener, ++step, steps);
+        for (Synced<?> c : collections) upload(uid, c);
+        uploadDeletions(uid);
+        notifyProgress(listener, ++step, steps);
         return skipped;
     }
 
-    // --- 4. ACCOUNT DELETION ---
-    /** Every collection the backup writes under users/{uid}. Keep in step with performFullSync. */
-    private static final String[] BACKUP_COLLECTIONS =
-            {"medications", "vitals", "daily_health", "period_logs", "food_logs"};
-    private static final long DELETE_TIMEOUT_S = 30;
+    private <T> int download(String uid, Synced<T> c, SharedPreferences prefs, Map<String, Long> pendingDeletions)
+            throws Exception {
+        CollectionReference ref = collection(uid, c.name);
+        Timestamp since = readTimestamp(prefs.getString(KEY_PULLED_PREFIX + c.name, null));
+        Query query = since == null ? ref : ref.whereGreaterThan(SYNCED_AT, since);
+        List<DocumentSnapshot> docs = Tasks.await(query.get(Source.SERVER), TIMEOUT_S, TimeUnit.SECONDS).getDocuments();
+        if (BuildConfig.DEBUG) Log.d(TAG, c.name + ": downloaded " + docs.size() + (since == null ? " (full)" : ""));
 
+        Map<String, Long> phone = new HashMap<>();
+        for (T item : c.all.get()) phone.put(c.id.apply(item), c.updatedAt.applyAsLong(item));
+
+        Timestamp newest = since;
+        int skipped = 0;
+        for (DocumentSnapshot doc : docs) {
+            Timestamp syncedAt = doc.getTimestamp(SYNCED_AT);
+            if (syncedAt != null && (newest == null || syncedAt.compareTo(newest) > 0)) newest = syncedAt;
+
+            Long cloudUpdatedAt = doc.getLong(UPDATED_AT);
+            SyncMerge.Action action = SyncMerge.decide(phone.get(doc.getId()),
+                    pendingDeletions.get(key(c.name, doc.getId())),
+                    cloudUpdatedAt == null ? 0 : cloudUpdatedAt,
+                    Boolean.TRUE.equals(doc.getBoolean(DELETED)));
+            try {
+                if (action == SyncMerge.Action.SAVE_CLOUD_COPY) {
+                    T item = doc.toObject(c.type);
+                    if (item == null) continue;
+                    // pendingSync is never uploaded, so the cloud copy arrives with it off: not sent back.
+                    c.put.apply(item).blockingAwait();
+                } else if (action == SyncMerge.Action.DELETE_ON_PHONE) {
+                    c.remove.apply(doc.getId()).blockingAwait();
+                }
+            } catch (RuntimeException e) {
+                skipped++;
+                Log.e(TAG, "Could not restore " + c.name + "/" + doc.getId(), e);
+            }
+        }
+        if (newest != null) prefs.edit().putString(KEY_PULLED_PREFIX + c.name, writeTimestamp(newest)).apply();
+        return skipped;
+    }
+
+    private <T> void upload(String uid, Synced<T> c) throws Exception {
+        CollectionReference ref = collection(uid, c.name);
+        List<T> changed = new ArrayList<>();
+        for (T item : c.all.get()) {
+            String id = c.id.apply(item);
+            if (id != null && !id.trim().isEmpty() && c.pending.test(item)) changed.add(item);
+        }
+        if (BuildConfig.DEBUG) Log.d(TAG, c.name + ": uploading " + changed.size());
+        for (int start = 0; start < changed.size(); start += RECORDS_PER_BATCH) {
+            WriteBatch batch = firestore.batch();
+            List<T> part = changed.subList(start, Math.min(start + RECORDS_PER_BATCH, changed.size()));
+            for (T item : part) {
+                var doc = ref.document(c.id.apply(item));
+                // A full write, so a record restored after a deletion loses its deletion marker.
+                batch.set(doc, item);
+                batch.update(doc, SYNCED_AT, FieldValue.serverTimestamp(), DELETED, false);
+            }
+            Tasks.await(batch.commit(), TIMEOUT_S, TimeUnit.SECONDS);
+            // Uploaded; a record changed again meanwhile keeps its flag and goes up next time.
+            for (T item : part) c.markUploaded.apply(c.id.apply(item), c.updatedAt.applyAsLong(item)).blockingAwait();
+        }
+    }
+
+    private void uploadDeletions(String uid) throws Exception {
+        List<SyncDeletion> deletions = appDao.getAllDeletionsSync().blockingGet();
+        if (BuildConfig.DEBUG) Log.d(TAG, "deletions: uploading " + deletions.size());
+        for (int start = 0; start < deletions.size(); start += RECORDS_PER_BATCH) {
+            List<SyncDeletion> part = deletions.subList(start, Math.min(start + RECORDS_PER_BATCH, deletions.size()));
+            WriteBatch batch = firestore.batch();
+            for (SyncDeletion d : part) {
+                Map<String, Object> marker = new HashMap<>();
+                marker.put(DELETED, true);
+                marker.put(UPDATED_AT, d.deletedAt);
+                marker.put(SYNCED_AT, FieldValue.serverTimestamp());
+                batch.set(collection(uid, d.collection).document(d.docId), marker, SetOptions.merge());
+            }
+            Tasks.await(batch.commit(), TIMEOUT_S, TimeUnit.SECONDS);
+            for (SyncDeletion d : part) appDao.clearDeletion(d.collection, d.docId).blockingAwait();
+        }
+    }
+
+    // --- 3. ACCOUNT DELETION ---
     /**
      * Deletes the signed-in account's whole backup, reading from the server (not the local cache) so
      * nothing is missed. Throws if any part fails, so the account is not deleted with data left behind.
      */
+    @WorkerThread
     public void deleteAllCloudDataBlocking() throws Exception {
         if (auth.getCurrentUser() == null) throw new IllegalStateException("Not signed in");
         String uid = auth.getCurrentUser().getUid();
-        for (String name : BACKUP_COLLECTIONS) {
-            CollectionReference ref = firestore.collection("users").document(uid).collection(name);
-            List<DocumentSnapshot> docs = Tasks.await(ref.get(Source.SERVER), DELETE_TIMEOUT_S, TimeUnit.SECONDS)
-                    .getDocuments();
+        for (Synced<?> c : collections) {
+            List<DocumentSnapshot> docs = Tasks.await(collection(uid, c.name).get(Source.SERVER), TIMEOUT_S,
+                    TimeUnit.SECONDS).getDocuments();
             for (int start = 0; start < docs.size(); start += 400) {
                 WriteBatch batch = firestore.batch();
                 for (DocumentSnapshot doc : docs.subList(start, Math.min(start + 400, docs.size()))) {
                     batch.delete(doc.getReference());
                 }
-                Tasks.await(batch.commit(), DELETE_TIMEOUT_S, TimeUnit.SECONDS);
+                Tasks.await(batch.commit(), TIMEOUT_S, TimeUnit.SECONDS);
             }
         }
-        Tasks.await(firestore.collection("users").document(uid).delete(), DELETE_TIMEOUT_S, TimeUnit.SECONDS);
+        Tasks.await(firestore.collection("users").document(uid).delete(), TIMEOUT_S, TimeUnit.SECONDS);
     }
 
-    // --- HELPER: UPLOAD ---
-    private <T> void uploadCollection(String uid, String collectionName, List<T> items) {
-        if (items == null || items.isEmpty()) return;
-
-        CollectionReference ref = firestore.collection("users").document(uid).collection(collectionName);
-        List<WriteBatch> batches = new ArrayList<>();
-        WriteBatch currentBatch = firestore.batch();
-        int count = 0;
-
-        for (T item : items) {
-            if (item == null) continue;
-            String docId = getDocId(item);
-            if (docId == null || docId.trim().isEmpty()) {
-                docId = "auto_" + System.currentTimeMillis() + "_" + item.hashCode();
-            }
-
-            currentBatch.set(ref.document(docId), item, SetOptions.merge());
-            count++;
-
-            if (count >= 400) {
-                batches.add(currentBatch);
-                currentBatch = firestore.batch();
-                count = 0;
-            }
-        }
-
-        if (count > 0) {
-            batches.add(currentBatch);
-        }
-
-        batches.forEach(batch -> {
-            try {
-                Tasks.await(batch.commit());
-            } catch (ExecutionException | InterruptedException e) {
-                Log.e("SyncRepo", "Couldn't upload batch! ", e);
-            }
-        });
+    // --- HELPERS ---
+    private CollectionReference collection(String uid, String name) {
+        return firestore.collection("users").document(uid).collection(name);
     }
 
-    // --- HELPER: RESTORE ---
-    /** @return how many documents of this collection could not be restored */
-    private <T> int restoreCollection(String uid, String collectionName, Class<T> type, InsertCallback<T> callback) throws ExecutionException, InterruptedException {
-        CollectionReference ref = firestore.collection("users").document(uid).collection(collectionName);
-
-        // Fetch all documents in the collection
-        var snapshot = Tasks.await(ref.get());
-
-        int skipped = 0;
-        for (DocumentSnapshot doc : snapshot.getDocuments()) {
-            try {
-                T item = doc.toObject(type);
-                if (item != null) {
-                    callback.insert(item).blockingAwait();
-                }
-            } catch (Exception e) {
-                skipped++;
-                Log.e("SyncRepo", "Could not restore " + collectionName + "/" + doc.getId(), e);
-            }
-        }
-        return skipped;
+    private static String key(String collection, String docId) {
+        return collection + "|" + docId;
     }
 
-    // Extracts ID based on object type
-    private String getDocId(Object item) {
-        if (item instanceof DailyHealth) return ((DailyHealth) item).getDate();
-        if (item instanceof PeriodLog) return ((PeriodLog) item).date;
-        if (item instanceof Medication) return ((Medication) item).getId();
-        if (item instanceof Vital) return ((Vital) item).getId();
-        if (item instanceof FoodLog) return ((FoodLog) item).id;
-        return String.valueOf(System.currentTimeMillis());
+    /** Server times keep their nanoseconds ("seconds:nanos"), so no document is skipped or re-read. */
+    private static String writeTimestamp(Timestamp t) {
+        return t.getSeconds() + ":" + t.getNanoseconds();
+    }
+
+    private static Timestamp readTimestamp(String stored) {
+        if (stored == null) return null;
+        String[] parts = stored.split(":");
+        try {
+            return new Timestamp(Long.parseLong(parts[0]), parts.length > 1 ? Integer.parseInt(parts[1]) : 0);
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     private void notifyProgress(OnSyncListener listener, int current, int total) {
-        if (listener != null) {
-            mainHandler.post(() -> listener.onProgress(current, total));
-        }
+        if (listener != null) mainHandler.post(() -> listener.onProgress(current, total));
     }
 
     private void notifyComplete(OnSyncListener listener, boolean success, String message) {
-        if (listener != null) {
-            mainHandler.post(() -> listener.onComplete(success, message));
-        }
+        if (listener != null) mainHandler.post(() -> listener.onComplete(success, message));
     }
 
-    interface InsertCallback<T> {
-        Completable insert(T item);
+    /** One synced record type: its collection, how to read its id and change time, and how to write it. */
+    private static final class Synced<T> {
+        final String name;
+        final Class<T> type;
+        final Function<T, String> id;
+        final ToLongFunction<T> updatedAt;
+        final Supplier<List<T>> all;
+        final Function<T, Completable> put;
+        final Function<String, Completable> remove;
+        final Predicate<T> pending;
+        final BiFunction<String, Long, Completable> markUploaded;
+
+        Synced(String name, Class<T> type, Function<T, String> id, ToLongFunction<T> updatedAt,
+               Supplier<List<T>> all, Function<T, Completable> put, Function<String, Completable> remove,
+               Predicate<T> pending, BiFunction<String, Long, Completable> markUploaded) {
+            this.name = name;
+            this.type = type;
+            this.id = id;
+            this.updatedAt = updatedAt;
+            this.all = all;
+            this.put = put;
+            this.remove = remove;
+            this.pending = pending;
+            this.markUploaded = markUploaded;
+        }
     }
 }

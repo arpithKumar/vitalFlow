@@ -1,5 +1,6 @@
 package com.vitalflow.app;
 
+import com.vitalflow.app.utils.DoseSchedule;
 import com.vitalflow.app.utils.MedSchedule;
 import android.Manifest;
 import android.content.SharedPreferences;
@@ -233,19 +234,22 @@ public class MainActivity extends AppCompatActivity
 
     private int countPendingMedsNow(List<Medication> meds) {
         if (meds == null) return 0;
-        java.util.Calendar cal = java.util.Calendar.getInstance();
-        int hour = cal.get(java.util.Calendar.HOUR_OF_DAY);
-        String currentCategory = hour < 12 ? "Morning" : (hour < 17 ? "Afternoon" : "Night");
+        java.time.LocalTime now = java.time.LocalTime.now();
+        String currentPart = DoseSchedule.timeOfDay(DoseSchedule.minutes(now));
         java.time.LocalDate today = java.time.LocalDate.now();
+        String todayKey = com.vitalflow.app.utils.DateKeys.day(today);
 
+        // Medications with a dose not yet taken in the current part of the day.
         int count = 0;
         for (Medication m : meds) {
-            if (!MedSchedule.isScheduledOn(m, today)) continue;
-            // Must match current time category and be PENDING
-            if (m.getTimeCategory().equals(currentCategory)
-                    && !"TAKEN".equals(m.getStatus())
-                    && !"SKIPPED".equals(m.getStatus())) {
-                count++;
+            if (!MedSchedule.isScheduledOn(m, today) || "SKIPPED".equals(m.getStatus())) continue;
+            List<Integer> doses = DoseSchedule.forMedication(m.getDoseTimes(), m.getTime(), m.getFrequencyPerDay());
+            int taken = todayKey.equals(m.getLastActionDate()) ? m.getTimesTakenToday() : 0;
+            for (int i = Math.max(0, taken); i < doses.size(); i++) {
+                if (DoseSchedule.timeOfDay(doses.get(i)).equals(currentPart)) {
+                    count++;
+                    break;
+                }
             }
         }
         return count;

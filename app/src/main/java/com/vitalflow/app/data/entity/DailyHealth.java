@@ -1,9 +1,12 @@
 package com.vitalflow.app.data.entity;
 
 import androidx.annotation.NonNull;
+import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
+
+import com.google.firebase.firestore.Exclude;
 
 @Entity(tableName = "daily_health")
 public class DailyHealth {
@@ -16,6 +19,12 @@ public class DailyHealth {
     private int stepCount;
     private String sleepDuration; // e.g. "7h 30m"
     private int moodRating; // 1-5
+    /** When this record last changed on a phone (ms since 1970); the newer change wins when syncing. */
+    @ColumnInfo(defaultValue = "0")
+    private long updatedAt;
+    /** This phone changed the record and has not uploaded it yet. Never uploaded itself. */
+    @ColumnInfo(defaultValue = "0")
+    private boolean pendingSync;
 
     /** Used by Firestore when it restores a record; the values then arrive through the setters. */
     @Ignore
@@ -80,5 +89,23 @@ public class DailyHealth {
 
     public void setMoodRating(int moodRating) {
         this.moodRating = moodRating;
+    }
+
+    public long getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(long updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    @Exclude
+    public boolean isPendingSync() {
+        return pendingSync;
+    }
+
+    @Exclude
+    public void setPendingSync(boolean pendingSync) {
+        this.pendingSync = pendingSync;
     }
 }

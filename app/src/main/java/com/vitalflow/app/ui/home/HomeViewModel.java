@@ -110,8 +110,8 @@ public class HomeViewModel extends ViewModel {
     }
 
     public Completable deleteFoodLogCompletable(FoodLog log) {
-        return appDao.deleteFoodLog(log)
-                .doOnComplete(() -> syncRepository.deleteFromCloud("food_logs", log.id));
+        // The DAO logs the deletion; the next sync removes it from the backup and other phones.
+        return appDao.deleteFoodLog(log);
     }
 
     public void insertMedication(Medication m) {

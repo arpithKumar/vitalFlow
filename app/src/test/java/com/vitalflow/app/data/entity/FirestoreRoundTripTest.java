@@ -29,30 +29,34 @@ public class FirestoreRoundTripTest {
     @Test
     public void dailyHealth_survivesAFirestoreRoundTrip() {
         DailyHealth original = new DailyHealth("2026-11-25", 1250, 2500, 8400, "7h 30m", 4);
+        original.setUpdatedAt(1_764_066_600_123L);
 
-        assertSurvivesRoundTrip(original, DailyHealth.class, 6);
+        assertSurvivesRoundTrip(original, DailyHealth.class, 7);
     }
 
     @Test
     public void vital_survivesAFirestoreRoundTrip() {
         Vital original = new Vital("Blood Pressure", "120", "80", "mmHg", "2026-11-25 10:30:00",
                 1_764_066_600_000L, "Stressed, Missed Meds", "Dizziness");
+        original.setUpdatedAt(1_764_066_600_123L);
 
-        assertSurvivesRoundTrip(original, Vital.class, 9);
+        assertSurvivesRoundTrip(original, Vital.class, 10);
     }
 
     @Test
     public void periodLog_survivesAFirestoreRoundTrip() {
         PeriodLog original = new PeriodLog("2026-11-25", true, 2, "Cramps,Headache");
+        original.updatedAt = 1_764_066_600_123L;
 
-        assertSurvivesRoundTrip(original, PeriodLog.class, 4);
+        assertSurvivesRoundTrip(original, PeriodLog.class, 5);
     }
 
     @Test
     public void foodLog_survivesAFirestoreRoundTrip() {
         FoodLog original = new FoodLog("2026-11-25", "13:15", "Dal rice", 420, "P: 14g, C: 70g, F: 8g");
+        original.updatedAt = 1_764_066_600_123L;
 
-        assertSurvivesRoundTrip(original, FoodLog.class, 6);
+        assertSurvivesRoundTrip(original, FoodLog.class, 7);
     }
 
     @Test
@@ -64,8 +68,31 @@ public class FirestoreRoundTripTest {
                 24, "SKIPPED", today, 2, 1, "Mon,Wed,Fri", "file:///rx_1.jpg");
         original.setDoseTimes("480,1200");
         original.setRepeatRule("every_weeks:2");
+        original.setUpdatedAt(1_764_066_600_123L);
 
-        assertSurvivesRoundTrip(original, Medication.class, 18);
+        assertSurvivesRoundTrip(original, Medication.class, 19);
+    }
+
+    @Test
+    public void pendingSync_isNeverUploaded() {
+        // Only this phone knows whether its copy still has to be uploaded. If the flag went to the cloud,
+        // every other phone would treat the record as its own change and send it straight back.
+        Medication med = new Medication();
+        med.setId("med-1");
+        med.setPendingSync(true);
+        Vital vital = new Vital("Heart Rate", "70", null, "bpm", "2026-11-25 10:30:00", 1L, null, null);
+        vital.setPendingSync(true);
+        DailyHealth day = new DailyHealth("2026-11-25", 0, 2000, 0, "0h 0m", 0);
+        day.setPendingSync(true);
+        PeriodLog period = new PeriodLog("2026-11-25", true, 2, "");
+        period.pendingSync = true;
+        FoodLog food = new FoodLog("2026-11-25", "13:15", "Dal rice", 420, "");
+        food.pendingSync = true;
+
+        for (Object entity : new Object[]{med, vital, day, period, food}) {
+            assertTrue(entity.getClass().getSimpleName() + " uploads pendingSync",
+                    !toStoredProperties(entity).containsKey("pendingSync"));
+        }
     }
 
     /** Writes {@code original} like set() does, restores it like toObject() does, and compares. */

@@ -2,17 +2,16 @@ package com.vitalflow.app.data.dao;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
-import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
-import androidx.room.Update;
 
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.FoodLog;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.entity.MedicationHistory;
 import com.vitalflow.app.data.entity.PeriodLog;
+import com.vitalflow.app.data.entity.SyncDeletion;
 import com.vitalflow.app.data.entity.Vital;
 
 import java.util.List;
@@ -21,12 +20,52 @@ import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.core.Maybe;
 import io.reactivex.rxjava3.core.Single;
 
+/**
+ * All database access. For the five synced tables there are two kinds of write:
+ * <ul>
+ *   <li>{@code insertX} / {@code deleteX}: changes made by the user or the app. They stamp
+ *       {@code updatedAt} with the current time and mark the record {@code pendingSync} (to upload);
+ *       deletions are logged in {@code sync_deletions} so the next sync deletes the record on the
+ *       user's other phones too.</li>
+ *   <li>{@code putX} / {@code removeX}: used only by sync to apply what came from the cloud. They keep
+ *       the cloud's {@code updatedAt}, leave {@code pendingSync} off, and log nothing.</li>
+ *   <li>{@code markXUploaded}: clears {@code pendingSync} after an upload, unless the record changed
+ *       again meanwhile.</li>
+ * </ul>
+ */
 @Dao
 public interface AppDao {
 
+    // --- SYNC BOOKKEEPING ---
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    Completable insertDeletion(SyncDeletion deletion);
+
+    @Query("DELETE FROM sync_deletions WHERE collection = :collection AND docId = :docId")
+    Completable clearDeletion(String collection, String docId);
+
+    @Query("SELECT * FROM sync_deletions")
+    Single<List<SyncDeletion>> getAllDeletionsSync();
+
+    /** A deletion to upload; saving the record again cancels it (for example "Undo"). */
+    default Completable logDeletion(String collection, String docId) {
+        return insertDeletion(new SyncDeletion(collection, docId, System.currentTimeMillis()));
+    }
+
     // --- VITALS ---
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    Completable insertVital(Vital vital);
+    Completable putVital(Vital vital);
+
+    @Query("DELETE FROM vitals WHERE id = :id")
+    Completable removeVital(String id);
+
+    @Query("UPDATE vitals SET pendingSync = 0 WHERE id = :id AND updatedAt = :updatedAt")
+    Completable markVitalUploaded(String id, long updatedAt);
+
+    default Completable insertVital(Vital vital) {
+        vital.setUpdatedAt(System.currentTimeMillis());
+        vital.setPendingSync(true);
+        return clearDeletion(SyncDeletion.VITALS, vital.getId()).andThen(putVital(vital));
+    }
 
     @Query("SELECT * FROM vitals ORDER BY timestamp DESC")
     LiveData<List<Vital>> getAllVitals();
@@ -37,20 +76,46 @@ public interface AppDao {
 
     // --- MEDICATIONS ---
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    Completable insertMedication(Medication medication);
+    Completable putMedication(Medication medication);
+
+    @Query("DELETE FROM medications WHERE id = :id")
+    Completable removeMedication(String id);
+
+    @Query("UPDATE medications SET pendingSync = 0 WHERE id = :id AND updatedAt = :updatedAt")
+    Completable markMedicationUploaded(String id, long updatedAt);
+
+    default Completable insertMedication(Medication medication) {
+        medication.setUpdatedAt(System.currentTimeMillis());
+        medication.setPendingSync(true);
+        return clearDeletion(SyncDeletion.MEDICATIONS, medication.getId()).andThen(putMedication(medication));
+    }
 
     @Query("SELECT * FROM medications")
     LiveData<List<Medication>> getAllMedications();
 
-    @Delete
-    Completable deleteMedication(Medication medication);
+    default Completable deleteMedication(Medication medication) {
+        return logDeletion(SyncDeletion.MEDICATIONS, medication.getId()).andThen(removeMedication(medication.getId()));
+    }
 
     // --- DAILY HEALTH (Water/Steps) ---
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    Completable insertDailyHealth(DailyHealth health);
+    Completable putDailyHealth(DailyHealth health);
 
     @Query("DELETE FROM daily_health WHERE date = :date")
-    Completable deleteDailyHealth(String date);
+    Completable removeDailyHealth(String date);
+
+    @Query("UPDATE daily_health SET pendingSync = 0 WHERE date = :date AND updatedAt = :updatedAt")
+    Completable markDailyHealthUploaded(String date, long updatedAt);
+
+    default Completable insertDailyHealth(DailyHealth health) {
+        health.setUpdatedAt(System.currentTimeMillis());
+        health.setPendingSync(true);
+        return clearDeletion(SyncDeletion.DAILY_HEALTH, health.getDate()).andThen(putDailyHealth(health));
+    }
+
+    default Completable deleteDailyHealth(String date) {
+        return logDeletion(SyncDeletion.DAILY_HEALTH, date).andThen(removeDailyHealth(date));
+    }
 
     @Query("SELECT * FROM daily_health WHERE date = :date")
     LiveData<DailyHealth> getDailyHealth(String date);
@@ -71,11 +136,24 @@ public interface AppDao {
     @Query("SELECT * FROM daily_health ORDER BY date DESC LIMIT 7")
     Single<List<DailyHealth>> getLastSevenDaysSync();
 
-    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
-    Completable insertPeriodLog(PeriodLog log);
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    Completable putPeriodLog(PeriodLog log);
 
     @Query("DELETE FROM period_logs WHERE date = :date")
-    Completable deletePeriodLog(String date);
+    Completable removePeriodLog(String date);
+
+    @Query("UPDATE period_logs SET pendingSync = 0 WHERE date = :date AND updatedAt = :updatedAt")
+    Completable markPeriodLogUploaded(String date, long updatedAt);
+
+    default Completable insertPeriodLog(PeriodLog log) {
+        log.updatedAt = System.currentTimeMillis();
+        log.pendingSync = true;
+        return clearDeletion(SyncDeletion.PERIOD_LOGS, log.date).andThen(putPeriodLog(log));
+    }
+
+    default Completable deletePeriodLog(String date) {
+        return logDeletion(SyncDeletion.PERIOD_LOGS, date).andThen(removePeriodLog(date));
+    }
 
     @Query("SELECT * FROM period_logs WHERE isFlow = 1 ORDER BY date DESC LIMIT 1")
     Maybe<PeriodLog> getLastPeriodLogSync();
@@ -91,14 +169,29 @@ public interface AppDao {
     @Query("SELECT * FROM period_logs ORDER BY date DESC LIMIT 3")
     Single<List<PeriodLog>> getLast3CyclesSync();
 
-    @Insert
-    Completable insertFoodLog(FoodLog log);
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    Completable putFoodLog(FoodLog log);
 
-    @Delete
-    Completable deleteFoodLog(FoodLog log);
+    @Query("DELETE FROM food_logs WHERE id = :id")
+    Completable removeFoodLog(String id);
 
-    @Update
-    Completable updateFoodLog(FoodLog log);
+    @Query("UPDATE food_logs SET pendingSync = 0 WHERE id = :id AND updatedAt = :updatedAt")
+    Completable markFoodLogUploaded(String id, long updatedAt);
+
+    default Completable insertFoodLog(FoodLog log) {
+        log.updatedAt = System.currentTimeMillis();
+        log.pendingSync = true;
+        return clearDeletion(SyncDeletion.FOOD_LOGS, log.id).andThen(putFoodLog(log));
+    }
+
+    /** Same as {@link #insertFoodLog}: saving replaces the record with the same id. */
+    default Completable updateFoodLog(FoodLog log) {
+        return insertFoodLog(log);
+    }
+
+    default Completable deleteFoodLog(FoodLog log) {
+        return logDeletion(SyncDeletion.FOOD_LOGS, log.id).andThen(removeFoodLog(log.id));
+    }
 
     @Query("SELECT * FROM food_logs WHERE date = :date ORDER BY time DESC")
     LiveData<List<FoodLog>> getFoodLogsForDate(String date);
