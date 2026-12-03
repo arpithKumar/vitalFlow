@@ -198,6 +198,8 @@ and check:
 - [ ] Repeats: every few days, every few weeks on chosen days and monthly on a date (try the 31st) save, show
       their summary on the card, ring only on their days, and stay under "Not today" with their next
       date on other days; Export My Data and Restore from Excel keep dose times and repeats
+- [ ] Add/edit medication with the phone turned while the sheet is open: what was typed, the dose times,
+      dates and repeat are kept, and Save adds (or updates) exactly one medication
 - [ ] Database upgrade: install the previous release, add medications, install this build; they are
       still there and get reminders (also run `MigrationTest`, see Tests)
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise

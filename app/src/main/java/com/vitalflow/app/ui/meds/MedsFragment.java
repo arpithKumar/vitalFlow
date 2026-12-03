@@ -64,7 +64,7 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 @AndroidEntryPoint
-public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedicationAddedListener {
+public class MedsFragment extends Fragment {
 
     private MedsViewModel viewModel;
     private GeminiRepository geminiRepository;
@@ -136,6 +136,14 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
                                 .withEndAction(() -> showAddSheet(null)).start()).start());
 
         setupSwipeToDelete();
+        // The add/edit sheet saves by itself and reports here, also after the phone was turned.
+        getChildFragmentManager().setFragmentResultListener(AddMedBottomSheet.RESULT_SAVED, getViewLifecycleOwner(),
+                (key, result) -> {
+                    Toast.makeText(requireContext(), "Medication Saved", Toast.LENGTH_SHORT).show();
+                    // Reminders are set by MedReminderScheduler when the table changes; on Android 12+
+                    // ask once whether they may ring at the exact minute.
+                    ExactAlarmSheet.askOnce(getChildFragmentManager(), requireContext());
+                });
         // Re-attach to a restart sheet that was open when the screen was recreated.
         RestartMedBottomSheet.listen(getChildFragmentManager(), getViewLifecycleOwner(), this::restartMedication);
         setupPullToRefresh();
@@ -203,10 +211,9 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
                                             if (getActivity() != null)
                                                 getActivity().runOnUiThread(() -> {
                                                     dismissLoadingDialog();
-                                                    AddMedBottomSheet sheet = new AddMedBottomSheet();
-                                                    sheet.setAutoFillData(result.name, result.dosage, result.type, result.frequency, finalVaultUri);
-                                                    sheet.setListener(MedsFragment.this);
-                                                    sheet.show(getParentFragmentManager(), "AddMedSheet");
+                                                    if (binding == null) return;
+                                                    AddMedBottomSheet.showScanned(getChildFragmentManager(), result.name,
+                                                            result.dosage, result.type, result.frequency, finalVaultUri);
                                                 });
                                         }
 
@@ -256,24 +263,8 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
     }
 
     private void showAddSheet(Medication medToEdit) {
-        AddMedBottomSheet sheet = new AddMedBottomSheet();
-        if (medToEdit != null) sheet.setMedToEdit(medToEdit);
-        sheet.setListener(this);
-        sheet.show(getParentFragmentManager(), "AddMedSheet");
-    }
-
-    @Override
-    public void onMedicationAdded(Medication medication) {
-        disposables.add(viewModel.insertMedicationCompletable(medication)
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(() -> {
-                    if (binding == null) return;
-                    Toast.makeText(getContext(), "Medication Saved", Toast.LENGTH_SHORT).show();
-                    // Reminders are set by MedReminderScheduler when the table changes; on Android 12+
-                    // ask once whether they may ring at the exact minute.
-                    ExactAlarmSheet.askOnce(getChildFragmentManager(), requireContext());
-                }, e -> Log.e("MedsFragment", "Medication not saved", e)));
+        if (medToEdit == null) AddMedBottomSheet.showNew(getChildFragmentManager());
+        else AddMedBottomSheet.showEdit(getChildFragmentManager(), medToEdit.getId());
     }
 
     private void applyFilters() {

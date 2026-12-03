@@ -142,6 +142,7 @@
     <string name="add_med_dose_times">Dose times</string>
     <string name="add_med_dose_label">Dose %1$d</string>
     <string name="add_med_dose_times_hint">Adding a dose suggests a time; tap any to change it.</string>
+    <string name="add_med_not_saved">Couldn\'t save the medication. Try again.</string>
     <string name="add_med_dose_duplicate">Each dose needs its own time.</string>
     <string name="add_med_dose_row_description">Dose %1$d at %2$s. Change time</string>
 

@@ -1,19 +1,10 @@
 package com.vitalflow.app.ui.meds;
 
-import com.vitalflow.app.utils.DoseSchedule;
-import com.vitalflow.app.databinding.ItemDoseTimeBinding;
-import java.time.format.FormatStyle;
-import java.time.format.DateTimeFormatter;
-import java.time.LocalDate;
-import com.vitalflow.app.utils.UiUtils;
-import com.vitalflow.app.utils.MedSchedule;
-import com.vitalflow.app.utils.Recurrence;
-import com.vitalflow.app.data.repair.StoredDateRepair;
-import com.vitalflow.app.utils.DateKeys;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,19 +12,30 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.fragment.app.FragmentManager;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Medication;
+import com.vitalflow.app.data.repair.StoredDateRepair;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.BottomSheetAddMedBinding;
+import com.vitalflow.app.databinding.ItemDoseTimeBinding;
 import com.vitalflow.app.privacy.AiConsent;
+import com.vitalflow.app.utils.DateKeys;
+import com.vitalflow.app.utils.DoseSchedule;
+import com.vitalflow.app.utils.MedSchedule;
+import com.vitalflow.app.utils.Recurrence;
+import com.vitalflow.app.utils.UiUtils;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -43,6 +45,7 @@ import java.util.stream.Collectors;
 import javax.inject.Inject;
 
 import dagger.hilt.android.AndroidEntryPoint;
+
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
@@ -56,8 +59,26 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     @Inject
     GeminiRepository geminiRepository;
 
+    /** Sent to the parent's fragment manager when a medication was saved. */
+    public static final String RESULT_SAVED = "add_med_saved";
+    private static final String TAG = "AddMedSheet";
+    private static final String ARG_MED_ID = "med_id";
+    private static final String ARG_SCAN_NAME = "scan_name";
+    private static final String ARG_SCAN_DOSAGE = "scan_dosage";
+    private static final String ARG_SCAN_TYPE = "scan_type";
+    private static final String ARG_SCAN_FREQ = "scan_freq";
+    private static final String ARG_SCAN_URI = "scan_uri";
+    private static final String STATE_FREQUENCY = "frequency";
+    private static final String STATE_DOSES = "doses";
+    private static final String STATE_START = "start";
+    private static final String STATE_END = "end";
+    private static final String STATE_EVERY_DAYS = "every_days";
+    private static final String STATE_EVERY_WEEKS = "every_weeks";
+    private static final String STATE_MONTHLY_DAY = "monthly_day";
+    private static final String STATE_RX_URI = "rx_uri";
+
     private BottomSheetAddMedBinding binding;
-    private OnMedicationAddedListener listener;
+    /** Loaded by id when editing, so it is back after the screen is turned. */
     private Medication medToEdit = null;
     private final CompositeDisposable disposables = new CompositeDisposable();
 
@@ -78,16 +99,34 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     @Nullable
     private LocalDate endDate;
 
-    public interface OnMedicationAddedListener {
-        void onMedicationAdded(Medication medication);
+    /** A new, empty medication. Everything is passed as arguments, which survive turning the phone. */
+    public static void showNew(FragmentManager fragmentManager) {
+        show(fragmentManager, new Bundle());
     }
 
-    public void setListener(OnMedicationAddedListener listener) {
-        this.listener = listener;
+    public static void showEdit(FragmentManager fragmentManager, String medId) {
+        Bundle args = new Bundle();
+        args.putString(ARG_MED_ID, medId);
+        show(fragmentManager, args);
     }
 
-    public void setMedToEdit(Medication med) {
-        this.medToEdit = med;
+    /** A new medication filled in from a scanned prescription. */
+    public static void showScanned(FragmentManager fragmentManager, String name, String dosage, String type,
+                                   int frequency, String prescriptionUri) {
+        Bundle args = new Bundle();
+        args.putString(ARG_SCAN_NAME, name);
+        args.putString(ARG_SCAN_DOSAGE, dosage);
+        args.putString(ARG_SCAN_TYPE, type);
+        args.putInt(ARG_SCAN_FREQ, frequency);
+        args.putString(ARG_SCAN_URI, prescriptionUri);
+        show(fragmentManager, args);
+    }
+
+    private static void show(FragmentManager fragmentManager, Bundle args) {
+        if (fragmentManager.isStateSaved() || fragmentManager.findFragmentByTag(TAG) != null) return;
+        AddMedBottomSheet sheet = new AddMedBottomSheet();
+        sheet.setArguments(args);
+        sheet.show(fragmentManager, TAG);
     }
 
     @Override
@@ -96,17 +135,17 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         UiUtils.expandFully(this);
     }
 
-    public void setAutoFillData(String name, String dosage, String type, int freq, String uri) {
-        this.autoName = name;
-        this.autoDosage = dosage;
-        this.autoType = type;
-        this.autoFreq = freq;
-        this.savedPrescriptionUri = uri;
-    }
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Bundle args = getArguments() != null ? getArguments() : new Bundle();
+        autoName = args.getString(ARG_SCAN_NAME);
+        autoDosage = args.getString(ARG_SCAN_DOSAGE);
+        autoType = args.getString(ARG_SCAN_TYPE);
+        autoFreq = args.getInt(ARG_SCAN_FREQ, 1);
+        savedPrescriptionUri = args.getString(ARG_SCAN_URI);
+        if (savedInstanceState != null) restoreState(savedInstanceState);
         setStyle(BottomSheetDialogFragment.STYLE_NORMAL, R.style.CustomBottomSheetDialogTheme);
     }
 
@@ -121,8 +160,15 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        if (medToEdit != null) {
-            prefillData();
+        String editId = getArguments() != null ? getArguments().getString(ARG_MED_ID) : null;
+        if (savedInstanceState != null) {
+            // Turned the phone: the text fields and chips restore themselves; draw the rest from state.
+            binding.tvFrequency.setText(String.valueOf(frequency));
+            showDoses();
+            showDates();
+            if (editId != null) loadMedToEdit(editId, false);
+        } else if (editId != null) {
+            loadMedToEdit(editId, true);
         } else if (autoName != null) {
             binding.etName.setText(autoName);
             binding.etDosage.setText(autoDosage);
@@ -230,6 +276,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     }
 
     private void handleAiResponse(String response, String name, String dosage) {
+        if (binding == null) return; // the screen was turned or closed while the check ran
         binding.btnSaveMed.setEnabled(true);
         binding.btnSaveMed.setText("Save Schedule");
 
@@ -249,8 +296,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     }
 
     private void prefillData() {
-        binding.tvSheetTitle.setText("Edit Prescription");
-        binding.btnSaveMed.setText("Update Schedule");
+        showEditTitles();
 
         binding.etName.setText(medToEdit.getName());
         binding.etDosage.setText(medToEdit.getDosage());
@@ -330,6 +376,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     }
 
     private void finalizeSave(String name, String dosage) {
+        if (binding == null) return;
         String doctor = binding.etDoctor.getText().toString().trim();
         String hospital = binding.etHospital.getText().toString().trim();
         // The card shows the first dose of the day; every dose's time is in doseTimes.
@@ -386,7 +433,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
                     startDate, endDate, quantity, frequency, finalDaysString, savedPrescriptionUri);
             newMed.setDoseTimes(doseTimes);
             newMed.setRepeatRule(repeatRule);
-            if (listener != null) listener.onMedicationAdded(newMed);
+            saveAndClose(newMed);
         } else {
             medToEdit.setName(name);
             medToEdit.setDosage(dosage);
@@ -404,9 +451,73 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
             if (savedPrescriptionUri != null) {
                 medToEdit.setPrescriptionUri(savedPrescriptionUri);
             }
-            if (listener != null) listener.onMedicationAdded(medToEdit);
+            saveAndClose(medToEdit);
         }
-        dismiss();
+    }
+
+    /** Saves the medication, tells the Meds screen, and closes. */
+    private void saveAndClose(Medication med) {
+        binding.btnSaveMed.setEnabled(false);
+        disposables.add(appDao.insertMedication(med)
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(() -> {
+                    getParentFragmentManager().setFragmentResult(RESULT_SAVED, new Bundle());
+                    dismissAllowingStateLoss();
+                }, e -> {
+                    Log.e(TAG, "Medication not saved", e);
+                    if (binding == null) return;
+                    binding.btnSaveMed.setEnabled(true);
+                    Toast.makeText(requireContext(), R.string.add_med_not_saved, Toast.LENGTH_SHORT).show();
+                }));
+    }
+
+    /** Editing: the medication is read by id (also after turning the phone). Save waits for it. */
+    private void loadMedToEdit(String medId, boolean fillForm) {
+        showEditTitles();
+        binding.btnSaveMed.setEnabled(false);
+        disposables.add(appDao.getMedicationById(medId)
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(med -> {
+                    medToEdit = med;
+                    if (binding == null) return;
+                    if (fillForm) prefillData();
+                    binding.btnSaveMed.setEnabled(true);
+                }, e -> {
+                    Log.e(TAG, "Medication to edit not found", e);
+                    dismissAllowingStateLoss();
+                }));
+    }
+
+    private void showEditTitles() {
+        binding.tvSheetTitle.setText("Edit Prescription");
+        binding.btnSaveMed.setText("Update Schedule");
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_FREQUENCY, frequency);
+        outState.putString(STATE_DOSES, DoseSchedule.format(doses));
+        outState.putString(STATE_START, DateKeys.day(startDate));
+        if (endDate != null) outState.putString(STATE_END, DateKeys.day(endDate));
+        outState.putInt(STATE_EVERY_DAYS, everyDays);
+        outState.putInt(STATE_EVERY_WEEKS, everyWeeks);
+        outState.putInt(STATE_MONTHLY_DAY, monthlyDay);
+        outState.putString(STATE_RX_URI, savedPrescriptionUri);
+    }
+
+    private void restoreState(Bundle state) {
+        frequency = Math.max(1, state.getInt(STATE_FREQUENCY, 1));
+        doses = DoseSchedule.resize(DoseSchedule.parse(state.getString(STATE_DOSES)), frequency);
+        LocalDate start = DateKeys.parseDay(state.getString(STATE_START));
+        startDate = start != null ? start : LocalDate.now();
+        endDate = DateKeys.parseDay(state.getString(STATE_END));
+        everyDays = state.getInt(STATE_EVERY_DAYS, everyDays);
+        everyWeeks = state.getInt(STATE_EVERY_WEEKS, everyWeeks);
+        monthlyDay = state.getInt(STATE_MONTHLY_DAY, monthlyDay);
+        savedPrescriptionUri = state.getString(STATE_RX_URI, savedPrescriptionUri);
     }
 
     private void setDefaultDateTime() {
