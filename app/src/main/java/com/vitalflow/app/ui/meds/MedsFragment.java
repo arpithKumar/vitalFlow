@@ -1,5 +1,7 @@
 package com.vitalflow.app.ui.meds;
 
+import java.util.Collections;
+import androidx.recyclerview.widget.ConcatAdapter;
 import java.time.LocalDate;
 import com.vitalflow.app.utils.MedSchedule;
 import static androidx.core.content.ContextCompat.getDrawable;
@@ -68,6 +70,12 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
 
     private FragmentMedsBinding binding;
     private MedsAdapter adapter;
+    /** Shown instead of the active list when only upcoming or ended medications exist. */
+    private MedSectionHeaderAdapter nothingDueHeader;
+    private MedSectionHeaderAdapter upcomingHeader;
+    private InactiveMedsAdapter upcomingAdapter;
+    private MedSectionHeaderAdapter endedHeader;
+    private InactiveMedsAdapter endedAdapter;
     private List<Medication> allMeds = new ArrayList<>();
 
     private final CompositeDisposable disposables = new CompositeDisposable();
@@ -125,6 +133,8 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
                                 .withEndAction(() -> showAddSheet(null)).start()).start());
 
         setupSwipeToDelete();
+        // Re-attach to a restart sheet that was open when the screen was recreated.
+        RestartMedBottomSheet.listen(getChildFragmentManager(), getViewLifecycleOwner(), this::restartMedication);
         setupPullToRefresh();
 
         binding.btnMedHistory.setOnClickListener(v ->
@@ -284,7 +294,15 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
 
         updateChipVisuals(binding.chipGroupFilters.getCheckedChipId(), filteredList.size());
 
-        if (filteredList.isEmpty()) {
+        List<Medication> upcoming = MedSchedule.upcoming(allMeds, today);
+        List<Medication> ended = MedSchedule.ended(allMeds, today);
+        upcomingHeader.show(upcoming.isEmpty() ? null : getString(R.string.meds_section_upcoming, upcoming.size()));
+        upcomingAdapter.submitList(upcomingHeader.isExpanded() ? upcoming : Collections.emptyList());
+        endedHeader.show(ended.isEmpty() ? null : getString(R.string.meds_section_ended, ended.size()));
+        endedAdapter.submitList(endedHeader.isExpanded() ? ended : Collections.emptyList());
+        boolean hasInactive = !upcoming.isEmpty() || !ended.isEmpty();
+
+        if (filteredList.isEmpty() && !hasInactive) {
             if (allMeds.isEmpty()) {
                 binding.tvEmptyTitle.setText("No medications yet");
                 binding.tvEmptySubtitle.setText("Tap + to add your first prescription");
@@ -300,6 +318,7 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
             binding.layoutEmpty.setVisibility(View.GONE);
             binding.scrollFilters.setVisibility(View.VISIBLE);
             binding.rvMeds.setVisibility(View.VISIBLE);
+            nothingDueHeader.show(filteredList.isEmpty() ? getString(R.string.meds_nothing_due) : null);
             adapter.updateList(filteredList);
         }
     }
@@ -389,8 +408,40 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
             }
         });
 
+        InactiveMedsAdapter.Listener inactiveListener = new InactiveMedsAdapter.Listener() {
+            @Override
+            public void onRestart(Medication med) {
+                RestartMedBottomSheet.ask(getChildFragmentManager(), getViewLifecycleOwner(),
+                        med.getId(), med.getName(), MedsFragment.this::restartMedication);
+            }
+
+            @Override
+            public void onEdit(Medication med) {
+                showAddSheet(med);
+            }
+        };
+        nothingDueHeader = new MedSectionHeaderAdapter(null);
+        upcomingHeader = new MedSectionHeaderAdapter(expanded -> applyFilters());
+        upcomingAdapter = new InactiveMedsAdapter(false, inactiveListener);
+        endedHeader = new MedSectionHeaderAdapter(expanded -> applyFilters());
+        endedAdapter = new InactiveMedsAdapter(true, inactiveListener);
+
         binding.rvMeds.setLayoutManager(new LinearLayoutManager(getContext()));
-        binding.rvMeds.setAdapter(adapter);
+        binding.rvMeds.setAdapter(new ConcatAdapter(nothingDueHeader, adapter,
+                upcomingHeader, upcomingAdapter, endedHeader, endedAdapter));
+    }
+
+    /** Brings an ended medication back with new dates; everything else about it is kept. */
+    private void restartMedication(String medId, LocalDate start, @Nullable LocalDate end) {
+        for (Medication med : allMeds) {
+            if (!med.getId().equals(medId)) continue;
+            MedSchedule.restart(med, start, end, LocalDate.now());
+            viewModel.insertMedication(med);
+            if (binding != null) {
+                Toast.makeText(requireContext(), getString(R.string.restart_done, med.getName()), Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
     }
 
     private void setupSwipeToDelete() {
@@ -398,6 +449,12 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
             @Override
             public boolean onMove(@NonNull RecyclerView r, @NonNull RecyclerView.ViewHolder v, @NonNull RecyclerView.ViewHolder t) {
                 return false;
+            }
+
+            @Override
+            public int getSwipeDirs(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
+                // Only active medications can be swiped (taken / delete); headers and ended ones cannot.
+                return viewHolder.getBindingAdapter() == adapter ? super.getSwipeDirs(recyclerView, viewHolder) : 0;
             }
 
             @Override

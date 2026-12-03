@@ -118,6 +118,24 @@
     <string name="gemini_key_not_saved">This phone could not store the key securely, so it was not saved. Try again.</string>
     <string name="gemini_key_invalid">That does not look like a Gemini API key. Copy it again from Google AI Studio.</string>
 
+    <!-- Meds: ended and upcoming -->
+    <string name="meds_section_upcoming">Upcoming (%1$d)</string>
+    <string name="meds_section_ended">Ended (%1$d)</string>
+    <string name="meds_ended_on">%1$s · ended %2$s</string>
+    <string name="meds_starts_on">Starts %1$s</string>
+    <string name="meds_nothing_due">Nothing due right now</string>
+    <string name="meds_restart">Restart</string>
+    <string name="restart_title">Restart %1$s</string>
+    <string name="restart_intro">Dose, time, days, doctor and pills left stay as they were. Pick the new dates.</string>
+    <string name="restart_start">Start · %1$s</string>
+    <string name="restart_end">End · %1$s</string>
+    <string name="restart_no_end">No end date</string>
+    <string name="restart_today">Today, %1$s</string>
+    <string name="restart_end_before_start">The end date is before the start date.</string>
+    <string name="restart_edit_hint">Need to change more? Tap the medication to edit it.</string>
+    <string name="restart_confirm">Restart medication</string>
+    <string name="restart_done">%1$s is back on your list</string>
+
     <!-- Vitals -->
     <string name="add_vital_devices_hint">Readings from your watch, blood pressure cuff or scale appear automatically when its app saves them to Health Connect.</string>
 </resources>
