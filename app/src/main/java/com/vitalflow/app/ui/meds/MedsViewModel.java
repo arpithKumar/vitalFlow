@@ -46,8 +46,9 @@ public class MedsViewModel extends ViewModel {
     }
 
     public void deleteMedication(Medication m) {
+        // The DAO logs the deletion; the next sync removes it from the backup and other phones.
         disposables.add(appDao.deleteMedication(m).subscribeOn(Schedulers.io())
-                .subscribe(() -> syncRepository.deleteFromCloud("medications", m.getId())));
+                .subscribe(() -> { }, e -> android.util.Log.e("MedsViewModel", "Medication not deleted", e)));
     }
 
     public Completable deleteMedicationCompletable(Medication m) {

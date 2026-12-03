@@ -9,9 +9,10 @@ import com.vitalflow.app.data.entity.FoodLog;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.entity.MedicationHistory;
 import com.vitalflow.app.data.entity.PeriodLog;
+import com.vitalflow.app.data.entity.SyncDeletion;
 import com.vitalflow.app.data.entity.Vital;
 
-@Database(entities = {Vital.class, Medication.class, DailyHealth.class, PeriodLog.class, FoodLog.class, MedicationHistory.class}, version = 12)
+@Database(entities = {Vital.class, Medication.class, DailyHealth.class, PeriodLog.class, FoodLog.class, MedicationHistory.class, SyncDeletion.class}, version = 13)
 public abstract class AppDatabase extends RoomDatabase {
     public abstract AppDao appDao();
 }

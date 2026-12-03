@@ -1,13 +1,17 @@
 package com.vitalflow.app.data.entity;
 
 import androidx.annotation.NonNull;
+import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
+
+import com.google.firebase.firestore.Exclude;
 
 import java.util.UUID;
 
-@Entity(tableName = "vitals")
+@Entity(tableName = "vitals", indices = {@Index({"type", "timestamp"}), @Index("timestamp")})
 public class Vital {
     @PrimaryKey
     @NonNull
@@ -18,6 +22,12 @@ public class Vital {
     private String unit;         // "bpm", "mmHg", "%"
     private String date;         // ISO date string "yyyy-MM-dd HH:mm:ss"
     private long timestamp;      // Sorting timestamp
+    /** When this record last changed on a phone (ms since 1970); the newer change wins when syncing. */
+    @ColumnInfo(defaultValue = "0")
+    private long updatedAt;
+    /** This phone changed the record and has not uploaded it yet. Never uploaded itself. */
+    @ColumnInfo(defaultValue = "0")
+    private boolean pendingSync;
     private String contextTags;  // "Missed Meds, Stressed"
     private String symptoms;     // "Dizziness"
 
@@ -112,5 +122,23 @@ public class Vital {
 
     public String getSymptoms() {
         return symptoms;
+    }
+
+    public long getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(long updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    @Exclude
+    public boolean isPendingSync() {
+        return pendingSync;
+    }
+
+    @Exclude
+    public void setPendingSync(boolean pendingSync) {
+        this.pendingSync = pendingSync;
     }
 }

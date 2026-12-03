@@ -94,4 +94,37 @@ public final class Migrations {
             database.execSQL("ALTER TABLE `medications` ADD COLUMN `repeatRule` TEXT");
         }
     };
+
+    // -------------------------------------------------------------------------
+    // v12 → v13
+    // -------------------------------------------------------------------------
+    /** Tables whose records are synced; each gets {@code updatedAt}. */
+    private static final String[] SYNCED_TABLES = {"medications", "vitals", "daily_health", "period_logs", "food_logs"};
+
+    /**
+     * Sync v2: every synced record gets {@code updatedAt} (when it last changed; the newer change wins)
+     * and {@code pendingSync} (changed on this phone, not uploaded yet),
+     * deletions waiting for upload go to {@code sync_deletions}, and queries that grow with time get
+     * indexes. Existing records are stamped with the upgrade time, so they count as newer than the
+     * backup they were uploaded to, as the phone's data effectively did before.
+     */
+    public static final Migration MIGRATION_12_13 = new Migration(12, 13) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            long now = System.currentTimeMillis();
+            for (String table : SYNCED_TABLES) {
+                database.execSQL("ALTER TABLE `" + table + "` ADD COLUMN `updatedAt` INTEGER NOT NULL DEFAULT 0");
+                database.execSQL("ALTER TABLE `" + table + "` ADD COLUMN `pendingSync` INTEGER NOT NULL DEFAULT 0");
+                // Everything already on the phone is uploaded once by the first sync after the upgrade.
+                database.execSQL("UPDATE `" + table + "` SET `updatedAt` = " + now + ", `pendingSync` = 1");
+            }
+            database.execSQL("CREATE TABLE IF NOT EXISTS `sync_deletions` (`collection` TEXT NOT NULL, "
+                    + "`docId` TEXT NOT NULL, `deletedAt` INTEGER NOT NULL, PRIMARY KEY(`collection`, `docId`))");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_vitals_type_timestamp` ON `vitals` (`type`, `timestamp`)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_vitals_timestamp` ON `vitals` (`timestamp`)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_food_logs_date` ON `food_logs` (`date`)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_medication_history_medId` ON `medication_history` (`medId`)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_medication_history_timestamp` ON `medication_history` (`timestamp`)");
+        }
+    };
 }

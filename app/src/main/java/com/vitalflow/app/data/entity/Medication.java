@@ -6,6 +6,8 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
+import com.google.firebase.firestore.Exclude;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -48,6 +50,12 @@ public class Medication {
     @ColumnInfo(name = "status")
     private String dbStatus;
     private String lastActionDate;
+    /** When this record last changed on a phone (ms since 1970); the newer change wins when syncing. */
+    @ColumnInfo(defaultValue = "0")
+    private long updatedAt;
+    /** This phone changed the record and has not uploaded it yet. Never uploaded itself. */
+    @ColumnInfo(defaultValue = "0")
+    private boolean pendingSync;
 
     @Ignore
     public Medication() {
@@ -264,5 +272,23 @@ public class Medication {
 
     public void setPrescriptionUri(String prescriptionUri) {
         this.prescriptionUri = prescriptionUri;
+    }
+
+    public long getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(long updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    @Exclude
+    public boolean isPendingSync() {
+        return pendingSync;
+    }
+
+    @Exclude
+    public void setPendingSync(boolean pendingSync) {
+        this.pendingSync = pendingSync;
     }
 }

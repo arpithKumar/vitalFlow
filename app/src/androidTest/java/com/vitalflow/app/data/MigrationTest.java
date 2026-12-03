@@ -61,13 +61,41 @@ public class MigrationTest {
     }
 
     @Test
-    public void from9To12_runsEveryStep() throws Exception {
+    public void from12To13_stampsExistingRecordsAndAddsTheDeletionLog() throws Exception {
+        long before = System.currentTimeMillis();
+        try (SupportSQLiteDatabase db = helper.createDatabase(DB, 12)) {
+            insertMedication(db);
+            db.execSQL("INSERT INTO daily_health (date, waterIntakeMl, waterGoalMl, stepCount, sleepDuration, moodRating) "
+                    + "VALUES ('2026-12-01', 750, 2000, 1234, '7h 0m', 3)");
+        }
+
+        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 13, true, Migrations.MIGRATION_12_13);
+
+        try (Cursor c = db.query("SELECT updatedAt, pendingSync FROM medications WHERE id = 'm1'")) {
+            assertTrue(c.moveToFirst());
+            assertTrue("existing records count as changed at the upgrade", c.getLong(0) >= before);
+            assertEquals("and are uploaded by the first sync", 1, c.getInt(1));
+        }
+        try (Cursor c = db.query("SELECT waterIntakeMl, updatedAt FROM daily_health WHERE date = '2026-12-01'")) {
+            assertTrue(c.moveToFirst());
+            assertEquals(750, c.getInt(0));
+            assertTrue(c.getLong(1) >= before);
+        }
+        try (Cursor c = db.query("SELECT COUNT(*) FROM sync_deletions")) {
+            assertTrue(c.moveToFirst());
+            assertEquals(0, c.getInt(0));
+        }
+    }
+
+    @Test
+    public void from9To13_runsEveryStep() throws Exception {
         try (SupportSQLiteDatabase db = helper.createDatabase(DB, 9)) {
             insertMedication(db);
         }
 
-        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 12, true,
-                Migrations.MIGRATION_9_10, Migrations.MIGRATION_10_11, Migrations.MIGRATION_11_12);
+        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 13, true,
+                Migrations.MIGRATION_9_10, Migrations.MIGRATION_10_11, Migrations.MIGRATION_11_12,
+                Migrations.MIGRATION_12_13);
 
         try (Cursor c = db.query("SELECT COUNT(*) FROM medications")) {
             assertTrue(c.moveToFirst());
