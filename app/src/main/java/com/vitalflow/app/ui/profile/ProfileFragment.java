@@ -40,9 +40,8 @@ import com.google.firebase.auth.UserProfileChangeRequest;
 import com.vitalflow.app.ui.meds.ExactAlarmSheet;
 import com.vitalflow.app.reminders.MedReminderScheduler;
 import com.vitalflow.app.R;
-import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.account.LocalAccountData;
-import com.vitalflow.app.data.repair.StoredDateRepairJob;
+import com.vitalflow.app.data.repository.DataTransfer;
 import com.vitalflow.app.data.repository.SyncRepository;
 import com.vitalflow.app.databinding.FragmentProfileBinding;
 import com.vitalflow.app.diagnostics.CrashReporting;
@@ -50,7 +49,6 @@ import com.vitalflow.app.privacy.AiConsent;
 import com.vitalflow.app.ui.healthdata.HealthDataUseActivity;
 import com.vitalflow.app.ui.privacy.AiConsentSheet;
 import com.vitalflow.app.ui.privacy.DeleteAccountSheet;
-import com.vitalflow.app.utils.DataExportHelper;
 import com.vitalflow.app.utils.DataImportHelper;
 import com.vitalflow.app.utils.NotificationHelper;
 import com.vitalflow.app.utils.SecurePrefsHelper;
@@ -78,7 +76,7 @@ public class ProfileFragment extends Fragment {
     private final Handler timeHandler = new Handler(Looper.getMainLooper());
     private Runnable timeRunnable;
 
-    // Initialized in onCreate() — after Hilt injects appDao, before onStart()
+    // Initialized in onCreate() — after Hilt injects dataTransfer, before onStart()
     private ActivityResultLauncher<String> importFileLauncher;
 
     @Inject
@@ -87,14 +85,11 @@ public class ProfileFragment extends Fragment {
     @Inject
     LocalAccountData localAccountData;
 
-    @Inject
-    StoredDateRepairJob dateRepair;
-
     private static final long LOGOUT_BACKUP_TIMEOUT_S = 30;
     private final CompositeDisposable disposables = new CompositeDisposable();
 
     @Inject
-    AppDao appDao;
+    DataTransfer dataTransfer;
 
     @Inject
     CrashReporting crashReporting;
@@ -113,12 +108,12 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // appDao is injected by Hilt in onAttach(), so it is safe to capture here
+        // dataTransfer is injected by Hilt in onAttach(), so it is safe to capture here
         importFileLauncher = registerForActivityResult(
                 new ActivityResultContracts.GetContent(), uri -> {
                     if (uri == null || !isAdded()) return;
                     Toast.makeText(requireContext(), "Importing…", Toast.LENGTH_SHORT).show();
-                    DataImportHelper.restoreFromExcel(requireContext(), uri, appDao, dateRepair,
+                    dataTransfer.restore(requireContext(), uri,
                             new DataImportHelper.ImportCallback() {
                                 @Override
                                 public void onSuccess(int itemsRestored) {
@@ -306,7 +301,7 @@ public class ProfileFragment extends Fragment {
         if (isPro) {
             binding.cardExport.setAlpha(1.0f);
             if (arrowIcon != null) arrowIcon.setImageResource(R.drawable.ic_chevron_right);
-            binding.cardExport.setOnClickListener(v -> DataExportHelper.exportData(requireContext(), appDao));
+            binding.cardExport.setOnClickListener(v -> dataTransfer.export(requireContext()));
         } else {
             binding.cardExport.setAlpha(0.6f);
             if (arrowIcon != null) arrowIcon.setImageResource(R.drawable.ic_lock);

@@ -52,6 +52,7 @@ import com.vitalflow.app.privacy.AiNotAllowedException;
 import com.vitalflow.app.ui.chatbot.GeminiKeyBottomSheet;
 import com.vitalflow.app.ui.privacy.AiConsentSheet;
 import com.vitalflow.app.utils.CycleHelper;
+import com.vitalflow.app.utils.DateKeys;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -125,6 +126,7 @@ public class PeriodFragment extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         disposables.clear();
+        showing.set(null);
         // Cancel any pending long-press (calendar drag-select) callback — it isn't
         // tied to the view lifecycle and would otherwise fire against a null binding.
         handler.removeCallbacksAndMessages(null);
@@ -155,7 +157,8 @@ public class PeriodFragment extends Fragment {
             updateCalendar();
         });
 
-        loadFlowData();
+        // Follows every change to the logs: saves here, sync downloads and Excel restores.
+        viewModel.getLogs().observe(getViewLifecycleOwner(), this::showLogs);
         setupPullToRefresh();
     }
 
@@ -167,7 +170,6 @@ public class PeriodFragment extends Fragment {
                     new androidx.work.OneTimeWorkRequest.Builder(
                             com.vitalflow.app.workers.SyncWorker.class).build();
             androidx.work.WorkManager.getInstance(requireContext()).enqueue(syncWork);
-            loadFlowData(); // Re-query period logs
             binding.swipeRefresh.postDelayed(
                     () -> { if (binding != null) binding.swipeRefresh.setRefreshing(false); },
                     1500);
@@ -456,12 +458,16 @@ public class PeriodFragment extends Fragment {
         disposables.add(Completable.merge(tasks) // Run all inserts
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(this::loadFlowData, Throwable::printStackTrace)); // Refresh on complete
+                .subscribe(() -> { }, e -> android.util.Log.e("PeriodFragment", "Period logs not saved", e))); // the live query refreshes the screen
     }
 
     // --- 3. DATA & UI LOADING ---
-    private void loadFlowData() {
-        disposables.add(viewModel.getAllLogsSync()
+    /** Newer data cancels a calculation still running for older data. */
+    private final io.reactivex.rxjava3.disposables.SerialDisposable showing =
+            new io.reactivex.rxjava3.disposables.SerialDisposable();
+
+    private void showLogs(List<PeriodLog> logs) {
+        showing.set(io.reactivex.rxjava3.core.Single.just(logs != null ? logs : new ArrayList<PeriodLog>())
                 .subscribeOn(Schedulers.io())
                 .map(allLogs -> {
                     // --- BACKGROUND CALCULATIONS ---
@@ -509,7 +515,7 @@ public class PeriodFragment extends Fragment {
                     // Trigger AI
                     askAiForInsights(data.allLogs != null ? data.allLogs : new ArrayList<>());
 
-                }, Throwable::printStackTrace));
+                }, e -> android.util.Log.e("PeriodFragment", "Cycle data not shown", e)));
     }
 
     private static class DataBundle {
@@ -877,7 +883,26 @@ public class PeriodFragment extends Fragment {
         }
     }
 
+    /** Shows a cycle plan's summary; tapping it opens the full plan. */
+    private void showPlan(HealthPlan plan) {
+        if (binding == null) return;
+        binding.tvAiText.setText(plan.daySummary + " \n(Tap for full plan 🧘‍♀️)");
+        binding.tvAiText.setOnClickListener(v -> {
+            HealthPlanBottomSheet sheet = new HealthPlanBottomSheet();
+            sheet.setHealthPlan(plan);
+            sheet.show(getParentFragmentManager(), "HealthPlan");
+        });
+    }
+
     private void askAiForInsights(List<PeriodLog> logs) {
+        // Today's plan for these logs is kept, so opening the tab doesn't ask Gemini again.
+        String planSignature = CyclePlanCache.signature(DateKeys.today(), logs);
+        android.content.Context appContext = requireContext().getApplicationContext();
+        HealthPlan cached = CyclePlanCache.get(appContext, planSignature);
+        if (cached != null) {
+            showPlan(cached);
+            return;
+        }
         // A. Show Loading
         if (getActivity() != null) {
             getActivity().runOnUiThread(() -> {
@@ -947,19 +972,8 @@ public class PeriodFragment extends Fragment {
                                     new GeminiRepository.HealthPlanCallback() {
                                         @Override
                                         public void onSuccess(HealthPlan plan) {
-                                            if (getActivity() != null) {
-                                                getActivity().runOnUiThread(() -> {
-                                                    // Display Summary
-                                                    binding.tvAiText.setText(plan.daySummary + " \n(Tap for full plan 🧘‍♀️)");
-
-                                                    // Add Click Listener -> Open Sheet
-                                                    binding.tvAiText.setOnClickListener(v -> {
-                                                        HealthPlanBottomSheet sheet = new HealthPlanBottomSheet();
-                                                        sheet.setHealthPlan(plan);
-                                                        sheet.show(getParentFragmentManager(), "HealthPlan");
-                                                    });
-                                                });
-                                            }
+                                            CyclePlanCache.put(appContext, planSignature, plan);
+                                            showPlan(plan);
                                         }
 
                                         @Override
@@ -978,16 +992,8 @@ public class PeriodFragment extends Fragment {
                                     new GeminiRepository.HealthPlanCallback() {
                                         @Override
                                         public void onSuccess(HealthPlan plan) {
-                                            if (getActivity() != null) {
-                                                getActivity().runOnUiThread(() -> {
-                                                    binding.tvAiText.setText(plan.daySummary + " \n(Tap for full plan 🧘‍♀️)");
-                                                    binding.tvAiText.setOnClickListener(v -> {
-                                                        HealthPlanBottomSheet sheet = new HealthPlanBottomSheet();
-                                                        sheet.setHealthPlan(plan);
-                                                        sheet.show(getParentFragmentManager(), "HealthPlan");
-                                                    });
-                                                });
-                                            }
+                                            CyclePlanCache.put(appContext, planSignature, plan);
+                                            showPlan(plan);
                                         }
 
                                         @Override

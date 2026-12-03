@@ -24,7 +24,6 @@ import com.github.mikephil.charting.highlight.Highlight;
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.vitalflow.app.R;
-import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.databinding.FragmentVitalsBinding;
 
@@ -32,16 +31,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import javax.inject.Inject;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 
 @AndroidEntryPoint
 public class VitalsFragment extends Fragment {
-
-    @Inject
-    AppDao appDao;
 
     private FragmentVitalsBinding binding;
     private VitalsAdapter adapter;

@@ -29,10 +29,10 @@ import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
 import com.google.android.material.badge.BadgeDrawable;
-import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.ai.safety.AiFeedback;
 import com.vitalflow.app.data.repository.GeminiRepository;
+import com.vitalflow.app.data.repository.MedicationRepository;
 import com.vitalflow.app.databinding.ActivityMainBinding;
 import com.vitalflow.app.data.account.LocalAccountData;
 import com.vitalflow.app.security.AppLock;
@@ -66,7 +66,7 @@ public class MainActivity extends AppCompatActivity
     @Inject
     AiFeedback aiFeedback;
     @Inject
-    AppDao appDao;
+    MedicationRepository medications;
     @Inject
     AppLock appLock;
     @Inject
@@ -222,7 +222,7 @@ public class MainActivity extends AppCompatActivity
             });
 
             // Pending meds badge on the Meds nav tab
-            appDao.getAllMedications().observe(this, meds -> {
+            medications.all().observe(this, meds -> {
                 int pending = countPendingMedsNow(meds);
                 if (pending > 0) {
                     BadgeDrawable badge = binding.bottomNav.getOrCreateBadge(R.id.medsFragment);

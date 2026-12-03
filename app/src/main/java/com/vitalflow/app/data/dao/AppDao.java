@@ -161,6 +161,10 @@ public interface AppDao {
     @Query("SELECT * FROM period_logs ORDER BY date DESC")
     Single<List<PeriodLog>> getAllLogsSync();
 
+    /** All period logs, newest first; updates on every change (also from sync or a restore). */
+    @Query("SELECT * FROM period_logs ORDER BY date DESC")
+    LiveData<List<PeriodLog>> observeAllLogs();
+
     @Query("SELECT * FROM daily_health ORDER BY date DESC LIMIT 30")
     Single<List<DailyHealth>> getLast30DaysSync();
 
@@ -209,8 +213,9 @@ public interface AppDao {
     @Query("SELECT * FROM food_logs")
     Single<List<FoodLog>> getAllFoodLogsSync();
 
+    /** Meals from {@code startDate} on; updates whenever a meal is added, changed or deleted. */
     @Query("SELECT * FROM food_logs WHERE date >= :startDate ORDER BY date ASC")
-    Single<List<FoodLog>> getFoodLogsFromDate(String startDate);
+    LiveData<List<FoodLog>> observeFoodLogsFromDate(String startDate);
 
     @Query("SELECT * FROM medications WHERE id = :id LIMIT 1")
     Single<Medication> getMedicationById(String id);
@@ -224,6 +229,11 @@ public interface AppDao {
     // --- MEDICATION HISTORY ---
     @Insert
     Completable insertMedicationHistory(MedicationHistory entry);
+
+    /** Removes the newest {@code action} entry of a medication (used by Undo). */
+    @Query("DELETE FROM medication_history WHERE id = (SELECT id FROM medication_history "
+            + "WHERE medId = :medId AND action = :action ORDER BY timestamp DESC, id DESC LIMIT 1)")
+    Completable removeLatestHistory(String medId, String action);
 
     @Query("SELECT * FROM medication_history WHERE medId = :medId ORDER BY timestamp DESC LIMIT 50")
     Single<List<MedicationHistory>> getHistoryForMed(String medId);

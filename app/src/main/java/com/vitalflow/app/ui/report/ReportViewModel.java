@@ -7,14 +7,19 @@ import androidx.lifecycle.ViewModel;
 import com.google.firebase.auth.FirebaseAuth;
 import com.vitalflow.app.ai.safety.AiException;
 import com.vitalflow.app.ai.safety.AiNotice;
-import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.entity.PeriodLog;
 import com.vitalflow.app.data.entity.Report;
 import com.vitalflow.app.data.entity.Vital;
+import com.vitalflow.app.data.repository.CycleRepository;
+import com.vitalflow.app.data.repository.DailyHealthRepository;
+import com.vitalflow.app.data.repository.DataTransfer;
 import com.vitalflow.app.data.repository.GeminiRepository;
+import com.vitalflow.app.data.repository.MedicationRepository;
+import com.vitalflow.app.data.repository.VitalsRepository;
 import com.vitalflow.app.privacy.AiNotAllowedException;
+import com.vitalflow.app.utils.LoggedAverage;
 import com.vitalflow.app.utils.OnlyOnce;
 
 import java.time.LocalDate;
@@ -34,7 +39,11 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 @HiltViewModel
 public class ReportViewModel extends ViewModel {
 
-    private final AppDao appDao;
+    private final DailyHealthRepository days;
+    private final CycleRepository cycle;
+    private final MedicationRepository medications;
+    private final VitalsRepository vitals;
+    private final DataTransfer dataTransfer;
     private final GeminiRepository geminiRepository;
     private final CompositeDisposable disposables = new CompositeDisposable();
 
@@ -45,13 +54,19 @@ public class ReportViewModel extends ViewModel {
     private final OnlyOnce<String> reportedErrors = new OnlyOnce<>();
 
     @Inject
-    public ReportViewModel(AppDao appDao, GeminiRepository geminiRepository) {
-        this.appDao = appDao;
+    public ReportViewModel(DailyHealthRepository days, CycleRepository cycle, MedicationRepository medications,
+                           VitalsRepository vitals, DataTransfer dataTransfer, GeminiRepository geminiRepository) {
+        this.days = days;
+        this.cycle = cycle;
+        this.medications = medications;
+        this.vitals = vitals;
+        this.dataTransfer = dataTransfer;
         this.geminiRepository = geminiRepository;
     }
 
-    public AppDao getAppDao() {
-        return appDao;
+    /** "Export Excel": every record to an Excel file in Downloads. */
+    public DataTransfer getDataTransfer() {
+        return dataTransfer;
     }
 
     public LiveData<Report> getReportData() {
@@ -83,12 +98,12 @@ public class ReportViewModel extends ViewModel {
                 : "VitalFlow User";
 
         // 3. RX ZIP: Fetch 4 sources in Parallel
-        Single<List<DailyHealth>> healthSource = appDao.getLast30DaysSync().subscribeOn(Schedulers.io());
-        Single<List<PeriodLog>> cycleSource = appDao.getLast3CyclesSync().subscribeOn(Schedulers.io());
-        Single<List<Medication>> medSource = appDao.getAllMedicationsSync().subscribeOn(Schedulers.io());
+        Single<List<DailyHealth>> healthSource = days.lastThirtyDays().subscribeOn(Schedulers.io());
+        Single<List<PeriodLog>> cycleSource = cycle.lastThreeCycles().subscribeOn(Schedulers.io());
+        Single<List<Medication>> medSource = medications.allOnce().subscribeOn(Schedulers.io());
 
         // Fetch Vitals & Sort/Limit in background
-        Single<List<Vital>> vitalSource = appDao.getAllVitalsSync()
+        Single<List<Vital>> vitalSource = vitals.allOnce()
                 .subscribeOn(Schedulers.io())
                 .map(list -> list.stream()
                         .sorted((v1, v2) -> Long.compare(v2.getTimestamp(), v1.getTimestamp()))
@@ -163,15 +178,17 @@ public class ReportViewModel extends ViewModel {
         StringBuilder sb = new StringBuilder();
         // Averages count only days with a value, so days without a log don't read as zero.
         int days = stats == null ? 0 : stats.size();
-        double[] sleep = stats == null ? new double[0]
-                : stats.stream().mapToDouble(d -> parseSleep(d.getSleepDuration())).filter(h -> h > 0).toArray();
-        int[] water = stats == null ? new int[0]
-                : stats.stream().mapToInt(DailyHealth::getWaterIntakeMl).filter(ml -> ml > 0).toArray();
+        java.util.OptionalDouble sleep = LoggedAverage.of(stats == null ? new double[0]
+                : stats.stream().mapToDouble(d -> parseSleep(d.getSleepDuration())).toArray());
+        java.util.OptionalDouble water = LoggedAverage.of(stats == null ? new double[0]
+                : stats.stream().mapToDouble(DailyHealth::getWaterIntakeMl).toArray());
+        long sleepDays = stats == null ? 0 : stats.stream().filter(d -> parseSleep(d.getSleepDuration()) > 0).count();
+        long waterDays = stats == null ? 0 : stats.stream().filter(d -> d.getWaterIntakeMl() > 0).count();
         sb.append("Days with any log: ").append(days).append('\n');
-        sb.append("Sleep: ").append(sleep.length == 0 ? "not logged"
-                : String.format(Locale.ROOT, "%.1f hours on average over %d days", average(sleep), sleep.length)).append('\n');
-        sb.append("Water: ").append(water.length == 0 ? "not logged"
-                : Math.round(average(water)) + " ml on average over " + water.length + " days").append('\n');
+        sb.append("Sleep: ").append(!sleep.isPresent() ? "not logged"
+                : String.format(Locale.ROOT, "%.1f hours on average over %d days", sleep.getAsDouble(), sleepDays)).append('\n');
+        sb.append("Water: ").append(!water.isPresent() ? "not logged"
+                : Math.round(water.getAsDouble()) + " ml on average over " + waterDays + " days").append('\n');
 
         sb.append("Period logs: ");
         if (cycles == null || cycles.isEmpty()) {
@@ -207,18 +224,6 @@ public class ReportViewModel extends ViewModel {
             }
         }
         return sb.toString();
-    }
-
-    private static double average(double[] values) {
-        double sum = 0;
-        for (double v : values) sum += v;
-        return sum / values.length;
-    }
-
-    private static double average(int[] values) {
-        double sum = 0;
-        for (int v : values) sum += v;
-        return sum / values.length;
     }
 
     private double parseSleep(String sleepStr) {

@@ -1,12 +1,13 @@
 package com.vitalflow.app.ui.meds;
 
+import android.util.Log;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repository.GeminiRepository;
-import com.vitalflow.app.data.repository.SyncRepository;
+import com.vitalflow.app.data.repository.MedicationRepository;
 
 import java.util.List;
 
@@ -20,39 +21,50 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 @HiltViewModel
 public class MedsViewModel extends ViewModel {
 
-    private final AppDao appDao;
+    private static final String TAG = "MedsViewModel";
+
+    private final MedicationRepository medications;
     private final GeminiRepository geminiRepository;
-    private final SyncRepository syncRepository;
     private final CompositeDisposable disposables = new CompositeDisposable();
 
     private final LiveData<List<Medication>> allMedications;
 
     @Inject
-    public MedsViewModel(AppDao appDao, GeminiRepository geminiRepository, SyncRepository syncRepository) {
-        this.appDao = appDao;
+    public MedsViewModel(MedicationRepository medications, GeminiRepository geminiRepository) {
+        this.medications = medications;
         this.geminiRepository = geminiRepository;
-        this.syncRepository = syncRepository;
-        allMedications = appDao.getAllMedications();
+        allMedications = medications.all();
     }
 
     public GeminiRepository getGeminiRepository() { return geminiRepository; }
 
-    public AppDao getAppDao() { return appDao; }
-
     public LiveData<List<Medication>> getAllMedications() { return allMedications; }
 
     public void insertMedication(Medication m) {
-        disposables.add(appDao.insertMedication(m).subscribeOn(Schedulers.io()).subscribe());
+        disposables.add(medications.save(m).subscribeOn(Schedulers.io())
+                .subscribe(() -> { }, e -> Log.e(TAG, "Medication not saved", e)));
     }
 
     public void deleteMedication(Medication m) {
-        // The DAO logs the deletion; the next sync removes it from the backup and other phones.
-        disposables.add(appDao.deleteMedication(m).subscribeOn(Schedulers.io())
-                .subscribe(() -> { }, e -> android.util.Log.e("MedsViewModel", "Medication not deleted", e)));
+        // The deletion is logged; the next sync removes it from the backup and other phones.
+        disposables.add(medications.delete(m).subscribeOn(Schedulers.io())
+                .subscribe(() -> { }, e -> Log.e(TAG, "Medication not deleted", e)));
     }
 
     public Completable deleteMedicationCompletable(Medication m) {
-        return appDao.deleteMedication(m);
+        return medications.delete(m);
+    }
+
+    /** Adds a TAKEN or SKIPPED entry to the medication's history. */
+    public void recordHistory(Medication m, String action) {
+        disposables.add(medications.recordHistory(m, action).subscribeOn(Schedulers.io())
+                .subscribe(() -> { }, e -> Log.e(TAG, "History not saved", e)));
+    }
+
+    /** Removes the newest {@code action} entry from the history (Undo). */
+    public void undoHistory(Medication m, String action) {
+        disposables.add(medications.undoHistory(m, action).subscribeOn(Schedulers.io())
+                .subscribe(() -> { }, e -> Log.e(TAG, "History not undone", e)));
     }
 
     @Override

@@ -10,6 +10,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -20,8 +21,8 @@ import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.entity.Report;
 import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.databinding.FragmentReportBinding;
-import com.vitalflow.app.utils.DataExportHelper;
 import com.vitalflow.app.utils.PdfReportManager;
+import com.vitalflow.app.utils.LoggedAverage;
 import com.vitalflow.app.utils.UiUtils;
 
 import java.util.List;
@@ -73,7 +74,7 @@ public class ReportFragment extends Fragment {
             if (error != null && !error.isEmpty()) {
                 UiUtils.showCustomSnackbar(
                         binding.getRoot(), requireContext(), error,
-                        R.color.secondary, R.color.text_on_primary,
+                        ContextCompat.getColor(requireContext(), R.color.secondary), ContextCompat.getColor(requireContext(), R.color.text_on_primary),
                         R.drawable.ic_arrow_right, null, null);
             }
         });
@@ -121,15 +122,15 @@ public class ReportFragment extends Fragment {
             PdfReportManager.createReport(requireContext(), report);
             UiUtils.showCustomSnackbar(
                     binding.getRoot(), requireContext(), "PDF saved to Downloads",
-                    R.color.primary, R.color.text_on_primary,
+                    ContextCompat.getColor(requireContext(), R.color.primary), ContextCompat.getColor(requireContext(), R.color.text_on_primary),
                     R.drawable.ic_download, null, null);
         });
 
         binding.btnExportExcel.setOnClickListener(v -> {
-            DataExportHelper.exportData(requireContext(), viewModel.getAppDao());
+            viewModel.getDataTransfer().export(requireContext());
             UiUtils.showCustomSnackbar(
                     binding.getRoot(), requireContext(), "Excel saved to Downloads",
-                    R.color.primary, R.color.text_on_primary,
+                    ContextCompat.getColor(requireContext(), R.color.primary), ContextCompat.getColor(requireContext(), R.color.text_on_primary),
                     R.drawable.ic_download, null, null);
         });
     }
@@ -143,16 +144,15 @@ public class ReportFragment extends Fragment {
             return;
         }
 
-        double avgWater = stats.stream()
-                .mapToInt(DailyHealth::getWaterIntakeMl)
-                .average().orElse(0);
+        // Averages count only days with a log, so a day without one doesn't read as zero.
+        java.util.OptionalDouble avgWater = LoggedAverage.of(
+                stats.stream().mapToDouble(DailyHealth::getWaterIntakeMl).toArray());
+        java.util.OptionalDouble avgSleep = LoggedAverage.of(
+                stats.stream().mapToDouble(d -> parseSleep(d.getSleepDuration())).toArray());
 
-        double avgSleep = stats.stream()
-                .mapToDouble(d -> parseSleep(d.getSleepDuration()))
-                .average().orElse(0);
-
-        binding.tvAvgWater.setText((int) avgWater + " ml");
-        binding.tvAvgSleep.setText(String.format(Locale.getDefault(), "%.1f hrs", avgSleep));
+        binding.tvAvgWater.setText(avgWater.isPresent() ? Math.round(avgWater.getAsDouble()) + " ml" : "— ml");
+        binding.tvAvgSleep.setText(avgSleep.isPresent()
+                ? String.format(Locale.getDefault(), "%.1f hrs", avgSleep.getAsDouble()) : "— hrs");
         binding.tvCycleRegularity.setText(regularity != null ? shortenRegularity(regularity) : "—");
     }
 

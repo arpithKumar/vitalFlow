@@ -18,10 +18,10 @@ import androidx.fragment.app.DialogFragment;
 
 import com.airbnb.lottie.LottieDrawable;
 import com.vitalflow.app.R;
-import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.FragmentWrappedBinding;
+import com.vitalflow.app.data.repository.DailyHealthRepository;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -39,7 +39,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 public class WrappedDialogFragment extends DialogFragment {
 
     @Inject
-    AppDao appDao;
+    DailyHealthRepository days;
 
     @Inject
     GeminiRepository geminiRepository;
@@ -99,7 +99,7 @@ public class WrappedDialogFragment extends DialogFragment {
         String lastMonthPrefix = new SimpleDateFormat("yyyy-MM", Locale.ROOT).format(cal.getTime());
         String monthName = new SimpleDateFormat("MMMM", Locale.getDefault()).format(cal.getTime());
 
-        disposables.add(appDao.getDailyHealthForMonthSync(lastMonthPrefix)
+        disposables.add(days.month(lastMonthPrefix)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(healthList -> {
