@@ -91,7 +91,7 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
 
         holder.binding.tvMedName.setText(med.getName());
         holder.binding.tvDosage.setText(MessageFormat.format("{0} ({1})", med.getDosage(), med.getType()));
-        holder.binding.tvTime.setText(med.getTime());
+        holder.binding.tvTime.setText(nextDoseLabel(med));
 
         // Extra Info Logic
         StringBuilder extra = new StringBuilder();
@@ -258,5 +258,16 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
         java.time.LocalDate date = com.vitalflow.app.utils.DateKeys.parseDay(stored);
         return date == null ? stored
                 : date.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM));
+    }
+
+    /** The next dose not taken yet today (the last one once all are taken), in the phone's time format. */
+    private static String nextDoseLabel(Medication med) {
+        java.util.List<Integer> doses = com.vitalflow.app.utils.DoseSchedule.forMedication(
+                med.getDoseTimes(), med.getTime(), med.getFrequencyPerDay());
+        boolean today = com.vitalflow.app.utils.DateKeys.today().equals(med.getLastActionDate());
+        Integer next = com.vitalflow.app.utils.DoseSchedule.nextDose(doses, today ? med.getTimesTakenToday() : 0);
+        int minutes = next != null ? next : doses.get(doses.size() - 1);
+        return com.vitalflow.app.utils.DoseSchedule.time(minutes)
+                .format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT));
     }
 }

@@ -136,6 +136,13 @@
     <string name="restart_confirm">Restart medication</string>
     <string name="restart_done">%1$s is back on your list</string>
 
+    <!-- Add / edit medication: dose times -->
+    <string name="add_med_dose_times">Dose times</string>
+    <string name="add_med_dose_label">Dose %1$d</string>
+    <string name="add_med_dose_times_hint">Adding a dose suggests a time; tap any to change it.</string>
+    <string name="add_med_dose_duplicate">Each dose needs its own time.</string>
+    <string name="add_med_dose_row_description">Dose %1$d at %2$s. Change time</string>
+
     <!-- Vitals -->
     <string name="add_vital_devices_hint">Readings from your watch, blood pressure cuff or scale appear automatically when its app saves them to Health Connect.</string>
 </resources>

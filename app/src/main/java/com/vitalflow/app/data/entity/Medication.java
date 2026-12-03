@@ -20,7 +20,13 @@ public class Medication {
     private String name;
     private String dosage;
     private String type;
+    /** The first dose, "08:00 AM", shown on the card. Every dose's time is in {@link #doseTimes}. */
     private String time;
+    /**
+     * Each dose's time as minutes after midnight, in day order ("480,1200" = 08:00 and 20:00); see
+     * DoseSchedule. Null in records saved before version 11 until the stored-data repair fills it in.
+     */
+    private String doseTimes;
     private int frequencyPerDay;
     private int timesTakenToday;
     private String startDate;
@@ -162,6 +168,14 @@ public class Medication {
 
     public void setTime(String time) {
         this.time = time;
+    }
+
+    public String getDoseTimes() {
+        return doseTimes;
+    }
+
+    public void setDoseTimes(String doseTimes) {
+        this.doseTimes = doseTimes;
     }
 
     public String getDoctorName() {

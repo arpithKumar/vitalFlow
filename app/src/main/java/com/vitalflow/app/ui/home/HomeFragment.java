@@ -76,6 +76,7 @@ import com.vitalflow.app.utils.BitmapUtils;
 import com.vitalflow.app.utils.DataExportHelper;
 import com.vitalflow.app.utils.DataImportHelper;
 import com.vitalflow.app.utils.DateKeys;
+import com.vitalflow.app.utils.DoseSchedule;
 import com.vitalflow.app.utils.FileShareUtils;
 import com.vitalflow.app.utils.HealthConnectManager;
 import com.vitalflow.app.utils.HealthConnectVitals;
@@ -1223,15 +1224,15 @@ public class HomeFragment extends Fragment implements SensorEventListener {
 
             if (takenCount >= m.getFrequencyPerDay()) continue;
 
-            LocalTime firstDose = DateKeys.parseDoseTime(m.getTime());
-            if (firstDose == null) continue;
-            // Later doses of the day follow every 6 hours.
-            LocalTime dose = firstDose.plusHours(takenCount * 6L);
+            // The next dose not taken yet, at the time the user set for it.
+            Integer nextMinutes = DoseSchedule.nextDose(
+                    DoseSchedule.forMedication(m.getDoseTimes(), m.getTime(), m.getFrequencyPerDay()), takenCount);
+            if (nextMinutes == null) continue;
+            LocalTime dose = DoseSchedule.time(nextMinutes);
             Calendar target = Calendar.getInstance();
-            target.set(Calendar.HOUR_OF_DAY, firstDose.getHour());
-            target.set(Calendar.MINUTE, firstDose.getMinute());
+            target.set(Calendar.HOUR_OF_DAY, dose.getHour());
+            target.set(Calendar.MINUTE, dose.getMinute());
             target.set(Calendar.SECOND, 0);
-            target.add(Calendar.HOUR_OF_DAY, takenCount * 6);
 
             long diff = target.getTimeInMillis() - System.currentTimeMillis();
             if (diff >= 0 && diff < minDiffMillis) {

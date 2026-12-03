@@ -1,0 +1,69 @@
+package com.vitalflow.app.data;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import android.database.Cursor;
+
+import androidx.room.testing.MigrationTestHelper;
+import androidx.sqlite.db.SupportSQLiteDatabase;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+/**
+ * Upgrades a database created with an older schema and checks Room accepts the result (it compares
+ * every table against the exported schema in app/schemas) and that existing rows survive.
+ */
+@RunWith(AndroidJUnit4.class)
+public class MigrationTest {
+
+    private static final String DB = "migration-test";
+
+    @Rule
+    public final MigrationTestHelper helper =
+            new MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), AppDatabase.class);
+
+    @Test
+    public void from10To11_keepsMedicationsAndAddsEmptyDoseTimes() throws Exception {
+        try (SupportSQLiteDatabase db = helper.createDatabase(DB, 10)) {
+            insertMedication(db);
+        }
+
+        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 11, true, Migrations.MIGRATION_10_11);
+
+        try (Cursor c = db.query("SELECT name, time, frequencyPerDay, doseTimes FROM medications WHERE id = 'm1'")) {
+            assertTrue(c.moveToFirst());
+            assertEquals("Metformin", c.getString(0));
+            assertEquals("08:00 AM", c.getString(1));
+            assertEquals(2, c.getInt(2));
+            assertNull(c.getString(3)); // filled in later by StoredDateRepairJob
+        }
+    }
+
+    @Test
+    public void from9To11_runsEveryStep() throws Exception {
+        try (SupportSQLiteDatabase db = helper.createDatabase(DB, 9)) {
+            insertMedication(db);
+        }
+
+        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 11, true,
+                Migrations.MIGRATION_9_10, Migrations.MIGRATION_10_11);
+
+        try (Cursor c = db.query("SELECT COUNT(*) FROM medications")) {
+            assertTrue(c.moveToFirst());
+            assertEquals(1, c.getInt(0));
+        }
+    }
+
+    private static void insertMedication(SupportSQLiteDatabase db) {
+        db.execSQL("INSERT INTO medications (id, name, dosage, type, time, frequencyPerDay, timesTakenToday, "
+                + "startDate, endDate, selectedDays, pillsLeft, status, lastActionDate) VALUES "
+                + "('m1', 'Metformin', '500mg', 'Pill', '08:00 AM', 2, 0, '2026-11-01', 'Forever', "
+                + "'Everyday', 30, 'PENDING', '2026-12-01')");
+    }
+}

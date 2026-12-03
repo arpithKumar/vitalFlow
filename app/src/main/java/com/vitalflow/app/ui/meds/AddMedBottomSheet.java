@@ -1,5 +1,7 @@
 package com.vitalflow.app.ui.meds;
 
+import com.vitalflow.app.utils.DoseSchedule;
+import com.vitalflow.app.databinding.ItemDoseTimeBinding;
 import java.time.format.FormatStyle;
 import java.time.format.DateTimeFormatter;
 import java.time.LocalDate;
@@ -59,6 +61,8 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     private final CompositeDisposable disposables = new CompositeDisposable();
 
     private int frequency = 1;
+    /** Each dose's time, minutes after midnight, in day order; always {@code frequency} entries. */
+    private List<Integer> doses = new ArrayList<>();
 
     private String autoName, autoDosage, autoType, savedPrescriptionUri;
     private int autoFreq = 1;
@@ -137,17 +141,20 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
                 updateQuantityHint(checkedIds.get(0));
             }
         });
-        binding.cardTimePicker.setOnClickListener(v -> showTimePicker());
         binding.cardDatePicker.setOnClickListener(v -> showDatePicker("start"));
         binding.cardEndDatePicker.setOnClickListener(v -> showDatePicker("end"));
         binding.btnSaveMed.setOnClickListener(v -> initiateSaveProcess());
         binding.btnPlusFreq.setOnClickListener(v -> {
             if (frequency < 5) frequency++;
             binding.tvFrequency.setText(String.valueOf(frequency));
+            doses = DoseSchedule.resize(doses, frequency);
+            showDoses();
         });
         binding.btnMinusFreq.setOnClickListener(v -> {
             if (frequency > 1) frequency--;
             binding.tvFrequency.setText(String.valueOf(frequency));
+            doses = DoseSchedule.resize(doses, frequency);
+            showDoses();
         });
     }
 
@@ -239,13 +246,14 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         binding.etDoctor.setText(medToEdit.getDoctorName());
         binding.etHospital.setText(medToEdit.getHospitalName());
         binding.etQuantity.setText(String.valueOf(medToEdit.getPillsLeft()));
-        binding.tvSelectedTime.setText(medToEdit.getTime());
         LocalDate savedStart = readSavedDate(medToEdit.getStartDate());
         startDate = savedStart != null ? savedStart : LocalDate.now();
         endDate = readSavedDate(medToEdit.getEndDate());
         showDates();
-        frequency = medToEdit.getFrequencyPerDay();
+        frequency = Math.max(1, medToEdit.getFrequencyPerDay());
         binding.tvFrequency.setText(String.valueOf(frequency));
+        doses = DoseSchedule.forMedication(medToEdit.getDoseTimes(), medToEdit.getTime(), frequency);
+        showDoses();
 
         String type = medToEdit.getType();
         if (type != null) {
@@ -299,7 +307,9 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     private void finalizeSave(String name, String dosage) {
         String doctor = binding.etDoctor.getText().toString().trim();
         String hospital = binding.etHospital.getText().toString().trim();
-        String time = binding.tvSelectedTime.getText().toString();
+        // The card shows the first dose of the day; every dose's time is in doseTimes.
+        String time = DateKeys.doseTime(DoseSchedule.time(doses.get(0)));
+        String doseTimes = DoseSchedule.format(doses);
         String startDate = DateKeys.day(this.startDate);
         String endDate = this.endDate == null ? MedSchedule.NO_END : DateKeys.day(this.endDate);
 
@@ -342,6 +352,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         if (medToEdit == null) {
             Medication newMed = new Medication(name, dosage, type, time, doctor, hospital,
                     startDate, endDate, quantity, frequency, finalDaysString, savedPrescriptionUri);
+            newMed.setDoseTimes(doseTimes);
             if (listener != null) listener.onMedicationAdded(newMed);
         } else {
             medToEdit.setName(name);
@@ -352,6 +363,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
             medToEdit.setHospitalName(hospital);
             medToEdit.setStartDate(startDate);
             medToEdit.setFrequencyPerDay(frequency);
+            medToEdit.setDoseTimes(doseTimes);
             medToEdit.setEndDate(endDate);
             medToEdit.setPillsLeft(quantity);
             medToEdit.setSelectedDays(finalDaysString);
@@ -364,23 +376,45 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     }
 
     private void setDefaultDateTime() {
-        Calendar c = Calendar.getInstance();
-        updateTimeLabel(c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE));
+        // A new medication starts with one dose at the current time.
+        doses = DoseSchedule.suggest(DoseSchedule.minutes(java.time.LocalTime.now()), frequency);
+        showDoses();
         startDate = LocalDate.now();
         endDate = null;
         showDates();
     }
 
-    private void showTimePicker() {
-        Calendar c = Calendar.getInstance();
-        new TimePickerDialog(getContext(), (view, hourOfDay, minute) ->
-                updateTimeLabel(hourOfDay, minute),
-                c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), false).show();
+    /** One row per dose; tapping a row changes that dose's time. */
+    private void showDoses() {
+        if (binding == null) return;
+        binding.layoutDoseTimes.removeAllViews();
+        DateTimeFormatter shown = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT);
+        for (int i = 0; i < doses.size(); i++) {
+            ItemDoseTimeBinding row = ItemDoseTimeBinding.inflate(getLayoutInflater(), binding.layoutDoseTimes, true);
+            String label = getString(R.string.add_med_dose_label, i + 1);
+            String at = DoseSchedule.time(doses.get(i)).format(shown);
+            row.tvDoseLabel.setText(label);
+            row.tvDoseTime.setText(at);
+            row.rowDoseTime.setContentDescription(getString(R.string.add_med_dose_row_description, i + 1, at));
+            final int index = i;
+            row.rowDoseTime.setOnClickListener(v -> pickDoseTime(index));
+        }
     }
 
-    private void updateTimeLabel(int hourOfDay, int minute) {
-        // Shown and saved as "08:05 PM" in Western digits, whatever the phone's language.
-        binding.tvSelectedTime.setText(DateKeys.doseTime(java.time.LocalTime.of(hourOfDay, minute)));
+    private void pickDoseTime(int index) {
+        java.time.LocalTime current = DoseSchedule.time(doses.get(index));
+        new TimePickerDialog(getContext(), (view, hourOfDay, minute) -> {
+            int picked = hourOfDay * 60 + minute;
+            if (picked != doses.get(index) && doses.contains(picked)) {
+                Toast.makeText(getContext(), R.string.add_med_dose_duplicate, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            List<Integer> updated = new ArrayList<>(doses);
+            updated.set(index, picked);
+            doses = DoseSchedule.parse(DoseSchedule.format(updated)); // back into day order
+            showDoses();
+        }, current.getHour(), current.getMinute(),
+                android.text.format.DateFormat.is24HourFormat(requireContext())).show();
     }
 
     private void showDatePicker(String type) {

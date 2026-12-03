@@ -69,4 +69,18 @@ public final class Migrations {
                     + "`timestamp` INTEGER NOT NULL)");
         }
     };
+
+    // -------------------------------------------------------------------------
+    // v10 → v11
+    // -------------------------------------------------------------------------
+    /**
+     * Each dose of a medication gets its own time ({@code doseTimes}, minutes after midnight). Existing
+     * rows get null; StoredDateRepairJob fills it from the old single time and the doses per day.
+     */
+    public static final Migration MIGRATION_10_11 = new Migration(10, 11) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE `medications` ADD COLUMN `doseTimes` TEXT");
+        }
+    };
 }

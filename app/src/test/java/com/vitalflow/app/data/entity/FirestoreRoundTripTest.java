@@ -62,8 +62,9 @@ public class FirestoreRoundTripTest {
         Medication original = new Medication("med-1", "Iron", "65 mg", "Tablet", "08:00 AM",
                 "Dr. Rao", "City Hospital", "2026-11-01", "2026-12-01",
                 24, "SKIPPED", today, 2, 1, "Mon,Wed,Fri", "file:///rx_1.jpg");
+        original.setDoseTimes("480,1200");
 
-        assertSurvivesRoundTrip(original, Medication.class, 16);
+        assertSurvivesRoundTrip(original, Medication.class, 17);
     }
 
     /** Writes {@code original} like set() does, restores it like toObject() does, and compares. */
