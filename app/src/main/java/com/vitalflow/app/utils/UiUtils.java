@@ -64,4 +64,24 @@ public class UiUtils {
         snackbar.setAction("UNDO", onUndo);
         snackbar.show();
     }
+
+    /** Material's guideline width for a bottom sheet on a large screen. */
+    private static final int SHEET_MAX_WIDTH_DP = 640;
+
+    /**
+     * Opens a bottom sheet at its full height and skips the half-open state. Without this, a sheet on a
+     * short screen (landscape) opens collapsed and shows little more than its title.
+     * Call from the sheet's onStart().
+     */
+    public static void expandFully(com.google.android.material.bottomsheet.BottomSheetDialogFragment sheet) {
+        android.app.Dialog dialog = sheet.getDialog();
+        if (!(dialog instanceof com.google.android.material.bottomsheet.BottomSheetDialog)) return;
+        com.google.android.material.bottomsheet.BottomSheetBehavior<?> behavior =
+                ((com.google.android.material.bottomsheet.BottomSheetDialog) dialog).getBehavior();
+        behavior.setSkipCollapsed(true);
+        behavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
+        // On a wide screen (landscape, tablet) keep it a readable width, centred, instead of stretching
+        // edge to edge with uneven gaps beside the system bars.
+        behavior.setMaxWidth(Math.round(SHEET_MAX_WIDTH_DP * sheet.getResources().getDisplayMetrics().density));
+    }
 }

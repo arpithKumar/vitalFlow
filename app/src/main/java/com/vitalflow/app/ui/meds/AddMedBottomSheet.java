@@ -3,6 +3,7 @@ package com.vitalflow.app.ui.meds;
 import java.time.format.FormatStyle;
 import java.time.format.DateTimeFormatter;
 import java.time.LocalDate;
+import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.utils.MedSchedule;
 import com.vitalflow.app.data.repair.StoredDateRepair;
 import com.vitalflow.app.utils.DateKeys;
@@ -18,7 +19,6 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -83,14 +83,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     @Override
     public void onStart() {
         super.onStart();
-        if (getDialog() != null && getDialog().getWindow() != null) {
-            View bottomSheet = getDialog().findViewById(com.google.android.material.R.id.design_bottom_sheet);
-            if (bottomSheet != null) {
-                BottomSheetBehavior<View> behavior = BottomSheetBehavior.from(bottomSheet);
-                behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
-                behavior.setSkipCollapsed(true);
-            }
-        }
+        UiUtils.expandFully(this);
     }
 
     public void setAutoFillData(String name, String dosage, String type, int freq, String uri) {

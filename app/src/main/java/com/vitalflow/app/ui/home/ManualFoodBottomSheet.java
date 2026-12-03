@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.data.entity.FoodLog;
 import com.vitalflow.app.databinding.BottomSheetManualFoodBinding;
 
@@ -35,6 +36,12 @@ public class ManualFoodBottomSheet extends BottomSheetDialogFragment {
 
     public void setCallback(OnFoodLoggedCallback callback) {
         this.callback = callback;
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        UiUtils.expandFully(this);
     }
 
     @Nullable

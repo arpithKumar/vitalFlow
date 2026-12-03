@@ -12,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.databinding.LayoutHomeMenuSheetBinding;
 
 public class HomeMenuBottomSheet extends BottomSheetDialogFragment {
@@ -42,6 +43,12 @@ public class HomeMenuBottomSheet extends BottomSheetDialogFragment {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         }
         return dialog;
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        UiUtils.expandFully(this);
     }
 
     @Nullable
