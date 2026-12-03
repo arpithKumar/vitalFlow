@@ -18,9 +18,9 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.card.MaterialCardView;
 import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.R;
-import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.MedicationHistory;
 import com.vitalflow.app.databinding.BottomSheetMedHistoryBinding;
+import com.vitalflow.app.data.repository.MedicationRepository;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -42,7 +42,7 @@ public class MedHistoryBottomSheet extends BottomSheetDialogFragment {
     private static final String ARG_MED_NAME = "med_name";
 
     @Inject
-    AppDao appDao;
+    MedicationRepository medications;
 
     private BottomSheetMedHistoryBinding binding;
     private final CompositeDisposable disposables = new CompositeDisposable();
@@ -93,9 +93,7 @@ public class MedHistoryBottomSheet extends BottomSheetDialogFragment {
 
         binding.rvHistory.setLayoutManager(new LinearLayoutManager(requireContext()));
 
-        io.reactivex.rxjava3.core.Single<java.util.List<MedicationHistory>> query = medId != null
-                ? appDao.getHistoryForMed(medId)
-                : appDao.getAllMedicationHistory();
+        io.reactivex.rxjava3.core.Single<java.util.List<MedicationHistory>> query = medications.history(medId);
 
         disposables.add(
                 query.subscribeOn(Schedulers.io())

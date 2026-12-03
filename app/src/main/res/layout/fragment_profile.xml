@@ -251,7 +251,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Sync Now"
+                                android:text="@string/backup_now"
                                 android:textColor="@color/text_primary"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
@@ -260,7 +260,7 @@
                                 android:id="@+id/tvSyncStatus"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Last synced: Never"
+                                android:text="@string/backup_last_never"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="12sp" />
                         </LinearLayout>
@@ -278,6 +278,7 @@
                         android:layout_marginVertical="12dp"
                         android:background="@color/divider_color" />
 
+                    <!-- Automatic backup: how often and around what time (backup/BackupScheduler). -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -286,35 +287,97 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="4dp"
-                            android:text="Auto-Sync Schedule"
-                            android:textColor="@color/text_tertiary"
-                            android:textSize="12sp" />
+                            android:text="@string/backup_automatic"
+                            android:textColor="@color/text_primary"
+                            android:textSize="14sp" />
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chipGroupBackup"
                             android:layout_width="match_parent"
-                            android:layout_height="50dp"
-                            app:boxBackgroundColor="@android:color/transparent"
-                            app:boxCornerRadiusBottomEnd="8dp"
-                            app:boxCornerRadiusBottomStart="8dp"
-                            app:boxCornerRadiusTopEnd="8dp"
-                            app:boxCornerRadiusTopStart="8dp"
-                            app:boxStrokeColor="@color/glass_card_stroke"
-                            app:boxStrokeWidth="1dp">
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            app:selectionRequired="true"
+                            app:singleSelection="true">
 
-                            <AutoCompleteTextView
-                                android:id="@+id/dropdownSyncFreq"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:background="@null"
-                                android:inputType="none"
-                                android:paddingTop="0dp"
-                                android:paddingBottom="0dp"
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipBackupOff"
+                                style="@style/Widget.MaterialComponents.Chip.Choice"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/backup_off"
+                                android:textColor="@color/text_chip_selector"
+                                app:chipBackgroundColor="@color/bg_chip_selector" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipBackupDaily"
+                                style="@style/Widget.MaterialComponents.Chip.Choice"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/backup_daily"
+                                android:textColor="@color/text_chip_selector"
+                                app:chipBackgroundColor="@color/bg_chip_selector" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipBackupWeekly"
+                                style="@style/Widget.MaterialComponents.Chip.Choice"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/backup_weekly"
+                                android:textColor="@color/text_chip_selector"
+                                app:chipBackgroundColor="@color/bg_chip_selector" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipBackupMonthly"
+                                style="@style/Widget.MaterialComponents.Chip.Choice"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/backup_monthly"
+                                android:textColor="@color/text_chip_selector"
+                                app:chipBackgroundColor="@color/bg_chip_selector" />
+                        </com.google.android.material.chip.ChipGroup>
+
+                        <LinearLayout
+                            android:id="@+id/rowBackupTime"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:background="?attr/selectableItemBackground"
+                            android:gravity="center_vertical"
+                            android:minHeight="48dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/backup_time"
                                 android:textColor="@color/text_primary"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                android:id="@+id/tvBackupTime"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/primary"
                                 android:textSize="14sp"
-                                android:saveEnabled="false" />
-                        </com.google.android.material.textfield.TextInputLayout>
+                                android:textStyle="bold"
+                                tools:text="2:00 AM" />
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_chevron_right"
+                                app:tint="@color/primary" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvBackupHint"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/backup_time_hint"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

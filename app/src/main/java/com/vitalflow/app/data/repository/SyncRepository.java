@@ -125,11 +125,20 @@ public class SyncRepository {
             int skipped = performSync(null);
             // A retry cannot fix a record that does not map to the entity, so this is not a failure.
             if (skipped > 0) Log.w(TAG, skipped + " cloud records could not be restored");
+            markBackedUp();
             return true;
         } catch (Exception e) {
             Log.e(TAG, "Sync failed", e);
             return false;
         }
+    }
+
+    /** Settings key of the last time this phone's data reached the cloud (any kind of sync). */
+    public static final String KEY_LAST_BACKUP = "last_sync_timestamp";
+
+    private void markBackedUp() {
+        context.getSharedPreferences("vital_prefs", Context.MODE_PRIVATE).edit()
+                .putLong(KEY_LAST_BACKUP, System.currentTimeMillis()).apply();
     }
 
     // --- 2. ASYNC SYNC (Settings > Sync Now) ---
@@ -143,6 +152,7 @@ public class SyncRepository {
                 .subscribeOn(Schedulers.io())
                 .subscribe(
                         skipped -> {
+                            markBackedUp();
                             // The upload worked, but some cloud records could not be turned back into
                             // local ones. Say so instead of reporting a clean sync.
                             if (skipped > 0) {

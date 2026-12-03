@@ -1,18 +1,22 @@
 package com.vitalflow.app.ui.home;
 
+import android.util.Log;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
-import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.FoodLog;
 import com.vitalflow.app.data.entity.Medication;
-import com.vitalflow.app.data.entity.MedicationHistory;
 import com.vitalflow.app.data.entity.Vital;
+import com.vitalflow.app.data.repository.DailyHealthRepository;
+import com.vitalflow.app.data.repository.FoodRepository;
 import com.vitalflow.app.data.repository.GeminiRepository;
-import com.vitalflow.app.data.repository.SyncRepository;
+import com.vitalflow.app.data.repository.MedicationRepository;
+import com.vitalflow.app.data.repository.VitalsRepository;
+import com.vitalflow.app.utils.DateKeys;
 
 import java.util.List;
 
@@ -20,6 +24,7 @@ import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import io.reactivex.rxjava3.core.Completable;
+import io.reactivex.rxjava3.core.Maybe;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
@@ -27,9 +32,13 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 @HiltViewModel
 public class HomeViewModel extends ViewModel {
 
-    private final AppDao appDao;
+    private static final String TAG = "HomeViewModel";
+
+    private final MedicationRepository medications;
+    private final DailyHealthRepository days;
+    private final FoodRepository food;
+    private final VitalsRepository vitals;
     private final GeminiRepository geminiRepository;
-    private final SyncRepository syncRepository;
     private final CompositeDisposable disposables = new CompositeDisposable();
 
     private final LiveData<List<Medication>> allMedications;
@@ -39,17 +48,26 @@ public class HomeViewModel extends ViewModel {
     private final LiveData<DailyHealth> dailyHealth;
     private final LiveData<List<FoodLog>> foodLogs;
     private final LiveData<Integer> totalCalories;
+    private final LiveData<List<FoodLog>> weekFood;
 
     @Inject
-    public HomeViewModel(AppDao appDao, GeminiRepository geminiRepository, SyncRepository syncRepository) {
-        this.appDao = appDao;
+    public HomeViewModel(MedicationRepository medications, DailyHealthRepository days, FoodRepository food,
+                         VitalsRepository vitals, GeminiRepository geminiRepository) {
+        this.medications = medications;
+        this.days = days;
+        this.food = food;
+        this.vitals = vitals;
         this.geminiRepository = geminiRepository;
-        this.syncRepository = syncRepository;
-        allMedications = appDao.getAllMedications();
-        latestHeartRate = appDao.getLatestVital("Heart Rate");
-        dailyHealth = Transformations.switchMap(currentDate, appDao::getDailyHealth);
-        foodLogs = Transformations.switchMap(currentDate, appDao::getFoodLogsForDate);
-        totalCalories = Transformations.switchMap(currentDate, appDao::getTotalCaloriesForDate);
+        allMedications = medications.all();
+        latestHeartRate = vitals.latest("Heart Rate");
+        dailyHealth = Transformations.switchMap(currentDate, days::day);
+        foodLogs = Transformations.switchMap(currentDate, food::day);
+        totalCalories = Transformations.switchMap(currentDate, food::caloriesFor);
+        // The 7 days ending on the shown date, for the weekly calorie chart.
+        weekFood = Transformations.switchMap(currentDate, date -> {
+            java.time.LocalDate day = DateKeys.parseDay(date);
+            return food.since(DateKeys.day((day != null ? day : java.time.LocalDate.now()).minusDays(6)));
+        });
     }
 
     public void setDate(String dateKey) {
@@ -64,10 +82,6 @@ public class HomeViewModel extends ViewModel {
 
     public GeminiRepository getGeminiRepository() {
         return geminiRepository;
-    }
-
-    public AppDao getAppDao() {
-        return appDao;
     }
 
     public LiveData<List<Medication>> getAllMedications() {
@@ -91,53 +105,52 @@ public class HomeViewModel extends ViewModel {
     }
 
     public Single<List<DailyHealth>> getLastSevenDaysSync() {
-        return appDao.getLastSevenDaysSync();
+        return days.lastSevenDays();
+    }
+
+    /** One day's row, if anything was logged that day. */
+    public Maybe<DailyHealth> getDayOnce(String date) {
+        return days.dayOnce(date);
+    }
+
+    /** Meals of the last 7 days; updates when a meal is added or deleted. */
+    public LiveData<List<FoodLog>> getWeekFood() {
+        return weekFood;
     }
 
     public Single<List<Medication>> getAllMedicationsSync() {
-        return appDao.getAllMedicationsSync();
+        return medications.allOnce();
     }
 
     public void insertDailyHealth(DailyHealth dh) {
-        disposables.add(appDao.insertDailyHealth(dh).subscribeOn(Schedulers.io()).subscribe());
+        run(days.save(dh), "Couldn't save the day");
     }
 
     public void insertFoodLog(FoodLog log) {
-        disposables.add(appDao.insertFoodLog(log).subscribeOn(Schedulers.io()).subscribe());
+        run(food.save(log), "Couldn't save the meal");
     }
 
     public Completable insertDailyHealthCompletable(DailyHealth dh) {
-        return appDao.insertDailyHealth(dh);
+        return days.save(dh);
     }
 
     public Completable deleteFoodLogCompletable(FoodLog log) {
-        // The DAO logs the deletion; the next sync removes it from the backup and other phones.
-        return appDao.deleteFoodLog(log);
+        // The deletion is logged; the next sync removes it from the backup and other phones.
+        return food.delete(log);
     }
 
-    public void insertMedication(Medication m) {
-        disposables.add(appDao.insertMedication(m).subscribeOn(Schedulers.io()).subscribe());
-    }
-
-    /**
-     * Marks one dose of a medicine taken, like the notification's "Taken" button: reads the latest
-     * copy, skips it when today's doses are all taken, and records it in the medicine history.
-     */
+    /** Marks one dose taken, like the notification's "Taken" button (see MedicationRepository). */
     public Completable markMedicationTaken(String medId) {
-        return appDao.getMedicationById(medId)
-                .flatMapCompletable(med -> {
-                    int current = med.getTimesTakenToday();
-                    if (current >= med.getFrequencyPerDay()) return Completable.complete();
-                    med.setTimesTakenToday(current + 1);
-                    if (med.getPillsLeft() > 0) med.setPillsLeft(med.getPillsLeft() - 1);
-                    return appDao.insertMedication(med)
-                            .andThen(appDao.insertMedicationHistory(
-                                    new MedicationHistory(med.getId(), med.getName(), "TAKEN")));
-                });
+        return medications.markTaken(medId);
     }
 
     public void insertVital(Vital v) {
-        disposables.add(appDao.insertVital(v).subscribeOn(Schedulers.io()).subscribe());
+        run(vitals.save(v), "Couldn't save the reading");
+    }
+
+    /** Saves in the background; a failure is logged instead of crashing the app. */
+    private void run(Completable write, String failure) {
+        disposables.add(write.subscribeOn(Schedulers.io()).subscribe(() -> { }, e -> Log.e(TAG, failure, e)));
     }
 
     @Override

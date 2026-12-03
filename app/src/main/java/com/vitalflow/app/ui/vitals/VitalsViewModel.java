@@ -1,10 +1,12 @@
 package com.vitalflow.app.ui.vitals;
 
+import android.util.Log;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Vital;
+import com.vitalflow.app.data.repository.VitalsRepository;
 
 import java.util.List;
 
@@ -17,14 +19,14 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 @HiltViewModel
 public class VitalsViewModel extends ViewModel {
 
-    private final AppDao appDao;
+    private final VitalsRepository vitals;
     private final LiveData<List<Vital>> allVitals;
     private final CompositeDisposable disposables = new CompositeDisposable();
 
     @Inject
-    public VitalsViewModel(AppDao appDao) {
-        this.appDao = appDao;
-        this.allVitals = appDao.getAllVitals();
+    public VitalsViewModel(VitalsRepository vitals) {
+        this.vitals = vitals;
+        this.allVitals = vitals.all();
     }
 
     public LiveData<List<Vital>> getAllVitals() {
@@ -33,9 +35,9 @@ public class VitalsViewModel extends ViewModel {
 
     public void insertVital(Vital vital) {
         disposables.add(
-                appDao.insertVital(vital)
+                vitals.save(vital)
                         .subscribeOn(Schedulers.io())
-                        .subscribe()
+                        .subscribe(() -> { }, e -> Log.e("VitalsViewModel", "Reading not saved", e))
         );
     }
 

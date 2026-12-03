@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatDelegate;
 
 import com.vitalflow.app.data.repair.StoredDateRepairJob;
 import com.vitalflow.app.ai.safety.AiRemoteConfig;
+import com.vitalflow.app.backup.BackupScheduler;
 import com.vitalflow.app.diagnostics.CrashReporting;
 
 import javax.inject.Inject;
@@ -52,6 +53,9 @@ public class VitalFlowApp extends Application {
 
         // The remote AI off switch and emergency numbers (docs/AI_SAFETY.md §6).
         aiRemoteConfig.refresh();
+
+        // Automatic backups at the time chosen in Settings (moves older schedules over).
+        BackupScheduler.ensureScheduled(this);
 
         // Apply theme before any Activity creates its window to prevent cold-start flash
         SharedPreferences prefs = getSharedPreferences("theme_prefs", MODE_PRIVATE);

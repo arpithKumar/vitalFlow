@@ -18,7 +18,6 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.transition.TransitionManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -43,7 +42,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.vitalflow.app.R;
 import com.vitalflow.app.ai.safety.AiException;
 import com.vitalflow.app.data.entity.Medication;
-import com.vitalflow.app.data.entity.MedicationHistory;
+import com.vitalflow.app.data.repository.DoseTaking;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.FragmentMedsBinding;
 import com.vitalflow.app.ui.privacy.AiConsentSheet;
@@ -330,7 +329,7 @@ public class MedsFragment extends Fragment {
     }
 
     private void updateChipVisuals(int activeChipId, int count) {
-        TransitionManager.beginDelayedTransition(binding.chipGroupFilters);
+        // No resize animation here: it ran while the text changed and left labels cut off ("Mornir").
         binding.chipAll.setText("All");
         binding.chipMorning.setText("Morning");
         binding.chipAfternoon.setText("Afternoon");
@@ -343,62 +342,66 @@ public class MedsFragment extends Fragment {
         }
     }
 
+    /**
+     * One dose taken, from the card's button or a swipe: counted, saved and logged in the history,
+     * with Undo taking all of it back. When today's doses are already taken nothing is saved or
+     * logged, and {@code restoreCard} puts a swiped card back.
+     */
+    private void takeDose(Medication med, @Nullable Runnable restoreCard) {
+        String oldStatus = med.getStatus();
+        int oldTaken = med.getTimesTakenToday();
+        int oldStock = med.getPillsLeft();
+        DoseTaking.Result result = DoseTaking.takeOne(med);
+        if (result == DoseTaking.Result.NOT_TAKEN) {
+            if (restoreCard != null) restoreCard.run();
+            Toast.makeText(requireContext(), R.string.meds_all_doses_taken, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        viewModel.noteTaken(med, result);
+        viewModel.insertMedication(med);
+        viewModel.recordHistory(med, "TAKEN");
+        binding.getRoot().performHapticFeedback(
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                        ? HapticFeedbackConstants.CONFIRM
+                        : HapticFeedbackConstants.VIRTUAL_KEY);
+        UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(), "Marked as Taken",
+                ContextCompat.getColor(requireContext(), R.color.primary),
+                ContextCompat.getColor(requireContext(), R.color.text_on_primary_soft),
+                R.drawable.ic_check_circle, binding.fabAddMed,
+                v -> {
+                    med.setDbStatus(oldStatus);
+                    med.setTimesTakenToday(oldTaken);
+                    med.setPillsLeft(oldStock);
+                    viewModel.forgetTake(med);
+                    viewModel.insertMedication(med);
+                    viewModel.undoHistory(med, "TAKEN");
+                });
+    }
+
     private void setupRecyclerView() {
         adapter = new MedsAdapter(new MedsAdapter.OnMedClickListener() {
             @Override
             public void onStatusChange(Medication med, String newStatus) {
-                String oldStatus = med.getStatus();
-                int oldTaken = med.getTimesTakenToday();
-                int oldStock = med.getPillsLeft();
-
                 if ("TAKEN".equals(newStatus)) {
-                    int current = med.getTimesTakenToday();
-                    if (current < med.getFrequencyPerDay()) {
-                        med.setTimesTakenToday(current + 1);
-                        if (med.getPillsLeft() > 0) med.setPillsLeft(med.getPillsLeft() - 1);
-                    }
-                } else if ("SKIPPED".equals(newStatus)) {
+                    takeDose(med, null);
+                    return;
+                }
+                if ("SKIPPED".equals(newStatus)) {
                     med.setDbStatus("SKIPPED");
                 } else if ("PENDING".equals(newStatus)) {
-                    int taken = med.getTimesTakenToday();
-                    if (taken > 0) {
-                        med.setTimesTakenToday(taken - 1);
-                        med.setPillsLeft(med.getPillsLeft() + 1);
+                    if (med.getTimesTakenToday() > 0) {
+                        // A pill goes back only if one was used; the history entry goes too.
+                        viewModel.untakeOne(med);
+                        viewModel.undoHistory(med, "TAKEN");
                     }
                     med.setDbStatus("PENDING");
                 }
 
                 viewModel.insertMedication(med);
 
-                // Audit log — record TAKEN or SKIPPED events
-                if ("TAKEN".equals(newStatus) || "SKIPPED".equals(newStatus)) {
-                    disposables.add(
-                        viewModel.getAppDao().insertMedicationHistory(
-                                new MedicationHistory(med.getId(), med.getName(), newStatus))
-                            .subscribeOn(io.reactivex.rxjava3.schedulers.Schedulers.io())
-                            .subscribe(() -> {}, Throwable::printStackTrace));
-                }
-
-                // Haptic feedback on TAKEN
-                if ("TAKEN".equals(newStatus)) {
-                    binding.getRoot().performHapticFeedback(
-                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                                    ? HapticFeedbackConstants.CONFIRM
-                                    : HapticFeedbackConstants.VIRTUAL_KEY);
-                }
-
-                // NEW: Use the helper to show success snackbar
-                if ("TAKEN".equals(newStatus)) {
-                    UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(), "Marked as Taken",
-                            ContextCompat.getColor(requireContext(), R.color.primary),
-                            ContextCompat.getColor(requireContext(), R.color.text_on_primary_soft),
-                            R.drawable.ic_check_circle, binding.fabAddMed,
-                            v -> {
-                                med.setDbStatus(oldStatus);
-                                med.setTimesTakenToday(oldTaken);
-                                med.setPillsLeft(oldStock);
-                                viewModel.insertMedication(med);
-                            });
+                // Audit log: SKIPPED here; TAKEN is recorded in takeDose
+                if ("SKIPPED".equals(newStatus)) {
+                    viewModel.recordHistory(med, newStatus);
                 }
             }
 
@@ -478,37 +481,7 @@ public class MedsFragment extends Fragment {
 
                 } else {
                     // --- SWIPE RIGHT: Mark as Taken ---
-                    String oldStatus = item.getStatus();
-                    int oldTaken = item.getTimesTakenToday();
-                    int oldStock = item.getPillsLeft();
-
-                    int current = item.getTimesTakenToday();
-                    if (current < item.getFrequencyPerDay()) {
-                        item.setTimesTakenToday(current + 1);
-                        if (item.getPillsLeft() > 0) item.setPillsLeft(item.getPillsLeft() - 1);
-                    }
-                    viewModel.insertMedication(item);
-                    disposables.add(
-                        viewModel.getAppDao().insertMedicationHistory(
-                                new MedicationHistory(item.getId(), item.getName(), "TAKEN"))
-                            .subscribeOn(io.reactivex.rxjava3.schedulers.Schedulers.io())
-                            .subscribe(() -> {}, Throwable::printStackTrace));
-
-                    binding.getRoot().performHapticFeedback(
-                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                                    ? HapticFeedbackConstants.CONFIRM
-                                    : HapticFeedbackConstants.VIRTUAL_KEY);
-
-                    UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(), "Marked as Taken",
-                            ContextCompat.getColor(requireContext(), R.color.primary),
-                            ContextCompat.getColor(requireContext(), R.color.text_on_primary_soft),
-                            R.drawable.ic_check_circle, binding.fabAddMed,
-                            v -> {
-                                item.setDbStatus(oldStatus);
-                                item.setTimesTakenToday(oldTaken);
-                                item.setPillsLeft(oldStock);
-                                viewModel.insertMedication(item);
-                            });
+                    takeDose(item, () -> adapter.notifyItemChanged(position));
                 }
             }
 

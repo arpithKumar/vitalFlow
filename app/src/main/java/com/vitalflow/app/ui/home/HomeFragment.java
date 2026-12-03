@@ -67,7 +67,7 @@ import com.vitalflow.app.ai.safety.AiException;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.FoodLog;
 import com.vitalflow.app.data.entity.Medication;
-import com.vitalflow.app.data.repair.StoredDateRepairJob;
+import com.vitalflow.app.data.repository.DataTransfer;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.FragmentHomeBinding;
 import com.vitalflow.app.privacy.AiConsent;
@@ -76,7 +76,6 @@ import com.vitalflow.app.ui.report.ReportViewModel;
 import com.vitalflow.app.ui.safety.EmergencySheet;
 import com.vitalflow.app.ui.story.WrappedDialogFragment;
 import com.vitalflow.app.utils.BitmapUtils;
-import com.vitalflow.app.utils.DataExportHelper;
 import com.vitalflow.app.utils.DataImportHelper;
 import com.vitalflow.app.utils.DateKeys;
 import com.vitalflow.app.utils.DoseSchedule;
@@ -125,7 +124,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
     private static final String KEY_HC_ASKED_FOR = "hc_perms_asked_for";
 
     @Inject
-    StoredDateRepairJob dateRepair;
+    DataTransfer dataTransfer;
 
     private HomeViewModel viewModel;
     private GeminiRepository geminiRepository;
@@ -233,7 +232,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         documentPickerLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
             if (uri != null) {
                 showLoadingDialog();
-                DataImportHelper.restoreFromExcel(requireContext(), uri, viewModel.getAppDao(), dateRepair, new DataImportHelper.ImportCallback() {
+                dataTransfer.restore(requireContext(), uri, new DataImportHelper.ImportCallback() {
                     @Override
                     public void onSuccess(int itemsRestored) {
                         if (getActivity() != null) getActivity().runOnUiThread(() -> {
@@ -433,7 +432,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
                     boolean isPro = prefs.getBoolean("is_pro_member", false);
                     if (isPro) {
                         Toast.makeText(getContext(), "Generating Excel Backup...", Toast.LENGTH_SHORT).show();
-                        DataExportHelper.exportData(requireContext(), viewModel.getAppDao());
+                        dataTransfer.export(requireContext());
                     } else {
 
                         showUpgradeDialog();
@@ -783,7 +782,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
                 ContextCompat.getColor(requireContext(), R.color.primary),
                 ContextCompat.getColor(requireContext(), R.color.text_on_primary_soft),
                 R.drawable.ic_check_circle,
-                binding.btnScanFood, v -> {
+                null, v -> {
                 });
         playCelebration();
     }
@@ -834,7 +833,6 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         // Last 7 days: build labels
         java.time.LocalDate today = java.time.LocalDate.now();
         java.time.format.DateTimeFormatter labelFmt = java.time.format.DateTimeFormatter.ofPattern("EEE", java.util.Locale.getDefault());
-        String startDate = DateKeys.day(today.minusDays(6));
         String[] labels = new String[7];
         java.util.Map<String, Integer> dayIndex = new java.util.LinkedHashMap<>();
         for (int i = 0; i < 7; i++) {
@@ -844,10 +842,8 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         }
         chart.getXAxis().setValueFormatter(new com.github.mikephil.charting.formatter.IndexAxisValueFormatter(labels));
 
-        disposables.add(viewModel.getAppDao().getFoodLogsFromDate(startDate)
-                .subscribeOn(io.reactivex.rxjava3.schedulers.Schedulers.io())
-                .observeOn(io.reactivex.rxjava3.android.schedulers.AndroidSchedulers.mainThread())
-                .subscribe(logs -> {
+        // Follows every meal added or deleted, so the chart is always current.
+        viewModel.getWeekFood().observe(getViewLifecycleOwner(), logs -> {
                     if (binding == null) return;
                     float[] totals = new float[7];
                     for (com.vitalflow.app.data.entity.FoodLog log : logs) {
@@ -882,8 +878,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
                     } else {
                         binding.tvCalorieAvg.setText("");
                     }
-                }, throwable -> {
-                }));
+                });
     }
 
     private void showImageSourceDialog() {
@@ -1704,7 +1699,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
     private void loadYesterdayTrend() {
         String yesterday = DateKeys.day(LocalDate.now().minusDays(1));
 
-        disposables.add(viewModel.getAppDao().getDailyHealthSync(yesterday)
+        disposables.add(viewModel.getDayOnce(yesterday)
                 .subscribeOn(io.reactivex.rxjava3.schedulers.Schedulers.io())
                 .observeOn(io.reactivex.rxjava3.android.schedulers.AndroidSchedulers.mainThread())
                 .subscribe(
@@ -1941,7 +1936,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
                     UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(), "Food log deleted",
                             ContextCompat.getColor(requireContext(), R.color.bg_swipe_delete),
                             ContextCompat.getColor(requireContext(), R.color.icon_swipe_delete),
-                            android.R.drawable.ic_menu_delete, binding.btnScanFood,
+                            android.R.drawable.ic_menu_delete, null,
                             v -> viewModel.insertFoodLog(log));
                 }, Throwable::printStackTrace));
     }

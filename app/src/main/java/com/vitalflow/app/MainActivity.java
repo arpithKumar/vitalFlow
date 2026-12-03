@@ -29,10 +29,10 @@ import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
 import com.google.android.material.badge.BadgeDrawable;
-import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.ai.safety.AiFeedback;
 import com.vitalflow.app.data.repository.GeminiRepository;
+import com.vitalflow.app.data.repository.MedicationRepository;
 import com.vitalflow.app.databinding.ActivityMainBinding;
 import com.vitalflow.app.data.account.LocalAccountData;
 import com.vitalflow.app.security.AppLock;
@@ -66,7 +66,7 @@ public class MainActivity extends AppCompatActivity
     @Inject
     AiFeedback aiFeedback;
     @Inject
-    AppDao appDao;
+    MedicationRepository medications;
     @Inject
     AppLock appLock;
     @Inject
@@ -222,7 +222,7 @@ public class MainActivity extends AppCompatActivity
             });
 
             // Pending meds badge on the Meds nav tab
-            appDao.getAllMedications().observe(this, meds -> {
+            medications.all().observe(this, meds -> {
                 int pending = countPendingMedsNow(meds);
                 if (pending > 0) {
                     BadgeDrawable badge = binding.bottomNav.getOrCreateBadge(R.id.medsFragment);
@@ -405,32 +405,85 @@ public class MainActivity extends AppCompatActivity
     // -------------------------------------------------------------------------
     private android.net.ConnectivityManager.NetworkCallback networkCallback;
 
+    /** True while the "Offline" pill is showing, so "Back online" only follows a real outage. */
+    private boolean offlineShown;
+
     private void setupOfflineBanner() {
         android.net.ConnectivityManager cm = (android.net.ConnectivityManager)
                 getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
         if (cm == null) return;
 
+        // Sit just below the status bar, over the screen (the screen does not move).
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.bannerOffline, (v, insets) -> {
+            int top = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top;
+            android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            lp.topMargin = top + (int) (8 * getResources().getDisplayMetrics().density);
+            v.setLayoutParams(lp);
+            return insets;
+        });
+
+        // Follows the phone's main connection, so switching Wi-Fi to mobile data is not "offline".
         networkCallback = new android.net.ConnectivityManager.NetworkCallback() {
             @Override
             public void onAvailable(@androidx.annotation.NonNull android.net.Network network) {
-                runOnUiThread(() -> binding.bannerOffline.setVisibility(View.GONE));
+                runOnUiThread(MainActivity.this::showOnline);
             }
+
             @Override
             public void onLost(@androidx.annotation.NonNull android.net.Network network) {
-                runOnUiThread(() -> binding.bannerOffline.setVisibility(View.VISIBLE));
+                runOnUiThread(MainActivity.this::showOffline);
             }
         };
+        cm.registerDefaultNetworkCallback(networkCallback);
 
-        android.net.NetworkRequest request = new android.net.NetworkRequest.Builder()
-                .addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                .build();
-        cm.registerNetworkCallback(request, networkCallback);
+        // Initial state (the callback reports a connection but not its absence).
+        if (cm.getActiveNetwork() == null) showOffline();
+    }
 
-        // Set initial state
-        android.net.Network active = cm.getActiveNetwork();
-        android.net.NetworkCapabilities caps = active != null ? cm.getNetworkCapabilities(active) : null;
-        boolean online = caps != null && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET);
-        binding.bannerOffline.setVisibility(online ? View.GONE : View.VISIBLE);
+    private void showOffline() {
+        if (binding == null || offlineShown) return;
+        offlineShown = true;
+        styleStatusPill(R.string.status_offline, R.drawable.ic_cloud_off,
+                R.color.status_offline_bg, R.color.status_offline_text);
+        binding.bannerOffline.removeCallbacks(hideStatusPill);
+        binding.bannerOffline.animate().cancel();
+        binding.bannerOffline.setAlpha(0f);
+        binding.bannerOffline.setVisibility(View.VISIBLE);
+        binding.bannerOffline.animate().alpha(1f).setDuration(200).start();
+    }
+
+    private void showOnline() {
+        if (binding == null || !offlineShown) return;
+        offlineShown = false;
+        styleStatusPill(R.string.status_back_online, R.drawable.ic_cloud,
+                R.color.status_online_bg, R.color.status_online_text);
+        binding.bannerOffline.setVisibility(View.VISIBLE);
+        binding.bannerOffline.setAlpha(1f);
+        binding.bannerOffline.removeCallbacks(hideStatusPill);
+        binding.bannerOffline.postDelayed(hideStatusPill, 2000);
+    }
+
+    private final Runnable hideStatusPill = () -> {
+        if (binding == null) return;
+        binding.bannerOffline.animate().alpha(0f).setDuration(250)
+                .withEndAction(() -> { if (binding != null) binding.bannerOffline.setVisibility(View.GONE); })
+                .start();
+    };
+
+    private void styleStatusPill(int text, int icon, int background, int foreground) {
+        int fg = ContextCompat.getColor(this, foreground);
+        binding.bannerOffline.setText(text);
+        binding.bannerOffline.setTextColor(fg);
+        binding.bannerOffline.setBackgroundTintList(
+                android.content.res.ColorStateList.valueOf(ContextCompat.getColor(this, background)));
+        android.graphics.drawable.Drawable d = ContextCompat.getDrawable(this, icon);
+        if (d != null) {
+            d = d.mutate();
+            int size = (int) (16 * getResources().getDisplayMetrics().density);
+            d.setBounds(0, 0, size, size);
+            d.setTint(fg);
+        }
+        binding.bannerOffline.setCompoundDrawablesRelative(d, null, null, null);
     }
 
     // -------------------------------------------------------------------------

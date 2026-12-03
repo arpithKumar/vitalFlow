@@ -36,9 +36,15 @@ public class UiUtils {
         bg.setColor(backgroundColor);
         view.setBackground(bg);
 
+        // Sit just above a button at the bottom of the screen, or else above the navigation bar, so
+        // the message never covers the middle of the page.
+        View nav = rootView.getRootView().findViewById(R.id.nav_card);
         if (anchorView != null) snackbar.setAnchorView(anchorView);
+        else if (nav != null && nav.isShown()) snackbar.setAnchorView(nav);
 
-        snackbar.setTextColor(Color.WHITE);
+        int textColor = ReadableText.isDark(backgroundColor) ? Color.WHITE
+                : ContextCompat.getColor(context, R.color.text_primary);
+        snackbar.setTextColor(textColor);
         snackbar.setActionTextColor(actionTextColor);
 
         TextView tvMessage = view.findViewById(com.google.android.material.R.id.snackbar_text);
@@ -46,7 +52,7 @@ public class UiUtils {
         if (icon != null) {
             int iconSize = (int) (24 * d);
             icon.setBounds(0, 0, iconSize, iconSize);
-            DrawableCompat.setTint(icon, Color.WHITE);
+            DrawableCompat.setTint(icon, textColor);
             tvMessage.setCompoundDrawables(icon, null, null, null);
             tvMessage.setCompoundDrawablePadding((int) (12 * d));
         }
@@ -61,7 +67,8 @@ public class UiUtils {
             btnAction.setCompoundDrawablePadding((int) (4 * d));
         }
 
-        snackbar.setAction("UNDO", onUndo);
+        // Only offer UNDO when there is something to undo.
+        if (onUndo != null) snackbar.setAction("UNDO", onUndo);
         snackbar.show();
     }
 

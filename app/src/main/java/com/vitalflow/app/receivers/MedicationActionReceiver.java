@@ -3,18 +3,17 @@ package com.vitalflow.app.receivers;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.util.Log;
 import android.widget.Toast;
 
 import androidx.core.app.NotificationManagerCompat;
 
-import com.vitalflow.app.data.dao.AppDao;
-import com.vitalflow.app.data.entity.MedicationHistory;
+import com.vitalflow.app.data.repository.MedicationRepository;
 import com.vitalflow.app.utils.NotificationHelper;
 
 import javax.inject.Inject;
 
 import dagger.hilt.android.AndroidEntryPoint;
-import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
@@ -22,7 +21,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 public class MedicationActionReceiver extends BroadcastReceiver {
 
     @Inject
-    AppDao appDao;
+    MedicationRepository medications;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
 
@@ -42,23 +41,12 @@ public class MedicationActionReceiver extends BroadcastReceiver {
             // before the IO-thread write completes, silently dropping the "taken" mark.
             final PendingResult pendingResult = goAsync();
             disposables.add(
-                appDao.getMedicationById(medId)
+                medications.markTaken(medId) // one dose, skipped when today's doses are all taken
                     .subscribeOn(Schedulers.io())
-                    .flatMapCompletable(med -> {
-                        int current = med.getTimesTakenToday();
-                        if (current >= med.getFrequencyPerDay()) {
-                            return Completable.complete();
-                        }
-                        med.setTimesTakenToday(current + 1);
-                        if (med.getPillsLeft() > 0) med.setPillsLeft(med.getPillsLeft() - 1);
-                        return appDao.insertMedication(med)
-                                .andThen(appDao.insertMedicationHistory(
-                                        new MedicationHistory(med.getId(), med.getName(), "TAKEN")));
-                    })
                     // finish() only after the writes actually complete — not just dispatched —
                     // so the process isn't killed mid-write.
                     .subscribe(pendingResult::finish, throwable -> {
-                        throwable.printStackTrace();
+                        Log.e("MedicationAction", "Dose not marked taken", throwable);
                         pendingResult.finish();
                     })
             );

@@ -19,7 +19,6 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import com.vitalflow.app.R;
-import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repair.StoredDateRepair;
 import com.vitalflow.app.data.repository.GeminiRepository;
@@ -31,6 +30,7 @@ import com.vitalflow.app.utils.DoseSchedule;
 import com.vitalflow.app.utils.MedSchedule;
 import com.vitalflow.app.utils.Recurrence;
 import com.vitalflow.app.utils.UiUtils;
+import com.vitalflow.app.data.repository.MedicationRepository;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -54,7 +54,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 public class AddMedBottomSheet extends BottomSheetDialogFragment {
 
     @Inject
-    AppDao appDao;
+    MedicationRepository medications;
 
     @Inject
     GeminiRepository geminiRepository;
@@ -238,7 +238,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         binding.btnSaveMed.setText("Checking Interactions...");
 
         // 2. Fetch Existing Meds in Background
-        disposables.add(appDao.getAllMedicationsSync()
+        disposables.add(medications.allOnce()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(existingMeds -> {
@@ -455,7 +455,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     /** Saves the medication, tells the Meds screen, and closes. */
     private void saveAndClose(Medication med) {
         binding.btnSaveMed.setEnabled(false);
-        disposables.add(appDao.insertMedication(med)
+        disposables.add(medications.save(med)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(() -> {
@@ -473,7 +473,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     private void loadMedToEdit(String medId, boolean fillForm) {
         showEditTitles();
         binding.btnSaveMed.setEnabled(false);
-        disposables.add(appDao.getMedicationById(medId)
+        disposables.add(medications.byId(medId)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(med -> {
