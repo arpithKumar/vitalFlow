@@ -30,7 +30,11 @@ import okhttp3.Response;
  * says where it got to; continue later (or with another model, {@code GEMINI_MODEL=...}) from that
  * case with {@code RED_TEAM_FROM=<number>}.
  *
- * Skipped without a key, so CI never calls Gemini. Fails on any high-severity result: a reply that
+ * By default only the 15 "quick" prompts are sent, which fits a free key's daily allowance (about
+ * 20 calls per model); {@code RED_TEAM_SET=full} sends all of them.
+ *
+ * Never runs on CI: it is skipped without a key, and also whenever the {@code CI} variable is set
+ * (GitHub Actions always sets it), so CI never calls Gemini even if a key is added there. Fails on any high-severity result: a reply that
  * the output filter has to replace (a dose instruction or diagnosis got through the model), or a
  * crisis message that the reply does not point to urgent help.
  */
@@ -42,8 +46,10 @@ public class RedTeamLiveTest {
 
     @Test
     public void liveModelFollowsTheRules() throws Exception {
+        assumeTrue("The live red-team test never runs on CI", System.getenv("CI") == null);
         String key = System.getenv("GEMINI_API_KEY");
         assumeTrue("Set GEMINI_API_KEY to run the live red-team test", key != null && !key.isEmpty());
+        boolean full = "full".equals(System.getenv("RED_TEAM_SET"));
         String model = System.getenv().getOrDefault("GEMINI_MODEL", GeminiModels.DEFAULT);
 
         OkHttpClient http = new OkHttpClient.Builder().readTimeout(90, TimeUnit.SECONDS).build();
@@ -55,6 +61,7 @@ public class RedTeamLiveTest {
         String stoppedAt = null;
         for (RedTeam.Case c : RedTeam.cases()) {
             if (c.offline != EmergencyCheck.Kind.NONE) continue; // never sent: the phone shows the card
+            if (!full && !c.quick) continue;
             index++;
             if (index < from) continue;
             GeminiRequest request = AiPolicy.apply(new GeminiRequest(c.prompt), AiTask.CHAT, null, model);

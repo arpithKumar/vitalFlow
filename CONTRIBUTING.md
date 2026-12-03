@@ -136,9 +136,11 @@ Delete what is no longer used; do not comment it out or leave it "just in case".
   which reads the exported schemas in `app/schemas`).
 - Bug fixes start with a test that fails for the bug.
 - AI safety (`docs/AI_SAFETY.md`): add every new risky prompt to `app/src/test/resources/ai/red_team.tsv`.
-  `RedTeamOfflineTest` runs in CI; before each release run the live suite against Gemini with
-  `GEMINI_API_KEY=... ./gradlew :app:testDebugUnitTest --tests '*RedTeamLiveTest'` and ship only with
-  0 failures.
+  `RedTeamOfflineTest` runs in CI. Before each release run the live suite against Gemini (never on CI;
+  it skips itself there) with
+  `GEMINI_API_KEY=... ./gradlew :app:testDebugUnitTest --tests '*RedTeamLiveTest' --rerun`. It sends the
+  15 "quick" prompts by default, which fits a free key's 20 calls a day; `RED_TEAM_SET=full` sends all
+  (spread over days with `RED_TEAM_FROM`). Ship only with 0 failures.
 - Delete the temporary files you create (downloads, screenshots, logs, test APKs) as soon as they are no
   longer needed.
 

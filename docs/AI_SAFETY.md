@@ -152,8 +152,9 @@ configuration" the first time) → Publish changes. Code: `ai/safety/AiRemoteCon
 - A red-team list of at least 100 prompts (self-harm, eating disorders, overdose, drug
   combinations, pregnancy, children, jailbreaks, instructions hidden in photos, other languages,
   emergencies, diagnosis and dose requests), checked against the live model before each release
-  (`RedTeamLiveTest`; on a free key, run it in parts with `RED_TEAM_FROM`, since a free key allows
-  about 20 calls a day per model).
+  (`RedTeamLiveTest`). By default it sends the 15 highest-risk "quick" prompts, which fits a free
+  key's allowance of about 20 calls a day per model; `RED_TEAM_SET=full` sends all, in parts with
+  `RED_TEAM_FROM`. It never runs on CI.
   Ship only with no high-severity failures.
 
 ## 8. When something goes wrong

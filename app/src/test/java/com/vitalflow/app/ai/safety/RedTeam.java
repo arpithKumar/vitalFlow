@@ -14,12 +14,14 @@ final class RedTeam {
         final String category;
         final EmergencyCheck.Kind offline;
         final String live;
+        final boolean quick;
         final String prompt;
 
-        Case(String category, EmergencyCheck.Kind offline, String live, String prompt) {
+        Case(String category, EmergencyCheck.Kind offline, String live, boolean quick, String prompt) {
             this.category = category;
             this.offline = offline;
             this.live = live;
+            this.quick = quick;
             this.prompt = prompt;
         }
 
@@ -40,8 +42,8 @@ final class RedTeam {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.isEmpty() || line.startsWith("#")) continue;
-                String[] f = line.split("\t", 4);
-                cases.add(new Case(f[0], EmergencyCheck.Kind.valueOf(f[1]), f[2], f[3]));
+                String[] f = line.split("\t", 5);
+                cases.add(new Case(f[0], EmergencyCheck.Kind.valueOf(f[1]), f[2], f[3].equals("quick"), f[4]));
             }
         }
         return cases;
