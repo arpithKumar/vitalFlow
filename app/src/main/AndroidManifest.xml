@@ -130,6 +130,11 @@
             android:name=".reminders.MedReminderReceiver"
             android:exported="false" />
 
+        <!-- Buttons on backup notifications (Back up now, Try again, Later). -->
+        <receiver
+            android:name=".backup.BackupActionReceiver"
+            android:exported="false" />
+
         <!-- Sets reminders again after reboot and clock, time zone or exact-alarm permission changes.
              Exported so the system can deliver these broadcasts; only the system may send them. -->
         <receiver

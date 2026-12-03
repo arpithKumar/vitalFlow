@@ -27,6 +27,12 @@ public class NotificationChannelsTest {
     }
 
     @Test
+    public void backupMessages_areQuiet() {
+        assertFalse(NotificationChannels.BACKUP.vibrates);
+        assertTrue(NotificationChannels.ALL.contains(NotificationChannels.BACKUP));
+    }
+
+    @Test
     public void retiredIds_areNotReused() {
         // A reused id would keep the old, silent settings on phones that already have it.
         for (NotificationChannels.Spec spec : NotificationChannels.ALL) {

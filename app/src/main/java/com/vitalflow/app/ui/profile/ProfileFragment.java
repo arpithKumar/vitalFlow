@@ -13,7 +13,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.ArrayAdapter;
-import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -28,9 +27,6 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
-import androidx.work.ExistingPeriodicWorkPolicy;
-import androidx.work.PeriodicWorkRequest;
-import androidx.work.WorkManager;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -41,6 +37,8 @@ import com.vitalflow.app.ui.meds.ExactAlarmSheet;
 import com.vitalflow.app.reminders.MedReminderScheduler;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.account.LocalAccountData;
+import com.vitalflow.app.backup.BackupSchedule;
+import com.vitalflow.app.backup.BackupScheduler;
 import com.vitalflow.app.data.repository.DataTransfer;
 import com.vitalflow.app.data.repository.SyncRepository;
 import com.vitalflow.app.databinding.FragmentProfileBinding;
@@ -52,7 +50,6 @@ import com.vitalflow.app.ui.privacy.DeleteAccountSheet;
 import com.vitalflow.app.utils.DataImportHelper;
 import com.vitalflow.app.utils.NotificationHelper;
 import com.vitalflow.app.utils.SecurePrefsHelper;
-import com.vitalflow.app.workers.SyncWorker;
 
 import java.text.MessageFormat;
 import java.util.concurrent.TimeUnit;
@@ -186,7 +183,7 @@ public class ProfileFragment extends Fragment {
         binding.btnProAction.setOnClickListener(v -> handleProClick());
 
         // 7. Sync Logic (Dropdown & Button)
-        setupSyncDropdown();
+        setupBackupSchedule();
         setupPersonaSelector();
         binding.cardSync.setOnClickListener(v -> startSync());
         binding.cardViewReport.setOnClickListener(v ->
@@ -396,60 +393,75 @@ public class ProfileFragment extends Fragment {
     // SECTION: CLOUD SYNC & SCHEDULING
     // ------------------------------------------------------------------------
 
-    private void setupSyncDropdown() {
-        String[] frequencies = new String[]{"Manual (Off)", "Daily", "Weekly", "Monthly"};
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, frequencies);
-        AutoCompleteTextView dropdown = binding.dropdownSyncFreq;
+    private void setupBackupSchedule() {
+        Context context = requireContext();
+        showBackupChoice(BackupScheduler.frequency(context), BackupScheduler.time(context));
 
-        // IMPORTANT: setAdapter FIRST, then setText(text, false).
-        // Reversed order caused the filter to run on the current text after recreation,
-        // leaving only the matching item ("Manual") visible in the dropdown.
-        dropdown.setAdapter(adapter);
-        String savedFreq = prefs.getString("sync_frequency", "Manual (Off)");
-        dropdown.setText(savedFreq, false); // false = do not filter adapter
-        dropdown.dismissDropDown();
-        dropdown.clearFocus();
+        binding.chipGroupBackup.setOnCheckedStateChangeListener((group, ids) -> {
+            if (ids.isEmpty()) return;
+            BackupSchedule.Frequency chosen = frequencyFor(ids.get(0));
+            if (chosen == BackupScheduler.frequency(context)) return; // restoring the shown state
+            BackupScheduler.set(context, chosen, BackupScheduler.time(context));
+            showBackupChoice(chosen, BackupScheduler.time(context));
+            Toast.makeText(context, getString(R.string.backup_set, labelFor(chosen)), Toast.LENGTH_SHORT).show();
+        });
 
-        dropdown.setOnItemClickListener((parent, view, position, id) -> {
-            String selected = frequencies[position];
-            prefs.edit().putString("sync_frequency", selected).apply();
-            scheduleAutoSync(selected);
-            Toast.makeText(getContext(), "Auto-sync set to: " + selected, Toast.LENGTH_SHORT).show();
-
-            dropdown.clearFocus();
+        binding.rowBackupTime.setOnClickListener(v -> {
+            java.time.LocalTime current = BackupScheduler.time(context);
+            com.google.android.material.timepicker.MaterialTimePicker picker =
+                    new com.google.android.material.timepicker.MaterialTimePicker.Builder()
+                            .setTimeFormat(android.text.format.DateFormat.is24HourFormat(context)
+                                    ? com.google.android.material.timepicker.TimeFormat.CLOCK_24H
+                                    : com.google.android.material.timepicker.TimeFormat.CLOCK_12H)
+                            .setHour(current.getHour())
+                            .setMinute(current.getMinute())
+                            .setTitleText(R.string.backup_time)
+                            .build();
+            picker.addOnPositiveButtonClickListener(x -> {
+                java.time.LocalTime chosen = java.time.LocalTime.of(picker.getHour(), picker.getMinute());
+                BackupScheduler.set(context, BackupScheduler.frequency(context), chosen);
+                showBackupChoice(BackupScheduler.frequency(context), chosen);
+            });
+            picker.show(getParentFragmentManager(), "backup_time");
         });
     }
 
-    private void scheduleAutoSync(String frequency) {
-        WorkManager workManager = WorkManager.getInstance(requireContext());
-        String workName = "vitalflow_auto_sync";
+    private void showBackupChoice(BackupSchedule.Frequency frequency, java.time.LocalTime time) {
+        if (binding == null) return;
+        binding.chipGroupBackup.check(chipFor(frequency));
+        boolean on = frequency.isOn();
+        binding.rowBackupTime.setVisibility(on ? View.VISIBLE : View.GONE);
+        binding.tvBackupHint.setVisibility(on ? View.VISIBLE : View.GONE);
+        // In the phone's own style (12- or 24-hour).
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.set(java.util.Calendar.HOUR_OF_DAY, time.getHour());
+        c.set(java.util.Calendar.MINUTE, time.getMinute());
+        binding.tvBackupTime.setText(android.text.format.DateFormat.getTimeFormat(requireContext()).format(c.getTime()));
+    }
 
-        if (frequency.equals("Manual (Off)")) {
-            workManager.cancelUniqueWork(workName);
-            return;
+    private static int chipFor(BackupSchedule.Frequency f) {
+        switch (f) {
+            case DAILY: return R.id.chipBackupDaily;
+            case WEEKLY: return R.id.chipBackupWeekly;
+            case MONTHLY: return R.id.chipBackupMonthly;
+            default: return R.id.chipBackupOff;
         }
+    }
 
-        long interval = 1;
-        TimeUnit unit = TimeUnit.DAYS;
+    private static BackupSchedule.Frequency frequencyFor(int chipId) {
+        if (chipId == R.id.chipBackupDaily) return BackupSchedule.Frequency.DAILY;
+        if (chipId == R.id.chipBackupWeekly) return BackupSchedule.Frequency.WEEKLY;
+        if (chipId == R.id.chipBackupMonthly) return BackupSchedule.Frequency.MONTHLY;
+        return BackupSchedule.Frequency.OFF;
+    }
 
-        unit = switch (frequency) {
-            case "Daily" -> {
-                interval = 1;
-                yield TimeUnit.DAYS;
-            }
-            case "Weekly" -> {
-                interval = 7;
-                yield TimeUnit.DAYS;
-            }
-            case "Monthly" -> {
-                interval = 30;
-                yield TimeUnit.DAYS;
-            }
-            default -> unit;
-        };
-
-        PeriodicWorkRequest syncRequest = new PeriodicWorkRequest.Builder(SyncWorker.class, interval, unit).build();
-        workManager.enqueueUniquePeriodicWork(workName, ExistingPeriodicWorkPolicy.UPDATE, syncRequest);
+    private String labelFor(BackupSchedule.Frequency f) {
+        switch (f) {
+            case DAILY: return getString(R.string.backup_daily);
+            case WEEKLY: return getString(R.string.backup_weekly);
+            case MONTHLY: return getString(R.string.backup_monthly);
+            default: return getString(R.string.backup_off);
+        }
     }
 
     private void startSync() {
@@ -475,8 +487,7 @@ public class ProfileFragment extends Fragment {
                 binding.cardSync.setClickable(true); // Unlock button
 
                 if (success) {
-                    // Save timestamp
-                    prefs.edit().putLong("last_sync_timestamp", System.currentTimeMillis()).apply();
+                    // SyncRepository saved the time of this backup
                     updateSyncStatusUI(); // Update text immediately
                     Toast.makeText(getContext(), "Backup Complete!", Toast.LENGTH_SHORT).show();
                 } else {
@@ -508,9 +519,9 @@ public class ProfileFragment extends Fragment {
     }
 
     private void updateSyncStatusUI() {
-        long lastSync = prefs.getLong("last_sync_timestamp", 0);
+        long lastSync = prefs.getLong(SyncRepository.KEY_LAST_BACKUP, 0);
         if (lastSync == 0) {
-            binding.tvSyncStatus.setText("Last synced: Never");
+            binding.tvSyncStatus.setText(R.string.backup_last_never);
         } else {
             // Returns "5 seconds ago", "2 minutes ago", etc.
             CharSequence timeAgo = DateUtils.getRelativeTimeSpanString(
@@ -518,7 +529,7 @@ public class ProfileFragment extends Fragment {
                     System.currentTimeMillis(),
                     DateUtils.SECOND_IN_MILLIS // High resolution
             );
-            binding.tvSyncStatus.setText("Last synced: " + timeAgo);
+            binding.tvSyncStatus.setText(getString(R.string.backup_last, timeAgo));
         }
     }
 

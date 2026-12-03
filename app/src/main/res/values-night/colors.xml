@@ -224,6 +224,11 @@
     <color name="lumen_hue_blue">#6FD0FF</color>
     <color name="lumen_hue_rose">#FF8DA5</color>
 
+    <!-- Connection pill (offline / back online) -->
+    <color name="status_offline_bg">#1F2937</color>
+    <color name="status_offline_text">#CBD5E1</color>
+    <color name="status_online_bg">#0D2A27</color>
+    <color name="status_online_text">#9FE1CB</color>
     <!-- AI safety notices (docs/AI_SAFETY.md) -->
     <color name="notice_warning_bg">#2A2110</color>
     <color name="notice_danger_bg">#2A1213</color>

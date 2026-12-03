@@ -219,6 +219,16 @@ and check:
       a scanned label opens the add sheet with "Check these against your label"; adding a medication that
       interacts with one you have shows "Possible interaction"; the report says "Summary from your logs"
       with its dated notice on screen, in Share and in the PDF
+- [ ] Automatic backup: Settings > Automatic backup Daily at a time a few minutes ahead; with the phone
+      offline at that time, "Backup waiting for internet" appears; turning internet back on brings "You're
+      back online … Back it up now?", and "Back up now" backs up ("Last backup" updates); Off stops it
+- [ ] Offline: a small grey "Offline" pill below the status bar while there is no internet; "Back online"
+      for 2 seconds when it returns; switching Wi-Fi to mobile data shows nothing
+- [ ] Live screens: adding or deleting a meal updates the 7-day calorie chart at once; a period change
+      from sync or a restore shows on Cycle without leaving the tab; opening Cycle twice the same day
+      asks Gemini only once
+- [ ] Meds: swiping a medicine whose doses are all taken says so and logs nothing; Undo and un-taking
+      remove the history entry; un-taking a dose taken with 0 pills left does not add a pill
 - [ ] Remote off switch: with `ai_off_features` = `chat` published in Remote Config, a fresh start shows
       "This AI feature is paused" in the chat while tips still work; remove it afterwards
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise
