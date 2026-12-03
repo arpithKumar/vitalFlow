@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.card.MaterialCardView;
+import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.MedicationHistory;
@@ -63,6 +64,12 @@ public class MedHistoryBottomSheet extends BottomSheetDialogFragment {
      */
     public static MedHistoryBottomSheet newInstanceAll() {
         return new MedHistoryBottomSheet();
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        UiUtils.expandFully(this);
     }
 
     @Nullable

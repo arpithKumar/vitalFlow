@@ -12,6 +12,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.LifecycleOwner;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.R;
 import com.vitalflow.app.databinding.BottomSheetAiConsentBinding;
 import com.vitalflow.app.privacy.AiConsent;
@@ -70,6 +71,12 @@ public class AiConsentSheet extends BottomSheetDialogFragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setStyle(STYLE_NORMAL, R.style.CustomBottomSheetDialogTheme);
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        UiUtils.expandFully(this);
     }
 
     @Nullable

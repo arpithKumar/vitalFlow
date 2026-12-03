@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.databinding.BottomSheetPermissionBinding;
 
 public class PermissionBottomSheet extends BottomSheetDialogFragment {
@@ -15,6 +16,12 @@ public class PermissionBottomSheet extends BottomSheetDialogFragment {
 
     public void setOnAllowClicked(Runnable listener) {
         this.onAllowClicked = listener;
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        UiUtils.expandFully(this);
     }
 
     @Override
