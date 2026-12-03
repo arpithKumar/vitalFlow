@@ -46,13 +46,28 @@ public class MigrationTest {
     }
 
     @Test
-    public void from9To11_runsEveryStep() throws Exception {
+    public void from11To12_addsAnEmptyRepeatRule() throws Exception {
+        try (SupportSQLiteDatabase db = helper.createDatabase(DB, 11)) {
+            insertMedication(db);
+        }
+
+        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 12, true, Migrations.MIGRATION_11_12);
+
+        try (Cursor c = db.query("SELECT name, repeatRule FROM medications WHERE id = 'm1'")) {
+            assertTrue(c.moveToFirst());
+            assertEquals("Metformin", c.getString(0));
+            assertNull(c.getString(1)); // null: the days of the week decide, as before
+        }
+    }
+
+    @Test
+    public void from9To12_runsEveryStep() throws Exception {
         try (SupportSQLiteDatabase db = helper.createDatabase(DB, 9)) {
             insertMedication(db);
         }
 
-        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 11, true,
-                Migrations.MIGRATION_9_10, Migrations.MIGRATION_10_11);
+        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 12, true,
+                Migrations.MIGRATION_9_10, Migrations.MIGRATION_10_11, Migrations.MIGRATION_11_12);
 
         try (Cursor c = db.query("SELECT COUNT(*) FROM medications")) {
             assertTrue(c.moveToFirst());

@@ -33,6 +33,11 @@ public class Medication {
     private String endDate;
 
     private String selectedDays;
+    /**
+     * Every N days, every N weeks on {@link #selectedDays}, or monthly on a date ("every_days:2",
+     * "every_weeks:2", "monthly:15"; see Recurrence). Null: the days of the week decide (version 12).
+     */
+    private String repeatRule;
     private String prescriptionUri;
 
     // Extra details
@@ -176,6 +181,14 @@ public class Medication {
 
     public void setDoseTimes(String doseTimes) {
         this.doseTimes = doseTimes;
+    }
+
+    public String getRepeatRule() {
+        return repeatRule;
+    }
+
+    public void setRepeatRule(String repeatRule) {
+        this.repeatRule = repeatRule;
     }
 
     public String getDoctorName() {

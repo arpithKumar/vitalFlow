@@ -73,6 +73,8 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
     private MedsAdapter adapter;
     /** Shown instead of the active list when only upcoming or ended medications exist. */
     private MedSectionHeaderAdapter nothingDueHeader;
+    private MedSectionHeaderAdapter notTodayHeader;
+    private InactiveMedsAdapter notTodayAdapter;
     private MedSectionHeaderAdapter upcomingHeader;
     private InactiveMedsAdapter upcomingAdapter;
     private MedSectionHeaderAdapter endedHeader;
@@ -294,13 +296,16 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
 
         updateChipVisuals(binding.chipGroupFilters.getCheckedChipId(), filteredList.size());
 
+        List<Medication> notToday = MedSchedule.notToday(allMeds, today);
+        notTodayHeader.show(notToday.isEmpty() ? null : getString(R.string.meds_section_not_today, notToday.size()));
+        notTodayAdapter.submitList(notTodayHeader.isExpanded() ? notToday : Collections.emptyList());
         List<Medication> upcoming = MedSchedule.upcoming(allMeds, today);
         List<Medication> ended = MedSchedule.ended(allMeds, today);
         upcomingHeader.show(upcoming.isEmpty() ? null : getString(R.string.meds_section_upcoming, upcoming.size()));
         upcomingAdapter.submitList(upcomingHeader.isExpanded() ? upcoming : Collections.emptyList());
         endedHeader.show(ended.isEmpty() ? null : getString(R.string.meds_section_ended, ended.size()));
         endedAdapter.submitList(endedHeader.isExpanded() ? ended : Collections.emptyList());
-        boolean hasInactive = !upcoming.isEmpty() || !ended.isEmpty();
+        boolean hasInactive = !notToday.isEmpty() || !upcoming.isEmpty() || !ended.isEmpty();
 
         if (filteredList.isEmpty() && !hasInactive) {
             if (allMeds.isEmpty()) {
@@ -421,14 +426,16 @@ public class MedsFragment extends Fragment implements AddMedBottomSheet.OnMedica
             }
         };
         nothingDueHeader = new MedSectionHeaderAdapter(null);
+        notTodayHeader = new MedSectionHeaderAdapter(expanded -> applyFilters());
+        notTodayAdapter = new InactiveMedsAdapter(InactiveMedsAdapter.Mode.NOT_TODAY, inactiveListener);
         upcomingHeader = new MedSectionHeaderAdapter(expanded -> applyFilters());
-        upcomingAdapter = new InactiveMedsAdapter(false, inactiveListener);
+        upcomingAdapter = new InactiveMedsAdapter(InactiveMedsAdapter.Mode.UPCOMING, inactiveListener);
         endedHeader = new MedSectionHeaderAdapter(expanded -> applyFilters());
-        endedAdapter = new InactiveMedsAdapter(true, inactiveListener);
+        endedAdapter = new InactiveMedsAdapter(InactiveMedsAdapter.Mode.ENDED, inactiveListener);
 
         binding.rvMeds.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.rvMeds.setAdapter(new ConcatAdapter(nothingDueHeader, adapter,
-                upcomingHeader, upcomingAdapter, endedHeader, endedAdapter));
+                notTodayHeader, notTodayAdapter, upcomingHeader, upcomingAdapter, endedHeader, endedAdapter));
     }
 
     /** Brings an ended medication back with new dates; everything else about it is kept. */

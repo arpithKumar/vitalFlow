@@ -109,6 +109,9 @@ public class DataImportHelper {
                     if (status.isEmpty()) status = "PENDING";
                     String lastActionDate = cell(row, 13);
                     String rxUri         = cell(row, 14);
+                    // Added in version 12; older files leave them empty and the stored-data repair fills dose times.
+                    List<Integer> doseTimes = DoseSchedule.fromText(cell(row, 15));
+                    Recurrence repeat = Recurrence.parse(cell(row, 16));
 
                     Medication med = new Medication(
                             name, dosage, type, time,
@@ -117,6 +120,8 @@ public class DataImportHelper {
                     med.setTimesTakenToday(takenToday);
                     med.setDbStatus(status);
                     med.setLastActionDate(lastActionDate);
+                    if (!doseTimes.isEmpty()) med.setDoseTimes(DoseSchedule.format(doseTimes));
+                    if (repeat != null) med.setRepeatRule(repeat.format());
 
                     restoredMeds.add(med);
                 } catch (Exception ignored) {

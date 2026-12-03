@@ -63,8 +63,9 @@ public class FirestoreRoundTripTest {
                 "Dr. Rao", "City Hospital", "2026-11-01", "2026-12-01",
                 24, "SKIPPED", today, 2, 1, "Mon,Wed,Fri", "file:///rx_1.jpg");
         original.setDoseTimes("480,1200");
+        original.setRepeatRule("every_weeks:2");
 
-        assertSurvivesRoundTrip(original, Medication.class, 17);
+        assertSurvivesRoundTrip(original, Medication.class, 18);
     }
 
     /** Writes {@code original} like set() does, restores it like toObject() does, and compares. */

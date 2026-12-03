@@ -13,14 +13,20 @@ import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.databinding.ItemMedInactiveBinding;
 import com.vitalflow.app.utils.DateKeys;
+import com.vitalflow.app.utils.MedSchedule;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.Objects;
 
-/** Medications that have ended (with Restart) or not started yet (with their start date). */
+/**
+ * Medications that are not due today: not due on this day (with their next date), not started yet (with
+ * their start date), or ended (with Restart).
+ */
 public class InactiveMedsAdapter extends ListAdapter<Medication, InactiveMedsAdapter.Holder> {
+
+    public enum Mode { NOT_TODAY, UPCOMING, ENDED }
 
     public interface Listener {
         void onRestart(Medication med);
@@ -28,13 +34,12 @@ public class InactiveMedsAdapter extends ListAdapter<Medication, InactiveMedsAda
         void onEdit(Medication med);
     }
 
-    private final boolean ended;
+    private final Mode mode;
     private final Listener listener;
 
-    /** @param ended true for the Ended group, false for Upcoming */
-    public InactiveMedsAdapter(boolean ended, Listener listener) {
+    public InactiveMedsAdapter(Mode mode, Listener listener) {
         super(DIFF);
-        this.ended = ended;
+        this.mode = mode;
         this.listener = listener;
     }
 
@@ -50,7 +55,17 @@ public class InactiveMedsAdapter extends ListAdapter<Medication, InactiveMedsAda
         ItemMedInactiveBinding b = holder.binding;
         b.tvInactiveName.setText(med.getName());
         String dosage = med.getDosage() == null ? "" : med.getDosage();
-        if (ended) {
+        if (mode == Mode.NOT_TODAY) {
+            String repeats = RepeatSummary.of(b.getRoot().getContext(), med);
+            b.tvInactiveDetail.setText(repeats == null ? dosage : dosage + " · " + repeats);
+            b.btnRestart.setVisibility(View.GONE);
+            LocalDate next = MedSchedule.nextDue(med, LocalDate.now());
+            b.tvStartsBadge.setVisibility(next == null ? View.GONE : View.VISIBLE);
+            if (next != null) {
+                b.tvStartsBadge.setText(b.getRoot().getContext().getString(R.string.meds_next_on,
+                        next.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))));
+            }
+        } else if (mode == Mode.ENDED) {
             b.tvInactiveDetail.setText(b.getRoot().getContext().getString(
                     R.string.meds_ended_on, dosage, display(med.getEndDate())));
             b.btnRestart.setVisibility(View.VISIBLE);
@@ -90,7 +105,9 @@ public class InactiveMedsAdapter extends ListAdapter<Medication, InactiveMedsAda
         public boolean areContentsTheSame(@NonNull Medication a, @NonNull Medication b) {
             return Objects.equals(a.getName(), b.getName()) && Objects.equals(a.getDosage(), b.getDosage())
                     && Objects.equals(a.getTime(), b.getTime()) && Objects.equals(a.getStartDate(), b.getStartDate())
-                    && Objects.equals(a.getEndDate(), b.getEndDate());
+                    && Objects.equals(a.getEndDate(), b.getEndDate())
+                    && Objects.equals(a.getSelectedDays(), b.getSelectedDays())
+                    && Objects.equals(a.getRepeatRule(), b.getRepeatRule());
         }
     };
 }

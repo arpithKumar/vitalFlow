@@ -106,6 +106,27 @@ public final class DoseSchedule {
         return index < doses.size() ? doses.get(index) : null;
     }
 
+    /** "08:00 AM, 08:30 PM": readable, for the exported spreadsheet. */
+    public static String toText(List<Integer> doses) {
+        StringBuilder out = new StringBuilder();
+        for (int m : new TreeSet<>(doses)) {
+            if (out.length() > 0) out.append(", ");
+            out.append(DateKeys.doseTime(time(m)));
+        }
+        return out.toString();
+    }
+
+    /** Reads {@link #toText} back; also accepts 24-hour times and ";" between them. */
+    public static List<Integer> fromText(@Nullable String text) {
+        TreeSet<Integer> doses = new TreeSet<>();
+        if (text == null) return new ArrayList<>();
+        for (String part : text.split("[,;]")) {
+            LocalTime t = DateKeys.parseDoseTime(part.trim());
+            if (t != null) doses.add(minutes(t));
+        }
+        return new ArrayList<>(doses);
+    }
+
     public static int minutes(LocalTime time) {
         return time.getHour() * 60 + time.getMinute();
     }

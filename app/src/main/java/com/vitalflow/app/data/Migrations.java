@@ -83,4 +83,15 @@ public final class Migrations {
             database.execSQL("ALTER TABLE `medications` ADD COLUMN `doseTimes` TEXT");
         }
     };
+
+    // -------------------------------------------------------------------------
+    // v11 → v12
+    // -------------------------------------------------------------------------
+    /** Medications can repeat every N days, every N weeks or monthly ({@code repeatRule}); null keeps the days of the week. */
+    public static final Migration MIGRATION_11_12 = new Migration(11, 12) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE `medications` ADD COLUMN `repeatRule` TEXT");
+        }
+    };
 }

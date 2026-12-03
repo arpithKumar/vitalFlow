@@ -408,15 +408,132 @@
                     android:orientation="vertical"
                     android:padding="16dp">
 
+                    <!-- How often it is taken (AddMedBottomSheet.showRepeat): every day, days of the week,
+                         every few days, every few weeks on chosen days, or monthly on a date. -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Specific Days (Leave unselected for Everyday)"
+                        android:text="@string/repeat_title"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipGroupRepeat"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipRepeatDaily"
+                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="true"
+                            android:text="@string/repeat_daily"
+                            android:textColor="@color/text_chip_selector"
+                            app:chipBackgroundColor="@color/bg_chip_selector" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipRepeatWeekdays"
+                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/repeat_weekdays"
+                            android:textColor="@color/text_chip_selector"
+                            app:chipBackgroundColor="@color/bg_chip_selector" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipRepeatEveryDays"
+                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/repeat_every_days"
+                            android:textColor="@color/text_chip_selector"
+                            app:chipBackgroundColor="@color/bg_chip_selector" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipRepeatEveryWeeks"
+                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/repeat_every_weeks"
+                            android:textColor="@color/text_chip_selector"
+                            app:chipBackgroundColor="@color/bg_chip_selector" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipRepeatMonthly"
+                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/repeat_monthly"
+                            android:textColor="@color/text_chip_selector"
+                            app:chipBackgroundColor="@color/bg_chip_selector" />
+                    </com.google.android.material.chip.ChipGroup>
+
+                    <LinearLayout
+                        android:id="@+id/layoutRepeatInterval"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tvRepeatPrefix"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp" />
+
+                        <ImageButton
+                            android:id="@+id/btnRepeatMinus"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/repeat_less"
+                            android:src="@drawable/ic_minus"
+                            app:tint="@color/primary" />
+
+                        <TextView
+                            android:id="@+id/tvRepeatValue"
+                            android:layout_width="36dp"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:textColor="@color/text_primary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <ImageButton
+                            android:id="@+id/btnRepeatPlus"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/repeat_more"
+                            android:src="@drawable/ic_add"
+                            app:tint="@color/primary" />
+
+                        <TextView
+                            android:id="@+id/tvRepeatUnit"
+                            android:layout_width="56dp"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvRepeatNote"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.VitalFlow.Caption"
+                        android:visibility="gone" />
+
                     <HorizontalScrollView
+                        android:id="@+id/scrollRepeatDays"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"

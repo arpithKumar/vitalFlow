@@ -67,4 +67,13 @@ public class DoseScheduleTest {
         assertEquals(null, DoseSchedule.nextDose(doses, 3));
         assertEquals(null, DoseSchedule.nextDose(doses, 9));
     }
+
+    @Test
+    public void text_isReadableAndReadsBack() {
+        assertEquals("08:00 AM, 08:30 PM", DoseSchedule.toText(Arrays.asList(480, 1230)));
+        assertEquals(Arrays.asList(480, 1230), DoseSchedule.fromText("08:30 PM, 08:00 AM"));
+        assertEquals(Arrays.asList(480, 1230), DoseSchedule.fromText("08:00 AM;20:30"));
+        assertEquals(Collections.emptyList(), DoseSchedule.fromText(""));
+        assertEquals(Collections.emptyList(), DoseSchedule.fromText(null));
+    }
 }

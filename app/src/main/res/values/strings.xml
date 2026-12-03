@@ -119,6 +119,8 @@
     <string name="gemini_key_invalid">That does not look like a Gemini API key. Copy it again from Google AI Studio.</string>
 
     <!-- Meds: ended and upcoming -->
+    <string name="meds_section_not_today">Not today (%1$d)</string>
+    <string name="meds_next_on">Next: %1$s</string>
     <string name="meds_section_upcoming">Upcoming (%1$d)</string>
     <string name="meds_section_ended">Ended (%1$d)</string>
     <string name="meds_ended_on">%1$s · ended %2$s</string>
@@ -142,6 +144,32 @@
     <string name="add_med_dose_times_hint">Adding a dose suggests a time; tap any to change it.</string>
     <string name="add_med_dose_duplicate">Each dose needs its own time.</string>
     <string name="add_med_dose_row_description">Dose %1$d at %2$s. Change time</string>
+
+    <!-- Add / edit medication: how often it repeats -->
+    <string name="repeat_title">Repeats</string>
+    <string name="repeat_daily">Every day</string>
+    <string name="repeat_weekdays">Days of the week</string>
+    <string name="repeat_every_days">Every few days</string>
+    <string name="repeat_every_weeks">Every few weeks</string>
+    <string name="repeat_monthly">Monthly</string>
+    <string name="repeat_every">Every</string>
+    <string name="repeat_on_day">On day</string>
+    <string name="repeat_unit_days">days</string>
+    <string name="repeat_unit_weeks">weeks</string>
+    <string name="repeat_less">Fewer</string>
+    <string name="repeat_more">More</string>
+    <string name="repeat_note_from_start">Counted from the start date.</string>
+    <string name="repeat_note_weeks">Counted from the week of the start date. Pick the days below; none means the start date\'s weekday.</string>
+    <string name="repeat_note_monthly">Day 29 to 31: the last day in shorter months.</string>
+    <plurals name="repeat_summary_days">
+        <item quantity="one">Every day</item>
+        <item quantity="other">Every %d days</item>
+    </plurals>
+    <plurals name="repeat_summary_weeks">
+        <item quantity="one">Every week on %2$s</item>
+        <item quantity="other">Every %1$d weeks on %2$s</item>
+    </plurals>
+    <string name="repeat_summary_monthly">Monthly on day %1$d</string>
 
     <!-- Exact medication reminders -->
     <string name="exact_alarm_title">Get reminders on time?</string>

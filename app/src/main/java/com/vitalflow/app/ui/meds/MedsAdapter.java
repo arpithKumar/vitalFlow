@@ -84,7 +84,8 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
                 String.valueOf(m.getTimesTakenToday()), String.valueOf(m.getFrequencyPerDay()),
                 String.valueOf(m.getName()), String.valueOf(m.getDosage()), String.valueOf(m.getType()),
                 String.valueOf(m.getTime()), String.valueOf(m.getDoseTimes()), String.valueOf(m.getStartDate()),
-                String.valueOf(m.getEndDate()), String.valueOf(m.getSelectedDays()), String.valueOf(m.getDoctorName()),
+                String.valueOf(m.getEndDate()), String.valueOf(m.getSelectedDays()), String.valueOf(m.getRepeatRule()),
+                String.valueOf(m.getDoctorName()),
                 String.valueOf(m.getLastActionDate()));
     }
 
@@ -117,10 +118,10 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
         if (med.getDoctorName() != null && !med.getDoctorName().isEmpty())
             extra.append(med.getDoctorName());
 
-        String scheduledDays = med.getSelectedDays();
-        if (scheduledDays != null && !scheduledDays.equals("Everyday")) {
+        String repeats = RepeatSummary.of(holder.binding.getRoot().getContext(), med);
+        if (repeats != null) {
             if (extra.length() > 0) extra.append(" • ");
-            extra.append(scheduledDays);
+            extra.append(repeats);
         }
 
         // 2. Dates (Start - End)

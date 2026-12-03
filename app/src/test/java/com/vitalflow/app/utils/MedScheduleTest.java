@@ -108,4 +108,49 @@ public class MedScheduleTest {
         MedSchedule.restart(m, TUESDAY, LocalDate.of(2026, 12, 31), TUESDAY);
         assertEquals("2026-12-31", m.getEndDate());
     }
+
+    @Test
+    public void repeatRule_decidesTheDays() {
+        Medication monthly = med("2026-11-01", "Forever", "Everyday");
+        monthly.setRepeatRule("monthly:1");
+        assertTrue(MedSchedule.isScheduledOn(monthly, TUESDAY));                    // 1 Dec
+        assertFalse(MedSchedule.isScheduledOn(monthly, TUESDAY.plusDays(1)));
+
+        Medication everyOther = med("2026-12-01", "Forever", "Everyday");
+        everyOther.setRepeatRule("every_days:2");
+        assertTrue(MedSchedule.isScheduledOn(everyOther, TUESDAY.plusDays(2)));
+        assertFalse(MedSchedule.isScheduledOn(everyOther, TUESDAY.plusDays(3)));
+    }
+
+    @Test
+    public void repeatRule_stillRespectsStartAndEnd() {
+        Medication monthly = med("2026-11-01", "2026-11-30", "Everyday");
+        monthly.setRepeatRule("monthly:1");
+        assertFalse(MedSchedule.isScheduledOn(monthly, TUESDAY)); // ended on 30 Nov
+    }
+
+    @Test
+    public void notToday_isActiveButNotDue_soonestNextFirst() {
+        Medication monthly = named("monthly", "2026-11-01", "Forever");
+        monthly.setSelectedDays("Everyday");
+        monthly.setRepeatRule("monthly:15");
+        Medication mondays = named("mondays", "2026-11-01", "Forever");   // Mon only
+        Medication daily = named("daily", "2026-11-01", "Forever");
+        daily.setSelectedDays("Everyday");
+        Medication ended = named("ended", "2026-01-01", "2026-11-30");
+        Medication later = named("later", "2026-12-20", "Forever");
+
+        List<Medication> meds = Arrays.asList(monthly, mondays, daily, ended, later);
+        assertEquals(Arrays.asList("mondays", "monthly"), names(MedSchedule.notToday(meds, TUESDAY)));
+    }
+
+    @Test
+    public void nextDue_isTheFirstDueDayAfterToday() {
+        Medication monthly = med("2026-11-01", "Forever", "Everyday");
+        monthly.setRepeatRule("monthly:15");
+        assertEquals(LocalDate.of(2026, 12, 15), MedSchedule.nextDue(monthly, TUESDAY));
+        Medication mondays = med("2026-11-01", "Forever", "Mon");
+        assertEquals(LocalDate.of(2026, 12, 7), MedSchedule.nextDue(mondays, TUESDAY));
+        assertEquals(null, MedSchedule.nextDue(med("2026-11-01", "2026-12-01", "Mon"), TUESDAY));
+    }
 }

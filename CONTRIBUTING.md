@@ -195,6 +195,9 @@ and check:
       its own time, also after a reboot and after changing the time zone; a dose already taken does not
       ring; the card shows the next dose. After the first save on Android 12+, "Get reminders on time?"
       appears once; Settings > On-time reminders shows the state and "Allow" opens Android's setting
+- [ ] Repeats: every few days, every few weeks on chosen days and monthly on a date (try the 31st) save, show
+      their summary on the card, ring only on their days, and stay under "Not today" with their next
+      date on other days; Export My Data and Restore from Excel keep dose times and repeats
 - [ ] Database upgrade: install the previous release, add medications, install this build; they are
       still there and get reminders (also run `MigrationTest`, see Tests)
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise

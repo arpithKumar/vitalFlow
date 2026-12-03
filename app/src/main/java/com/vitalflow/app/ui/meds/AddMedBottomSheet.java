@@ -7,6 +7,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.LocalDate;
 import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.utils.MedSchedule;
+import com.vitalflow.app.utils.Recurrence;
 import com.vitalflow.app.data.repair.StoredDateRepair;
 import com.vitalflow.app.utils.DateKeys;
 import android.app.DatePickerDialog;
@@ -61,6 +62,11 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     private final CompositeDisposable disposables = new CompositeDisposable();
 
     private int frequency = 1;
+    /** "Every N days" / "every N weeks" / "monthly on day N": the number shown for each choice. */
+    private int everyDays = 2;
+    private int everyWeeks = 2;
+    private int monthlyDay = LocalDate.now().getDayOfMonth();
+
     /** Each dose's time, minutes after midnight, in day order; always {@code frequency} entries. */
     private List<Integer> doses = new ArrayList<>();
 
@@ -144,6 +150,11 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         binding.cardDatePicker.setOnClickListener(v -> showDatePicker("start"));
         binding.cardEndDatePicker.setOnClickListener(v -> showDatePicker("end"));
         binding.btnSaveMed.setOnClickListener(v -> initiateSaveProcess());
+        binding.chipGroupRepeat.setOnCheckedStateChangeListener((group, ids) -> showRepeat());
+        binding.btnRepeatMinus.setOnClickListener(v -> stepRepeat(-1));
+        binding.btnRepeatPlus.setOnClickListener(v -> stepRepeat(+1));
+        showRepeat();
+
         binding.btnPlusFreq.setOnClickListener(v -> {
             if (frequency < 5) frequency++;
             binding.tvFrequency.setText(String.valueOf(frequency));
@@ -265,7 +276,21 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         updateQuantityHint(binding.chipGroupType.getCheckedChipId());
 
         String savedDays = medToEdit.getSelectedDays();
-        if (savedDays != null && !savedDays.equals("Everyday")) {
+        boolean someDays = savedDays != null && !savedDays.isEmpty() && !savedDays.equals(MedSchedule.EVERY_DAY);
+        Recurrence rule = Recurrence.parse(medToEdit.getRepeatRule());
+        if (rule == null) {
+            binding.chipGroupRepeat.check(someDays ? R.id.chipRepeatWeekdays : R.id.chipRepeatDaily);
+        } else if (rule.kind == Recurrence.Kind.EVERY_DAYS) {
+            everyDays = rule.value;
+            binding.chipGroupRepeat.check(R.id.chipRepeatEveryDays);
+        } else if (rule.kind == Recurrence.Kind.EVERY_WEEKS) {
+            everyWeeks = rule.value;
+            binding.chipGroupRepeat.check(R.id.chipRepeatEveryWeeks);
+        } else {
+            monthlyDay = rule.value;
+            binding.chipGroupRepeat.check(R.id.chipRepeatMonthly);
+        }
+        if (someDays) {
             if (savedDays.contains("Mon")) binding.chipMon.setChecked(true);
             if (savedDays.contains("Tue")) binding.chipTue.setChecked(true);
             if (savedDays.contains("Wed")) binding.chipWed.setChecked(true);
@@ -339,10 +364,17 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         if (binding.chipSat.isChecked()) selectedDaysList.add("Sat");
         if (binding.chipSun.isChecked()) selectedDaysList.add("Sun");
 
-        String finalDaysString = "Everyday";
-        if (!selectedDaysList.isEmpty() && selectedDaysList.size() < 7) {
+        int repeat = binding.chipGroupRepeat.getCheckedChipId();
+        boolean usesDays = repeat == R.id.chipRepeatWeekdays || repeat == R.id.chipRepeatEveryWeeks;
+        String finalDaysString = MedSchedule.EVERY_DAY;
+        if (usesDays && !selectedDaysList.isEmpty() && selectedDaysList.size() < 7) {
             finalDaysString = TextUtils.join(",", selectedDaysList);
         }
+        Recurrence rule = repeat == R.id.chipRepeatEveryDays ? Recurrence.everyDays(everyDays)
+                : repeat == R.id.chipRepeatEveryWeeks ? Recurrence.everyWeeks(everyWeeks)
+                : repeat == R.id.chipRepeatMonthly ? Recurrence.monthly(monthlyDay)
+                : null;
+        String repeatRule = rule == null ? null : rule.format();
 
         if (name.isEmpty() || dosage.isEmpty()) {
             Toast.makeText(getContext(), "Please enter Name and Dosage", Toast.LENGTH_SHORT).show();
@@ -353,6 +385,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
             Medication newMed = new Medication(name, dosage, type, time, doctor, hospital,
                     startDate, endDate, quantity, frequency, finalDaysString, savedPrescriptionUri);
             newMed.setDoseTimes(doseTimes);
+            newMed.setRepeatRule(repeatRule);
             if (listener != null) listener.onMedicationAdded(newMed);
         } else {
             medToEdit.setName(name);
@@ -367,6 +400,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
             medToEdit.setEndDate(endDate);
             medToEdit.setPillsLeft(quantity);
             medToEdit.setSelectedDays(finalDaysString);
+            medToEdit.setRepeatRule(repeatRule);
             if (savedPrescriptionUri != null) {
                 medToEdit.setPrescriptionUri(savedPrescriptionUri);
             }
@@ -382,6 +416,41 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         startDate = LocalDate.now();
         endDate = null;
         showDates();
+    }
+
+    /** Shows the options of the chosen repeat: the weekday chips and/or the "every N" stepper. */
+    private void showRepeat() {
+        if (binding == null) return;
+        int repeat = binding.chipGroupRepeat.getCheckedChipId();
+        boolean weekdays = repeat == R.id.chipRepeatWeekdays;
+        boolean everyDaysChosen = repeat == R.id.chipRepeatEveryDays;
+        boolean everyWeeksChosen = repeat == R.id.chipRepeatEveryWeeks;
+        boolean monthly = repeat == R.id.chipRepeatMonthly;
+
+        binding.scrollRepeatDays.setVisibility(weekdays || everyWeeksChosen ? View.VISIBLE : View.GONE);
+        boolean stepper = everyDaysChosen || everyWeeksChosen || monthly;
+        binding.layoutRepeatInterval.setVisibility(stepper ? View.VISIBLE : View.GONE);
+        binding.tvRepeatNote.setVisibility(stepper ? View.VISIBLE : View.GONE);
+        if (!stepper) return;
+
+        binding.tvRepeatPrefix.setText(monthly ? R.string.repeat_on_day : R.string.repeat_every);
+        binding.tvRepeatValue.setText(String.valueOf(everyDaysChosen ? everyDays : everyWeeksChosen ? everyWeeks : monthlyDay));
+        binding.tvRepeatUnit.setText(everyDaysChosen ? getString(R.string.repeat_unit_days)
+                : everyWeeksChosen ? getString(R.string.repeat_unit_weeks) : "");
+        binding.tvRepeatNote.setText(everyDaysChosen ? R.string.repeat_note_from_start
+                : everyWeeksChosen ? R.string.repeat_note_weeks : R.string.repeat_note_monthly);
+    }
+
+    private void stepRepeat(int delta) {
+        int repeat = binding.chipGroupRepeat.getCheckedChipId();
+        if (repeat == R.id.chipRepeatEveryDays) {
+            everyDays = Math.max(2, Math.min(Recurrence.MAX_INTERVAL, everyDays + delta));
+        } else if (repeat == R.id.chipRepeatEveryWeeks) {
+            everyWeeks = Math.max(1, Math.min(Recurrence.MAX_INTERVAL, everyWeeks + delta));
+        } else if (repeat == R.id.chipRepeatMonthly) {
+            monthlyDay = Math.floorMod(monthlyDay - 1 + delta, 31) + 1; // 31 + 1 wraps to 1
+        }
+        showRepeat();
     }
 
     /** One row per dose; tapping a row changes that dose's time. */
