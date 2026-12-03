@@ -6,6 +6,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.vitalflow.app.data.entity.Medication;
+import com.vitalflow.app.data.repository.DoseTaking;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.data.repository.MedicationRepository;
 
@@ -59,6 +60,21 @@ public class MedsViewModel extends ViewModel {
     public void recordHistory(Medication m, String action) {
         disposables.add(medications.recordHistory(m, action).subscribeOn(Schedulers.io())
                 .subscribe(() -> { }, e -> Log.e(TAG, "History not saved", e)));
+    }
+
+    /** Notes how a take counted its pill, for a later un-take. */
+    public void noteTaken(Medication m, DoseTaking.Result result) {
+        medications.noteTaken(m, result);
+    }
+
+    /** Undo of a take restored from a copy. */
+    public void forgetTake(Medication m) {
+        medications.forgetTake(m);
+    }
+
+    /** One dose back to not taken; a pill goes back only if one was used. */
+    public void untakeOne(Medication m) {
+        medications.untakeOne(m);
     }
 
     /** Removes the newest {@code action} entry from the history (Undo). */

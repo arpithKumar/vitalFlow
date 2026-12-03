@@ -18,7 +18,6 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.transition.TransitionManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -330,7 +329,7 @@ public class MedsFragment extends Fragment {
     }
 
     private void updateChipVisuals(int activeChipId, int count) {
-        TransitionManager.beginDelayedTransition(binding.chipGroupFilters);
+        // No resize animation here: it ran while the text changed and left labels cut off ("Mornir").
         binding.chipAll.setText("All");
         binding.chipMorning.setText("Morning");
         binding.chipAfternoon.setText("Afternoon");
@@ -352,11 +351,13 @@ public class MedsFragment extends Fragment {
         String oldStatus = med.getStatus();
         int oldTaken = med.getTimesTakenToday();
         int oldStock = med.getPillsLeft();
-        if (!DoseTaking.takeOne(med)) {
+        DoseTaking.Result result = DoseTaking.takeOne(med);
+        if (result == DoseTaking.Result.NOT_TAKEN) {
             if (restoreCard != null) restoreCard.run();
             Toast.makeText(requireContext(), R.string.meds_all_doses_taken, Toast.LENGTH_SHORT).show();
             return;
         }
+        viewModel.noteTaken(med, result);
         viewModel.insertMedication(med);
         viewModel.recordHistory(med, "TAKEN");
         binding.getRoot().performHapticFeedback(
@@ -371,6 +372,7 @@ public class MedsFragment extends Fragment {
                     med.setDbStatus(oldStatus);
                     med.setTimesTakenToday(oldTaken);
                     med.setPillsLeft(oldStock);
+                    viewModel.forgetTake(med);
                     viewModel.insertMedication(med);
                     viewModel.undoHistory(med, "TAKEN");
                 });
@@ -387,11 +389,9 @@ public class MedsFragment extends Fragment {
                 if ("SKIPPED".equals(newStatus)) {
                     med.setDbStatus("SKIPPED");
                 } else if ("PENDING".equals(newStatus)) {
-                    int taken = med.getTimesTakenToday();
-                    if (taken > 0) {
-                        med.setTimesTakenToday(taken - 1);
-                        med.setPillsLeft(med.getPillsLeft() + 1);
-                        // The dose is no longer taken, so its history entry goes too.
+                    if (med.getTimesTakenToday() > 0) {
+                        // A pill goes back only if one was used; the history entry goes too.
+                        viewModel.untakeOne(med);
                         viewModel.undoHistory(med, "TAKEN");
                     }
                     med.setDbStatus("PENDING");

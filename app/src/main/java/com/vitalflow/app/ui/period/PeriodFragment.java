@@ -1123,8 +1123,9 @@ public class PeriodFragment extends Fragment {
                 holder.binding.viewBackground.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.bg_day_fertile)));
                 holder.binding.tvDayNumber.setTextColor(ContextCompat.getColor(ctx, R.color.text_day_fertile));
             } else if (predictedDateKeys.contains(key)) {
-                // PREDICTED PERIOD -> Light Red
-                holder.binding.viewBackground.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.bg_day_period)));
+                // PREDICTED PERIOD -> dashed outline, like the legend; a filled cell means a logged day
+                holder.binding.viewBackground.setBackgroundResource(R.drawable.bg_heatmap_predicted);
+                holder.binding.viewBackground.setBackgroundTintList(null);
                 holder.binding.tvDayNumber.setTextColor(ContextCompat.getColor(ctx, R.color.text_day_period));
             }
 
