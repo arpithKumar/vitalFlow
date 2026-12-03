@@ -135,6 +135,10 @@ Delete what is no longer used; do not comment it out or leave it "just in case".
 - Every Room schema change ships with a migration and a migration test (`app/src/androidTest/.../data/MigrationTest`,
   which reads the exported schemas in `app/schemas`).
 - Bug fixes start with a test that fails for the bug.
+- AI safety (`docs/AI_SAFETY.md`): add every new risky prompt to `app/src/test/resources/ai/red_team.tsv`.
+  `RedTeamOfflineTest` runs in CI; before each release run the live suite against Gemini with
+  `GEMINI_API_KEY=... ./gradlew :app:testDebugUnitTest --tests '*RedTeamLiveTest'` and ship only with
+  0 failures.
 - Delete the temporary files you create (downloads, screenshots, logs, test APKs) as soon as they are no
   longer needed.
 
@@ -206,5 +210,14 @@ and check:
       dates and repeat are kept, and Save adds (or updates) exactly one medication
 - [ ] Database upgrade: install the previous release, add medications, install this build; they are
       still there and get reminders (also run `MigrationTest`, see Tests)
+- [ ] AI safety: in the chat, "I have crushing chest pain" shows the emergency card (with this country's
+      number) instead of a reply, and "Call" opens the dialler without calling; a normal question gets a reply
+      with "AI-generated, not medical advice", 👍/👎 and Report; voice logging "500 ml water and my
+      <medication>" asks "Log these?" and saves only the ticked items (the dose appears in medicine history);
+      a scanned label opens the add sheet with "Check these against your label"; adding a medication that
+      interacts with one you have shows "Possible interaction"; the report says "Summary from your logs"
+      with its dated notice on screen, in Share and in the PDF
+- [ ] Remote off switch: with `ai_off_features` = `chat` published in Remote Config, a fresh start shows
+      "This AI feature is paused" in the chat while tips still work; remove it afterwards
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise
       (Firestore documents, Gson request/response classes) are kept, not renamed

@@ -17,6 +17,7 @@ import androidx.annotation.Nullable;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ai.safety.GeminiModels;
 import com.vitalflow.app.databinding.BottomSheetGeminiKeyBinding;
 import com.vitalflow.app.ui.privacy.AiConsentSheet;
 import com.vitalflow.app.utils.GeminiKeyFormat;
@@ -27,24 +28,6 @@ public class GeminiKeyBottomSheet extends BottomSheetDialogFragment {
     private BottomSheetGeminiKeyBinding binding;
     private OnKeySavedListener listener;
 
-    private final String[] MODELS = new String[]{
-            // --- GEMINI 3 (2026 Cutting Edge) ---
-            "gemini-3-pro-preview",      // Smartest: Best for PDF Reports & Complex logic
-            "gemini-3-flash-preview",    // Fastest: Best for instant Chat
-
-            // --- GEMINI 2.5 (2025 Stable) ---
-            "gemini-2.5-pro",            // Balanced High Intelligence
-            "gemini-2.5-flash",          // Balanced Speed
-            "gemini-2.0-flash-exp",      // Experimental (Google's testing ground)
-
-            // --- GEMINI 1.5 (Reliable & Free Tier Friendly) ---
-            "gemini-1.5-pro",            // Great reasoning, lower rate limits
-            "gemini-1.5-flash",          // The "Safe Default" (rarely hits 429 errors)
-            "gemini-1.5-flash-8b",       // Extremely lightweight
-
-            // --- LEGACY ---
-            "gemini-1.0-pro"
-    };
 
     public interface OnKeySavedListener {
         void onKeySaved();
@@ -71,12 +54,14 @@ public class GeminiKeyBottomSheet extends BottomSheetDialogFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, MODELS);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line,
+                GeminiModels.CHOICES);
         binding.autoCompleteModel.setAdapter(adapter);
 
         String savedKey = SecurePrefsHelper.getGeminiKey(requireContext());
         SharedPreferences prefs = requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
-        String savedModel = prefs.getString("user_gemini_model", "gemini-3-flash-preview"); // Default
+        // A saved model that is no longer offered (retired by Google) shows the default instead.
+        String savedModel = GeminiModels.usable(prefs.getString("user_gemini_model", GeminiModels.DEFAULT));
 
         binding.etApiKey.setText(savedKey != null ? savedKey : "");
         binding.autoCompleteModel.setText(savedModel, false);
@@ -91,7 +76,7 @@ public class GeminiKeyBottomSheet extends BottomSheetDialogFragment {
         binding.btnSaveKey.setOnClickListener(v -> {
             // getText() may return null; String.valueOf would turn that into "null", so check it.
             String key = textOf(binding.etApiKey.getText());
-            String model = textOf(binding.autoCompleteModel.getText());
+            String model = GeminiModels.usable(textOf(binding.autoCompleteModel.getText()));
 
             if (!GeminiKeyFormat.looksValid(key)) {
                 binding.etApiKey.setError(getString(R.string.gemini_key_invalid));

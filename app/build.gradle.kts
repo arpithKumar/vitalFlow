@@ -106,6 +106,7 @@ dependencies {
     // Firebase
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
+    implementation(libs.firebase.config)
     implementation(libs.firebase.crashlytics)
 
     // Lottie

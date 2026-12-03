@@ -31,6 +31,7 @@ import androidx.work.WorkManager;
 import com.google.android.material.badge.BadgeDrawable;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Medication;
+import com.vitalflow.app.ai.safety.AiFeedback;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.ActivityMainBinding;
 import com.vitalflow.app.data.account.LocalAccountData;
@@ -62,6 +63,8 @@ public class MainActivity extends AppCompatActivity
 
     @Inject
     GeminiRepository geminiRepository;
+    @Inject
+    AiFeedback aiFeedback;
     @Inject
     AppDao appDao;
     @Inject
@@ -113,7 +116,7 @@ public class MainActivity extends AppCompatActivity
             checkAndRequestAllPermissions();
         }
 
-        chatManager = new FloatingChatManager(this, geminiRepository);
+        chatManager = new FloatingChatManager(this, geminiRepository, aiFeedback);
         binding.getRoot().post(() -> chatManager.attachToActivity());
 
         // Capture any notification deep-link from cold start

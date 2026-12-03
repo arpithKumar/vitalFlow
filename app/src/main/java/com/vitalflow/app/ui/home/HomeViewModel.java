@@ -9,6 +9,7 @@ import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.FoodLog;
 import com.vitalflow.app.data.entity.Medication;
+import com.vitalflow.app.data.entity.MedicationHistory;
 import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.data.repository.SyncRepository;
@@ -116,6 +117,23 @@ public class HomeViewModel extends ViewModel {
 
     public void insertMedication(Medication m) {
         disposables.add(appDao.insertMedication(m).subscribeOn(Schedulers.io()).subscribe());
+    }
+
+    /**
+     * Marks one dose of a medicine taken, like the notification's "Taken" button: reads the latest
+     * copy, skips it when today's doses are all taken, and records it in the medicine history.
+     */
+    public Completable markMedicationTaken(String medId) {
+        return appDao.getMedicationById(medId)
+                .flatMapCompletable(med -> {
+                    int current = med.getTimesTakenToday();
+                    if (current >= med.getFrequencyPerDay()) return Completable.complete();
+                    med.setTimesTakenToday(current + 1);
+                    if (med.getPillsLeft() > 0) med.setPillsLeft(med.getPillsLeft() - 1);
+                    return appDao.insertMedication(med)
+                            .andThen(appDao.insertMedicationHistory(
+                                    new MedicationHistory(med.getId(), med.getName(), "TAKEN")));
+                });
     }
 
     public void insertVital(Vital v) {

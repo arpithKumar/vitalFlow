@@ -96,6 +96,7 @@ androidx-room-testing = { group = "androidx.room", name = "room-testing", versio
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
 firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics" }
+firebase-config = { group = "com.google.firebase", name = "firebase-config" }
 
 # Lottie (Animation)
 lottie = { group = "com.airbnb.android", name = "lottie", version.ref = "lottie" }

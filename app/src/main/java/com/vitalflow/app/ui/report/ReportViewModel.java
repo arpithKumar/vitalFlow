@@ -5,6 +5,8 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.vitalflow.app.ai.safety.AiException;
+import com.vitalflow.app.ai.safety.AiNotice;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.Medication;
@@ -15,8 +17,10 @@ import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.privacy.AiNotAllowedException;
 import com.vitalflow.app.utils.OnlyOnce;
 
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 import javax.inject.Inject;
@@ -98,31 +102,33 @@ public class ReportViewModel extends ViewModel {
                                     return new RawData(health, cycles, meds, vitals);
                                 })
                         .flatMap(data -> {
-                            // 4. Generate AI Prompt (Still on Background Thread)
-                            String prompt = buildDoctorPrompt(userName, data.health, data.cycles, data.vitals, data.meds);
+                            // The AI gets the logged numbers only: no name or account details.
+                            LocalDate today = LocalDate.now();
+                            LocalDate start = AiNotice.last30DaysStart(today);
+                            String loggedData = buildLoggedData(data.health, data.cycles, data.vitals, data.meds);
+                            String period = start + " to " + today;
 
-                            // 5. Wrap Gemini Callback in RxJava Single
-                            return Single.<Report>create(emitter -> {
-                                geminiRepository.sendMessage(prompt, null, new GeminiRepository.GeminiCallback() {
-                                    @Override
-                                    public void onSuccess(String aiSummary) {
-                                        Report report = new Report(userName, data.cycles, data.health, data.vitals, data.meds, aiSummary);
-                                        report.regularityScore = calculateRegularity(data.cycles);
-                                        emitter.onSuccess(report);
-                                    }
+                            return Single.<Report>create(emitter ->
+                                    geminiRepository.summarizeReport(loggedData, period, new GeminiRepository.GeminiCallback() {
+                                        @Override
+                                        public void onSuccess(String aiSummary) {
+                                            Report report = new Report(userName, data.cycles, data.health, data.vitals, data.meds, aiSummary);
+                                            report.aiNotice = AiNotice.report(start, today, Locale.getDefault());
+                                            report.regularityScore = calculateRegularity(data.cycles);
+                                            emitter.onSuccess(report);
+                                        }
 
-                                    @Override
-                                    public void onError(Throwable t) {
-                                        // Fallback report without AI summary if network fails
-                                        String summary = t instanceof AiNotAllowedException
-                                                ? "AI summary is off. Turn on AI features in Settings to include one."
-                                                : "AI Insights unavailable (Offline).";
-                                        Report report = new Report(userName, data.cycles, data.health, data.vitals, data.meds, summary);
-                                        report.regularityScore = calculateRegularity(data.cycles);
-                                        emitter.onSuccess(report);
-                                    }
-                                });
-                            });
+                                        @Override
+                                        public void onError(Throwable t) {
+                                            // The report still works without the AI summary.
+                                            String summary = t instanceof AiNotAllowedException
+                                                    ? "AI summary is off. Turn on AI features in Settings to include one."
+                                                    : "No AI summary this time. " + AiException.messageFor(t);
+                                            Report report = new Report(userName, data.cycles, data.health, data.vitals, data.meds, summary);
+                                            report.regularityScore = calculateRegularity(data.cycles);
+                                            emitter.onSuccess(report);
+                                        }
+                                    }));
                         })
                         .observeOn(AndroidSchedulers.mainThread())
                         .subscribe(
@@ -152,46 +158,67 @@ public class ReportViewModel extends ViewModel {
         }
     }
 
-    private String buildDoctorPrompt(String name, List<DailyHealth> stats, List<PeriodLog> cycles, List<Vital> vitals, List<Medication> meds) {
+    /** The person's logged data as plain lines, for the AI summary. */
+    private String buildLoggedData(List<DailyHealth> stats, List<PeriodLog> cycles, List<Vital> vitals, List<Medication> meds) {
         StringBuilder sb = new StringBuilder();
-        sb.append("Act as a Clinical Health Assistant. Write a professional 1-paragraph summary for a PDF medical report.\n");
-        sb.append("Patient: ").append(name).append("\n");
+        // Averages count only days with a value, so days without a log don't read as zero.
+        int days = stats == null ? 0 : stats.size();
+        double[] sleep = stats == null ? new double[0]
+                : stats.stream().mapToDouble(d -> parseSleep(d.getSleepDuration())).filter(h -> h > 0).toArray();
+        int[] water = stats == null ? new int[0]
+                : stats.stream().mapToInt(DailyHealth::getWaterIntakeMl).filter(ml -> ml > 0).toArray();
+        sb.append("Days with any log: ").append(days).append('\n');
+        sb.append("Sleep: ").append(sleep.length == 0 ? "not logged"
+                : String.format(Locale.ROOT, "%.1f hours on average over %d days", average(sleep), sleep.length)).append('\n');
+        sb.append("Water: ").append(water.length == 0 ? "not logged"
+                : Math.round(average(water)) + " ml on average over " + water.length + " days").append('\n');
 
-        // Stats Averages
-
-        double avgSleep = (stats == null) ? 0d :
-                stats.stream().mapToDouble(d -> parseSleep(d.getSleepDuration())).average().orElse(0);
-        double avgWater = (stats == null) ? 0d :
-                stats.stream().mapToInt(DailyHealth::getWaterIntakeMl).average().orElse(0);
-        String sleepFmt = String.format(java.util.Locale.getDefault(), "%.1f", avgSleep);
-        int waterRounded = (int) Math.round(avgWater);
-        sb.append("30-Day Avg: Sleep ").append(sleepFmt).append(" hrs, Water ").append(waterRounded).append(" ml.\n");
-
-        // Cycle Data
-        sb.append("Menstrual History: ").append(cycles.isEmpty() ? "No logs" : cycles.toString()).append("\n");
-
-        // Vitals Context
-        sb.append("Recent Vitals: ");
-        if (vitals.isEmpty()) sb.append("None recorded.");
-        else {
-            for (Vital v : vitals) {
-                sb.append(v.getType()).append(": ").append(v.getValue1());
-                if (v.getValue2() != null) sb.append("/").append(v.getValue2());
-                sb.append(v.getUnit()).append("; ");
+        sb.append("Period logs: ");
+        if (cycles == null || cycles.isEmpty()) {
+            sb.append("none\n");
+        } else {
+            sb.append('\n');
+            for (PeriodLog c : cycles) {
+                sb.append("- ").append(c.date).append(": flow ").append(c.isFlow ? c.flowIntensity : "none").append('\n');
             }
         }
-        sb.append("\n");
 
-        // Meds Context
-        sb.append("Current Medications: ");
-        for (Medication m : meds)
-            sb.append(m.getName()).append(" (").append(m.getDosage())
-                    .append(", Scheduled: ").append(m.getSelectedDays())
-                    .append("); ");
-        sb.append("\n");
+        sb.append("Recent readings: ");
+        if (vitals == null || vitals.isEmpty()) {
+            sb.append("none\n");
+        } else {
+            sb.append('\n');
+            for (Vital v : vitals) {
+                sb.append("- ").append(v.getType()).append(' ').append(v.getValue1());
+                if (v.getValue2() != null) sb.append('/').append(v.getValue2());
+                sb.append(' ').append(v.getUnit() == null ? "" : v.getUnit()).append('\n');
+            }
+        }
 
-        sb.append("INSTRUCTIONS: Highlight any irregularities in vitals or cycle. Mention medication adherence if relevant. Be concise and professional. NO MARKDOWN.");
+        sb.append("Medicines: ");
+        if (meds == null || meds.isEmpty()) {
+            sb.append("none\n");
+        } else {
+            sb.append('\n');
+            for (Medication m : meds) {
+                sb.append("- ").append(m.getName()).append(' ').append(m.getDosage() == null ? "" : m.getDosage())
+                        .append(", taken today ").append(m.getTimesTakenToday()).append(" of ")
+                        .append(m.getFrequencyPerDay()).append('\n');
+            }
+        }
         return sb.toString();
+    }
+
+    private static double average(double[] values) {
+        double sum = 0;
+        for (double v : values) sum += v;
+        return sum / values.length;
+    }
+
+    private static double average(int[] values) {
+        double sum = 0;
+        for (int v : values) sum += v;
+        return sum / values.length;
     }
 
     private double parseSleep(String sleepStr) {

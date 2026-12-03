@@ -26,9 +26,63 @@
         android:textColor="@color/text_primary"
         android:textSize="14sp"
         android:lineSpacingExtra="2dp"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@id/imgBotAvatar"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Under AI replies only: notice and feedback (docs/AI_SAFETY.md §4 and §6). -->
+    <LinearLayout
+        android:id="@+id/rowAiFooter"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="@id/tvMessageBody"
+        app:layout_constraintTop_toBottomOf="@id/tvMessageBody">
+
+        <TextView
+            android:id="@+id/tvAiNotice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/ai_notice_chat"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp" />
+
+        <ImageButton
+            android:id="@+id/btnThumbUp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/ai_feedback_good"
+            android:padding="9dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_thumb_up"
+            app:tint="@color/text_secondary" />
+
+        <ImageButton
+            android:id="@+id/btnThumbDown"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/ai_feedback_bad"
+            android:padding="9dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_thumb_down"
+            app:tint="@color/text_secondary" />
+
+        <TextView
+            android:id="@+id/btnReport"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:paddingHorizontal="6dp"
+            android:text="@string/ai_feedback_report"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
+    </LinearLayout>
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/lottieLoading"
@@ -41,7 +95,6 @@
         app:lottie_autoPlay="true"
         app:lottie_loop="true"
         app:lottie_rawRes="@raw/live_dots"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@id/imgBotAvatar"
         app:layout_constraintTop_toTopOf="parent" />
 

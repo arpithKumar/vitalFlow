@@ -100,7 +100,7 @@
             android:visibility="gone"
             app:layout_constraintTop_toBottomOf="@id/headerReport">
 
-            <!-- AI Doctor Summary -->
+            <!-- Summary from the logs (AI-written) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardAiSummary"
                 android:layout_width="match_parent"
@@ -136,7 +136,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
-                            android:text="AI Doctor Summary"
+                            android:text="@string/report_summary_title"
                             android:textAppearance="@style/TextAppearance.VitalFlow.Title"
                             android:textColor="@color/text_primary"
                             android:textStyle="bold" />
@@ -146,7 +146,7 @@
                             android:layout_width="36dp"
                             android:layout_height="36dp"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="Share AI summary"
+                            android:contentDescription="@string/report_summary_share"
                             android:padding="6dp"
                             android:src="@drawable/ic_share"
                             app:tint="@color/primary" />
@@ -165,7 +165,17 @@
                         android:lineSpacingMultiplier="1.5"
                         android:textAppearance="@style/TextAppearance.VitalFlow.Body"
                         android:textColor="@color/text_secondary"
-                        tools:text="Your health metrics over the last 30 days appear within normal ranges. Sleep and hydration levels are consistent. No significant irregularities detected in vitals." />
+                        tools:text="Over the last 30 days you averaged 6.8 hours of sleep and 1.9 L of water." />
+
+                    <TextView
+                        android:id="@+id/tvAiNotice"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:textAppearance="@style/TextAppearance.VitalFlow.Caption"
+                        android:visibility="gone"
+                        tools:text="AI-generated from your own logs, 4 Nov 2026 – 3 Dec 2026. Not medical advice."
+                        tools:visibility="visible" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

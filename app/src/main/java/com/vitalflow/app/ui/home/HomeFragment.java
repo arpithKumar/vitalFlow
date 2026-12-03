@@ -24,6 +24,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
+import android.util.Log;
 import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -62,6 +63,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ai.safety.AiException;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.FoodLog;
 import com.vitalflow.app.data.entity.Medication;
@@ -71,6 +73,7 @@ import com.vitalflow.app.databinding.FragmentHomeBinding;
 import com.vitalflow.app.privacy.AiConsent;
 import com.vitalflow.app.ui.privacy.AiConsentSheet;
 import com.vitalflow.app.ui.report.ReportViewModel;
+import com.vitalflow.app.ui.safety.EmergencySheet;
 import com.vitalflow.app.ui.story.WrappedDialogFragment;
 import com.vitalflow.app.utils.BitmapUtils;
 import com.vitalflow.app.utils.DataExportHelper;
@@ -275,6 +278,9 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         // 1. Calculate Today's Date Key (YYYY-MM-DD)
         todayDateKey = DateKeys.today();
         viewModel.setDate(todayDateKey);
+
+        // A voice-log confirmation left open when the phone was turned still saves its answer.
+        VoiceLogConfirmSheet.listen(getChildFragmentManager(), getViewLifecycleOwner(), this::logVoiceActions);
 
         displayStreak();
 
@@ -723,65 +729,63 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         geminiRepository.analyzeVoiceCommand(spokenText, activeMedsList, new GeminiRepository.VoiceCommandCallback() {
             @Override
             public void onSuccess(List<GeminiRepository.VoiceAction> actions) {
-                if (getActivity() == null) return;
-
-                getActivity().runOnUiThread(() -> {
-                    dismissLoadingDialog();
-                    int actionsLogged = 0;
-                    StringBuilder summary = new StringBuilder("Logged: ");
-
-                    for (GeminiRepository.VoiceAction a : actions) {
-                        if ("WATER".equals(a.action)) {
-                            addWater(a.amount_ml);
-                            summary.append(a.amount_ml).append("ml Water, ");
-                            actionsLogged++;
-                        } else if ("FOOD".equals(a.action)) {
-                            String time = DateKeys.clock(LocalTime.now());
-                            FoodLog log = new FoodLog(todayDateKey, time, a.food_name, a.calories, a.macros);
-                            viewModel.insertFoodLog(log);
-                            summary.append(a.food_name).append(", ");
-                            actionsLogged++;
-                        } else if ("MEDICATION".equals(a.action)) {
-                            // Find the med and update it
-                            for (Medication m : activeMedsList) {
-                                if (m.getId().equals(a.med_id)) {
-                                    m.setTimesTakenToday(m.getTimesTakenToday() + 1);
-                                    if (m.getPillsLeft() > 0) m.setPillsLeft(m.getPillsLeft() - 1);
-                                    viewModel.insertMedication(m);
-                                    summary.append(m.getName()).append(", ");
-                                    actionsLogged++;
-                                    break;
-                                }
-                            }
-                        }
-                    }
-
-                    if (actionsLogged > 0) {
-                        // Clean up the trailing comma
-                        String finalSummary = summary.substring(0, summary.length() - 2);
-                        UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(), finalSummary,
-                                ContextCompat.getColor(requireContext(), R.color.primary),
-                                ContextCompat.getColor(requireContext(), R.color.text_on_primary_soft),
-                                R.drawable.ic_check_circle,
-                                binding.btnScanFood, v -> {
-                                });
-                        playCelebration();
-                    } else {
-                        Toast.makeText(getContext(), "AI couldn't find any health actions.", Toast.LENGTH_SHORT).show();
-                    }
-                });
+                dismissLoadingDialog();
+                if (binding == null || !isAdded()) return;
+                if (actions.isEmpty()) {
+                    Toast.makeText(getContext(), "Nothing to log was found in that.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                // Nothing is saved until the person confirms (docs/AI_SAFETY.md §4).
+                VoiceLogConfirmSheet.ask(getChildFragmentManager(), getViewLifecycleOwner(), spokenText, actions,
+                        HomeFragment.this::logVoiceActions);
             }
 
             @Override
             public void onError(Throwable t) {
-                if (getActivity() != null) {
-                    getActivity().runOnUiThread(() -> {
-                        dismissLoadingDialog();
-                        Toast.makeText(getContext(), "Voice logging failed.", Toast.LENGTH_SHORT).show();
-                    });
+                dismissLoadingDialog();
+                if (binding == null || !isAdded()) return;
+                if (t instanceof AiException && ((AiException) t).emergency != null) {
+                    EmergencySheet.show(getChildFragmentManager(), ((AiException) t).emergency);
+                } else {
+                    Toast.makeText(getContext(), AiException.messageFor(t), Toast.LENGTH_LONG).show();
                 }
             }
         });
+    }
+
+    /** Saves the voice-log items the person confirmed. */
+    private void logVoiceActions(List<GeminiRepository.VoiceAction> chosen) {
+        if (binding == null) return;
+        List<String> logged = new ArrayList<>();
+        for (GeminiRepository.VoiceAction a : chosen) {
+            switch (a.action) {
+                case "WATER":
+                    addWater(a.amount_ml);
+                    logged.add(a.amount_ml + " ml water");
+                    break;
+                case "FOOD":
+                    viewModel.insertFoodLog(new FoodLog(todayDateKey, DateKeys.clock(LocalTime.now()),
+                            a.food_name, a.calories, a.macros));
+                    logged.add(a.food_name);
+                    break;
+                case "MEDICATION":
+                    disposables.add(viewModel.markMedicationTaken(a.med_id)
+                            .subscribeOn(Schedulers.io())
+                            .subscribe(() -> { }, e -> Log.e("HomeFragment", "Couldn't mark the dose taken", e)));
+                    logged.add(a.med_name);
+                    break;
+                default:
+                    break;
+            }
+        }
+        if (logged.isEmpty()) return;
+        UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(), "Logged: " + String.join(", ", logged),
+                ContextCompat.getColor(requireContext(), R.color.primary),
+                ContextCompat.getColor(requireContext(), R.color.text_on_primary_soft),
+                R.drawable.ic_check_circle,
+                binding.btnScanFood, v -> {
+                });
+        playCelebration();
     }
 
     private void setupNutritionSection() {
@@ -1019,7 +1023,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
                                         if (getActivity() != null)
                                             getActivity().runOnUiThread(() -> {
                                                 dismissLoadingDialog();
-                                                Toast.makeText(getContext(), "AI Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                                                Toast.makeText(getContext(), AiException.messageFor(t), Toast.LENGTH_LONG).show();
                                             });
                                     }
                                 }),

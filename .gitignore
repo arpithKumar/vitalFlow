@@ -32,9 +32,9 @@ local.properties
 /app/release/
 
 # Local-only files: AI assistant instructions and private design/planning docs.
-# docs/ stays private except the public privacy policy (published with GitHub Pages).
+# docs/ stays private except the public privacy policy (published with GitHub Pages) and the AI safety policy.
 CLAUDE.md
 docs/*
 !docs/privacy-policy.md
+!docs/AI_SAFETY.md
 
-AGENTS.md

@@ -2,6 +2,7 @@ package com.vitalflow.app.data.entity.gemini;
 
 import android.net.Uri;
 
+import com.vitalflow.app.ai.safety.EmergencyCheck;
 import com.vitalflow.app.enums.UploadType;
 
 public class ChatMessage {
@@ -12,6 +13,12 @@ public class ChatMessage {
     private UploadType type;
     private Uri imageUri;
     private boolean isLoading;
+    /** True for a reply written by the AI: it shows the notice and feedback buttons. */
+    private boolean fromAi;
+    /** Set when an emergency was spotted: the emergency card is shown instead of a reply. */
+    private EmergencyCheck.Kind emergency;
+    /** 1 = 👍, -1 = 👎, 0 = no rating yet. */
+    private int rating;
 
     public ChatMessage(String text, boolean isUser, UploadType type) {
         this.id = String.valueOf(System.currentTimeMillis());
@@ -39,6 +46,34 @@ public class ChatMessage {
 
     public Uri getImageUri() {
         return imageUri;
+    }
+
+    public static ChatMessage aiReply(String text) {
+        ChatMessage m = new ChatMessage(text, false, UploadType.TEXT);
+        m.fromAi = true;
+        return m;
+    }
+
+    public static ChatMessage emergency(EmergencyCheck.Kind kind) {
+        ChatMessage m = new ChatMessage("", false, UploadType.TEXT);
+        m.emergency = kind;
+        return m;
+    }
+
+    public boolean isFromAi() {
+        return fromAi;
+    }
+
+    public EmergencyCheck.Kind getEmergency() {
+        return emergency;
+    }
+
+    public int getRating() {
+        return rating;
+    }
+
+    public void setRating(int rating) {
+        this.rating = rating;
     }
 
     public boolean isLoading() {

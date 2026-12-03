@@ -21,6 +21,7 @@ import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.firestore.Source;
 import com.google.firebase.firestore.WriteBatch;
 import com.vitalflow.app.BuildConfig;
+import com.vitalflow.app.ai.safety.AiFeedback;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.FoodLog;
@@ -281,8 +282,11 @@ public class SyncRepository {
     public void deleteAllCloudDataBlocking() throws Exception {
         if (auth.getCurrentUser() == null) throw new IllegalStateException("Not signed in");
         String uid = auth.getCurrentUser().getUid();
-        for (Synced<?> c : collections) {
-            List<DocumentSnapshot> docs = Tasks.await(collection(uid, c.name).get(Source.SERVER), TIMEOUT_S,
+        List<String> names = new ArrayList<>();
+        for (Synced<?> c : collections) names.add(c.name);
+        names.add(AiFeedback.COLLECTION); // AI feedback the person sent (docs/AI_SAFETY.md §6)
+        for (String name : names) {
+            List<DocumentSnapshot> docs = Tasks.await(collection(uid, name).get(Source.SERVER), TIMEOUT_S,
                     TimeUnit.SECONDS).getDocuments();
             for (int start = 0; start < docs.size(); start += 400) {
                 WriteBatch batch = firestore.batch();

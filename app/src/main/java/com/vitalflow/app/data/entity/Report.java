@@ -15,8 +15,11 @@ public class Report {
     public List<Vital> recentVitals;
     public List<Medication> activeMedications;
 
-    // The Golden Nugget
-    public String aiDoctorSummary;
+    /** Summary of the logs: written by the AI, or a message saying why there is none. */
+    public String aiSummary;
+
+    /** "AI-generated from your own logs, … Not medical advice."; null when the AI didn't write the summary. */
+    public String aiNotice;
 
     public Report(String userName,
                   List<PeriodLog> recentCycles,
@@ -29,7 +32,7 @@ public class Report {
         this.last30DaysStats = stats;
         this.recentVitals = vitals;
         this.activeMedications = meds;
-        this.aiDoctorSummary = aiSummary;
+        this.aiSummary = aiSummary;
         this.reportDate = new java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.getDefault()).format(new java.util.Date());
     }
 }

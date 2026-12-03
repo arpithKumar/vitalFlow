@@ -1,5 +1,7 @@
 package com.vitalflow.app.data.entity.gemini;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import com.google.gson.annotations.SerializedName;
 
 import java.util.ArrayList;
@@ -9,6 +11,28 @@ import java.util.List;
 public class GeminiRequest {
     @SerializedName("contents")
     private final List<Content> contents;
+
+    // Set by AiPolicy on every call; null fields are left out of the JSON.
+    @SerializedName("systemInstruction")
+    private Content systemInstruction;
+
+    @SerializedName("generationConfig")
+    private JsonObject generationConfig;
+
+    @SerializedName("safetySettings")
+    private JsonArray safetySettings;
+
+    public void setSystemInstruction(String text) {
+        this.systemInstruction = new Content(null, text);
+    }
+
+    public void setGenerationConfig(JsonObject generationConfig) {
+        this.generationConfig = generationConfig;
+    }
+
+    public void setSafetySettings(JsonArray safetySettings) {
+        this.safetySettings = safetySettings;
+    }
 
     public GeminiRequest(String prompt) {
         this.contents = Collections.singletonList(new Content("user", prompt));

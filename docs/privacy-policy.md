@@ -68,8 +68,25 @@ app sends Google what it needs: for example your recent stats, cycle logs, medic
 or the photo you chose. Google processes it under the terms that apply to your API key. VitalFlow
 keeps no copy on any server of its own.
 
+The app does not send your name or account details with AI requests. If a chat message or a voice
+log looks like it describes an emergency (for example chest pain, an overdose or thoughts of
+self-harm), the app sends nothing to Gemini and shows emergency numbers instead. To pick the right
+numbers it reads which country the phone's mobile network or SIM is from (or the phone's language
+region); this stays on the phone, and VitalFlow does not access your location.
+
+If you rate an AI reply or report a problem with it, VitalFlow saves the rating, the reason, the
+feature, the AI model and the date in your own cloud account. Your question is never saved. The
+reply is saved only with a report, and only if you leave "Include this reply" ticked. This is used
+to find and fix unsafe answers, and is deleted with your account.
+
 AI answers can be wrong and are not medical advice. Talk to a health professional about decisions
 that affect your health.
+
+## App settings from Firebase
+
+At start-up the app checks Firebase Remote Config for a few settings set by VitalFlow: whether AI
+features are paused, which AI model to fall back to, and corrections to emergency numbers. Firebase
+receives an app installation ID for this. No health records and no account details are sent.
 
 ## Crash reports
 
