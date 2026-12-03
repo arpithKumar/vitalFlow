@@ -979,7 +979,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Weekly Adherence"
+                        android:text="@string/home_todays_doses"
                         android:textAppearance="@style/TextAppearance.VitalFlow.Title"
                         android:textColor="@color/text_primary" />
 

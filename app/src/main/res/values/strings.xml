@@ -191,6 +191,8 @@
     <string name="scan_check_label">Read by AI. Check these against your label before saving.</string>
     <string name="quoted">“%1$s”</string>
     <string name="meds_all_doses_taken">All of today\'s doses are already taken</string>
+    <string name="water_add">Add</string>
+    <string name="home_todays_doses">Today\'s doses</string>
     <string name="status_offline">Offline · changes are saved on this phone</string>
     <string name="status_back_online">Back online</string>
     <string name="backup_now">Back up now</string>

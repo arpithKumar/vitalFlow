@@ -229,6 +229,9 @@ and check:
       asks Gemini only once
 - [ ] Meds: swiping a medicine whose doses are all taken says so and logs nothing; Undo and un-taking
       remove the history entry; un-taking a dose taken with 0 pills left does not add a pill
+- [ ] Home: the 7-day hydration chart shows the last 7 calendar days (an empty day is a gap); "Today's
+      doses" counts only medicines due today and celebrates once a day; a dose past its time shows
+      "Overdue" in Up next; a huge custom water amount is refused, not a crash
 - [ ] Remote off switch: with `ai_off_features` = `chat` published in Remote Config, a fresh start shows
       "This AI feature is paused" in the chat while tips still work; remove it afterwards
 - [ ] Open `app/build/outputs/mapping/release/mapping.txt` and confirm the data models you serialise

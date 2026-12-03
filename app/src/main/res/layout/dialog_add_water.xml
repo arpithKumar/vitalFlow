@@ -103,7 +103,7 @@
                 android:layout_height="56dp"
                 android:layout_weight="1"
                 android:layout_marginStart="8dp"
-                android:text="Add Goal"
+                android:text="@string/water_add"
                 android:textColor="@color/text_on_primary"
                 android:textStyle="bold"
                 app:backgroundTint="@color/primary"
