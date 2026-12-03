@@ -118,21 +118,6 @@ public class Medication {
         return "PENDING";
     }
 
-    // Helper Logic: Categorize time for the UI
-    public String getTimeCategory() {
-        if (time == null) return "Night";
-        String t = time.toUpperCase(java.util.Locale.ROOT);
-        if (t.contains("AM")) return "Morning";
-        if (t.contains("PM")) {
-            try {
-                int hour = Integer.parseInt(t.split(":")[0].trim());
-                if (hour == 12 || (hour >= 1 && hour <= 4)) return "Afternoon";
-            } catch (Exception ignored) {
-            }
-        }
-        return "Night";
-    }
-
     // --- GETTERS & SETTERS ---
     @NonNull
     public String getId() {

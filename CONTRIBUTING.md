@@ -191,6 +191,7 @@ and check:
       fold; Restart asks only for dates, keeps everything else, and moves it back to the active list,
       also after turning the phone while the sheet is open
 - [ ] Bottom sheets in landscape open fully, at a readable width in the middle, and scroll
+- [ ] Meds filters: a medication with doses at 8 AM and 8 PM shows under both Morning and Night
 - [ ] Medication reminders (on a phone): a medication with 3 doses shows 3 time rows; each reminder rings at
       its own time, also after a reboot and after changing the time zone; a dose already taken does not
       ring; the card shows the next dose. After the first save on Android 12+, "Get reminders on time?"

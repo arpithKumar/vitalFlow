@@ -76,4 +76,15 @@ public class DoseScheduleTest {
         assertEquals(Collections.emptyList(), DoseSchedule.fromText(""));
         assertEquals(Collections.emptyList(), DoseSchedule.fromText(null));
     }
+
+    @Test
+    public void timeOfDay_coversEveryDose() {
+        // 8 AM and 8 PM: listed under Morning and Night.
+        assertEquals(new java.util.LinkedHashSet<>(Arrays.asList("Morning", "Night")),
+                DoseSchedule.timesOfDay(Arrays.asList(480, 1200)));
+        assertEquals(Collections.singleton("Afternoon"), DoseSchedule.timesOfDay(Arrays.asList(720)));   // 12:00
+        assertEquals(Collections.singleton("Afternoon"), DoseSchedule.timesOfDay(Arrays.asList(1019)));  // 16:59
+        assertEquals(Collections.singleton("Night"), DoseSchedule.timesOfDay(Arrays.asList(1020)));      // 17:00
+        assertEquals(Collections.singleton("Morning"), DoseSchedule.timesOfDay(Arrays.asList(0)));       // midnight
+    }
 }

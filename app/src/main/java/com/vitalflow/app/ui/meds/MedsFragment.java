@@ -3,6 +3,7 @@ package com.vitalflow.app.ui.meds;
 import java.util.Collections;
 import androidx.recyclerview.widget.ConcatAdapter;
 import java.time.LocalDate;
+import com.vitalflow.app.utils.DoseSchedule;
 import com.vitalflow.app.utils.MedSchedule;
 import static androidx.core.content.ContextCompat.getDrawable;
 
@@ -321,7 +322,9 @@ public class MedsFragment extends Fragment {
 
     private List<Medication> filterByTime(String category, List<Medication> source) {
         return source.stream()
-                .filter(m -> m.getTimeCategory().equals(category))
+                // A medication shows under every part of the day it has a dose in.
+                .filter(m -> DoseSchedule.timesOfDay(DoseSchedule.forMedication(
+                        m.getDoseTimes(), m.getTime(), m.getFrequencyPerDay())).contains(category))
                 .collect(Collectors.toList());
     }
 
