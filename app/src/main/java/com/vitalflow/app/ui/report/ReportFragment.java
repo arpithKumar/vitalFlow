@@ -86,10 +86,12 @@ public class ReportFragment extends Fragment {
         // Header date
         binding.tvReportDate.setText("Generated " + report.reportDate);
 
-        // AI Summary
-        binding.tvAiSummary.setText(report.aiDoctorSummary);
+        // Summary from the logs, with its notice when the AI wrote it (docs/AI_SAFETY.md §4)
+        binding.tvAiSummary.setText(report.aiSummary);
+        binding.tvAiNotice.setVisibility(report.aiNotice != null ? View.VISIBLE : View.GONE);
+        binding.tvAiNotice.setText(report.aiNotice);
 
-        // Share button — sends the AI summary text via any installed app
+        // Share button — sends the summary, with its notice, via any installed app
         binding.btnShareSummary.setOnClickListener(v -> {
             CharSequence summaryText = binding.tvAiSummary.getText();
             if (summaryText == null || summaryText.length() == 0) return;
@@ -97,7 +99,8 @@ public class ReportFragment extends Fragment {
             shareIntent.setType("text/plain");
             shareIntent.putExtra(Intent.EXTRA_SUBJECT, "My VitalFlow Health Report");
             shareIntent.putExtra(Intent.EXTRA_TEXT,
-                    "VitalFlow Health Report — " + report.reportDate + "\n\n" + summaryText);
+                    "VitalFlow Health Report — " + report.reportDate + "\n\n" + summaryText
+                            + (report.aiNotice != null ? "\n\n" + report.aiNotice : ""));
             startActivity(Intent.createChooser(shareIntent, "Share report via…"));
         });
 

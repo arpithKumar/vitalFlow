@@ -17,7 +17,8 @@
 -keep class com.vitalflow.app.data.entity.** { *; }
 
 # JSON result types declared inside GeminiRepository (parsed from the model's JSON reply with Gson).
-# Move them to data/entity/gemini when GeminiRepository is split (Phase 5) and delete these three rules.
+# Move them to data/entity/gemini when GeminiRepository is split (Phase 5) and delete these rules.
 -keep class com.vitalflow.app.data.repository.GeminiRepository$FoodAnalysisResult { *; }
 -keep class com.vitalflow.app.data.repository.GeminiRepository$PrescriptionResult { *; }
 -keep class com.vitalflow.app.data.repository.GeminiRepository$VoiceAction { *; }
+-keep class com.vitalflow.app.data.repository.GeminiRepository$InteractionResult { *; }

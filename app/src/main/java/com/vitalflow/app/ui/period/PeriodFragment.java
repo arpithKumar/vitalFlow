@@ -47,6 +47,7 @@ import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.FragmentPeriodBinding;
 import com.vitalflow.app.databinding.ItemCalendarDayBinding;
 import com.vitalflow.app.databinding.ItemCycleHistoryBinding;
+import com.vitalflow.app.ai.safety.AiException;
 import com.vitalflow.app.privacy.AiNotAllowedException;
 import com.vitalflow.app.ui.chatbot.GeminiKeyBottomSheet;
 import com.vitalflow.app.ui.privacy.AiConsentSheet;
@@ -1013,6 +1014,7 @@ public class PeriodFragment extends Fragment {
     private void handleAiError(Throwable t, List<PeriodLog> logs) {
         if (getActivity() == null) return;
         getActivity().runOnUiThread(() -> {
+            if (binding == null) return; // the screen closed while the plan was being made
             if (t instanceof AiNotAllowedException) {
                 binding.tvAiText.setText(R.string.ai_off_tap_to_turn_on);
                 binding.tvAiText.setOnClickListener(v -> AiConsentSheet.ensure(getChildFragmentManager(),
@@ -1025,7 +1027,7 @@ public class PeriodFragment extends Fragment {
                     sheet.show(getParentFragmentManager(), "GeminiKey");
                 });
             } else {
-                binding.tvAiText.setText("Plan currently unavailable.");
+                binding.tvAiText.setText(AiException.messageFor(t));
                 binding.tvAiText.setOnClickListener(null);
             }
         });

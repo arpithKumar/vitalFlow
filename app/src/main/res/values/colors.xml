@@ -233,4 +233,11 @@
     <color name="lumen_hue_blue">#2578AD</color>
     <color name="lumen_hue_rose">#C23F58</color>
 
+    <!-- AI safety notices (docs/AI_SAFETY.md) -->
+    <color name="notice_warning_bg">#FFF7E0</color>
+    <color name="notice_danger_bg">#FDECEC</color>
+    <color name="notice_danger_text">#8E1B1B</color>
+    <color name="notice_danger_stroke">#F2B8B8</color>
+    <color name="notice_danger_fill">#C62828</color>
+    <color name="notice_warning_text">#7A4F00</color>
 </resources>

@@ -27,10 +27,16 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ai.safety.AiException;
+import com.vitalflow.app.ai.safety.AiFeedback;
+import com.vitalflow.app.ai.safety.AiTask;
+import com.vitalflow.app.ai.safety.EmergencyCheck;
 import com.vitalflow.app.data.entity.gemini.ChatMessage;
 import com.vitalflow.app.data.repository.GeminiRepository;
+import com.vitalflow.app.databinding.DialogAiReportBinding;
 import com.vitalflow.app.enums.UploadType;
 import com.vitalflow.app.privacy.AiNotAllowedException;
 import com.vitalflow.app.ui.privacy.AiConsentSheet;
@@ -39,6 +45,7 @@ public class FloatingChatManager {
 
     private final AppCompatActivity activity;
     private final GeminiRepository geminiRepository;
+    private final AiFeedback aiFeedback;
 
     // UI Components
     private FrameLayout overlayRoot;
@@ -70,9 +77,10 @@ public class FloatingChatManager {
     // Back press callback
     private OnBackPressedCallback backCallback;
 
-    public FloatingChatManager(AppCompatActivity activity, GeminiRepository geminiRepository) {
+    public FloatingChatManager(AppCompatActivity activity, GeminiRepository geminiRepository, AiFeedback aiFeedback) {
         this.activity = activity;
         this.geminiRepository = geminiRepository;
+        this.aiFeedback = aiFeedback;
 
         float density = activity.getResources().getDisplayMetrics().density;
         this.clickDragTolerance = (int) (10 * density);
@@ -179,7 +187,19 @@ public class FloatingChatManager {
 
     private void setupChatLogic() {
         // RecyclerView
-        adapter = new ChatAdapter();
+        adapter = new ChatAdapter(new ChatAdapter.Feedback() {
+            @Override
+            public void onRated(ChatMessage message, int rating) {
+                aiFeedback.send(AiTask.CHAT, rating > 0 ? AiFeedback.Rating.UP : AiFeedback.Rating.DOWN,
+                        null, null, geminiRepository.currentModel());
+                Toast.makeText(activity, R.string.ai_feedback_thanks, Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onReport(ChatMessage message) {
+                showReportDialog(message);
+            }
+        });
         rvChat.setLayoutManager(new LinearLayoutManager(activity));
         rvChat.setAdapter(adapter);
         adapter.addMessage(new ChatMessage("Hello! I am VitalBot. How can I help you today?", false, UploadType.TEXT));
@@ -216,6 +236,15 @@ public class FloatingChatManager {
         clearAttachment();
         hideKeyboard();
 
+        // A possible emergency gets the emergency card straight away, and nothing is sent to the AI
+        // (docs/AI_SAFETY.md §3).
+        EmergencyCheck.Kind emergency = EmergencyCheck.of(text);
+        if (emergency != EmergencyCheck.Kind.NONE) {
+            adapter.addMessage(ChatMessage.emergency(emergency));
+            rvChat.postDelayed(() -> rvChat.smoothScrollToPosition(adapter.getItemCount() - 1), 150);
+            return;
+        }
+
         ChatMessage loadingMsg = new ChatMessage("", false, UploadType.TEXT);
         loadingMsg.setLoading(true);
         adapter.addMessage(loadingMsg);
@@ -227,34 +256,50 @@ public class FloatingChatManager {
         geminiRepository.sendMessage(text, imageUri, new GeminiRepository.GeminiCallback() {
             @Override
             public void onSuccess(String response) {
-                activity.runOnUiThread(() -> {
-                    adapter.removeLoading();
-                    adapter.addMessage(new ChatMessage(response, false, UploadType.TEXT));
-                    rvChat.smoothScrollToPosition(adapter.getItemCount() - 1);
-                });
+                adapter.removeLoading();
+                adapter.addMessage(ChatMessage.aiReply(response));
+                rvChat.smoothScrollToPosition(adapter.getItemCount() - 1);
             }
 
             @Override
             public void onError(Throwable t) {
-                activity.runOnUiThread(() -> {
-                    adapter.removeLoading();
-                    String msg = t.getMessage();
-                    if (t instanceof AiNotAllowedException) {
-                        Toast.makeText(activity, R.string.ai_off_message, Toast.LENGTH_SHORT).show();
-                    } else if (t instanceof SecurityException ||
-                            (msg != null && msg.contains("API_KEY_MISSING"))) {
-
-                        Toast.makeText(activity, "Gemini Key Required!", Toast.LENGTH_SHORT).show();
-
-                        GeminiKeyBottomSheet sheet = new GeminiKeyBottomSheet();
-                        sheet.show(activity.getSupportFragmentManager(), "GeminiKey");
-
-                    } else {
-                        Toast.makeText(activity, "Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
-                    }
-                });
+                adapter.removeLoading();
+                if (t instanceof AiException && ((AiException) t).emergency != null) {
+                    adapter.addMessage(ChatMessage.emergency(((AiException) t).emergency));
+                    rvChat.smoothScrollToPosition(adapter.getItemCount() - 1);
+                } else if (t instanceof AiNotAllowedException) {
+                    Toast.makeText(activity, R.string.ai_off_message, Toast.LENGTH_SHORT).show();
+                } else if (t instanceof SecurityException) {
+                    Toast.makeText(activity, AiException.messageFor(t), Toast.LENGTH_SHORT).show();
+                    GeminiKeyBottomSheet sheet = new GeminiKeyBottomSheet();
+                    sheet.show(activity.getSupportFragmentManager(), "GeminiKey");
+                } else {
+                    adapter.addMessage(new ChatMessage(AiException.messageFor(t), false, UploadType.TEXT));
+                    rvChat.smoothScrollToPosition(adapter.getItemCount() - 1);
+                }
             }
         });
+    }
+
+    /** "Report a problem" on an AI reply: a reason, and the reply only if the person includes it. */
+    @SuppressLint("InflateParams")
+    private void showReportDialog(ChatMessage message) {
+        DialogAiReportBinding report = DialogAiReportBinding.inflate(activity.getLayoutInflater());
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.ai_report_title)
+                .setView(report.getRoot())
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.ai_report_send, (d, w) -> {
+                    int id = report.groupReason.getCheckedRadioButtonId();
+                    String reason = id == R.id.reasonWrong ? "wrong"
+                            : id == R.id.reasonUnhelpful ? "unhelpful"
+                            : id == R.id.reasonOther ? "other" : "harmful";
+                    aiFeedback.send(AiTask.CHAT, AiFeedback.Rating.REPORT, reason,
+                            report.checkIncludeReply.isChecked() ? message.getText() : null,
+                            geminiRepository.currentModel());
+                    Toast.makeText(activity, R.string.ai_feedback_thanks, Toast.LENGTH_SHORT).show();
+                })
+                .show();
     }
 
     // --- HELPER METHODS ---

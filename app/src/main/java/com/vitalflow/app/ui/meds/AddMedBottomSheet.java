@@ -188,6 +188,9 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
             updateQuantityHint(R.id.chipPill);
         }
 
+        // Filled from a scanned label: ask for a check (also after the phone is turned).
+        binding.tvScanHint.setVisibility(editId == null && autoName != null ? View.VISIBLE : View.GONE);
+
         binding.chipGroupType.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (!checkedIds.isEmpty()) {
                 updateQuantityHint(checkedIds.get(0));
@@ -252,47 +255,41 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     private void checkInteractionsWithGemini(List<Medication> existingMeds, String name, String dosage) {
         List<String> medNames = existingMeds.stream().map(Medication::getName).collect(Collectors.toList());
 
-        String prompt = "I am currently taking: " + medNames.toString() +
-                ". I am about to add: " + name + " (" + dosage + "). " +
-                "Are there any known severe drug interactions? " +
-                "Answer strictly in this format: " +
-                "YES/NO: [Short explanation of why]. Keep it under 2 sentences.";
-
-        geminiRepository.sendMessage(prompt, null, new GeminiRepository.GeminiCallback() {
+        geminiRepository.checkInteraction(medNames, name, dosage, new GeminiRepository.InteractionCallback() {
             @Override
-            public void onSuccess(String response) {
-                if (getActivity() != null) {
-                    getActivity().runOnUiThread(() -> handleAiResponse(response, name, dosage));
-                }
+            public void onResult(boolean possibleInteraction, @Nullable String note) {
+                handleInteraction(possibleInteraction, note, name, dosage);
             }
 
             @Override
             public void onError(Throwable t) {
-                if (getActivity() != null) {
-                    getActivity().runOnUiThread(() -> finalizeSave(name, dosage));
-                }
+                if (binding != null) finalizeSave(name, dosage);
             }
         });
     }
 
-    private void handleAiResponse(String response, String name, String dosage) {
+    /**
+     * Only a possible interaction is shown; when none is found the app says nothing, so it never
+     * presents a combination as safe (docs/AI_SAFETY.md §4).
+     */
+    private void handleInteraction(boolean possibleInteraction, @Nullable String note, String name, String dosage) {
         if (binding == null) return; // the screen was turned or closed while the check ran
         binding.btnSaveMed.setEnabled(true);
         binding.btnSaveMed.setText("Save Schedule");
 
-        if (response.toUpperCase(java.util.Locale.ROOT).startsWith("YES")) {
-            String warning = response.replaceFirst("YES:", "").trim();
-
-            new MaterialAlertDialogBuilder(requireContext())
-                    .setTitle("⚠️ Interaction Warning")
-                    .setMessage("Gemini AI detected a potential conflict:\n\n" + warning + "\n\nDo you still want to add this medication?")
-                    .setIcon(R.drawable.ic_warning) // Ensure you have a warning icon or use generic
-                    .setPositiveButton("Add Anyway", (dialog, which) -> finalizeSave(name, dosage))
-                    .setNegativeButton("Cancel", null)
-                    .show();
-        } else {
+        if (!possibleInteraction) {
             finalizeSave(name, dosage);
+            return;
         }
+        String message = (note != null ? note + "\n\n" : "")
+                + "Check with your pharmacist before taking these together. AI can be wrong.";
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Possible interaction")
+                .setMessage(message)
+                .setIcon(R.drawable.ic_warning)
+                .setPositiveButton("Add anyway", (dialog, which) -> finalizeSave(name, dosage))
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void prefillData() {

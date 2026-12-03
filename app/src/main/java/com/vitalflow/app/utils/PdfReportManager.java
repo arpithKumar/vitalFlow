@@ -90,7 +90,7 @@ public class PdfReportManager {
         yPosition += 40;
 
         // 3. AI Clinical Summary
-        drawSectionHeader(canvas, "Clinical Summary (AI Analysis)", yPosition);
+        drawSectionHeader(canvas, "Summary from your logs", yPosition);
         yPosition += 25;
 
         TextPaint textPaint = new TextPaint();
@@ -98,7 +98,8 @@ public class PdfReportManager {
         textPaint.setColor(COLOR_TEXT_LIGHT);
         textPaint.setAntiAlias(true);
 
-        StaticLayout aiLayout = StaticLayout.Builder.obtain(data.aiDoctorSummary, 0, data.aiDoctorSummary.length(), textPaint, PAGE_WIDTH - (2 * MARGIN))
+        String summaryText = data.aiNotice != null ? data.aiSummary + "\n\n" + data.aiNotice : data.aiSummary;
+        StaticLayout aiLayout = StaticLayout.Builder.obtain(summaryText, 0, summaryText.length(), textPaint, PAGE_WIDTH - (2 * MARGIN))
                 .setAlignment(Layout.Alignment.ALIGN_NORMAL)
                 .setLineSpacing(1.0f, 1.1f)
                 .setIncludePad(false)

@@ -41,6 +41,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ai.safety.AiException;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.entity.MedicationHistory;
 import com.vitalflow.app.data.repository.GeminiRepository;
@@ -223,7 +224,7 @@ public class MedsFragment extends Fragment {
                                             if (getActivity() != null)
                                                 getActivity().runOnUiThread(() -> {
                                                     dismissLoadingDialog();
-                                                    Toast.makeText(getContext(), "AI couldn't read label", Toast.LENGTH_SHORT).show();
+                                                    Toast.makeText(getContext(), AiException.messageFor(t), Toast.LENGTH_LONG).show();
                                                 });
                                         }
                                     });

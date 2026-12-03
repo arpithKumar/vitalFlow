@@ -14,6 +14,7 @@ import android.util.Log;
 import androidx.appcompat.app.AppCompatDelegate;
 
 import com.vitalflow.app.data.repair.StoredDateRepairJob;
+import com.vitalflow.app.ai.safety.AiRemoteConfig;
 import com.vitalflow.app.diagnostics.CrashReporting;
 
 import javax.inject.Inject;
@@ -38,6 +39,9 @@ public class VitalFlowApp extends Application {
     @Inject
     AppDatabase database;
 
+    @Inject
+    AiRemoteConfig aiRemoteConfig;
+
     // The start-up date repair is fire and forget for the life of the process; nothing ever cancels it.
     @SuppressLint("CheckResult")
     @Override
@@ -45,6 +49,9 @@ public class VitalFlowApp extends Application {
         super.onCreate();
         // Match the crash-reporting service to the user's saved opt-in (off by default).
         crashReporting.applySavedChoice();
+
+        // The remote AI off switch and emergency numbers (docs/AI_SAFETY.md §6).
+        aiRemoteConfig.refresh();
 
         // Apply theme before any Activity creates its window to prevent cold-start flash
         SharedPreferences prefs = getSharedPreferences("theme_prefs", MODE_PRIVATE);
