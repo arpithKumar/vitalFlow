@@ -1,6 +1,7 @@
 package com.vitalflow.app;
 
 import java.util.Set;
+import com.vitalflow.app.utils.NotificationHelper;
 import com.vitalflow.app.reminders.MedReminderScheduler;
 import com.vitalflow.app.data.AppDatabase;
 import androidx.work.WorkManager;
@@ -53,6 +54,10 @@ public class VitalFlowApp extends Application {
 
         // The remote AI off switch and emergency numbers (docs/AI_SAFETY.md §6).
         aiRemoteConfig.refresh();
+
+        // Notification categories exist before any reminder, worker or receiver posts one, even
+        // when the app has not been opened since an update added a category.
+        NotificationHelper.createNotificationChannel(this);
 
         // Automatic backups at the time chosen in Settings (moves older schedules over).
         BackupScheduler.ensureScheduled(this);

@@ -3,7 +3,6 @@ package com.vitalflow.app.ui.meds;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,7 +15,6 @@ import androidx.fragment.app.FragmentManager;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.chip.Chip;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.Medication;
@@ -28,7 +26,6 @@ import com.vitalflow.app.privacy.AiConsent;
 import com.vitalflow.app.utils.DateKeys;
 import com.vitalflow.app.utils.DoseSchedule;
 import com.vitalflow.app.utils.MedSchedule;
-import com.vitalflow.app.utils.Recurrence;
 import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.data.repository.MedicationRepository;
 
@@ -36,11 +33,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 
@@ -72,9 +66,6 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     private static final String STATE_DOSES = "doses";
     private static final String STATE_START = "start";
     private static final String STATE_END = "end";
-    private static final String STATE_EVERY_DAYS = "every_days";
-    private static final String STATE_EVERY_WEEKS = "every_weeks";
-    private static final String STATE_MONTHLY_DAY = "monthly_day";
     private static final String STATE_RX_URI = "rx_uri";
 
     private BottomSheetAddMedBinding binding;
@@ -84,9 +75,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
 
     private int frequency = 1;
     /** "Every N days" / "every N weeks" / "monthly on day N": the number shown for each choice. */
-    private int everyDays = 2;
-    private int everyWeeks = 2;
-    private int monthlyDay = LocalDate.now().getDayOfMonth();
+    private RepeatEditor repeat;
 
     /** Each dose's time, minutes after midnight, in day order; always {@code frequency} entries. */
     private List<Integer> doses = new ArrayList<>();
@@ -146,6 +135,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         autoFreq = args.getInt(ARG_SCAN_FREQ, 1);
         savedPrescriptionUri = args.getString(ARG_SCAN_URI);
         if (savedInstanceState != null) restoreState(savedInstanceState);
+        repeat = new RepeatEditor(savedInstanceState);
         setStyle(BottomSheetDialogFragment.STYLE_NORMAL, R.style.CustomBottomSheetDialogTheme);
     }
 
@@ -199,10 +189,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         binding.cardDatePicker.setOnClickListener(v -> showDatePicker("start"));
         binding.cardEndDatePicker.setOnClickListener(v -> showDatePicker("end"));
         binding.btnSaveMed.setOnClickListener(v -> initiateSaveProcess());
-        binding.chipGroupRepeat.setOnCheckedStateChangeListener((group, ids) -> showRepeat());
-        binding.btnRepeatMinus.setOnClickListener(v -> stepRepeat(-1));
-        binding.btnRepeatPlus.setOnClickListener(v -> stepRepeat(+1));
-        showRepeat();
+        repeat.attach(binding);
 
         binding.btnPlusFreq.setOnClickListener(v -> {
             if (frequency < 5) frequency++;
@@ -221,75 +208,48 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     private void initiateSaveProcess() {
         String name = binding.etName.getText().toString().trim();
         String dosage = binding.etDosage.getText().toString().trim();
-
         if (name.isEmpty() || dosage.isEmpty()) {
             Toast.makeText(getContext(), "Please enter Name and Dosage", Toast.LENGTH_SHORT).show();
             return;
         }
+        // Checked before anything is saved or sent to Gemini.
+        if (MedInput.quantity(binding.etQuantity.getText().toString()) == null) {
+            binding.etQuantity.setError(getString(R.string.add_med_quantity_invalid));
+            binding.etQuantity.requestFocus();
+            return;
+        }
+        if (!MedInput.datesInOrder(startDate, endDate)) {
+            Toast.makeText(getContext(), R.string.add_med_end_before_start, Toast.LENGTH_LONG).show();
+            return;
+        }
 
-        // If editing, or AI is off, skip the AI interaction check.
+        // Editing, or AI is off: no interaction check.
         if (medToEdit != null || !AiConsent.isAllowed(requireContext())) {
             finalizeSave(name, dosage);
             return;
         }
-
-        // 1. Show Loading UI
-        binding.btnSaveMed.setEnabled(false);
-        binding.btnSaveMed.setText("Checking Interactions...");
-
-        // 2. Fetch Existing Meds in Background
-        disposables.add(medications.allOnce()
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(existingMeds -> {
-                    if (existingMeds.isEmpty()) {
-                        finalizeSave(name, dosage);
-                    } else {
-                        checkInteractionsWithGemini(existingMeds, name, dosage);
-                    }
-                }, throwable -> {
-                    finalizeSave(name, dosage);
-                }));
-    }
-
-    private void checkInteractionsWithGemini(List<Medication> existingMeds, String name, String dosage) {
-        List<String> medNames = existingMeds.stream().map(Medication::getName).collect(Collectors.toList());
-
-        geminiRepository.checkInteraction(medNames, name, dosage, new GeminiRepository.InteractionCallback() {
+        disposables.add(InteractionCheck.run(medications, geminiRepository, name, dosage, new InteractionCheck.Host() {
             @Override
-            public void onResult(boolean possibleInteraction, @Nullable String note) {
-                handleInteraction(possibleInteraction, note, name, dosage);
+            public boolean isShowing() {
+                return binding != null;
             }
 
             @Override
-            public void onError(Throwable t) {
-                if (binding != null) finalizeSave(name, dosage);
+            public android.content.Context context() {
+                return requireContext();
             }
-        });
-    }
 
-    /**
-     * Only a possible interaction is shown; when none is found the app says nothing, so it never
-     * presents a combination as safe (docs/AI_SAFETY.md §4).
-     */
-    private void handleInteraction(boolean possibleInteraction, @Nullable String note, String name, String dosage) {
-        if (binding == null) return; // the screen was turned or closed while the check ran
-        binding.btnSaveMed.setEnabled(true);
-        binding.btnSaveMed.setText("Save Schedule");
+            @Override
+            public void setChecking(boolean checking) {
+                binding.btnSaveMed.setEnabled(!checking);
+                binding.btnSaveMed.setText(checking ? "Checking Interactions..." : "Save Schedule");
+            }
 
-        if (!possibleInteraction) {
-            finalizeSave(name, dosage);
-            return;
-        }
-        String message = (note != null ? note + "\n\n" : "")
-                + "Check with your pharmacist before taking these together. AI can be wrong.";
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Possible interaction")
-                .setMessage(message)
-                .setIcon(R.drawable.ic_warning)
-                .setPositiveButton("Add anyway", (dialog, which) -> finalizeSave(name, dosage))
-                .setNegativeButton("Cancel", null)
-                .show();
+            @Override
+            public void proceed() {
+                finalizeSave(name, dosage);
+            }
+        }));
     }
 
     private void prefillData() {
@@ -318,58 +278,20 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         }
         updateQuantityHint(binding.chipGroupType.getCheckedChipId());
 
-        String savedDays = medToEdit.getSelectedDays();
-        boolean someDays = savedDays != null && !savedDays.isEmpty() && !savedDays.equals(MedSchedule.EVERY_DAY);
-        Recurrence rule = Recurrence.parse(medToEdit.getRepeatRule());
-        if (rule == null) {
-            binding.chipGroupRepeat.check(someDays ? R.id.chipRepeatWeekdays : R.id.chipRepeatDaily);
-        } else if (rule.kind == Recurrence.Kind.EVERY_DAYS) {
-            everyDays = rule.value;
-            binding.chipGroupRepeat.check(R.id.chipRepeatEveryDays);
-        } else if (rule.kind == Recurrence.Kind.EVERY_WEEKS) {
-            everyWeeks = rule.value;
-            binding.chipGroupRepeat.check(R.id.chipRepeatEveryWeeks);
-        } else {
-            monthlyDay = rule.value;
-            binding.chipGroupRepeat.check(R.id.chipRepeatMonthly);
-        }
-        if (someDays) {
-            if (savedDays.contains("Mon")) binding.chipMon.setChecked(true);
-            if (savedDays.contains("Tue")) binding.chipTue.setChecked(true);
-            if (savedDays.contains("Wed")) binding.chipWed.setChecked(true);
-            if (savedDays.contains("Thu")) binding.chipThu.setChecked(true);
-            if (savedDays.contains("Fri")) binding.chipFri.setChecked(true);
-            if (savedDays.contains("Sat")) binding.chipSat.setChecked(true);
-            if (savedDays.contains("Sun")) binding.chipSun.setChecked(true);
-        }
+        repeat.fill(medToEdit);
     }
 
-    private void setupActions(Map<Integer, Runnable> actions) {
-        actions.put(R.id.chipLiquid, () -> {
-            binding.tvQuantityLabel.setText("Total Volume (ml)");
-            binding.etQuantity.setHint("e.g. 200");
-        });
-
-        actions.put(R.id.chipInjections, () -> {
-            binding.tvQuantityLabel.setText("Total Units / Vials");
-            binding.etQuantity.setHint("e.g. 5");
-        });
-
-        actions.put(R.id.chipCapsule, () -> {
-            binding.tvQuantityLabel.setText("Total Quantity (Capsules)");
-            binding.etQuantity.setHint("e.g. 30");
-        });
-    }
-
+    /** What the quantity means for the chosen form. */
     private void updateQuantityHint(int checkedId) {
-        final Map<Integer, Runnable> actions = new HashMap<>();
-        final Runnable defaultAction = () -> {
-            binding.tvQuantityLabel.setText("Total Quantity (Pills)");
-            binding.etQuantity.setHint("e.g. 30");
-        };
+        if (checkedId == R.id.chipLiquid) showQuantity("Total Volume (ml)", "e.g. 200");
+        else if (checkedId == R.id.chipInjections) showQuantity("Total Units / Vials", "e.g. 5");
+        else if (checkedId == R.id.chipCapsule) showQuantity("Total Quantity (Capsules)", "e.g. 30");
+        else showQuantity("Total Quantity (Pills)", "e.g. 30");
+    }
 
-        setupActions(actions);
-        actions.getOrDefault(checkedId, defaultAction).run();
+    private void showQuantity(String label, String hint) {
+        binding.tvQuantityLabel.setText(label);
+        binding.etQuantity.setHint(hint);
     }
 
     private void finalizeSave(String name, String dosage) {
@@ -382,15 +304,8 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         String startDate = DateKeys.day(this.startDate);
         String endDate = this.endDate == null ? MedSchedule.NO_END : DateKeys.day(this.endDate);
 
-        String qtyStr = binding.etQuantity.getText().toString().trim();
-        int quantity = 30;
-        if (!qtyStr.isEmpty()) {
-            try {
-                quantity = Integer.parseInt(qtyStr);
-            } catch (Exception e) {
-                Toast.makeText(getContext(), "Invalid quantity, defaulting to 30", Toast.LENGTH_SHORT).show();
-            }
-        }
+        Integer typed = MedInput.quantity(binding.etQuantity.getText().toString());
+        int quantity = typed != null ? typed : MedInput.DEFAULT_QUANTITY; // checked before saving
 
         String type = "Pill";
         int selectedId = binding.chipGroupType.getCheckedChipId();
@@ -399,31 +314,8 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
             if (selectedChip != null) type = selectedChip.getText().toString();
         }
 
-        List<String> selectedDaysList = new ArrayList<>();
-        if (binding.chipMon.isChecked()) selectedDaysList.add("Mon");
-        if (binding.chipTue.isChecked()) selectedDaysList.add("Tue");
-        if (binding.chipWed.isChecked()) selectedDaysList.add("Wed");
-        if (binding.chipThu.isChecked()) selectedDaysList.add("Thu");
-        if (binding.chipFri.isChecked()) selectedDaysList.add("Fri");
-        if (binding.chipSat.isChecked()) selectedDaysList.add("Sat");
-        if (binding.chipSun.isChecked()) selectedDaysList.add("Sun");
-
-        int repeat = binding.chipGroupRepeat.getCheckedChipId();
-        boolean usesDays = repeat == R.id.chipRepeatWeekdays || repeat == R.id.chipRepeatEveryWeeks;
-        String finalDaysString = MedSchedule.EVERY_DAY;
-        if (usesDays && !selectedDaysList.isEmpty() && selectedDaysList.size() < 7) {
-            finalDaysString = TextUtils.join(",", selectedDaysList);
-        }
-        Recurrence rule = repeat == R.id.chipRepeatEveryDays ? Recurrence.everyDays(everyDays)
-                : repeat == R.id.chipRepeatEveryWeeks ? Recurrence.everyWeeks(everyWeeks)
-                : repeat == R.id.chipRepeatMonthly ? Recurrence.monthly(monthlyDay)
-                : null;
-        String repeatRule = rule == null ? null : rule.format();
-
-        if (name.isEmpty() || dosage.isEmpty()) {
-            Toast.makeText(getContext(), "Please enter Name and Dosage", Toast.LENGTH_SHORT).show();
-            return;
-        }
+        String finalDaysString = repeat.selectedDays();
+        String repeatRule = repeat.rule();
 
         if (medToEdit == null) {
             Medication newMed = new Medication(name, dosage, type, time, doctor, hospital,
@@ -499,10 +391,8 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         outState.putString(STATE_DOSES, DoseSchedule.format(doses));
         outState.putString(STATE_START, DateKeys.day(startDate));
         if (endDate != null) outState.putString(STATE_END, DateKeys.day(endDate));
-        outState.putInt(STATE_EVERY_DAYS, everyDays);
-        outState.putInt(STATE_EVERY_WEEKS, everyWeeks);
-        outState.putInt(STATE_MONTHLY_DAY, monthlyDay);
         outState.putString(STATE_RX_URI, savedPrescriptionUri);
+        repeat.save(outState);
     }
 
     private void restoreState(Bundle state) {
@@ -511,9 +401,6 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         LocalDate start = DateKeys.parseDay(state.getString(STATE_START));
         startDate = start != null ? start : LocalDate.now();
         endDate = DateKeys.parseDay(state.getString(STATE_END));
-        everyDays = state.getInt(STATE_EVERY_DAYS, everyDays);
-        everyWeeks = state.getInt(STATE_EVERY_WEEKS, everyWeeks);
-        monthlyDay = state.getInt(STATE_MONTHLY_DAY, monthlyDay);
         savedPrescriptionUri = state.getString(STATE_RX_URI, savedPrescriptionUri);
     }
 
@@ -524,41 +411,6 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         startDate = LocalDate.now();
         endDate = null;
         showDates();
-    }
-
-    /** Shows the options of the chosen repeat: the weekday chips and/or the "every N" stepper. */
-    private void showRepeat() {
-        if (binding == null) return;
-        int repeat = binding.chipGroupRepeat.getCheckedChipId();
-        boolean weekdays = repeat == R.id.chipRepeatWeekdays;
-        boolean everyDaysChosen = repeat == R.id.chipRepeatEveryDays;
-        boolean everyWeeksChosen = repeat == R.id.chipRepeatEveryWeeks;
-        boolean monthly = repeat == R.id.chipRepeatMonthly;
-
-        binding.scrollRepeatDays.setVisibility(weekdays || everyWeeksChosen ? View.VISIBLE : View.GONE);
-        boolean stepper = everyDaysChosen || everyWeeksChosen || monthly;
-        binding.layoutRepeatInterval.setVisibility(stepper ? View.VISIBLE : View.GONE);
-        binding.tvRepeatNote.setVisibility(stepper ? View.VISIBLE : View.GONE);
-        if (!stepper) return;
-
-        binding.tvRepeatPrefix.setText(monthly ? R.string.repeat_on_day : R.string.repeat_every);
-        binding.tvRepeatValue.setText(String.valueOf(everyDaysChosen ? everyDays : everyWeeksChosen ? everyWeeks : monthlyDay));
-        binding.tvRepeatUnit.setText(everyDaysChosen ? getString(R.string.repeat_unit_days)
-                : everyWeeksChosen ? getString(R.string.repeat_unit_weeks) : "");
-        binding.tvRepeatNote.setText(everyDaysChosen ? R.string.repeat_note_from_start
-                : everyWeeksChosen ? R.string.repeat_note_weeks : R.string.repeat_note_monthly);
-    }
-
-    private void stepRepeat(int delta) {
-        int repeat = binding.chipGroupRepeat.getCheckedChipId();
-        if (repeat == R.id.chipRepeatEveryDays) {
-            everyDays = Math.max(2, Math.min(Recurrence.MAX_INTERVAL, everyDays + delta));
-        } else if (repeat == R.id.chipRepeatEveryWeeks) {
-            everyWeeks = Math.max(1, Math.min(Recurrence.MAX_INTERVAL, everyWeeks + delta));
-        } else if (repeat == R.id.chipRepeatMonthly) {
-            monthlyDay = Math.floorMod(monthlyDay - 1 + delta, 31) + 1; // 31 + 1 wraps to 1
-        }
-        showRepeat();
     }
 
     /** One row per dose; tapping a row changes that dose's time. */
@@ -626,6 +478,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     public void onDestroyView() {
         super.onDestroyView();
         disposables.clear();
+        repeat.detach();
         binding = null;
     }
 }

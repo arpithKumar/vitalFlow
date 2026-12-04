@@ -7,15 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /** Doses taken today out of those due today (medications not due today don't count). */
-final class TodaysDoses {
-
-    final int taken;
-    final int expected;
-
-    private TodaysDoses(int taken, int expected) {
-        this.taken = taken;
-        this.expected = expected;
-    }
+record TodaysDoses(int taken, int expected) {
 
     static TodaysDoses of(List<Medication> meds, LocalDate today) {
         int taken = 0, expected = 0;

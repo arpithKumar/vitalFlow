@@ -17,16 +17,8 @@ final class NextDose {
 
     enum Kind { NO_MEDS, NONE_TODAY, ALL_DONE, NEXT, OVERDUE }
 
-    static final class Result {
-        final Kind kind;
-        @Nullable final Medication med;
-        @Nullable final LocalTime time;
-
-        Result(Kind kind, @Nullable Medication med, @Nullable LocalTime time) {
-            this.kind = kind;
-            this.med = med;
-            this.time = time;
-        }
+    /** What the card shows; {@code med} and {@code time} are set for NEXT and OVERDUE only. */
+    record Result(Kind kind, @Nullable Medication med, @Nullable LocalTime time) {
     }
 
     private NextDose() {

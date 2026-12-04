@@ -66,30 +66,30 @@ public class HomeLogicTest {
         Medication a = med("A", "1200", 1, 0, null);            // 20:00
         Medication b = med("B", "540,1260", 2, 1, "2026-12-03"); // 09:00 taken, 21:00 next
         NextDose.Result r = NextDose.of(Arrays.asList(b, a), LocalDateTime.of(TODAY, LocalTime.of(18, 0)));
-        assertEquals(NextDose.Kind.NEXT, r.kind);
-        assertSame(a, r.med);
-        assertEquals(LocalTime.of(20, 0), r.time);
+        assertEquals(NextDose.Kind.NEXT, r.kind());
+        assertSame(a, r.med());
+        assertEquals(LocalTime.of(20, 0), r.time());
     }
 
     @Test
     public void nextDose_overdueIsShownNotAllDone() {
         Medication a = med("A", "480", 1, 0, null); // 08:00, not taken
         NextDose.Result r = NextDose.of(Collections.singletonList(a), LocalDateTime.of(TODAY, LocalTime.of(18, 0)));
-        assertEquals(NextDose.Kind.OVERDUE, r.kind);
-        assertSame(a, r.med);
-        assertEquals(LocalTime.of(8, 0), r.time);
+        assertEquals(NextDose.Kind.OVERDUE, r.kind());
+        assertSame(a, r.med());
+        assertEquals(LocalTime.of(8, 0), r.time());
     }
 
     @Test
     public void nextDose_allTakenOrNoneDue() {
         Medication taken = med("A", "480", 1, 1, "2026-12-03");
         assertEquals(NextDose.Kind.ALL_DONE,
-                NextDose.of(Collections.singletonList(taken), LocalDateTime.of(TODAY, LocalTime.NOON)).kind);
+                NextDose.of(Collections.singletonList(taken), LocalDateTime.of(TODAY, LocalTime.NOON)).kind());
         Medication later = med("B", "480", 1, 0, null);
         later.setStartDate("2026-12-10");
         assertEquals(NextDose.Kind.NONE_TODAY,
-                NextDose.of(Collections.singletonList(later), LocalDateTime.of(TODAY, LocalTime.NOON)).kind);
-        assertEquals(NextDose.Kind.NO_MEDS, NextDose.of(Collections.emptyList(), LocalDateTime.of(TODAY, LocalTime.NOON)).kind);
+                NextDose.of(Collections.singletonList(later), LocalDateTime.of(TODAY, LocalTime.NOON)).kind());
+        assertEquals(NextDose.Kind.NO_MEDS, NextDose.of(Collections.emptyList(), LocalDateTime.of(TODAY, LocalTime.NOON)).kind());
     }
 
     @Test
@@ -97,7 +97,7 @@ public class HomeLogicTest {
         // Taken yesterday (count not reset yet): today's dose is still due.
         Medication a = med("A", "1200", 1, 1, "2026-12-02");
         assertEquals(NextDose.Kind.NEXT,
-                NextDose.of(Collections.singletonList(a), LocalDateTime.of(TODAY, LocalTime.NOON)).kind);
+                NextDose.of(Collections.singletonList(a), LocalDateTime.of(TODAY, LocalTime.NOON)).kind());
     }
 
     @Test
@@ -107,10 +107,10 @@ public class HomeLogicTest {
         Medication c = med("C", "480", 1, 0, null);
         c.setStartDate("2026-12-10");                          // not due today
         TodaysDoses d = TodaysDoses.of(Arrays.asList(a, b, c), TODAY);
-        assertEquals(3, d.expected);
-        assertEquals(1, d.taken);
+        assertEquals(3, d.expected());
+        assertEquals(1, d.taken());
         assertEquals(33, d.percent());
-        assertEquals(0, TodaysDoses.of(Collections.emptyList(), TODAY).expected);
+        assertEquals(0, TodaysDoses.of(Collections.emptyList(), TODAY).expected());
     }
 
     // --- Greeting, pet, input ---

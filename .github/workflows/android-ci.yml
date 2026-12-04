@@ -37,9 +37,24 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      # Caches Gradle and verifies the checksum of gradle-wrapper.jar.
+      # Caches Gradle and verifies the checksum of gradle-wrapper.jar. By default the cache is saved
+      # only from runs on the default branch, and this workflow does not run on main, so it would
+      # never be saved and every run would download everything again. Pull request runs save it too.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: false
+
+      # Downloads the plugins and libraries first, retrying a short outage of the repositories
+      # (a plugin that could not be downloaded used to fail the run before any test started).
+      - name: Download dependencies
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew :app:dependencies --configuration debugRuntimeClasspath --quiet > /dev/null && exit 0
+            echo "Download failed (attempt $attempt of 3)"
+            [ "$attempt" -lt 3 ] && sleep 60
+          done
+          exit 1
 
       - name: Unit tests
         run: ./gradlew testDebugUnitTest --stacktrace

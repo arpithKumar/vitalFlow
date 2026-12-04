@@ -108,4 +108,12 @@ public final class MedSchedule {
         }
         return null;
     }
+
+    /** The medications with a dose in this part of the day ({@link DoseSchedule#MORNING} etc.), in order. */
+    public static List<Medication> inPartOfDay(List<Medication> meds, String part) {
+        return meds.stream()
+                .filter(m -> DoseSchedule.timesOfDay(DoseSchedule.forMedication(
+                        m.getDoseTimes(), m.getTime(), m.getFrequencyPerDay())).contains(part))
+                .collect(Collectors.toList());
+    }
 }
