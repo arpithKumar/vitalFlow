@@ -1,0 +1,222 @@
+package com.vitalflow.app.ui.main;
+
+import android.content.res.ColorStateList;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+import android.view.animation.AccelerateInterpolator;
+import android.view.animation.DecelerateInterpolator;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
+import androidx.lifecycle.LiveData;
+import androidx.navigation.NavController;
+import androidx.navigation.NavOptions;
+import androidx.navigation.fragment.NavHostFragment;
+
+import com.google.android.material.badge.BadgeDrawable;
+import com.google.android.material.shape.RelativeCornerSize;
+import com.google.android.material.shape.ShapeAppearanceModel;
+import com.vitalflow.app.R;
+import com.vitalflow.app.data.entity.Medication;
+import com.vitalflow.app.databinding.ActivityMainBinding;
+import com.vitalflow.app.utils.NotificationHelper;
+import com.vitalflow.app.utils.PendingDoses;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * The floating bottom bar and the four main tabs: tab switching with slide direction, showing the
+ * bar only on the tabs, notification deep links, and the Meds tab's count of doses due now.
+ */
+public final class MainNavigation implements DefaultLifecycleObserver {
+
+    /** Told about every screen change (after the bar and badge are updated). */
+    public interface Listener {
+        void onScreenChanged(int destinationId);
+    }
+
+    private static final long BADGE_REFRESH_MS = 60_000;
+    private static final String STATE_PENDING = "pending_destination";
+    private static final int[] TABS = {R.id.homeFragment, R.id.medsFragment, R.id.vitalsFragment, R.id.periodFragment};
+
+    private final AppCompatActivity activity;
+    private final ActivityMainBinding binding;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    @Nullable private NavController navController;
+    @Nullable private List<Medication> meds;
+    private int currentTab = R.id.homeFragment;
+    /** A deep link that arrived before the main tabs were reached (cold start); used on reaching Home. */
+    @Nullable private String pendingDestination;
+
+    /** The part of the day changes with the clock, so the badge is counted again while visible. */
+    private final Runnable refreshBadge = new Runnable() {
+        @Override
+        public void run() {
+            showBadge();
+            handler.postDelayed(this, BADGE_REFRESH_MS);
+        }
+    };
+
+    public MainNavigation(AppCompatActivity activity, ActivityMainBinding binding,
+                          LiveData<List<Medication>> medications, Listener listener) {
+        this.activity = activity;
+        this.binding = binding;
+        NavHostFragment host = (NavHostFragment) activity.getSupportFragmentManager()
+                .findFragmentById(R.id.nav_host_fragment);
+        if (host == null) return;
+        navController = host.getNavController();
+        styleBar();
+        binding.bottomNav.setOnItemSelectedListener(item -> selectTab(item.getItemId()));
+        navController.addOnDestinationChangedListener((controller, destination, args) -> {
+            int id = destination.getId();
+            boolean onTab = isTab(id);
+            if (onTab) showBar();
+            else hideBar();
+            if (onTab) {
+                currentTab = id;
+                if (binding.bottomNav.getSelectedItemId() != id) binding.bottomNav.getMenu().findItem(id).setChecked(true);
+            }
+            if (id == R.id.homeFragment && pendingDestination != null) {
+                String dest = pendingDestination;
+                pendingDestination = null;
+                binding.getRoot().post(() -> open(dest));
+            }
+            listener.onScreenChanged(id);
+        });
+        medications.observe(activity, list -> {
+            meds = list;
+            showBadge();
+        });
+        activity.getLifecycle().addObserver(this);
+    }
+
+    @Override
+    public void onStart(@NonNull LifecycleOwner owner) {
+        handler.removeCallbacks(refreshBadge);
+        refreshBadge.run();
+    }
+
+    @Override
+    public void onStop(@NonNull LifecycleOwner owner) {
+        handler.removeCallbacks(refreshBadge);
+    }
+
+    /** Keeps a deep link that is still waiting for Home across the activity being recreated. */
+    public void saveState(android.os.Bundle out) {
+        if (pendingDestination != null) out.putString(STATE_PENDING, pendingDestination);
+    }
+
+    public void restoreState(@Nullable android.os.Bundle state) {
+        if (state != null && pendingDestination == null) pendingDestination = state.getString(STATE_PENDING);
+    }
+
+    /** The current screen's id, or 0 before navigation has started. */
+    public int currentDestinationId() {
+        return navController != null && navController.getCurrentDestination() != null
+                ? navController.getCurrentDestination().getId() : 0;
+    }
+
+    /**
+     * Opens the tab a notification points to ({@link NotificationHelper#DEST_HOME} etc.). Before
+     * sign-in (splash, login, onboarding) it is kept and opened on reaching Home.
+     */
+    public void openFromNotification(@Nullable String destination) {
+        if (destination == null) return;
+        int current = currentDestinationId();
+        boolean beforeSignIn = current == 0 || current == R.id.splashFragment
+                || current == R.id.loginFragment || current == R.id.onboardingFragment;
+        if (beforeSignIn) pendingDestination = destination;
+        else open(destination);
+    }
+
+    private void open(String destination) {
+        switch (destination) {
+            case NotificationHelper.DEST_MEDS -> binding.bottomNav.setSelectedItemId(R.id.medsFragment);
+            case NotificationHelper.DEST_VITALS -> binding.bottomNav.setSelectedItemId(R.id.vitalsFragment);
+            case NotificationHelper.DEST_PERIOD -> binding.bottomNav.setSelectedItemId(R.id.periodFragment);
+            default -> binding.bottomNav.setSelectedItemId(R.id.homeFragment);
+        }
+    }
+
+    private boolean selectTab(int destId) {
+        if (navController == null || destId == currentTab) return false;
+        NavOptions.Builder options = new NavOptions.Builder()
+                .setLaunchSingleTop(true)
+                .setRestoreState(true)
+                .setPopUpTo(navController.getGraph().getStartDestinationId(), false);
+        // Slide the way the tab order goes.
+        if (tabIndex(destId) > tabIndex(currentTab)) {
+            options.setEnterAnim(R.anim.slide_in_right).setExitAnim(R.anim.slide_out_left)
+                    .setPopEnterAnim(R.anim.slide_in_left).setPopExitAnim(R.anim.slide_out_right);
+        } else {
+            options.setEnterAnim(R.anim.slide_in_left).setExitAnim(R.anim.slide_out_right)
+                    .setPopEnterAnim(R.anim.slide_in_right).setPopExitAnim(R.anim.slide_out_left);
+        }
+        navController.navigate(destId, null, options.build());
+        currentTab = destId;
+        return true;
+    }
+
+    private void showBadge() {
+        int pending = PendingDoses.countNow(meds, LocalDateTime.now());
+        if (pending > 0) {
+            BadgeDrawable badge = binding.bottomNav.getOrCreateBadge(R.id.medsFragment);
+            badge.setNumber(pending);
+            badge.setVisible(true);
+        } else {
+            binding.bottomNav.removeBadge(R.id.medsFragment);
+        }
+    }
+
+    private void styleBar() {
+        // The bar floats clear of the gesture area through nav_card's own margin, so the padding
+        // BottomNavigationView adds for it would only show as empty space under the labels.
+        ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNav, (v, insets) -> insets);
+        float density = activity.getResources().getDisplayMetrics().density;
+        binding.bottomNav.setItemActiveIndicatorColor(
+                ColorStateList.valueOf(ContextCompat.getColor(activity, R.color.primary)));
+        binding.bottomNav.setItemActiveIndicatorShapeAppearance(new ShapeAppearanceModel.Builder()
+                .setAllCornerSizes(new RelativeCornerSize(0.5f)).build());
+        binding.bottomNav.setItemActiveIndicatorWidth((int) (density * 72));
+        binding.bottomNav.setItemActiveIndicatorHeight((int) (density * 36));
+    }
+
+    private void showBar() {
+        View bar = binding.navCard;
+        if (bar.getVisibility() == View.VISIBLE) return;
+        bar.setAlpha(0f);
+        bar.setTranslationY(100f);
+        bar.setVisibility(View.VISIBLE);
+        bar.animate().translationY(0f).alpha(1f).setDuration(300)
+                .setInterpolator(new DecelerateInterpolator()).start();
+    }
+
+    private void hideBar() {
+        View bar = binding.navCard;
+        if (bar.getVisibility() == View.GONE) return;
+        bar.animate()
+                .translationY(bar.getHeight() > 0 ? bar.getHeight() + 32f : 300f)
+                .alpha(0f).setDuration(250)
+                .setInterpolator(new AccelerateInterpolator())
+                .withEndAction(() -> bar.setVisibility(View.GONE))
+                .start();
+    }
+
+    public static boolean isTab(int destinationId) {
+        return tabIndex(destinationId) >= 0;
+    }
+
+    private static int tabIndex(int destinationId) {
+        for (int i = 0; i < TABS.length; i++) {
+            if (TABS[i] == destinationId) return i;
+        }
+        return -1;
+    }
+}

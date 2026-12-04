@@ -5,64 +5,39 @@ import androidx.recyclerview.widget.ConcatAdapter;
 import java.time.LocalDate;
 import com.vitalflow.app.utils.DoseSchedule;
 import com.vitalflow.app.utils.MedSchedule;
-import static androidx.core.content.ContextCompat.getDrawable;
 
 import androidx.core.content.ContextCompat;
 
-import android.annotation.SuppressLint;
 import android.os.Build;
 import android.view.HapticFeedbackConstants;
-import android.graphics.Bitmap;
-import android.graphics.Canvas;
-import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.Drawable;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import com.facebook.shimmer.ShimmerFrameLayout;
-import android.util.Log;
 import android.widget.Toast;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
-import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.chip.Chip;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.vitalflow.app.R;
-import com.vitalflow.app.ai.safety.AiException;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repository.DoseTaking;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.FragmentMedsBinding;
 import com.vitalflow.app.ui.privacy.AiConsentSheet;
-import com.vitalflow.app.utils.BitmapUtils;
-import com.vitalflow.app.utils.FileShareUtils;
-import com.vitalflow.app.utils.NotificationHelper;
 import com.vitalflow.app.utils.UiUtils;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import dagger.hilt.android.AndroidEntryPoint;
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
-import io.reactivex.rxjava3.core.Single;
-import io.reactivex.rxjava3.disposables.CompositeDisposable;
-import io.reactivex.rxjava3.schedulers.Schedulers;
 
 @AndroidEntryPoint
 public class MedsFragment extends Fragment {
@@ -82,20 +57,19 @@ public class MedsFragment extends Fragment {
     private InactiveMedsAdapter endedAdapter;
     private List<Medication> allMeds = new ArrayList<>();
 
-    private final CompositeDisposable disposables = new CompositeDisposable();
 
-    private ActivityResultLauncher<Uri> takePictureLauncher;
-    private Uri currentPhotoUri;
-    private AlertDialog loadingDialog;
+    private PrescriptionScan scan;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        takePictureLauncher = registerForActivityResult(new ActivityResultContracts.TakePicture(), success -> {
-            if (success && currentPhotoUri != null) {
-                saveToVaultAndAnalyze(currentPhotoUri);
-            }
-        });
+        scan = new PrescriptionScan(this, () -> geminiRepository, savedInstanceState);
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        scan.saveState(outState);
     }
 
     @Nullable
@@ -114,7 +88,7 @@ public class MedsFragment extends Fragment {
         binding.btnBack.setOnClickListener(v -> Navigation.findNavController(view).popBackStack());
         // The prescription photo goes to Gemini: ask first.
         binding.fabScanMed.setOnClickListener(v -> AiConsentSheet.ensure(getChildFragmentManager(),
-                getViewLifecycleOwner(), requireContext(), this::launchCamera));
+                getViewLifecycleOwner(), requireContext(), scan::start));
 
         setupRecyclerView();
 
@@ -136,7 +110,7 @@ public class MedsFragment extends Fragment {
                                 .setInterpolator(new android.view.animation.OvershootInterpolator(2f))
                                 .withEndAction(() -> showAddSheet(null)).start()).start());
 
-        setupSwipeToDelete();
+        setupSwipeActions();
         // The add/edit sheet saves by itself and reports here, also after the phone was turned.
         getChildFragmentManager().setFragmentResultListener(AddMedBottomSheet.RESULT_SAVED, getViewLifecycleOwner(),
                 (key, result) -> {
@@ -165,92 +139,10 @@ public class MedsFragment extends Fragment {
                     new androidx.work.OneTimeWorkRequest.Builder(
                             com.vitalflow.app.workers.SyncWorker.class).build();
             androidx.work.WorkManager.getInstance(requireContext()).enqueue(syncWork);
-            // Re-trigger ViewModel LiveData
-            viewModel.getAllMedications().getValue(); // LiveData is already active; Room re-delivers
             binding.swipeRefresh.postDelayed(
                     () -> { if (binding != null) binding.swipeRefresh.setRefreshing(false); },
                     1500);
         });
-    }
-
-    private void launchCamera() {
-        try {
-            File photoFile = FileShareUtils.newScanFile(requireContext(), "scan_");
-            currentPhotoUri = FileShareUtils.uriFor(requireContext(), photoFile);
-            takePictureLauncher.launch(currentPhotoUri);
-        } catch (Exception e) {
-            Toast.makeText(getContext(), "Camera error", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void saveToVaultAndAnalyze(Uri tempUri) {
-        showLoadingDialog();
-        disposables.add(
-                Single.fromCallable(() -> {
-                            File vaultFile = new File(requireContext().getFilesDir(), "rx_" + System.currentTimeMillis() + ".jpg");
-                            InputStream in = requireContext().getContentResolver().openInputStream(tempUri);
-                            FileOutputStream out = new FileOutputStream(vaultFile);
-                            byte[] buffer = new byte[1024];
-                            int read;
-                            while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
-                            in.close();
-                            out.close();
-                            String finalVaultUri = Uri.fromFile(vaultFile).toString();
-
-                            Bitmap bitmap = BitmapUtils.decodeSampledBitmap(
-                                    requireContext().getContentResolver(), tempUri, 800, 800);
-                            return new android.util.Pair<>(bitmap, finalVaultUri);
-                        })
-                        .subscribeOn(Schedulers.io())
-                        .observeOn(AndroidSchedulers.mainThread())
-                        .subscribe(
-                                pair -> {
-                                    Bitmap bitmap = pair.first;
-                                    String finalVaultUri = pair.second;
-                                    geminiRepository.analyzePrescription(bitmap, new GeminiRepository.PrescriptionCallback() {
-                                        @Override
-                                        public void onSuccess(GeminiRepository.PrescriptionResult result) {
-                                            if (getActivity() != null)
-                                                getActivity().runOnUiThread(() -> {
-                                                    dismissLoadingDialog();
-                                                    if (binding == null) return;
-                                                    AddMedBottomSheet.showScanned(getChildFragmentManager(), result.name,
-                                                            result.dosage, result.type, result.frequency, finalVaultUri);
-                                                });
-                                        }
-
-                                        @Override
-                                        public void onError(Throwable t) {
-                                            if (getActivity() != null)
-                                                getActivity().runOnUiThread(() -> {
-                                                    dismissLoadingDialog();
-                                                    Toast.makeText(getContext(), AiException.messageFor(t), Toast.LENGTH_LONG).show();
-                                                });
-                                        }
-                                    });
-                                },
-                                error -> {
-                                    dismissLoadingDialog();
-                                    Toast.makeText(getContext(), "Processing error", Toast.LENGTH_SHORT).show();
-                                }
-                        )
-        );
-    }
-
-    @SuppressLint("InflateParams")
-    private void showLoadingDialog() {
-        if (loadingDialog == null) {
-            loadingDialog = new MaterialAlertDialogBuilder(requireContext())
-                    .setView(getLayoutInflater().inflate(R.layout.dialog_loading, null))
-                    .setCancelable(false).create();
-            if (loadingDialog.getWindow() != null)
-                loadingDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-        }
-        loadingDialog.show();
-    }
-
-    private void dismissLoadingDialog() {
-        if (loadingDialog != null && loadingDialog.isShowing()) loadingDialog.dismiss();
     }
 
     private void checkDailyResets(List<Medication> meds) {
@@ -278,10 +170,10 @@ public class MedsFragment extends Fragment {
         int checkedId = binding.chipGroupFilters.getCheckedChipId();
         List<Medication> filteredList;
 
-        if (checkedId == R.id.chipMorning) filteredList = filterByTime("Morning", activeMeds);
+        if (checkedId == R.id.chipMorning) filteredList = MedSchedule.inPartOfDay(activeMeds, DoseSchedule.MORNING);
         else if (checkedId == R.id.chipAfternoon)
-            filteredList = filterByTime("Afternoon", activeMeds);
-        else if (checkedId == R.id.chipNight) filteredList = filterByTime("Night", activeMeds);
+            filteredList = MedSchedule.inPartOfDay(activeMeds, DoseSchedule.AFTERNOON);
+        else if (checkedId == R.id.chipNight) filteredList = MedSchedule.inPartOfDay(activeMeds, DoseSchedule.NIGHT);
         else {
             filteredList = new ArrayList<>(activeMeds);
             if (checkedId == -1) binding.chipAll.setChecked(true);
@@ -319,14 +211,6 @@ public class MedsFragment extends Fragment {
             nothingDueHeader.show(filteredList.isEmpty() ? getString(R.string.meds_nothing_due) : null);
             adapter.updateList(filteredList);
         }
-    }
-
-    private List<Medication> filterByTime(String category, List<Medication> source) {
-        return source.stream()
-                // A medication shows under every part of the day it has a dose in.
-                .filter(m -> DoseSchedule.timesOfDay(DoseSchedule.forMedication(
-                        m.getDoseTimes(), m.getTime(), m.getFrequencyPerDay())).contains(category))
-                .collect(Collectors.toList());
     }
 
     private void updateChipVisuals(int activeChipId, int count) {
@@ -450,85 +334,24 @@ public class MedsFragment extends Fragment {
         }
     }
 
-    private void setupSwipeToDelete() {
-        ItemTouchHelper.SimpleCallback simpleItemTouchCallback = new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
+    /** Left: delete (with Undo). Right: take a dose. */
+    private void setupSwipeActions() {
+        MedSwipeActions.attach(binding.rvMeds, adapter, new MedSwipeActions.Listener() {
             @Override
-            public boolean onMove(@NonNull RecyclerView r, @NonNull RecyclerView.ViewHolder v, @NonNull RecyclerView.ViewHolder t) {
-                return false;
+            public void onDelete(Medication med) {
+                viewModel.deleteMedication(med);
+                UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(), "Medication deleted",
+                        ContextCompat.getColor(requireContext(), R.color.bg_swipe_delete),
+                        ContextCompat.getColor(requireContext(), R.color.icon_swipe_delete),
+                        android.R.drawable.ic_menu_delete, binding.fabAddMed,
+                        v -> viewModel.insertMedication(med));
             }
 
             @Override
-            public int getSwipeDirs(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
-                // Only active medications can be swiped (taken / delete); headers and ended ones cannot.
-                return viewHolder.getBindingAdapter() == adapter ? super.getSwipeDirs(recyclerView, viewHolder) : 0;
+            public void onTake(Medication med, Runnable putBack) {
+                takeDose(med, putBack);
             }
-
-            @Override
-            public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
-                int position = viewHolder.getBindingAdapterPosition();
-                if (position == RecyclerView.NO_POSITION) return;
-
-                final Medication item = adapter.getItem(position);
-                if (item == null) return;
-
-                if (direction == ItemTouchHelper.LEFT) {
-                    // --- SWIPE LEFT: Delete ---
-                    viewModel.deleteMedication(item);
-                    UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(), "Medication deleted",
-                            ContextCompat.getColor(requireContext(), R.color.bg_swipe_delete),
-                            ContextCompat.getColor(requireContext(), R.color.icon_swipe_delete),
-                            android.R.drawable.ic_menu_delete, binding.fabAddMed,
-                            v -> viewModel.insertMedication(item));
-
-                } else {
-                    // --- SWIPE RIGHT: Mark as Taken ---
-                    takeDose(item, () -> adapter.notifyItemChanged(position));
-                }
-            }
-
-            @Override
-            public void onChildDraw(@NonNull Canvas c, @NonNull RecyclerView r, @NonNull RecyclerView.ViewHolder v, float dX, float dY, int action, boolean isActive) {
-                if (action == ItemTouchHelper.ACTION_STATE_SWIPE) {
-                    View itemView = v.itemView;
-
-                    if (dX < 0) {
-                        // Left swipe — red delete background
-                        ColorDrawable bg = new ColorDrawable(ContextCompat.getColor(requireContext(), R.color.bg_swipe_delete));
-                        bg.setBounds(itemView.getRight() + (int) dX, itemView.getTop(), itemView.getRight(), itemView.getBottom());
-                        bg.draw(c);
-                        Drawable icon = getDrawable(requireContext(), R.drawable.ic_trash_can);
-                        if (icon != null) {
-                            icon.setTint(ContextCompat.getColor(requireContext(), R.color.icon_swipe_delete));
-                            int h = itemView.getBottom() - itemView.getTop();
-                            int m = (h - icon.getIntrinsicHeight()) / 2;
-                            int top = itemView.getTop() + m;
-                            int left = itemView.getRight() - m - icon.getIntrinsicWidth();
-                            icon.setBounds(left, top, itemView.getRight() - m, top + icon.getIntrinsicHeight());
-                            icon.draw(c);
-                        }
-                    } else if (dX > 0) {
-                        // Right swipe — green taken background
-                        ColorDrawable bg = new ColorDrawable(ContextCompat.getColor(requireContext(), R.color.med_status_taken));
-                        bg.setBounds(itemView.getLeft(), itemView.getTop(), itemView.getLeft() + (int) dX, itemView.getBottom());
-                        bg.draw(c);
-                        Drawable icon = getDrawable(requireContext(), R.drawable.ic_check_circle);
-                        if (icon != null) {
-                            icon.setTint(ContextCompat.getColor(requireContext(), R.color.text_on_primary));
-                            int h = itemView.getBottom() - itemView.getTop();
-                            int m = (h - icon.getIntrinsicHeight()) / 2;
-                            int top = itemView.getTop() + m;
-                            int left = itemView.getLeft() + m;
-                            icon.setBounds(left, top, left + icon.getIntrinsicWidth(), top + icon.getIntrinsicHeight());
-                            icon.draw(c);
-                        }
-                    }
-                }
-                super.onChildDraw(c, r, v, dX, dY, action, isActive);
-            }
-        };
-
-        ItemTouchHelper itemTouchHelper = new ItemTouchHelper(simpleItemTouchCallback);
-        itemTouchHelper.attachToRecyclerView(binding.rvMeds);
+        });
     }
 
     private void startShimmer() {
@@ -553,7 +376,7 @@ public class MedsFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        disposables.clear();
+        scan.release();
         binding = null;
     }
 }

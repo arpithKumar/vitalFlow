@@ -33,7 +33,7 @@ final class MedsCardSection extends HomeSection {
     private void showNext(List<Medication> meds) {
         if (binding == null) return;
         NextDose.Result r = NextDose.of(meds, LocalDateTime.now());
-        switch (r.kind) {
+        switch (r.kind()) {
             case NO_MEDS:
                 binding.tvNextMedName.setText("No Meds");
                 binding.tvNextMedTime.setText("Add Prescription");
@@ -47,10 +47,10 @@ final class MedsCardSection extends HomeSection {
                 binding.tvNextMedTime.setText("See you tomorrow");
                 break;
             default:
-                String time = r.time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT));
-                binding.tvNextMedName.setText(r.med.getName());
+                String time = r.time().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT));
+                binding.tvNextMedName.setText(r.med().getName());
                 // A dose whose time has passed is shown as overdue, not as "All Done".
-                binding.tvNextMedTime.setText(r.kind == NextDose.Kind.OVERDUE ? "Overdue · " + time : time);
+                binding.tvNextMedTime.setText(r.kind() == NextDose.Kind.OVERDUE ? "Overdue · " + time : time);
                 break;
         }
     }
@@ -58,7 +58,7 @@ final class MedsCardSection extends HomeSection {
     private void showToday(List<Medication> meds) {
         if (binding == null) return;
         TodaysDoses doses = TodaysDoses.of(meds, LocalDate.now());
-        if (doses.expected == 0) {
+        if (doses.expected() == 0) {
             binding.cardAdherence.setVisibility(View.GONE);
             return;
         }
@@ -77,7 +77,7 @@ final class MedsCardSection extends HomeSection {
         } else if (percent >= 75) {
             label = "Great job, almost there!";
         } else if (percent >= 50) {
-            label = doses.expected - doses.taken + " dose(s) remaining today";
+            label = doses.expected() - doses.taken() + " dose(s) remaining today";
         } else {
             label = "Don't forget your medications";
         }

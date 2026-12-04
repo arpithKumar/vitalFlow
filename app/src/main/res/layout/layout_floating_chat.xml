@@ -162,13 +162,14 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
     </com.google.android.material.card.MaterialCardView>
 
+    <!-- Starts above the screens' own add buttons (Meds +, Vitals Log), which sit up to ~160dp high. -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabChatBubble"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_marginEnd="24dp"
-        android:layout_marginBottom="120dp"
+        android:layout_marginBottom="184dp"
         app:fabSize="auto"
         app:maxImageSize="36dp"
         android:contentDescription="Chatbot bubble"

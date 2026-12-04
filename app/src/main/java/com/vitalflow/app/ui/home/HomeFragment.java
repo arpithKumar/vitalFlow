@@ -44,7 +44,6 @@ import com.vitalflow.app.utils.DataImportHelper;
 import com.vitalflow.app.utils.DateKeys;
 import com.vitalflow.app.utils.FileShareUtils;
 import com.vitalflow.app.utils.HealthConnectManager;
-import com.vitalflow.app.utils.NotificationHelper;
 import com.vitalflow.app.utils.WidgetUpdateHelper;
 import com.vitalflow.app.workers.SyncWorker;
 
@@ -110,7 +109,6 @@ public class HomeFragment extends Fragment implements SensorEventListener {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        NotificationHelper.createNotificationChannel(requireContext());
         healthConnectManager = new HealthConnectManager(requireContext());
         sensorManager = (SensorManager) requireContext().getSystemService(Context.SENSOR_SERVICE);
         if (sensorManager != null) stepSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);

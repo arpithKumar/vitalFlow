@@ -153,4 +153,21 @@ public class MedScheduleTest {
         assertEquals(LocalDate.of(2026, 12, 7), MedSchedule.nextDue(mondays, TUESDAY));
         assertEquals(null, MedSchedule.nextDue(med("2026-11-01", "2026-12-01", "Mon"), TUESDAY));
     }
+
+    @Test
+    public void inPartOfDay_listsAMedicationUnderEveryPartItHasADoseIn() {
+        Medication morningAndNight = med("2026-11-01", "Forever", "Everyday");
+        morningAndNight.setName("Both");
+        morningAndNight.setDoseTimes("480,1260"); // 08:00, 21:00
+        morningAndNight.setFrequencyPerDay(2);
+        Medication afternoon = med("2026-11-01", "Forever", "Everyday");
+        afternoon.setName("Noon");
+        afternoon.setDoseTimes("780"); // 13:00
+        afternoon.setFrequencyPerDay(1);
+        List<Medication> all = Arrays.asList(morningAndNight, afternoon);
+        assertEquals(List.of("Both"), names(MedSchedule.inPartOfDay(all, DoseSchedule.MORNING)));
+        assertEquals(List.of("Noon"), names(MedSchedule.inPartOfDay(all, DoseSchedule.AFTERNOON)));
+        assertEquals(List.of("Both"), names(MedSchedule.inPartOfDay(all, DoseSchedule.NIGHT)));
+    }
+
 }
