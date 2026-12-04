@@ -465,6 +465,7 @@ public class ProfileFragment extends Fragment {
     }
 
     private void startSync() {
+        com.vitalflow.app.utils.ConnectionNotice.internetNeeded();
         binding.lottieSync.playAnimation();
         binding.tvSyncStatus.setText("Preparing...");
         binding.cardSync.setClickable(false);

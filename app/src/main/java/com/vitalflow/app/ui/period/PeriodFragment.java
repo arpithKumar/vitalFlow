@@ -166,6 +166,7 @@ public class PeriodFragment extends Fragment {
         binding.swipeRefresh.setColorSchemeColors(
                 androidx.core.content.ContextCompat.getColor(requireContext(), R.color.primary));
         binding.swipeRefresh.setOnRefreshListener(() -> {
+            com.vitalflow.app.utils.ConnectionNotice.internetNeeded();
             androidx.work.OneTimeWorkRequest syncWork =
                     new androidx.work.OneTimeWorkRequest.Builder(
                             com.vitalflow.app.workers.SyncWorker.class).build();

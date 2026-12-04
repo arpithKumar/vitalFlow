@@ -43,6 +43,7 @@ import com.vitalflow.app.ui.chatbot.FloatingChatManager;
 import com.vitalflow.app.ui.custom.PermissionBottomSheet;
 import com.vitalflow.app.ui.lock.AppLockDialogFragment;
 import com.vitalflow.app.ui.profile.ProfileFragment;
+import com.vitalflow.app.utils.ConnectionNotice;
 import com.vitalflow.app.utils.NotificationHelper;
 
 import java.util.ArrayList;
@@ -405,8 +406,12 @@ public class MainActivity extends AppCompatActivity
     // -------------------------------------------------------------------------
     private android.net.ConnectivityManager.NetworkCallback networkCallback;
 
-    /** True while the "Offline" pill is showing, so "Back online" only follows a real outage. */
-    private boolean offlineShown;
+    /** How long the offline / back-online notice stays before it fades. */
+    private static final long OFFLINE_NOTICE_MS = 3000;
+    private static final long ONLINE_NOTICE_MS = 2000;
+
+    /** True from losing the connection until it is back, so "Back online" only follows a real outage. */
+    private boolean offline;
 
     private void setupOfflineBanner() {
         android.net.ConnectivityManager cm = (android.net.ConnectivityManager)
@@ -426,41 +431,56 @@ public class MainActivity extends AppCompatActivity
         networkCallback = new android.net.ConnectivityManager.NetworkCallback() {
             @Override
             public void onAvailable(@androidx.annotation.NonNull android.net.Network network) {
-                runOnUiThread(MainActivity.this::showOnline);
+                runOnUiThread(MainActivity.this::onConnectionBack);
             }
 
             @Override
             public void onLost(@androidx.annotation.NonNull android.net.Network network) {
-                runOnUiThread(MainActivity.this::showOffline);
+                runOnUiThread(MainActivity.this::onConnectionLost);
             }
         };
         cm.registerDefaultNetworkCallback(networkCallback);
 
-        // Initial state (the callback reports a connection but not its absence).
-        if (cm.getActiveNetwork() == null) showOffline();
+        // Starting offline shows nothing yet; the notice comes when something needs the internet.
+        offline = cm.getActiveNetwork() == null;
+
+        // Something the user asked for needs the internet: say so if there is none.
+        ConnectionNotice.requests().observe(this, requestedAt -> {
+            if (!ConnectionNotice.isFresh(requestedAt)) return;
+            if (cm.getActiveNetwork() == null) {
+                offline = true;
+                flashStatusPill(R.string.status_offline_needed, R.drawable.ic_cloud_off,
+                        R.color.status_offline_bg, R.color.status_offline_text, OFFLINE_NOTICE_MS);
+            }
+        });
     }
 
-    private void showOffline() {
-        if (binding == null || offlineShown) return;
-        offlineShown = true;
-        styleStatusPill(R.string.status_offline, R.drawable.ic_cloud_off,
-                R.color.status_offline_bg, R.color.status_offline_text);
+    private void onConnectionLost() {
+        if (offline) return;
+        offline = true;
+        flashStatusPill(R.string.status_offline, R.drawable.ic_cloud_off,
+                R.color.status_offline_bg, R.color.status_offline_text, OFFLINE_NOTICE_MS);
+    }
+
+    private void onConnectionBack() {
+        if (!offline) return;
+        offline = false;
+        flashStatusPill(R.string.status_back_online, R.drawable.ic_cloud,
+                R.color.status_online_bg, R.color.status_online_text, ONLINE_NOTICE_MS);
+    }
+
+    /** Fades the pill in with this message, then out again after {@code showMs}. */
+    private void flashStatusPill(int text, int icon, int background, int foreground, long showMs) {
+        if (binding == null) return;
+        styleStatusPill(text, icon, background, foreground);
         binding.bannerOffline.removeCallbacks(hideStatusPill);
         binding.bannerOffline.animate().cancel();
-        binding.bannerOffline.setAlpha(0f);
-        binding.bannerOffline.setVisibility(View.VISIBLE);
+        if (binding.bannerOffline.getVisibility() != View.VISIBLE) {
+            binding.bannerOffline.setAlpha(0f);
+            binding.bannerOffline.setVisibility(View.VISIBLE);
+        }
         binding.bannerOffline.animate().alpha(1f).setDuration(200).start();
-    }
-
-    private void showOnline() {
-        if (binding == null || !offlineShown) return;
-        offlineShown = false;
-        styleStatusPill(R.string.status_back_online, R.drawable.ic_cloud,
-                R.color.status_online_bg, R.color.status_online_text);
-        binding.bannerOffline.setVisibility(View.VISIBLE);
-        binding.bannerOffline.setAlpha(1f);
-        binding.bannerOffline.removeCallbacks(hideStatusPill);
-        binding.bannerOffline.postDelayed(hideStatusPill, 2000);
+        binding.bannerOffline.postDelayed(hideStatusPill, showMs);
     }
 
     private final Runnable hideStatusPill = () -> {
