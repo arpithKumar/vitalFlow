@@ -145,10 +145,6 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  TOOLTIP                                        -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="bg_tooltip">#1E293B</color>
-    <color name="text_tooltip_primary">#F8FAFC</color>
-    <color name="text_tooltip_secondary">#CBD5E1</color>
-    <color name="text_tooltip_tertiary">#94A3B8</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  REPORTS                                        -->
@@ -245,4 +241,24 @@
     <color name="notice_danger_stroke">#F2B8B8</color>
     <color name="notice_danger_fill">#C62828</color>
     <color name="notice_warning_text">#7A4F00</color>
+    <!-- Cycle: today card (normal / late) -->
+    <color name="cycle_card_bg">#E1F5EE</color>
+    <color name="cycle_card_title">#085041</color>
+    <color name="cycle_card_text">#0F6E56</color>
+    <color name="cycle_card_track">#9FE1CB</color>
+    <color name="cycle_card_fill">#1D9E75</color>
+    <color name="cycle_late_bg">#FAECE7</color>
+    <color name="cycle_late_title">#712B13</color>
+    <color name="cycle_late_text">#993C1D</color>
+    <color name="cycle_late_track">#F5C4B3</color>
+    <color name="cycle_late_fill">#D85A30</color>
+    <!-- Cycle: calendar tooltip status pills -->
+    <color name="tooltip_period_bg">#FBEAF0</color>
+    <color name="tooltip_period_text">#72243E</color>
+    <color name="tooltip_fertile_bg">#EAF3DE</color>
+    <color name="tooltip_fertile_text">#27500A</color>
+    <color name="tooltip_ovulation_bg">#EEEDFE</color>
+    <color name="tooltip_ovulation_text">#3C3489</color>
+    <color name="tooltip_symptom_bg">#FAEEDA</color>
+    <color name="tooltip_symptom_text">#633806</color>
 </resources>

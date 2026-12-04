@@ -194,7 +194,10 @@
     <string name="water_add">Add</string>
     <string name="home_todays_doses">Today\'s doses</string>
     <string name="status_offline">Offline · changes are saved on this phone</string>
+    <string name="status_offline_needed">You\'re offline · this needs the internet</string>
     <string name="status_back_online">Back online</string>
+    <string name="cycle_log_period">Log period</string>
+    <string name="cycle_default_average_note">Based on a typical 28-day cycle. Log one more period to use your own.</string>
     <string name="backup_now">Back up now</string>
     <string name="backup_last_never">Last backup: never</string>
     <string name="backup_last">Last backup: %1$s</string>

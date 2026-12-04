@@ -13,28 +13,45 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.R;
+import com.vitalflow.app.data.entity.PeriodLog;
 import com.vitalflow.app.databinding.BottomSheetPeriodLogBinding;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Locale;
 
+/**
+ * Logs flow and symptoms for one or more days. The days, and the entry already saved when one day
+ * is edited, travel in the arguments so the sheet survives being recreated; it saves through the
+ * Cycle screen that opened it.
+ */
 public class BottomSheetPeriodLog extends BottomSheetDialogFragment {
 
+    private static final String ARG_KEYS = "date_keys";
+    private static final String ARG_HAS_EXISTING = "has_existing";
+    private static final String ARG_IS_FLOW = "is_flow";
+    private static final String ARG_INTENSITY = "intensity";
+    private static final String ARG_SYMPTOMS = "symptoms";
+
     private BottomSheetPeriodLogBinding binding;
-    private OnLogSavedListener listener;
-    private List<String> dateKeys;
+    private List<String> dateKeys = new ArrayList<>();
 
-    public interface OnLogSavedListener {
-        void onSaveLog(List<String> keys, boolean isFlow, int intensity, String symptoms);
-    }
-
-    public void setListener(OnLogSavedListener listener) {
-        this.listener = listener;
-    }
-
-    public void setDateKeys(List<String> keys) {
-        this.dateKeys = keys;
+    /** @param existing what is already logged, to show and edit (one day only); null for a new entry */
+    static BottomSheetPeriodLog newInstance(List<String> keys, @Nullable PeriodLog existing) {
+        Bundle args = new Bundle();
+        args.putStringArrayList(ARG_KEYS, new ArrayList<>(keys));
+        if (existing != null) {
+            args.putBoolean(ARG_HAS_EXISTING, true);
+            args.putBoolean(ARG_IS_FLOW, existing.isFlow);
+            args.putInt(ARG_INTENSITY, existing.flowIntensity);
+            args.putString(ARG_SYMPTOMS, existing.symptoms);
+        }
+        BottomSheetPeriodLog sheet = new BottomSheetPeriodLog();
+        sheet.setArguments(args);
+        return sheet;
     }
 
     @Override
@@ -54,6 +71,8 @@ public class BottomSheetPeriodLog extends BottomSheetDialogFragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setStyle(BottomSheetDialogFragment.STYLE_NORMAL, R.style.CustomBottomSheetDialogTheme);
+        List<String> keys = getArguments() != null ? getArguments().getStringArrayList(ARG_KEYS) : null;
+        if (keys != null) dateKeys = keys;
     }
 
     @Override
@@ -61,13 +80,37 @@ public class BottomSheetPeriodLog extends BottomSheetDialogFragment {
         super.onViewCreated(view, savedInstanceState);
 
         setupHeader();
-        binding.chipGroupFlow.check(R.id.chipMedium);
+        Bundle args = getArguments();
+        if (args != null && args.getBoolean(ARG_HAS_EXISTING)) showExisting(args);
+        else binding.chipGroupFlow.check(R.id.chipMedium);
 
         binding.btnSaveLog.setOnClickListener(v -> saveLog());
     }
 
+    /** Selects the saved flow and symptoms, so editing a day starts from what is there. */
+    private void showExisting(Bundle args) {
+        if (!args.getBoolean(ARG_IS_FLOW)) {
+            binding.chipGroupFlow.check(R.id.chipNone);
+        } else {
+            int intensity = args.getInt(ARG_INTENSITY);
+            binding.chipGroupFlow.check(intensity <= 1 ? R.id.chipLight : intensity == 2 ? R.id.chipMedium : R.id.chipHeavy);
+        }
+        String symptoms = args.getString(ARG_SYMPTOMS);
+        if (symptoms == null || symptoms.isEmpty() || symptoms.equals("None")) return;
+        Set<String> saved = new HashSet<>();
+        for (String s : symptoms.split(",")) saved.add(s.trim());
+        for (ChipGroup group : new ChipGroup[]{binding.groupPhysical, binding.groupMood, binding.groupDigestive, binding.groupPCOS}) {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View child = group.getChildAt(i);
+                if (child instanceof Chip && saved.contains(((Chip) child).getText().toString())) {
+                    ((Chip) child).setChecked(true);
+                }
+            }
+        }
+    }
+
     private void setupHeader() {
-        if (dateKeys == null || dateKeys.isEmpty()) return;
+        if (dateKeys.isEmpty()) return;
 
         if (dateKeys.size() == 1) {
             String prettyDate = formatDatePretty(dateKeys.get(0));
@@ -124,8 +167,8 @@ public class BottomSheetPeriodLog extends BottomSheetDialogFragment {
             else intensity = 3; // Heavy
         }
 
-        if (listener != null) {
-            listener.onSaveLog(dateKeys, isFlow, intensity, symptoms);
+        if (getParentFragment() instanceof PeriodFragment) {
+            ((PeriodFragment) getParentFragment()).saveLogs(dateKeys, isFlow, intensity, symptoms);
         }
         dismiss();
     }
