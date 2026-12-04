@@ -36,6 +36,7 @@ import com.vitalflow.app.data.network.GeminiApiService;
 import com.vitalflow.app.privacy.AiConsent;
 import com.vitalflow.app.privacy.AiNotAllowedException;
 import com.vitalflow.app.utils.BitmapUtils;
+import com.vitalflow.app.utils.ConnectionNotice;
 import com.vitalflow.app.utils.SecurePrefsHelper;
 
 import java.io.ByteArrayOutputStream;
@@ -377,6 +378,7 @@ public class GeminiRepository {
             reply.error(new SecurityException("API_KEY_MISSING"));
             return;
         }
+        ConnectionNotice.internetNeeded();
         String model = currentModel();
         String persona = prefs().getString("ai_persona", null);
 

@@ -219,6 +219,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
     private void setupPullToRefresh() {
         binding.swipeRefresh.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.primary));
         binding.swipeRefresh.setOnRefreshListener(() -> {
+            com.vitalflow.app.utils.ConnectionNotice.internetNeeded();
             stats.fetchHealthConnect();
             WorkManager.getInstance(requireContext()).enqueue(new OneTimeWorkRequest.Builder(SyncWorker.class).build());
             viewModel.refresh();

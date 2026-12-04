@@ -18,6 +18,7 @@ import androidx.work.WorkManager;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.PeriodLog;
 import com.vitalflow.app.databinding.FragmentPeriodBinding;
+import com.vitalflow.app.utils.ConnectionNotice;
 import com.vitalflow.app.workers.SyncWorker;
 
 import java.time.LocalDate;
@@ -111,6 +112,7 @@ public class PeriodFragment extends Fragment {
     private void setupPullToRefresh() {
         binding.swipeRefresh.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.primary));
         binding.swipeRefresh.setOnRefreshListener(() -> {
+            ConnectionNotice.internetNeeded();
             WorkManager.getInstance(requireContext()).enqueue(new OneTimeWorkRequest.Builder(SyncWorker.class).build());
             binding.swipeRefresh.postDelayed(() -> {
                 if (binding != null) binding.swipeRefresh.setRefreshing(false);
