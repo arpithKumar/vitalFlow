@@ -144,10 +144,6 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  TOOLTIP                                        -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="bg_tooltip">#334155</color>
-    <color name="text_tooltip_primary">#F8FAFC</color>
-    <color name="text_tooltip_secondary">#CBD5E1</color>
-    <color name="text_tooltip_tertiary">#94A3B8</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  REPORTS                                        -->
@@ -247,4 +243,13 @@
     <color name="cycle_late_text">#F0997B</color>
     <color name="cycle_late_track">#4A1B0C</color>
     <color name="cycle_late_fill">#E8714A</color>
+    <!-- Cycle: calendar tooltip status pills -->
+    <color name="tooltip_period_bg">#4B1528</color>
+    <color name="tooltip_period_text">#F4C0D1</color>
+    <color name="tooltip_fertile_bg">#173404</color>
+    <color name="tooltip_fertile_text">#C0DD97</color>
+    <color name="tooltip_ovulation_bg">#26215C</color>
+    <color name="tooltip_ovulation_text">#CECBF6</color>
+    <color name="tooltip_symptom_bg">#412402</color>
+    <color name="tooltip_symptom_text">#FAC775</color>
 </resources>

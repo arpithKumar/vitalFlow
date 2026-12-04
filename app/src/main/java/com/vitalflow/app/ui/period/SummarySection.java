@@ -4,6 +4,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.view.View;
 
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.TextViewCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -36,17 +37,23 @@ final class SummarySection extends CycleSection {
 
     private final CycleHistoryAdapter history = new CycleHistoryAdapter();
 
+    @Nullable private CyclePrediction prediction;
+
     SummarySection(PeriodFragment host, FragmentPeriodBinding binding) {
         super(host, binding);
         binding.recyclerHistory.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.recyclerHistory.setAdapter(history);
-        binding.btnLogPeriod.setOnClickListener(v -> host.openLogSheet(Collections.singletonList(DateKeys.today())));
+        binding.btnLogPeriod.setOnClickListener(v -> {
+            String today = DateKeys.today();
+            host.openLogSheet(Collections.singletonList(today), prediction != null ? prediction.logsByDate.get(today) : null);
+        });
         setupChart();
     }
 
     @Override
     void show(CyclePrediction p) {
         if (binding == null) return;
+        prediction = p;
         boolean hasCycles = !p.cycles.isEmpty();
         binding.tvHistoryTitleCycle.setVisibility(hasCycles ? View.VISIBLE : View.GONE);
         binding.recyclerHistory.setVisibility(hasCycles ? View.VISIBLE : View.GONE);

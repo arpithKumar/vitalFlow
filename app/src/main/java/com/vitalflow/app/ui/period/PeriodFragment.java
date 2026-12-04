@@ -42,6 +42,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 public class PeriodFragment extends Fragment {
 
     private static final String TAG = "PeriodFragment";
+    private static final String LOG_SHEET = "PeriodLogSheet";
 
     private PeriodViewModel viewModel;
     private FragmentPeriodBinding binding;
@@ -87,12 +88,14 @@ public class PeriodFragment extends Fragment {
         return disposables;
     }
 
-    /** The sheet to log flow and symptoms for these days (date keys). */
-    void openLogSheet(List<String> keys) {
-        BottomSheetPeriodLog sheet = new BottomSheetPeriodLog();
-        sheet.setDateKeys(keys);
-        sheet.setListener(this::saveLogs);
-        sheet.show(getParentFragmentManager(), "PeriodLogSheet");
+    /**
+     * The sheet to log flow and symptoms for these days (date keys). With one day that already has
+     * an entry, the sheet starts from it.
+     */
+    void openLogSheet(List<String> keys, @Nullable PeriodLog existing) {
+        if (getChildFragmentManager().findFragmentByTag(LOG_SHEET) != null) return;
+        BottomSheetPeriodLog.newInstance(keys, keys.size() == 1 ? existing : null)
+                .show(getChildFragmentManager(), LOG_SHEET);
     }
 
     /** Saves the same entry for each selected day; the live query then refreshes the screen. */

@@ -3,14 +3,18 @@ package com.vitalflow.app.ui.period;
 import android.annotation.SuppressLint;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.PopupWindow;
 import android.widget.TextView;
 
@@ -21,6 +25,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.PeriodLog;
 import com.vitalflow.app.databinding.FragmentPeriodBinding;
+import com.vitalflow.app.databinding.LayoutCalendarTooltipBinding;
 import com.vitalflow.app.utils.DateKeys;
 
 import java.time.LocalDate;
@@ -177,7 +182,12 @@ final class CalendarSection extends CycleSection {
     private void openLogSheet(Set<LocalDate> days) {
         List<String> keys = new ArrayList<>();
         for (LocalDate d : days) keys.add(DateKeys.day(d));
-        host.openLogSheet(keys);
+        host.openLogSheet(keys, keys.size() == 1 ? existing(keys.get(0)) : null);
+    }
+
+    @Nullable
+    private PeriodLog existing(String key) {
+        return prediction != null ? prediction.logsByDate.get(key) : null;
     }
 
     // --- Day tooltip ---
@@ -187,67 +197,149 @@ final class CalendarSection extends CycleSection {
         tooltip = null;
     }
 
-    @SuppressLint("InflateParams")
     private void showTooltip(@Nullable View anchor, LocalDate day) {
         if (anchor == null || getContext() == null) return;
-        View view = LayoutInflater.from(getContext()).inflate(R.layout.layout_calender_tooltip, null);
-        TextView tvDate = view.findViewById(R.id.tvTooltipDate);
-        TextView tvStatus = view.findViewById(R.id.tvTooltipStatus);
-        TextView tvDetails = view.findViewById(R.id.tvTooltipDetails);
-        View dot = view.findViewById(R.id.viewStatusDot);
-
+        LayoutCalendarTooltipBinding t = LayoutCalendarTooltipBinding.inflate(LayoutInflater.from(getContext()));
         DayInfo info = describe(day);
-        tvDate.setText(day.format(DateTimeFormatter.ofPattern("EEEE, MMM dd", Locale.getDefault())));
-        tvStatus.setText(info.status());
-        dot.setBackgroundTintList(ColorStateList.valueOf(info.color()));
-        tvDetails.setText(info.details());
-        tvDetails.setVisibility(info.details().isEmpty() ? View.GONE : View.VISIBLE);
+        String key = DateKeys.day(day);
 
-        tooltip = new PopupWindow(view, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
-        tooltip.setElevation(20);
-        tooltip.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT)); // so a tap outside closes it
-        view.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-        int xOff = anchor.getWidth() / 2 - view.getMeasuredWidth() / 2;
-        int yOff = -anchor.getHeight() - view.getMeasuredHeight() + 10;
-        tooltip.showAsDropDown(anchor, xOff, yOff);
+        t.tvTooltipDate.setText(day.format(DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.getDefault())));
+        if (info.pillBg() == 0) {
+            // Nothing logged or estimated: plain text, no pill.
+            t.tvTooltipStatus.setBackground(null);
+            t.tvTooltipStatus.setPadding(0, 0, 0, 0);
+            t.tvTooltipStatus.setTextSize(14);
+            t.tvTooltipStatus.setTextColor(color(R.color.text_primary));
+        } else {
+            t.tvTooltipStatus.setBackgroundTintList(ColorStateList.valueOf(color(info.pillBg())));
+            t.tvTooltipStatus.setTextColor(color(info.pillText()));
+            t.tvTooltipStatus.setCompoundDrawablesRelative(dot(info.dot()), null, null, null);
+        }
+        t.tvTooltipStatus.setText(info.status());
+        for (String symptom : info.symptoms()) t.groupTooltipSymptoms.addView(symptomChip(symptom));
+        t.groupTooltipSymptoms.setVisibility(info.symptoms().isEmpty() ? View.GONE : View.VISIBLE);
+        t.tvTooltipDetails.setText(info.details());
+        t.tvTooltipDetails.setVisibility(info.details().isEmpty() ? View.GONE : View.VISIBLE);
+
+        t.tvTooltipAction.setText(info.logged() ? "Edit this day" : "Log this day");
+        Drawable icon = ContextCompat.getDrawable(requireContext(), info.logged() ? R.drawable.ic_edit : R.drawable.ic_add_small);
+        if (icon != null) {
+            icon = icon.mutate();
+            icon.setBounds(0, 0, dp(16), dp(16));
+            icon.setTint(color(R.color.primary));
+        }
+        t.tvTooltipAction.setCompoundDrawablesRelative(icon, null, null, null);
+        t.tvTooltipAction.setOnClickListener(v -> {
+            dismissTooltip();
+            host.openLogSheet(Collections.singletonList(key), existing(key));
+        });
+
+        place(t, anchor);
     }
 
-    private record DayInfo(String status, int color, String details) {
+    /** Above the day with the arrow pointing down; below it (arrow up) when there is no room above. */
+    private void place(LayoutCalendarTooltipBinding t, View anchor) {
+        View view = t.getRoot();
+        view.measure(View.MeasureSpec.makeMeasureSpec(dp(284), View.MeasureSpec.AT_MOST),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int w = view.getMeasuredWidth();
+        int h = view.getMeasuredHeight();
+        int[] at = new int[2];
+        anchor.getLocationOnScreen(at);
+        Rect screen = new Rect();
+        anchor.getWindowVisibleDisplayFrame(screen);
+        int margin = dp(8);
+        int centerX = at[0] + anchor.getWidth() / 2;
+        int x = Math.max(screen.left + margin, Math.min(centerX - w / 2, screen.right - w - margin));
+        boolean below = at[1] - h < screen.top + margin;
+        t.arrowTop.setVisibility(below ? View.VISIBLE : View.GONE);
+        t.arrowBottom.setVisibility(below ? View.GONE : View.VISIBLE);
+        ImageView arrow = below ? t.arrowTop : t.arrowBottom;
+        arrow.setTranslationX(centerX - x - view.getPaddingStart() - dp(8));
+        // The root has 8dp padding around the card and arrow, so the arrow tip lands on the day's edge.
+        int y = below ? at[1] + anchor.getHeight() - dp(2) : at[1] - h + dp(10);
+
+        tooltip = new PopupWindow(view, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        tooltip.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT)); // so a tap outside closes it
+        tooltip.showAtLocation(anchor, Gravity.NO_GRAVITY, x, y);
+    }
+
+    private TextView symptomChip(String name) {
+        TextView chip = new TextView(requireContext());
+        chip.setText(name);
+        chip.setTextSize(12);
+        chip.setTextColor(color(R.color.text_secondary));
+        chip.setBackgroundResource(R.drawable.bg_tooltip_symptom);
+        chip.setPadding(dp(8), dp(2), dp(8), dp(2));
+        return chip;
+    }
+
+    private Drawable dot(int colorRes) {
+        Drawable dot = ContextCompat.getDrawable(requireContext(), R.drawable.shape_circle_solid);
+        if (dot == null) return null;
+        dot = dot.mutate();
+        dot.setBounds(0, 0, dp(8), dp(8));
+        dot.setTint(color(colorRes));
+        return dot;
     }
 
     /**
-     * What a day shows: logged flow or symptoms first, then estimates. Estimates are labelled as
-     * such and never state a chance of pregnancy: a calendar estimate can't say that, and it is
-     * not a form of birth control.
+     * What the tooltip says about a day. {@code pillBg} 0 means no pill (nothing logged or estimated).
+     * {@code logged} is true when the day has an entry to edit.
+     */
+    private record DayInfo(String status, int pillBg, int pillText, int dot, String details,
+                           List<String> symptoms, boolean logged) {
+    }
+
+    /**
+     * Logged flow first, then estimates, then symptoms alone. Estimates are labelled as such and never
+     * state a chance of pregnancy: a calendar estimate can't say that, and it is not birth control.
      */
     private DayInfo describe(LocalDate day) {
         CyclePrediction p = prediction;
         PeriodLog log = p != null ? p.logsByDate.get(DateKeys.day(day)) : null;
-        boolean hasSymptoms = log != null && log.symptoms != null && !log.symptoms.isEmpty()
-                && !log.symptoms.equalsIgnoreCase("None");
+        List<String> symptoms = symptoms(log);
+        boolean logged = log != null && (log.isFlow || !symptoms.isEmpty());
         if (log != null && log.isFlow) {
             String[] intensity = {"Light", "Medium", "Heavy"};
             int level = Math.max(1, Math.min(3, log.flowIntensity));
-            int color = level == 1 ? R.color.bg_day_period : level == 2 ? R.color.pink_500 : R.color.icon_ai_insight;
-            return new DayInfo("Period (" + intensity[level - 1] + ")", color(color),
-                    hasSymptoms ? "Symptoms: " + log.symptoms : "");
+            int dot = level == 1 ? R.color.bg_day_period : level == 2 ? R.color.pink_500 : R.color.icon_ai_insight;
+            return new DayInfo("Period · " + intensity[level - 1], R.color.tooltip_period_bg, R.color.tooltip_period_text,
+                    dot, "", symptoms, true);
         }
         if (p != null && day.equals(p.ovulation)) {
-            return new DayInfo("Ovulation (estimate)", color(R.color.accent_purple), ESTIMATE_NOTE);
+            return new DayInfo("Ovulation · estimate", R.color.tooltip_ovulation_bg, R.color.tooltip_ovulation_text,
+                    R.color.accent_purple, ESTIMATE_NOTE, symptoms, logged);
         }
         if (p != null && p.fertile.contains(day)) {
-            return new DayInfo("Fertile window (estimate)", color(R.color.bg_day_fertile), ESTIMATE_NOTE);
+            return new DayInfo("Fertile window · estimate", R.color.tooltip_fertile_bg, R.color.tooltip_fertile_text,
+                    R.color.bg_day_fertile, ESTIMATE_NOTE, symptoms, logged);
         }
         if (p != null && p.predicted.contains(day)) {
-            return new DayInfo("Predicted period", color(R.color.bg_day_period), "Estimated from your past cycles.");
+            return new DayInfo("Predicted period", R.color.tooltip_period_bg, R.color.tooltip_period_text,
+                    R.color.bg_day_period, "From your past cycles.", symptoms, logged);
         }
-        if (hasSymptoms) {
-            return new DayInfo("Symptoms logged", color(R.color.warning_yellow), log.symptoms);
+        if (!symptoms.isEmpty()) {
+            return new DayInfo("Symptoms logged", R.color.tooltip_symptom_bg, R.color.tooltip_symptom_text,
+                    R.color.warning_yellow, "", symptoms, true);
         }
-        return new DayInfo("Nothing logged", color(R.color.text_tertiary), "");
+        return new DayInfo("Nothing logged", 0, 0, 0, "", symptoms, false);
     }
 
-    private static final String ESTIMATE_NOTE = "Estimated from your past cycles. Not a form of birth control.";
+    private static List<String> symptoms(@Nullable PeriodLog log) {
+        List<String> list = new ArrayList<>();
+        if (log == null || log.symptoms == null || log.symptoms.isEmpty() || log.symptoms.equalsIgnoreCase("None")) return list;
+        for (String s : log.symptoms.split(",")) {
+            if (!s.trim().isEmpty()) list.add(s.trim());
+        }
+        return list;
+    }
+
+    private static final String ESTIMATE_NOTE = "From your past cycles. Not a form of birth control.";
+
+    private int dp(int value) {
+        return Math.round(value * requireContext().getResources().getDisplayMetrics().density);
+    }
 
     private int color(int res) {
         return ContextCompat.getColor(requireContext(), res);
