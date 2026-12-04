@@ -55,6 +55,8 @@ final class CyclePrediction {
     /** Newest first. */
     final List<Cycle> cycles;
     final int averageLength;
+    /** Whether {@link #averageLength} comes from the user's own cycles (else it is the 28-day default). */
+    final boolean ownAverage;
     @Nullable final LocalDate lastStart;
     @Nullable final LocalDate nextStart;
     @Nullable final LocalDate ovulation;
@@ -70,6 +72,7 @@ final class CyclePrediction {
         this.flowLogs = Collections.unmodifiableList(flowLogs);
         this.cycles = Collections.unmodifiableList(cycles);
         this.averageLength = averageLength(cycles);
+        this.ownAverage = plausibleLengths(cycles) > 0;
         Set<LocalDate> fertileDays = new HashSet<>();
         Set<LocalDate> predictedDays = new HashSet<>();
         if (cycles.isEmpty()) {
@@ -134,21 +137,36 @@ final class CyclePrediction {
 
     /** Average of plausible cycle lengths (21–44 days); 28 with fewer than two cycles or none plausible. */
     static int averageLength(List<Cycle> cycles) {
-        if (cycles.size() < 2) return DEFAULT_LENGTH;
         long total = 0;
+        for (Cycle c : cycles) {
+            if (isPlausible(c)) total += c.lengthDays();
+        }
+        int count = plausibleLengths(cycles);
+        return count == 0 ? DEFAULT_LENGTH : (int) (total / count);
+    }
+
+    /** How many cycle lengths count towards the average (none with fewer than two cycles). */
+    private static int plausibleLengths(List<Cycle> cycles) {
+        if (cycles.size() < 2) return 0;
         int count = 0;
         for (Cycle c : cycles) {
-            if (c.lengthDays() > 20 && c.lengthDays() < 45) {
-                total += c.lengthDays();
-                count++;
-            }
+            if (isPlausible(c)) count++;
         }
-        return count == 0 ? DEFAULT_LENGTH : (int) (total / count);
+        return count;
+    }
+
+    private static boolean isPlausible(Cycle c) {
+        return c.lengthDays() > 20 && c.lengthDays() < 45;
     }
 
     /** Days until the next predicted period (0 or less when it is due or late). */
     int daysUntilNext() {
         return nextStart == null ? 0 : (int) ChronoUnit.DAYS.between(today, nextStart);
+    }
+
+    /** Days since the predicted start when it has passed without a new period logged; else 0. */
+    int daysLate() {
+        return Math.max(0, -daysUntilNext());
     }
 
     @Nullable

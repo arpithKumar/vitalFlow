@@ -36,6 +36,14 @@ public enum AiTask {
         this.schema = schema;
     }
 
+    /**
+     * True when the person asked for this; false for what a screen fetches on its own when it
+     * opens (daily tip, cycle plan, report summary). Only the first says "you're offline".
+     */
+    public boolean isStartedByUser() {
+        return this != DAILY_TIP && this != HEALTH_PLAN && this != REPORT_SUMMARY;
+    }
+
     /** True when the reply is free text shown to the person (and so is filtered). */
     public boolean isFreeText() {
         return schema == null;

@@ -87,6 +87,14 @@ public class PeriodFragment extends Fragment {
         return disposables;
     }
 
+    /** The sheet to log flow and symptoms for these days (date keys). */
+    void openLogSheet(List<String> keys) {
+        BottomSheetPeriodLog sheet = new BottomSheetPeriodLog();
+        sheet.setDateKeys(keys);
+        sheet.setListener(this::saveLogs);
+        sheet.show(getParentFragmentManager(), "PeriodLogSheet");
+    }
+
     /** Saves the same entry for each selected day; the live query then refreshes the screen. */
     void saveLogs(List<String> keys, boolean isFlow, int intensity, String symptoms) {
         List<Completable> saves = new ArrayList<>();

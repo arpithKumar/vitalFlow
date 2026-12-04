@@ -378,7 +378,7 @@ public class GeminiRepository {
             reply.error(new SecurityException("API_KEY_MISSING"));
             return;
         }
-        ConnectionNotice.internetNeeded();
+        if (task.isStartedByUser()) ConnectionNotice.internetNeeded();
         String model = currentModel();
         String persona = prefs().getString("ai_persona", null);
 

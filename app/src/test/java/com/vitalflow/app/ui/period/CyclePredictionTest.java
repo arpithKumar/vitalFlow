@@ -177,4 +177,22 @@ public class CyclePredictionTest {
         assertEquals(2, top.get(0).count());
         assertEquals("Headache", top.get(1).name());
     }
+    @Test
+    public void ownAverage_onlyWithTwoPeriodsAndAPlausibleLength() {
+        assertFalse(CyclePrediction.of(flowDays("2026-11-01"), d("2026-11-10")).ownAverage);
+        assertTrue(CyclePrediction.of(flowDays("2026-10-02", "2026-11-01"), d("2026-11-10")).ownAverage);
+        // 60 days apart is not a plausible cycle, so the 28-day default is used.
+        CyclePrediction gap = CyclePrediction.of(flowDays("2026-09-02", "2026-11-01"), d("2026-11-10"));
+        assertFalse(gap.ownAverage);
+        assertEquals(28, gap.averageLength);
+    }
+
+    @Test
+    public void daysLate_countsFromThePredictedStart() {
+        List<PeriodLog> logs = flowDays("2026-11-01"); // next expected Nov 29
+        assertEquals(0, CyclePrediction.of(logs, d("2026-11-28")).daysLate());
+        assertEquals(0, CyclePrediction.of(logs, d("2026-11-29")).daysLate());
+        assertEquals(6, CyclePrediction.of(logs, d("2026-12-05")).daysLate());
+        assertEquals(0, CyclePrediction.of(new ArrayList<>(), d("2026-12-05")).daysLate());
+    }
 }

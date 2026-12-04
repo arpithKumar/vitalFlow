@@ -177,10 +177,7 @@ final class CalendarSection extends CycleSection {
     private void openLogSheet(Set<LocalDate> days) {
         List<String> keys = new ArrayList<>();
         for (LocalDate d : days) keys.add(DateKeys.day(d));
-        BottomSheetPeriodLog sheet = new BottomSheetPeriodLog();
-        sheet.setDateKeys(keys);
-        sheet.setListener(host::saveLogs);
-        sheet.show(host.getParentFragmentManager(), "PeriodLogSheet");
+        host.openLogSheet(keys);
     }
 
     // --- Day tooltip ---

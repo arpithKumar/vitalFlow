@@ -1,12 +1,11 @@
 package com.vitalflow.app.ui.period;
 
-import android.animation.ObjectAnimator;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.view.View;
-import android.view.animation.DecelerateInterpolator;
 
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.github.mikephil.charting.animation.Easing;
@@ -28,6 +27,7 @@ import com.vitalflow.app.utils.DateKeys;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -40,6 +40,7 @@ final class SummarySection extends CycleSection {
         super(host, binding);
         binding.recyclerHistory.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.recyclerHistory.setAdapter(history);
+        binding.btnLogPeriod.setOnClickListener(v -> host.openLogSheet(Collections.singletonList(DateKeys.today())));
         setupChart();
     }
 
@@ -59,52 +60,33 @@ final class SummarySection extends CycleSection {
     private void showPrediction(CyclePrediction p) {
         if (p.lastStart == null) {
             binding.tvPrediction.setText("Next Period: Log data to calculate");
-            binding.tvDayCount.setText("Day\n--");
-            binding.tvCycleStatus.setText("Log your first period");
-            binding.tvCycleStatus.setVisibility(View.VISIBLE);
-            binding.progressCycle.setProgress(0);
             binding.tvSummaryFlowDays.setText("--");
             binding.tvSummaryAvgCycle.setText("--");
             binding.tvSummaryNextIn.setText("--");
-            binding.cardTodayInCycle.setVisibility(View.GONE);
+            showFirstPeriodCard();
             return;
         }
-        int day = p.cycleDay;
         int avg = p.averageLength;
-        binding.tvPrediction.setText("Next Period: ~"
-                + p.nextStart.format(DateTimeFormatter.ofPattern("MMM dd", Locale.getDefault())) + " (Avg " + avg + " days)");
-        binding.tvCycleStatus.setText(day > avg ? "Cycle Day " + day + " (Late)" : "Period in " + (avg - day) + " days");
-        binding.tvCycleStatus.setVisibility(View.VISIBLE);
-        binding.tvDayCount.setText("Day\n" + day);
-        binding.progressCycle.setMax(avg);
-        ObjectAnimator progress = ObjectAnimator.ofInt(binding.progressCycle, "progress", 0, Math.min(day, avg));
-        progress.setDuration(1000);
-        progress.setInterpolator(new DecelerateInterpolator());
-        progress.start();
-
+        binding.tvPrediction.setText("Next Period: ~" + monthDay(p.nextStart) + " (Avg " + avg + " days)");
         int lastDuration = p.cycles.get(0).durationDays();
         binding.tvSummaryFlowDays.setText(String.valueOf(lastDuration > 0 ? lastDuration : CyclePrediction.DEFAULT_PERIOD_DAYS));
         binding.tvSummaryAvgCycle.setText(String.valueOf(avg));
         int untilNext = p.daysUntilNext();
         binding.tvSummaryNextIn.setText(untilNext > 0 ? String.valueOf(untilNext) : "Late");
-        showToday(p);
+        if (p.phaseToday() == CyclePrediction.Phase.LATE) showLateCard(p);
+        else showTodayCard(p);
     }
 
-    /** "Today in cycle": the same estimates as the calendar (it used a fixed 28-day template). */
-    private void showToday(CyclePrediction p) {
-        CyclePrediction.Phase phase = p.phaseToday();
-        if (phase == null) {
-            binding.cardTodayInCycle.setVisibility(View.GONE);
-            return;
-        }
+    /** Where today falls in the cycle (same estimates as the calendar) and when the next period is due. */
+    private void showTodayCard(CyclePrediction p) {
         String name, note;
-        switch (phase) {
+        switch (p.phaseToday()) {
             case MENSTRUAL:
-                name = "Menstrual Phase";
+                name = "Menstrual phase";
                 note = "Rest & recover 🌸";
                 break;
             case FOLLICULAR:
-                name = "Follicular Phase";
+                name = "Follicular phase";
                 note = "Energy rising ⚡";
                 break;
             case FERTILE:
@@ -115,19 +97,82 @@ final class SummarySection extends CycleSection {
                 name = "Ovulation (estimate)";
                 note = "Estimated from your past cycles";
                 break;
-            case LUTEAL:
-                name = "Luteal Phase";
+            default:
+                name = "Luteal phase";
                 note = "Wind down 🍂";
                 break;
-            default:
-                name = "Late Cycle";
-                note = "Period may be due 📅";
-                break;
         }
-        binding.cardTodayInCycle.setVisibility(View.VISIBLE);
-        binding.tvTodayCycleDay.setText("Day " + p.cycleDay);
+        int day = p.cycleDay;
+        int until = p.daysUntilNext();
+        styleCard(false);
+        binding.tvTodayCycleDay.setText(p.ownAverage ? "Day " + day + " of " + p.averageLength : "Day " + day + " of your cycle");
         binding.tvTodayCyclePhase.setText(name);
         binding.tvTodayCycleDesc.setText(note);
+        showProgress(day, p.averageLength);
+        String date = monthDay(p.nextStart);
+        binding.tvTodayCycleNext.setText(!p.ownAverage ? "Next period around " + date
+                : until == 1 ? "Next period expected tomorrow (" + date + ")"
+                : "Next period in about " + until + " days (" + date + ")");
+        binding.tvTodayCycleNote.setVisibility(p.ownAverage ? View.GONE : View.VISIBLE);
+        binding.btnLogPeriod.setVisibility(View.GONE);
+    }
+
+    /** The expected start has passed: say how late, and ask whether a period went unlogged. */
+    private void showLateCard(CyclePrediction p) {
+        int late = p.daysLate();
+        styleCard(true);
+        binding.tvTodayCycleDay.setText("Day " + p.cycleDay + " of your cycle");
+        binding.tvTodayCyclePhase.setText(late == 0 ? "Period due today" : late == 1 ? "1 day late" : late + " days late");
+        binding.tvTodayCycleDesc.setText("Expected " + monthDay(p.nextStart));
+        showProgress(1, 1);
+        binding.tvTodayCycleNext.setText("Did your period start? Logging it keeps predictions right.");
+        binding.tvTodayCycleNote.setVisibility(p.ownAverage ? View.GONE : View.VISIBLE);
+        binding.btnLogPeriod.setVisibility(View.VISIBLE);
+    }
+
+    /** Nothing logged yet: invite the first log. */
+    private void showFirstPeriodCard() {
+        styleCard(false);
+        binding.tvTodayCycleDay.setText("Cycle tracking");
+        binding.tvTodayCyclePhase.setText("Log your first period");
+        binding.tvTodayCycleDesc.setText("Or press and hold on the calendar to log several days");
+        binding.progressTodayCycle.setVisibility(View.GONE);
+        binding.tvTodayCycleNext.setVisibility(View.GONE);
+        binding.tvTodayCycleNote.setVisibility(View.GONE);
+        binding.btnLogPeriod.setVisibility(View.VISIBLE);
+    }
+
+    private void showProgress(int day, int length) {
+        binding.progressTodayCycle.setVisibility(View.VISIBLE);
+        binding.tvTodayCycleNext.setVisibility(View.VISIBLE);
+        binding.progressTodayCycle.setMax(Math.max(1, length));
+        binding.progressTodayCycle.setProgressCompat(Math.min(day, length), true);
+    }
+
+    private void styleCard(boolean late) {
+        int bg = color(late ? R.color.cycle_late_bg : R.color.cycle_card_bg);
+        int title = color(late ? R.color.cycle_late_title : R.color.cycle_card_title);
+        int text = color(late ? R.color.cycle_late_text : R.color.cycle_card_text);
+        int fill = color(late ? R.color.cycle_late_fill : R.color.cycle_card_fill);
+        binding.cardTodayInCycle.setCardBackgroundColor(bg);
+        binding.tvTodayCyclePhase.setTextColor(title);
+        binding.tvTodayCycleNext.setTextColor(title);
+        binding.tvTodayCycleDay.setTextColor(text);
+        binding.tvTodayCycleDesc.setTextColor(text);
+        binding.tvTodayCycleNote.setTextColor(text);
+        TextViewCompat.setCompoundDrawableTintList(binding.tvTodayCycleNote, ColorStateList.valueOf(text));
+        binding.progressTodayCycle.setIndicatorColor(fill);
+        binding.progressTodayCycle.setTrackColor(color(late ? R.color.cycle_late_track : R.color.cycle_card_track));
+        binding.btnLogPeriod.setBackgroundTintList(ColorStateList.valueOf(fill));
+    }
+
+    /** "Nov 29" in the phone's current language. */
+    private static String monthDay(LocalDate date) {
+        return date.format(DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()));
+    }
+
+    private int color(int res) {
+        return ContextCompat.getColor(requireContext(), res);
     }
 
     // --- Flow chart: the last 7 flow days ---

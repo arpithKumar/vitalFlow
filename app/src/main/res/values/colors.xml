@@ -245,4 +245,15 @@
     <color name="notice_danger_stroke">#F2B8B8</color>
     <color name="notice_danger_fill">#C62828</color>
     <color name="notice_warning_text">#7A4F00</color>
+    <!-- Cycle: today card (normal / late) -->
+    <color name="cycle_card_bg">#E1F5EE</color>
+    <color name="cycle_card_title">#085041</color>
+    <color name="cycle_card_text">#0F6E56</color>
+    <color name="cycle_card_track">#9FE1CB</color>
+    <color name="cycle_card_fill">#1D9E75</color>
+    <color name="cycle_late_bg">#FAECE7</color>
+    <color name="cycle_late_title">#712B13</color>
+    <color name="cycle_late_text">#993C1D</color>
+    <color name="cycle_late_track">#F5C4B3</color>
+    <color name="cycle_late_fill">#D85A30</color>
 </resources>
