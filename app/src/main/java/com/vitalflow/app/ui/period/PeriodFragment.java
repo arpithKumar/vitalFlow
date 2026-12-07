@@ -14,6 +14,8 @@ import androidx.navigation.Navigation;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
+import com.vitalflow.app.utils.DateKeys;
+import com.vitalflow.app.ui.main.DockActions;
 import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.PeriodLog;
@@ -21,6 +23,7 @@ import com.vitalflow.app.databinding.FragmentPeriodBinding;
 import com.vitalflow.app.utils.ConnectionNotice;
 import com.vitalflow.app.workers.SyncWorker;
 
+import java.util.Collections;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +42,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * into a {@link CyclePrediction} and handed to each section.
  */
 @AndroidEntryPoint
-public class PeriodFragment extends Fragment {
+public class PeriodFragment extends Fragment implements DockActions {
 
     private static final String TAG = "PeriodFragment";
     private static final String LOG_SHEET = "PeriodLogSheet";
@@ -50,6 +53,8 @@ public class PeriodFragment extends Fragment {
     /** Newer logs cancel a calculation still running for older ones. */
     private final SerialDisposable calculating = new SerialDisposable();
     private final List<CycleSection> sections = new ArrayList<>();
+    /** The latest worked-out logs, for the dock's "Log symptoms" (starts from today's entry). */
+    @Nullable private CyclePrediction latest;
 
     @Nullable
     @Override
@@ -81,6 +86,14 @@ public class PeriodFragment extends Fragment {
         for (CycleSection section : sections) section.release();
         sections.clear();
         binding = null;
+    }
+
+    /** Dock: "Log symptoms" for today, starting from what is logged today. */
+    @Override
+    public void onDockPrimary() {
+        if (binding == null) return;
+        String today = DateKeys.today();
+        openLogSheet(Collections.singletonList(today), latest != null ? latest.logsByDate.get(today) : null);
     }
 
     /** Work for this screen's view; cleared when the view goes. */
@@ -116,6 +129,7 @@ public class PeriodFragment extends Fragment {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(prediction -> {
                     if (binding == null) return;
+                    latest = prediction;
                     for (CycleSection section : sections) section.show(prediction);
                 }, e -> AppLog.error(TAG, "Cycle data not shown", e)));
     }

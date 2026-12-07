@@ -82,6 +82,7 @@ public class MainActivity extends AppCompatActivity
         lockPrompt = createLockPrompt();
 
         navigation = new MainNavigation(this, binding, medications.all(), this::onScreenChanged);
+        binding.aiOrb.setOnClickListener(v -> chatManager.open(binding.aiOrb));
         new ConnectionStatusBar(this, binding.bannerOffline);
 
         // A notification tapped while the app was closed. If the activity is recreated before

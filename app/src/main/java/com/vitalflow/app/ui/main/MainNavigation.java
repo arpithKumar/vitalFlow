@@ -1,6 +1,11 @@
 package com.vitalflow.app.ui.main;
 
-import android.content.res.ColorStateList;
+import com.google.android.material.button.MaterialButton;
+import androidx.fragment.app.Fragment;
+import android.view.animation.OvershootInterpolator;
+import android.animation.ValueAnimator;
+import android.animation.PropertyValuesHolder;
+import android.animation.ObjectAnimator;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -21,8 +26,6 @@ import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.badge.BadgeDrawable;
-import com.google.android.material.shape.RelativeCornerSize;
-import com.google.android.material.shape.ShapeAppearanceModel;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.databinding.ActivityMainBinding;
@@ -33,8 +36,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * The floating bottom bar and the four main tabs: tab switching with slide direction, showing the
- * bar only on the tabs, notification deep links, and the Meds tab's count of doses due now.
+ * The Lumen bottom bar and dock on the four main tabs: tab switching with slide direction, the
+ * blob and dot that glide to the selected tab, the dock's actions per tab, the AI orb's pulse,
+ * notification deep links, and the Meds dot for doses due now.
  */
 public final class MainNavigation implements DefaultLifecycleObserver {
 
@@ -65,6 +69,8 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         }
     };
 
+    @Nullable private ObjectAnimator orbPulse;
+
     public MainNavigation(AppCompatActivity activity, ActivityMainBinding binding,
                           LiveData<List<Medication>> medications, Listener listener) {
         this.activity = activity;
@@ -83,9 +89,20 @@ public final class MainNavigation implements DefaultLifecycleObserver {
             if (onTab) {
                 currentTab = id;
                 if (binding.bottomNav.getSelectedItemId() != id) binding.bottomNav.getMenu().findItem(id).setChecked(true);
+                showDock(id);
+                binding.bottomNav.post(() -> moveIndicator(id));
+                showBadge();
             }
             if (id == R.id.homeFragment && pendingDestination != null) openWhenHomeSettles(controller);
             listener.onScreenChanged(id);
+        });
+        binding.btnDockPrimary.setOnClickListener(v -> {
+            DockActions screen = currentScreen();
+            if (screen != null) screen.onDockPrimary();
+        });
+        binding.btnDockSecondary.setOnClickListener(v -> {
+            DockActions screen = currentScreen();
+            if (screen != null) screen.onDockSecondary();
         });
         medications.observe(activity, list -> {
             meds = list;
@@ -98,11 +115,13 @@ public final class MainNavigation implements DefaultLifecycleObserver {
     public void onStart(@NonNull LifecycleOwner owner) {
         handler.removeCallbacks(refreshBadge);
         refreshBadge.run();
+        startOrbPulse();
     }
 
     @Override
     public void onStop(@NonNull LifecycleOwner owner) {
         handler.removeCallbacks(refreshBadge);
+        if (orbPulse != null) orbPulse.cancel();
     }
 
     /** Keeps a deep link that is still waiting for Home across the activity being recreated. */
@@ -181,37 +200,105 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         return true;
     }
 
+    /**
+     * A coral dot on Meds when doses are due now (hidden while Meds is open, as in the design).
+     * The count is spoken by screen readers ("2 doses due now").
+     */
     private void showBadge() {
         int pending = PendingDoses.countNow(meds, LocalDateTime.now());
-        if (pending > 0) {
+        if (pending > 0 && currentTab != R.id.medsFragment) {
             BadgeDrawable badge = binding.bottomNav.getOrCreateBadge(R.id.medsFragment);
-            // "Pending" is what the Lumen signal colour is for.
+            badge.clearNumber();
             badge.setBackgroundColor(ContextCompat.getColor(activity, R.color.lumen_signal));
-            badge.setBadgeTextColor(ContextCompat.getColor(activity, R.color.lumen_on_action));
-            badge.setNumber(pending);
+            badge.setContentDescriptionNumberless(activity.getResources()
+                    .getQuantityString(R.plurals.nav_meds_due, pending, pending));
             badge.setVisible(true);
         } else {
             binding.bottomNav.removeBadge(R.id.medsFragment);
         }
     }
 
+    /** The dock's actions for this tab (the AI orb is always there). */
+    private void showDock(int tabId) {
+        MaterialButton primary = binding.btnDockPrimary;
+        MaterialButton secondary = binding.btnDockSecondary;
+        primary.setVisibility(View.VISIBLE);
+        secondary.setVisibility(View.GONE);
+        if (tabId == R.id.medsFragment) {
+            primary.setText(R.string.dock_add_medication);
+            secondary.setIconResource(R.drawable.ic_tb_camera);
+            secondary.setContentDescription(activity.getString(R.string.dock_scan_prescription));
+            secondary.setVisibility(View.VISIBLE);
+        } else if (tabId == R.id.vitalsFragment) {
+            primary.setText(R.string.dock_log_vitals);
+        } else if (tabId == R.id.periodFragment) {
+            primary.setText(R.string.dock_log_symptoms);
+        } else {
+            primary.setVisibility(View.GONE); // Home: only the AI orb
+        }
+    }
+
+    @Nullable
+    private DockActions currentScreen() {
+        NavHostFragment host = (NavHostFragment) activity.getSupportFragmentManager()
+                .findFragmentById(R.id.nav_host_fragment);
+        if (host == null) return null;
+        Fragment screen = host.getChildFragmentManager().getPrimaryNavigationFragment();
+        return screen instanceof DockActions ? (DockActions) screen : null;
+    }
+
+    /** The blob and the dot glide to the selected tab (a slight overshoot, like a spring). */
+    private void moveIndicator(int tabId) {
+        View item = binding.bottomNav.findViewById(tabId);
+        if (item == null || item.getWidth() == 0) return;
+        int[] at = new int[2];
+        int[] track = new int[2];
+        item.getLocationInWindow(at);
+        binding.navTrack.getLocationInWindow(track);
+        float center = at[0] - track[0] + item.getWidth() / 2f;
+        float blobX = center - binding.navBlob.getLeft() - binding.navBlob.getWidth() / 2f;
+        float dotX = center - binding.navDot.getLeft() - binding.navDot.getWidth() / 2f;
+        boolean first = binding.navBlob.getTag() == null;
+        binding.navBlob.setTag(Boolean.TRUE);
+        if (first || !ValueAnimator.areAnimatorsEnabled()) {
+            binding.navBlob.setTranslationX(blobX);
+            binding.navDot.setTranslationX(dotX);
+            return;
+        }
+        binding.navBlob.animate().translationX(blobX).setDuration(360)
+                .setInterpolator(new OvershootInterpolator(1.1f)).start();
+        binding.navDot.animate().translationX(dotX).setDuration(360)
+                .setInterpolator(new OvershootInterpolator(1.1f)).start();
+    }
+
+    /** The ring around the AI orb breathes outwards; not when the phone turns animations off. */
+    private void startOrbPulse() {
+        if (orbPulse != null) orbPulse.cancel();
+        View ring = binding.aiOrbPulse;
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            ring.setAlpha(0f);
+            return;
+        }
+        orbPulse = ObjectAnimator.ofPropertyValuesHolder(ring,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 0.92f, 1.12f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.92f, 1.12f),
+                PropertyValuesHolder.ofFloat(View.ALPHA, 0.9f, 0f));
+        orbPulse.setDuration(2400);
+        orbPulse.setRepeatCount(ValueAnimator.INFINITE);
+        orbPulse.start();
+    }
+
     private void styleBar() {
         // The bar floats clear of the gesture area through nav_card's own margin, so the padding
-        // BottomNavigationView adds for it would only show as empty space under the labels.
+        // BottomNavigationView adds for it would only show as empty space.
         ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNav, (v, insets) -> insets);
-        float density = activity.getResources().getDisplayMetrics().density;
-        // Lumen: a soft wash behind the selected tab, so the coral badge (pending doses) stays
-        // visible on any tab, in light and dark.
-        binding.bottomNav.setItemActiveIndicatorColor(
-                ColorStateList.valueOf(ContextCompat.getColor(activity, R.color.lumen_action_wash)));
-        binding.bottomNav.setItemActiveIndicatorShapeAppearance(new ShapeAppearanceModel.Builder()
-                .setAllCornerSizes(new RelativeCornerSize(0.5f)).build());
-        binding.bottomNav.setItemActiveIndicatorWidth((int) (density * 72));
-        binding.bottomNav.setItemActiveIndicatorHeight((int) (density * 36));
+        // The blob and dot are drawn by navTrack; the component's own indicator stays off.
+        binding.bottomNav.setItemActiveIndicatorEnabled(false);
     }
 
     private void showBar() {
         View bar = binding.navCard;
+        binding.dock.setVisibility(View.VISIBLE);
         if (bar.getVisibility() == View.VISIBLE) return;
         bar.setAlpha(0f);
         bar.setTranslationY(100f);
@@ -222,6 +309,7 @@ public final class MainNavigation implements DefaultLifecycleObserver {
 
     private void hideBar() {
         View bar = binding.navCard;
+        binding.dock.setVisibility(View.GONE);
         if (bar.getVisibility() == View.GONE) return;
         bar.animate()
                 .translationY(bar.getHeight() > 0 ? bar.getHeight() + 32f : 300f)

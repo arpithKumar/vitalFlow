@@ -2,6 +2,16 @@
     <string name="app_name">VitalFlow</string>
 
     <!-- Settings: crash reporting (opt-in) -->
+    <!-- Dock and bottom bar -->
+    <string name="dock_ai_coach">Open the AI coach</string>
+    <string name="dock_add_medication">Add medication</string>
+    <string name="dock_scan_prescription">Scan a prescription</string>
+    <string name="dock_log_vitals">Log vitals</string>
+    <string name="dock_log_symptoms">Log symptoms</string>
+    <plurals name="nav_meds_due">
+        <item quantity="one">%d dose due now</item>
+        <item quantity="other">%d doses due now</item>
+    </plurals>
     <!-- Settings: theme -->
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_system">System default</string>

@@ -501,17 +501,4 @@
 
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/fabAddVital"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="24dp"
-        android:text="Log Vitals"
-        android:textColor="@color/text_on_primary"
-        android:textStyle="bold"
-        app:backgroundTint="@color/primary"
-        app:icon="@drawable/ic_add"
-        app:iconTint="@color/text_on_primary"
-        app:elevation="6dp" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

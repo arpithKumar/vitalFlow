@@ -187,6 +187,36 @@
     </style>
 
     <!-- Capsule chips: paper-alt when off, action wash with action text when chosen -->
+    <!-- Lumen action capsule: the screen's main action, labelled (no unlabelled "+") -->
+    <style name="Widget.VitalFlow.ActionCapsule" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/lumen_action</item>
+        <item name="android:textColor">@color/lumen_on_action</item>
+        <item name="iconTint">@color/lumen_on_action</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconPadding">6dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>
+        <item name="android:textAppearance">@style/TextAppearance.VitalFlow.M3.LabelLarge</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- Lumen round button: an icon on a card circle with a hairline -->
+    <style name="Widget.VitalFlow.RoundButton" parent="Widget.Material3.Button.IconButton.Outlined">
+        <item name="backgroundTint">@color/lumen_card</item>
+        <item name="strokeColor">@color/lumen_hairline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="iconTint">@color/lumen_ink</item>
+        <item name="iconSize">22dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>
+    </style>
+
     <!-- Tappable capsules that run an action (not a selection) -->
     <style name="Widget.VitalFlow.Chip.Action" parent="Widget.Material3.Chip.Assist">
         <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>

@@ -3,20 +3,20 @@
     <item
         android:id="@+id/homeFragment"
         android:title="Home"
-        android:icon="@drawable/ic_water_drop" />
+        android:icon="@drawable/ic_tb_home" />
 
     <item
         android:id="@+id/medsFragment"
         android:title="Meds"
-        android:icon="@drawable/ic_medicine_pro" />
+        android:icon="@drawable/ic_tb_pill" />
 
     <item
         android:id="@+id/vitalsFragment"
         android:title="Vitals"
-        android:icon="@drawable/ic_heart" />
+        android:icon="@drawable/ic_tb_heartbeat" />
 
     <item
         android:id="@+id/periodFragment"
         android:title="Cycle"
-        android:icon="@drawable/ic_period" />
+        android:icon="@drawable/ic_tb_calendar" />
 </menu>
