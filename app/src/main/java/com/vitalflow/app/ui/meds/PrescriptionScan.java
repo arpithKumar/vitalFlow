@@ -4,7 +4,6 @@ import android.annotation.SuppressLint;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
-import android.util.Log;
 import android.util.Pair;
 import android.widget.Toast;
 
@@ -16,6 +15,7 @@ import androidx.core.os.BundleCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.R;
 import com.vitalflow.app.ai.safety.AiException;
 import com.vitalflow.app.data.repository.GeminiRepository;
@@ -72,7 +72,7 @@ final class PrescriptionScan {
             photo = FileShareUtils.uriFor(fragment.requireContext(), file);
             camera.launch(photo);
         } catch (IOException | IllegalArgumentException e) {
-            Log.e(TAG, "Camera not started", e);
+            AppLog.error(TAG, "Camera not started", e);
             Toast.makeText(fragment.getContext(), "Camera error", Toast.LENGTH_SHORT).show();
         }
     }
@@ -95,7 +95,7 @@ final class PrescriptionScan {
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(pair -> read(pair.first, pair.second), error -> {
-                    Log.e(TAG, "Prescription photo not processed", error);
+                    AppLog.error(TAG, "Prescription photo not processed", error);
                     dismissLoading();
                     Toast.makeText(fragment.getContext(), "Processing error", Toast.LENGTH_SHORT).show();
                 }));
@@ -116,7 +116,7 @@ final class PrescriptionScan {
             @Override
             public void onError(Throwable t) {
                 // Nothing will refer to the copy, so it goes.
-                if (!kept.delete()) Log.w(TAG, "Unused prescription copy not deleted");
+                if (!kept.delete()) AppLog.warn(TAG, "Unused prescription copy not deleted");
                 onMain(() -> {
                     dismissLoading();
                     Toast.makeText(fragment.getContext(), AiException.messageFor(t), Toast.LENGTH_LONG).show();
@@ -135,7 +135,7 @@ final class PrescriptionScan {
             int read;
             while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
         } catch (IOException e) {
-            if (!copy.delete()) Log.w(TAG, "Partial copy not deleted");
+            if (!copy.delete()) AppLog.warn(TAG, "Partial copy not deleted");
             throw e;
         }
         return copy;

@@ -34,6 +34,7 @@ import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.Medication;
@@ -248,7 +249,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         disposables.add(viewModel.insertDailyHealthCompletable(currentDay)
                 .subscribeOn(Schedulers.io())
                 .subscribe(() -> WidgetUpdateHelper.updateWidgets(app),
-                        e -> android.util.Log.e("HomeFragment", "Day not saved", e)));
+                        e -> AppLog.error("HomeFragment", "Day not saved", e)));
     }
 
     void celebrate() {
@@ -301,7 +302,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
     void recognizeSpeech(Intent intent) {
         try {
             speechLauncher.launch(intent);
-        } catch (Exception e) {
+        } catch (android.content.ActivityNotFoundException e) {
             Toast.makeText(getContext(), "Speech recognition not available on this device", Toast.LENGTH_SHORT).show();
         }
     }

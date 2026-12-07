@@ -91,8 +91,10 @@ receives an app installation ID for this. No health records and no account detai
 ## Crash reports
 
 Crash reports are **off by default**. If you turn them on in Settings, Firebase Crashlytics receives
-the details of a crash, your device model and Android version, so bugs can be fixed. They contain no
-health records. You can turn them off again at any time.
+the details of a crash, or of an error the app recovered from (for example a save or a sync that
+failed), with your device model and Android version, so bugs can be fixed. A report says which part
+of the app failed and where; it does not include the error's own text, and it contains no health
+records. You can turn them off again at any time.
 
 ## What VitalFlow does not do
 

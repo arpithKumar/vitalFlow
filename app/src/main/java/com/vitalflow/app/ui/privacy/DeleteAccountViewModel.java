@@ -84,7 +84,10 @@ public class DeleteAccountViewModel extends ViewModel {
         // Firebase deletes an account only after a recent sign-in, and this also proves it is the owner.
         try {
             Tasks.await(user.reauthenticate(credential), AUTH_TIMEOUT_S, TimeUnit.SECONDS);
-        } catch (Exception e) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return new State(Status.FAILED, reauthMessage(e));
+        } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) {
             return new State(Status.FAILED, reauthMessage(unwrap(e)));
         }
 

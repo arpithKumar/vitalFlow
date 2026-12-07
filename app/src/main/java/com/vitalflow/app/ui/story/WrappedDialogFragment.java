@@ -17,6 +17,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 
 import com.airbnb.lottie.LottieDrawable;
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.repository.GeminiRepository;
@@ -108,7 +109,7 @@ public class WrappedDialogFragment extends DialogFragment {
                     } else {
                         generateStoryContent(monthName, healthList);
                     }
-                }, Throwable::printStackTrace));
+                }, e -> AppLog.error("Wrapped", "Month summary not loaded", e)));
     }
 
     private void generateStoryContent(String monthName, List<DailyHealth> healthList) {

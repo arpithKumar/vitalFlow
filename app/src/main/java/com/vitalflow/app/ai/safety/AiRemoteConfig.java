@@ -1,9 +1,9 @@
 package com.vitalflow.app.ai.safety;
 
-import android.util.Log;
 
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.BuildConfig;
 
 import java.util.HashMap;
@@ -53,10 +53,10 @@ public class AiRemoteConfig {
             defaults.put(EMERGENCY_CONTACTS, "");
             config.setDefaultsAsync(defaults);
             config.fetchAndActivate().addOnFailureListener(e -> {
-                if (BuildConfig.DEBUG) Log.d("AiRemoteConfig", "Fetch failed; using the last values", e);
+                AppLog.warn("AiRemoteConfig", "Fetch failed; using the last values", e);
             });
         } catch (RuntimeException e) {
-            Log.e("AiRemoteConfig", "Remote Config unavailable", e);
+            AppLog.error("AiRemoteConfig", "Remote Config unavailable", e);
         }
     }
 

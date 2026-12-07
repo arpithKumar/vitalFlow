@@ -3,7 +3,6 @@ package com.vitalflow.app.ui.meds;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,6 +15,7 @@ import androidx.fragment.app.FragmentManager;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.chip.Chip;
 
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repair.StoredDateRepair;
@@ -354,7 +354,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
                     getParentFragmentManager().setFragmentResult(RESULT_SAVED, new Bundle());
                     dismissAllowingStateLoss();
                 }, e -> {
-                    Log.e(TAG, "Medication not saved", e);
+                    AppLog.error(TAG, "Medication not saved", e);
                     if (binding == null) return;
                     binding.btnSaveMed.setEnabled(true);
                     Toast.makeText(requireContext(), R.string.add_med_not_saved, Toast.LENGTH_SHORT).show();
@@ -374,7 +374,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
                     if (fillForm) prefillData();
                     binding.btnSaveMed.setEnabled(true);
                 }, e -> {
-                    Log.e(TAG, "Medication to edit not found", e);
+                    AppLog.error(TAG, "Medication to edit not found", e);
                     dismissAllowingStateLoss();
                 }));
     }

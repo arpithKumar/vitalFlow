@@ -126,7 +126,7 @@ public final class XlsxReader {
     private static void trySet(DocumentBuilderFactory factory, String feature, boolean value) {
         try {
             factory.setFeature(feature, value);
-        } catch (Exception ignored) {
+        } catch (javax.xml.parsers.ParserConfigurationException ignored) {
             // Not every platform parser knows every feature; the entity resolver still blocks them.
         }
     }

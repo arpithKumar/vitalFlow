@@ -1,6 +1,7 @@
 package com.vitalflow.app.ai.safety;
 
-import android.util.Log;
+import com.vitalflow.app.utils.AppLog;
+
 
 import androidx.annotation.Nullable;
 
@@ -39,7 +40,7 @@ public class AiFeedback {
         doc.put("createdAt", FieldValue.serverTimestamp());
         FirebaseFirestore.getInstance().collection("users").document(user.getUid()).collection(COLLECTION)
                 .add(doc)
-                .addOnFailureListener(e -> Log.e("AiFeedback", "Couldn't save feedback", e));
+                .addOnFailureListener(e -> AppLog.error("AiFeedback", "Couldn't save feedback", e));
     }
 
     static Map<String, Object> document(AiTask task, Rating rating, @Nullable String reason,

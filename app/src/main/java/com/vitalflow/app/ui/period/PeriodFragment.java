@@ -1,7 +1,6 @@
 package com.vitalflow.app.ui.period;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,6 +14,7 @@ import androidx.navigation.Navigation;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.PeriodLog;
 import com.vitalflow.app.databinding.FragmentPeriodBinding;
@@ -106,7 +106,7 @@ public class PeriodFragment extends Fragment {
         }
         disposables.add(Completable.merge(saves)
                 .subscribeOn(Schedulers.io())
-                .subscribe(() -> { }, e -> Log.e(TAG, "Period logs not saved", e)));
+                .subscribe(() -> { }, e -> AppLog.error(TAG, "Period logs not saved", e)));
     }
 
     private void showLogs(@Nullable List<PeriodLog> logs) {
@@ -117,7 +117,7 @@ public class PeriodFragment extends Fragment {
                 .subscribe(prediction -> {
                     if (binding == null) return;
                     for (CycleSection section : sections) section.show(prediction);
-                }, e -> Log.e(TAG, "Cycle data not shown", e)));
+                }, e -> AppLog.error(TAG, "Cycle data not shown", e)));
     }
 
     private void setupPullToRefresh() {

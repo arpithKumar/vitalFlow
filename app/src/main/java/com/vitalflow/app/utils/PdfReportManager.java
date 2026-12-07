@@ -1,5 +1,6 @@
 package com.vitalflow.app.utils;
 
+import java.io.IOException;
 import android.content.ContentValues;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -257,7 +258,8 @@ public class PdfReportManager {
                             isAbnormal = true;
                         if (v.getType().contains("Oxygen") && Integer.parseInt(v.getValue1()) < 95)
                             isAbnormal = true;
-                    } catch (Exception ignored) {
+                    } catch (NumberFormatException ignored) {
+                        // Not a whole number: not flagged.
                     }
 
                     if (isAbnormal) paint.setColor(COLOR_WARNING); // RED
@@ -353,7 +355,8 @@ public class PdfReportManager {
             // Add padding
             min = Math.max(0, realMin - 10);
             max = realMax + 10;
-        } catch (Exception e) {
+        } catch (NumberFormatException e) {
+            // A reading that is not a number: the default range is used.
         }
 
         float range = max - min;
@@ -434,8 +437,9 @@ public class PdfReportManager {
                 // Return URI via FileProvider
                 return FileShareUtils.uriFor(context, file);
             }
-        } catch (Exception e) {
-            Toast.makeText(context, "Error saving PDF: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        } catch (IOException | RuntimeException e) {
+            AppLog.error("PdfReport", "Report not saved", e);
+            Toast.makeText(context, "The report couldn't be saved. Check free space and try again.", Toast.LENGTH_LONG).show();
         }
         return null;
     }

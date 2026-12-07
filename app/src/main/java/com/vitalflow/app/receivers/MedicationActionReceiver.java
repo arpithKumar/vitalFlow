@@ -3,11 +3,11 @@ package com.vitalflow.app.receivers;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.util.Log;
 import android.widget.Toast;
 
 import androidx.core.app.NotificationManagerCompat;
 
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.data.repository.MedicationRepository;
 import com.vitalflow.app.utils.NotificationHelper;
 
@@ -46,7 +46,7 @@ public class MedicationActionReceiver extends BroadcastReceiver {
                     // finish() only after the writes actually complete — not just dispatched —
                     // so the process isn't killed mid-write.
                     .subscribe(pendingResult::finish, throwable -> {
-                        Log.e("MedicationAction", "Dose not marked taken", throwable);
+                        AppLog.error("MedicationAction", "Dose not marked taken", throwable);
                         pendingResult.finish();
                     })
             );

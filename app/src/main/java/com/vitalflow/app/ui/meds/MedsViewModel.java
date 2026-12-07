@@ -1,10 +1,10 @@
 package com.vitalflow.app.ui.meds;
 
-import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repository.DoseTaking;
 import com.vitalflow.app.data.repository.GeminiRepository;
@@ -43,13 +43,13 @@ public class MedsViewModel extends ViewModel {
 
     public void insertMedication(Medication m) {
         disposables.add(medications.save(m).subscribeOn(Schedulers.io())
-                .subscribe(() -> { }, e -> Log.e(TAG, "Medication not saved", e)));
+                .subscribe(() -> { }, e -> AppLog.error(TAG, "Medication not saved", e)));
     }
 
     public void deleteMedication(Medication m) {
         // The deletion is logged; the next sync removes it from the backup and other phones.
         disposables.add(medications.delete(m).subscribeOn(Schedulers.io())
-                .subscribe(() -> { }, e -> Log.e(TAG, "Medication not deleted", e)));
+                .subscribe(() -> { }, e -> AppLog.error(TAG, "Medication not deleted", e)));
     }
 
     public Completable deleteMedicationCompletable(Medication m) {
@@ -59,7 +59,7 @@ public class MedsViewModel extends ViewModel {
     /** Adds a TAKEN or SKIPPED entry to the medication's history. */
     public void recordHistory(Medication m, String action) {
         disposables.add(medications.recordHistory(m, action).subscribeOn(Schedulers.io())
-                .subscribe(() -> { }, e -> Log.e(TAG, "History not saved", e)));
+                .subscribe(() -> { }, e -> AppLog.error(TAG, "History not saved", e)));
     }
 
     /** Notes how a take counted its pill, for a later un-take. */
@@ -80,7 +80,7 @@ public class MedsViewModel extends ViewModel {
     /** Removes the newest {@code action} entry from the history (Undo). */
     public void undoHistory(Medication m, String action) {
         disposables.add(medications.undoHistory(m, action).subscribeOn(Schedulers.io())
-                .subscribe(() -> { }, e -> Log.e(TAG, "History not undone", e)));
+                .subscribe(() -> { }, e -> AppLog.error(TAG, "History not undone", e)));
     }
 
     @Override

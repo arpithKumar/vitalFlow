@@ -7,7 +7,6 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import androidx.annotation.WorkerThread
 import androidx.core.content.edit
 import androidx.health.connect.client.HealthConnectClient
@@ -100,7 +99,7 @@ class HealthConnectManager(
                         )
                     steps = response[StepsRecord.COUNT_TOTAL]
                 } catch (e: Exception) {
-                    Log.e("HealthConnect", "Error reading steps", e)
+                    AppLog.error("HealthConnect", "Steps not read", e)
                 }
             }
 

@@ -129,7 +129,7 @@ public class ReportViewModel extends ViewModel {
                                         public void onSuccess(String aiSummary) {
                                             Report report = new Report(userName, data.cycles, data.health, data.vitals, data.meds, aiSummary);
                                             report.aiNotice = AiNotice.report(start, today, Locale.getDefault());
-                                            report.regularityScore = calculateRegularity(data.cycles);
+                                            report.regularityScore = CycleRegularity.of(data.cycles);
                                             emitter.onSuccess(report);
                                         }
 
@@ -140,7 +140,7 @@ public class ReportViewModel extends ViewModel {
                                                     ? "AI summary is off. Turn on AI features in Settings to include one."
                                                     : "No AI summary this time. " + AiException.messageFor(t);
                                             Report report = new Report(userName, data.cycles, data.health, data.vitals, data.meds, summary);
-                                            report.regularityScore = calculateRegularity(data.cycles);
+                                            report.regularityScore = CycleRegularity.of(data.cycles);
                                             emitter.onSuccess(report);
                                         }
                                     }));
@@ -236,46 +236,13 @@ public class ReportViewModel extends ViewModel {
                 minutes = Double.parseDouble(parts[1].replace("m", "").trim());
             }
             return hours + (minutes / 60.0);
-        } catch (Exception e) {
+        } catch (NumberFormatException | NullPointerException e) { // not "7h 30m"
             return 0;
         }
     }
 
-    private String calculateRegularity(List<PeriodLog> logs) {
-        if (logs == null || logs.size() < 2) return "Insufficient Data";
-
-        // Safe sort
-        try {
-            logs.sort(Comparator.comparing(o -> o.date));
-        } catch (Exception e) {
-            return "Data Error";
-        }
-
-        List<Integer> lengths = new java.util.ArrayList<>();
-        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT);
-
-        for (int i = 0; i < logs.size() - 1; i++) {
-            try {
-                long diff = sdf.parse(logs.get(i + 1).date).getTime() - sdf.parse(logs.get(i).date).getTime();
-                int days = (int) (diff / (1000 * 60 * 60 * 24));
-                if (days > 15 && days < 45) lengths.add(days);
-            } catch (Exception ignored) {
-            }
-        }
-
-        if (lengths.isEmpty()) return "Insufficient Data";
-
-        int variation = java.util.Collections.max(lengths) - java.util.Collections.min(lengths);
-        int avg = (int) lengths.stream().mapToInt(Integer::intValue).average().orElse(28);
-
-        if (variation <= 7) return "Regular (Avg " + avg + " days)";
-        if (variation <= 10) return "Mildly Irregular";
-        return "Irregular (Var " + variation + " days)";
-    }
-
     @Override
     protected void onCleared() {
-        super.onCleared();
         disposables.clear();
     }
 }

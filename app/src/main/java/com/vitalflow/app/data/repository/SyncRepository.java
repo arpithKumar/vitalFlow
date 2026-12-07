@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 
 import androidx.annotation.WorkerThread;
 
@@ -20,7 +19,7 @@ import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.firestore.Source;
 import com.google.firebase.firestore.WriteBatch;
-import com.vitalflow.app.BuildConfig;
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.ai.safety.AiFeedback;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.DailyHealth;
@@ -124,11 +123,11 @@ public class SyncRepository {
         try {
             int skipped = performSync(null);
             // A retry cannot fix a record that does not map to the entity, so this is not a failure.
-            if (skipped > 0) Log.w(TAG, skipped + " cloud records could not be restored");
+            if (skipped > 0) AppLog.warn(TAG, skipped + " cloud records could not be restored");
             markBackedUp();
             return true;
         } catch (Exception e) {
-            Log.e(TAG, "Sync failed", e);
+            AppLog.error(TAG, "Sync failed", e);
             return false;
         }
     }
@@ -163,7 +162,7 @@ public class SyncRepository {
                             }
                         },
                         e -> {
-                            Log.e(TAG, "Sync failed", e);
+                            AppLog.error(TAG, "Sync failed", e);
                             notifyComplete(listener, false, e.getMessage());
                         });
     }
@@ -208,7 +207,7 @@ public class SyncRepository {
         Timestamp since = readTimestamp(prefs.getString(KEY_PULLED_PREFIX + c.name, null));
         Query query = since == null ? ref : ref.whereGreaterThan(SYNCED_AT, since);
         List<DocumentSnapshot> docs = Tasks.await(query.get(Source.SERVER), TIMEOUT_S, TimeUnit.SECONDS).getDocuments();
-        if (BuildConfig.DEBUG) Log.d(TAG, c.name + ": downloaded " + docs.size() + (since == null ? " (full)" : ""));
+        AppLog.debug(TAG, c.name + ": downloaded " + docs.size() + (since == null ? " (full)" : ""));
 
         Map<String, Long> phone = new HashMap<>();
         for (T item : c.all.get()) phone.put(c.id.apply(item), c.updatedAt.applyAsLong(item));
@@ -235,7 +234,7 @@ public class SyncRepository {
                 }
             } catch (RuntimeException e) {
                 skipped++;
-                Log.e(TAG, "Could not restore " + c.name + "/" + doc.getId(), e);
+                AppLog.error(TAG, "Could not restore a " + c.name + " record", e);
             }
         }
         if (newest != null) prefs.edit().putString(KEY_PULLED_PREFIX + c.name, writeTimestamp(newest)).apply();
@@ -249,7 +248,7 @@ public class SyncRepository {
             String id = c.id.apply(item);
             if (id != null && !id.trim().isEmpty() && c.pending.test(item)) changed.add(item);
         }
-        if (BuildConfig.DEBUG) Log.d(TAG, c.name + ": uploading " + changed.size());
+        AppLog.debug(TAG, c.name + ": uploading " + changed.size());
         for (int start = 0; start < changed.size(); start += RECORDS_PER_BATCH) {
             WriteBatch batch = firestore.batch();
             List<T> part = changed.subList(start, Math.min(start + RECORDS_PER_BATCH, changed.size()));
@@ -267,7 +266,7 @@ public class SyncRepository {
 
     private void uploadDeletions(String uid) throws Exception {
         List<SyncDeletion> deletions = appDao.getAllDeletionsSync().blockingGet();
-        if (BuildConfig.DEBUG) Log.d(TAG, "deletions: uploading " + deletions.size());
+        AppLog.debug(TAG, "deletions: uploading " + deletions.size());
         for (int start = 0; start < deletions.size(); start += RECORDS_PER_BATCH) {
             List<SyncDeletion> part = deletions.subList(start, Math.min(start + RECORDS_PER_BATCH, deletions.size()));
             WriteBatch batch = firestore.batch();
