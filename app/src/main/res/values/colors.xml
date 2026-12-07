@@ -11,7 +11,6 @@
     <color name="primary_dark">@color/lumen_action_deep</color>
     <color name="primary_light">@color/lumen_action_wash</color>
     <color name="secondary">@color/lumen_signal</color>
-    <color name="secondary_dark">@color/lumen_action</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  SURFACES                                       -->
@@ -27,7 +26,6 @@
     <color name="text_tertiary">@color/lumen_muted_soft</color>
     <color name="text_on_primary">@color/lumen_on_action</color>
     <color name="text_on_primary_soft">@color/lumen_on_action_soft</color>
-    <color name="text_on_primary_dark">#004D40</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  SYSTEM                                         -->
@@ -85,8 +83,6 @@
     <color name="bg_date_end">#FEE2E2</color>
     <color name="text_date_end_label">#DC2626</color>
     <color name="text_date_end_val">#991B1B</color>
-    <color name="bg_time">#DCE7EE</color>
-    <color name="text_time_val">#1D3A57</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  THEMED CARDS                                   -->
@@ -95,22 +91,13 @@
     <color name="stroke_doctor_card">#B8D4E3</color>
 
     <color name="bg_tip_card">#FFFBEB</color>
-    <color name="stroke_tip_card">#FDE68A</color>
-    <color name="text_tip_body">#78350F</color>
 
-    <color name="bg_nutrition_card">#F0FDF4</color>
-    <color name="stroke_nutrition_card">#BBF7D0</color>
 
     <color name="bg_ai_insight">#FDF2F8</color>
     <color name="stroke_ai_insight">#FBCFE8</color>
     <color name="text_ai_insight">#831843</color>
     <color name="icon_ai_insight">#DB2777</color>
 
-    <color name="bg_food_item">#F0FDF4</color>
-    <color name="stroke_food_item">#BBF7D0</color>
-    <color name="text_food_primary">#166534</color>
-    <color name="text_food_secondary">#16A34A</color>
-    <color name="text_food_time">#15803D</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  INSIGHT CARD STATES                            -->
@@ -164,7 +151,6 @@
     <color name="stat_icon_bg">@color/lumen_paper_alt</color>
     <!-- Trend arrows -->
     <color name="trend_up">#2E7D32</color>
-    <color name="trend_down">#C62828</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  MEDICATION STATUS STRIPS                       -->
@@ -219,6 +205,9 @@
     <color name="lumen_on_action_soft">#FFE3DA</color>
     <color name="lumen_wash_magenta">#FBE2F0</color>
     <color name="lumen_hue_magenta">#B83A8A</color>
+    <!-- Amber: sleep, mood and the health companion -->
+    <color name="lumen_wash_amber">#FFEFD2</color>
+    <color name="lumen_hue_amber">#A8721A</color>
     <!-- Dims the screen behind an overlay (the same in light and dark) -->
     <color name="scrim">#80000000</color>
     <!-- Text and icons on a filled feature hue or error colour -->

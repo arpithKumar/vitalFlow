@@ -1,69 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<!-- One meal on Home: time, name and macros, calories; a hairline above -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
-    app:cardBackgroundColor="@color/bg_food_item"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/stroke_food_item"
-    app:strokeWidth="1dp">
+    android:background="@drawable/bg_row_divider_top"
+    android:gravity="center_vertical"
+    android:minHeight="60dp"
+    android:orientation="horizontal"
+    android:paddingVertical="10dp">
+
+    <TextView
+        android:id="@+id/tvTime"
+        android:layout_width="48dp"
+        android:layout_height="wrap_content"
+        android:textColor="@color/lumen_muted"
+        android:textSize="13sp"
+        tools:text="08:10" />
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="12dp">
+        android:layout_weight="1"
+        android:orientation="vertical">
 
         <TextView
-            android:id="@+id/tvTime"
+            android:id="@+id/tvFoodName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="12:30"
-            android:textColor="@color/text_food_time"
+            android:textColor="@color/lumen_ink"
+            android:textSize="15sp"
+            tools:text="Oats and berries" />
+
+        <TextView
+            android:id="@+id/tvMacros"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/lumen_muted"
             android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <View
-            android:layout_width="1dp"
-            android:layout_height="24dp"
-            android:layout_marginHorizontal="12dp"
-            android:background="@color/stroke_food_item" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvFoodName"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Grilled Chicken"
-                android:textColor="@color/text_food_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvMacros"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="P: 30g • C: 10g • F: 5g"
-                android:textColor="@color/text_food_secondary"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvCalories"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="450 kcal"
-            android:textColor="@color/text_food_primary"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
+            tools:text="P 12g · C 48g · F 6g" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/tvCalories"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:fontFamily="@font/fraunces"
+        android:textColor="@color/lumen_ink"
+        android:textSize="17sp"
+        tools:text="320" />
+</LinearLayout>

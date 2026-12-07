@@ -27,6 +27,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 import androidx.health.connect.client.PermissionController;
 import androidx.lifecycle.ViewModelProvider;
@@ -145,7 +148,8 @@ public class HomeFragment extends Fragment implements SensorEventListener {
                 public void onSuccess(int itemsRestored) {
                     dismissLoading();
                     if (getContext() == null) return;
-                    Toast.makeText(getContext(), "Restored " + itemsRestored + " medications! 🎉", Toast.LENGTH_LONG).show();
+                    Toast.makeText(getContext(), getResources().getQuantityString(R.plurals.home_restored,
+                            itemsRestored, itemsRestored), Toast.LENGTH_LONG).show();
                     WidgetUpdateHelper.updateWidgets(getContext());
                 }
 
@@ -154,7 +158,8 @@ public class HomeFragment extends Fragment implements SensorEventListener {
                     dismissLoading();
                     if (getContext() == null) return;
                     new MaterialAlertDialogBuilder(requireContext())
-                            .setTitle("Restore Failed").setMessage(error).setPositiveButton("OK", null).show();
+                            .setTitle(R.string.home_restore_failed).setMessage(error)
+                            .setPositiveButton(android.R.string.ok, null).show();
                 }
             });
         });
@@ -174,6 +179,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         reportViewModel = new ViewModelProvider(this).get(ReportViewModel.class);
         todayKey = DateKeys.today();
         viewModel.setDate(todayKey);
+        fitUnderStatusBar();
 
         header = new HeaderSection(this, binding, reportViewModel);
         hydration = new HydrationSection(this, binding);
@@ -288,9 +294,9 @@ public class HomeFragment extends Fragment implements SensorEventListener {
             currentPhotoUri = FileShareUtils.uriFor(requireContext(), photo);
             takePictureLauncher.launch(currentPhotoUri);
         } catch (IOException e) {
-            Toast.makeText(getContext(), "Error creating image file", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), R.string.home_no_camera_file, Toast.LENGTH_SHORT).show();
         } catch (android.content.ActivityNotFoundException e) {
-            Toast.makeText(getContext(), "No camera app found. Choose a photo instead.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), R.string.home_no_camera_app, Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -303,7 +309,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         try {
             speechLauncher.launch(intent);
         } catch (android.content.ActivityNotFoundException e) {
-            Toast.makeText(getContext(), "Speech recognition not available on this device", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), R.string.home_voice_unavailable, Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -370,8 +376,28 @@ public class HomeFragment extends Fragment implements SensorEventListener {
             ((com.facebook.shimmer.ShimmerFrameLayout) root).stopShimmer();
         }
         root.setVisibility(View.GONE);
-        binding.rowStats.setVisibility(View.VISIBLE);
-        binding.rowStats2.setVisibility(View.VISIBLE);
+        binding.glanceList.setVisibility(View.VISIBLE);
+    }
+
+    /**
+     * The page runs up behind the status bar (the waves show there); its content starts below it,
+     * and a paper strip fades in behind the clock once the page scrolls, so text never runs under it.
+     */
+    private void fitUnderStatusBar() {
+        int basePadding = binding.homeContent.getPaddingTop();
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
+            int top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+            binding.homeContent.setPadding(binding.homeContent.getPaddingLeft(), basePadding + top,
+                    binding.homeContent.getPaddingRight(), binding.homeContent.getPaddingBottom());
+            ViewGroup.LayoutParams lp = binding.statusScrim.getLayoutParams();
+            lp.height = top;
+            binding.statusScrim.setLayoutParams(lp);
+            binding.swipeRefresh.setProgressViewOffset(false, top, top + binding.swipeRefresh.getProgressViewEndOffset());
+            return insets;
+        });
+        float fadeOver = 24 * getResources().getDisplayMetrics().density;
+        binding.homeScroll.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener)
+                (sv, x, y, oldX, oldY) -> binding.statusScrim.setAlpha(Math.min(1f, y / fadeOver)));
     }
 
     @Override

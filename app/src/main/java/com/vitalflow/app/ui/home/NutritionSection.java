@@ -1,5 +1,6 @@
 package com.vitalflow.app.ui.home;
 
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -15,12 +16,6 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.github.mikephil.charting.charts.BarChart;
-import com.github.mikephil.charting.components.XAxis;
-import com.github.mikephil.charting.data.BarData;
-import com.github.mikephil.charting.data.BarDataSet;
-import com.github.mikephil.charting.data.BarEntry;
-import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.R;
@@ -35,20 +30,18 @@ import com.vitalflow.app.utils.SecurePrefsHelper;
 import com.vitalflow.app.utils.UiUtils;
 
 import java.io.IOException;
-import java.text.MessageFormat;
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
-/** Food: today's meals and calories, the 7-day calorie chart, and logging by photo or by hand. */
+/** Food: today's meals and calories, the 7-day calorie bars, and logging by photo or by hand. */
 final class NutritionSection extends HomeSection {
+
+    private static final NumberFormat NUMBER = NumberFormat.getIntegerInstance();
 
     private final FoodLogAdapter foodAdapter = new FoodLogAdapter();
 
@@ -64,7 +57,7 @@ final class NutritionSection extends HomeSection {
         });
         viewModel.getTotalCalories().observe(getViewLifecycleOwner(), total -> {
             if (this.binding == null) return;
-            this.binding.tvCaloriesTotal.setText(MessageFormat.format("{0} kcal", total != null ? total : 0));
+            this.binding.tvCaloriesTotal.setText(NUMBER.format(total != null ? total : 0));
         });
         binding.btnScanFood.setOnClickListener(v -> showImageSourceDialog());
 
@@ -75,33 +68,10 @@ final class NutritionSection extends HomeSection {
     // --- Weekly calorie chart (follows every meal added or deleted) ---
 
     private void setupCalorieChart() {
-        if (binding == null) return;
-        BarChart chart = binding.chartCalories;
-        chart.getDescription().setEnabled(false);
-        chart.setDrawGridBackground(false);
-        chart.setDrawBarShadow(false);
-        chart.getLegend().setEnabled(false);
-        chart.getAxisRight().setEnabled(false);
-        int secondary = ContextCompat.getColor(requireContext(), R.color.text_secondary);
-        int grid = ContextCompat.getColor(requireContext(), R.color.glass_card_stroke);
-        chart.getAxisLeft().setTextColor(secondary);
-        chart.getAxisLeft().setGridColor(grid);
-        chart.getXAxis().setPosition(XAxis.XAxisPosition.BOTTOM);
-        chart.getXAxis().setTextColor(secondary);
-        chart.getXAxis().setGridColor(grid);
-        chart.getXAxis().setGranularity(1f);
-        chart.setTouchEnabled(false);
-
         viewModel.getWeekFood().observe(getViewLifecycleOwner(), logs -> {
             if (binding == null) return;
             LocalDate today = LocalDate.now();
             float[] totals = Week.calories(logs, today);
-            List<LocalDate> days = Week.ending(today);
-            DateTimeFormatter dayName = DateTimeFormatter.ofPattern("EEE", Locale.getDefault());
-            String[] labels = new String[7];
-            for (int i = 0; i < 7; i++) labels[i] = days.get(i).format(dayName);
-            chart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
-
             double sum = 0;
             int count = 0;
             for (float v : totals) {
@@ -111,22 +81,16 @@ final class NutritionSection extends HomeSection {
                 }
             }
             boolean hasData = count > 0;
+            binding.cardCalorieChart.setVisibility(View.VISIBLE);
             binding.chartCalories.setVisibility(hasData ? View.VISIBLE : View.GONE);
             binding.layoutEmptyCalories.setVisibility(hasData ? View.GONE : View.VISIBLE);
-            binding.cardCalorieChart.setVisibility(View.VISIBLE);
             if (!hasData) {
                 binding.tvCalorieAvg.setText("");
                 return;
             }
-            List<BarEntry> entries = new ArrayList<>();
-            for (int i = 0; i < 7; i++) entries.add(new BarEntry(i, totals[i]));
-            BarDataSet ds = new BarDataSet(entries, "Calories");
-            ds.setColor(ContextCompat.getColor(requireContext(), R.color.primary));
-            ds.setDrawValues(false);
-            chart.setData(new BarData(ds));
-            chart.animateY(600);
-            chart.invalidate();
-            binding.tvCalorieAvg.setText(String.format(Locale.getDefault(), "Avg %.0f kcal/day", sum / count));
+            binding.chartCalories.setData(totals, Week.initials(today), 6);
+            binding.tvCalorieAvg.setText(requireContext().getString(R.string.home_calorie_avg,
+                    NUMBER.format(Math.round(sum / count))));
         });
     }
 
@@ -137,18 +101,20 @@ final class NutritionSection extends HomeSection {
         String geminiKey = SecurePrefsHelper.getGeminiKey(requireContext());
         if (geminiKey == null || geminiKey.isEmpty()) {
             new MaterialAlertDialogBuilder(requireContext())
-                    .setTitle("Gemini AI Key Required")
-                    .setMessage("AI food analysis needs a Gemini API key.\nAdd yours in Profile → Gemini AI, or log food manually.")
-                    .setPositiveButton("Go to Profile", (d, w) ->
+                    .setTitle(R.string.home_food_key_title)
+                    .setMessage(R.string.home_food_key_message)
+                    .setPositiveButton(R.string.home_open_settings, (d, w) ->
                             Navigation.findNavController(host.requireView()).navigate(R.id.profileFragment))
-                    .setNeutralButton("Log Manually", (d, w) -> showManualFoodSheet())
-                    .setNegativeButton("Cancel", null)
+                    .setNeutralButton(R.string.home_log_manually, (d, w) -> showManualFoodSheet())
+                    .setNegativeButton(android.R.string.cancel, null)
                     .show();
             return;
         }
-        String[] options = {"Take Photo 📸", "Choose from Gallery 🖼️", "Log Manually ✏️"};
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Log Nutrition")
+        Context c = requireContext();
+        String[] options = {c.getString(R.string.home_take_photo), c.getString(R.string.home_choose_photo),
+                c.getString(R.string.home_log_manually)};
+        new MaterialAlertDialogBuilder(c)
+                .setTitle(R.string.home_log_meal_title)
                 .setItems(options, (dialog, which) -> {
                     // Photos go to Gemini for analysis: ask first. Logging by hand needs no AI.
                     if (which == 0) {
@@ -169,7 +135,8 @@ final class NutritionSection extends HomeSection {
         sheet.setCallback(log -> {
             viewModel.insertFoodLog(log);
             if (getContext() != null) {
-                Toast.makeText(getContext(), log.foodName + " logged ✅", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), getContext().getString(R.string.home_meal_logged, log.foodName),
+                        Toast.LENGTH_SHORT).show();
             }
         });
         sheet.show(getChildFragmentManager(), "ManualFood");
@@ -200,21 +167,21 @@ final class NutritionSection extends HomeSection {
                     }
                 }), error -> {
                     host.dismissLoading();
-                    if (getContext() != null) Toast.makeText(getContext(), "Failed to load image", Toast.LENGTH_SHORT).show();
+                    if (getContext() != null) Toast.makeText(getContext(), R.string.home_image_failed, Toast.LENGTH_SHORT).show();
                 }));
     }
 
     private void showConfirmFoodDialog(GeminiRepository.FoodAnalysisResult result) {
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(result.food_name)
-                .setMessage("Is this correct?\n\nCalories: " + result.calories + "\n" + result.macros)
-                .setIcon(R.drawable.ic_check_circle)
-                .setPositiveButton("Add to Log", (dialog, which) -> {
+                .setMessage(requireContext().getString(R.string.home_confirm_food, result.calories, result.macros))
+                .setPositiveButton(R.string.home_add_to_log, (dialog, which) -> {
                     viewModel.insertFoodLog(new FoodLog(host.todayKey(), DateKeys.clock(LocalTime.now()),
                             result.food_name, result.calories, result.macros));
-                    Toast.makeText(getContext(), "Food Logged! ✅", Toast.LENGTH_SHORT).show();
+                    if (getContext() != null) Toast.makeText(getContext(),
+                            getContext().getString(R.string.home_meal_logged, result.food_name), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Retake", (dialog, which) -> showImageSourceDialog())
+                .setNegativeButton(R.string.home_retake, (dialog, which) -> showImageSourceDialog())
                 .show();
     }
 
@@ -269,7 +236,8 @@ final class NutritionSection extends HomeSection {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(() -> {
                     if (binding == null) return;
-                    UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(), "Food log deleted",
+                    UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(),
+                            requireContext().getString(R.string.home_meal_deleted),
                             ContextCompat.getColor(requireContext(), R.color.bg_swipe_delete),
                             ContextCompat.getColor(requireContext(), R.color.icon_swipe_delete),
                             android.R.drawable.ic_menu_delete, null,

@@ -9,7 +9,6 @@ import android.net.Uri;
 import android.view.View;
 import android.widget.Toast;
 
-import androidx.core.content.ContextCompat;
 import androidx.navigation.Navigation;
 
 import com.bumptech.glide.Glide;
@@ -22,6 +21,7 @@ import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.FragmentHomeBinding;
 import com.vitalflow.app.privacy.AiConsent;
 import com.vitalflow.app.ui.privacy.AiConsentSheet;
+import com.vitalflow.app.ui.main.TabSwitcher;
 import com.vitalflow.app.ui.report.ReportViewModel;
 import com.vitalflow.app.ui.story.WrappedDialogFragment;
 import com.vitalflow.app.utils.DateKeys;
@@ -54,12 +54,12 @@ final class HeaderSection extends HomeSection {
         hintProfileOnce();
         setupMenu();
 
-        binding.imgProfile.setOnClickListener(v ->
+        binding.avatarFrame.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.action_home_to_profile));
-        binding.cardMeds.setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.action_homeFragment_to_medsFragment));
-        binding.cardVitals.setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.action_homeFragment_to_vitalsFragment));
+        // Shortcuts to the other tabs: the next dose and today's doses open Meds, heart rate Vitals.
+        binding.cardMeds.setOnClickListener(v -> TabSwitcher.open(host, R.id.medsFragment));
+        binding.cardAdherence.setOnClickListener(v -> TabSwitcher.open(host, R.id.medsFragment));
+        binding.cardVitals.setOnClickListener(v -> TabSwitcher.open(host, R.id.vitalsFragment));
 
         if (Calendar.getInstance().get(Calendar.DAY_OF_MONTH) <= 3) {
             binding.cardWrappedTrigger.setVisibility(View.VISIBLE);
@@ -68,37 +68,40 @@ final class HeaderSection extends HomeSection {
         }
     }
 
+    /** First name and photo; without a photo, the name's first letter on a violet disc. */
     private void loadUser() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null || binding == null) return;
+        // The account's name, else the name given during onboarding.
         String name = user.getDisplayName();
-        if (name != null && !name.isEmpty()) binding.tvUserName.setText(name.split(" ")[0]);
+        if (name == null || name.trim().isEmpty()) name = prefs().getString("onboard_name", "");
+        if (name != null && !name.trim().isEmpty()) binding.tvUserName.setText(name.trim().split("\\s+")[0]);
+        String initialFrom = name != null && !name.trim().isEmpty() ? name.trim() : user.getEmail();
+        binding.tvAvatarInitial.setText(initialFrom != null && !initialFrom.isEmpty()
+                ? initialFrom.substring(0, 1).toUpperCase(Locale.getDefault()) : "");
         if (user.getPhotoUrl() != null) {
-            Glide.with(host).load(user.getPhotoUrl())
-                    .placeholder(R.drawable.ic_user_dummy).error(R.drawable.ic_user_dummy)
-                    .into(binding.imgProfile);
+            binding.tvAvatarInitial.setVisibility(View.GONE);
+            Glide.with(host).load(user.getPhotoUrl()).into(binding.imgProfile);
         }
     }
 
     private void showGreeting() {
         switch (Greeting.forHour(Calendar.getInstance().get(Calendar.HOUR_OF_DAY))) {
             case MORNING:
-                greet("Good Morning,", R.color.bg_streak_card, R.raw.anim_greeting_day);
+                greet(R.string.home_greeting_morning, R.drawable.ic_tb_sunrise);
                 break;
             case AFTERNOON:
-                greet("Good Afternoon,", R.color.bg_insight_positive, R.raw.anim_greeting_day);
+                greet(R.string.home_greeting_afternoon, R.drawable.ic_tb_sun);
                 break;
             default:
-                greet("Good Evening,", R.color.bg_date_start, R.raw.anim_greeting_night);
+                greet(R.string.home_greeting_evening, R.drawable.ic_tb_moon_stars);
                 break;
         }
     }
 
-    private void greet(String text, int heroColor, int animation) {
+    private void greet(int text, int icon) {
         binding.tvGreeting.setText(text);
-        binding.cardHealthPet.setCardBackgroundColor(ContextCompat.getColor(requireContext(), heroColor));
-        binding.lottieGreeting.setAnimation(animation);
-        binding.lottieGreeting.playAnimation();
+        binding.tvGreeting.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
     }
 
     // --- Streak ---
@@ -110,7 +113,9 @@ final class HeaderSection extends HomeSection {
     private void showStreak() {
         if (binding == null) return;
         int shown = Streak.shown(prefs().getString("last_streak_date", ""), prefs().getInt("streak_count", 0), LocalDate.now());
-        binding.tvStreakCount.setText("🔥 " + shown + " Days");
+        binding.tvStreakCount.setText(shown == 0
+                ? requireContext().getString(R.string.home_streak_start)
+                : requireContext().getResources().getQuantityString(R.plurals.home_streak, shown, shown));
     }
 
     /** The water goal was reached: today's streak is earned (once), with a milestone celebration. */
@@ -129,11 +134,12 @@ final class HeaderSection extends HomeSection {
         SharedPreferences prefs = host.requireActivity().getPreferences(Context.MODE_PRIVATE);
         if (prefs.getBoolean("is_first_time_menu_hint_shown", false)) return;
         prefs.edit().putBoolean("is_first_time_menu_hint_shown", true).apply();
-        ObjectAnimator scaleX = ObjectAnimator.ofFloat(binding.imgProfile, "scaleX", 1.0f, 1.06f, 1.0f);
-        ObjectAnimator scaleY = ObjectAnimator.ofFloat(binding.imgProfile, "scaleY", 1.0f, 1.06f, 1.0f);
+        // A few gentle pulses on the first visit point out where Settings are; it then stops.
+        ObjectAnimator scaleX = ObjectAnimator.ofFloat(binding.avatarFrame, "scaleX", 1.0f, 1.08f, 1.0f);
+        ObjectAnimator scaleY = ObjectAnimator.ofFloat(binding.avatarFrame, "scaleY", 1.0f, 1.08f, 1.0f);
         for (ObjectAnimator a : new ObjectAnimator[]{scaleX, scaleY}) {
-            a.setDuration(2000);
-            a.setRepeatCount(ObjectAnimator.INFINITE);
+            a.setDuration(1600);
+            a.setRepeatCount(2);
             a.setRepeatMode(ObjectAnimator.RESTART);
         }
         AnimatorSet set = new AnimatorSet();
@@ -150,7 +156,7 @@ final class HeaderSection extends HomeSection {
             sheet.setMenuClickListener(new HomeMenuBottomSheet.MenuClickListener() {
                 @Override
                 public void onExportPdfClicked() {
-                    Toast.makeText(getContext(), "Gathering data for PDF...", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), R.string.home_pdf_gathering, Toast.LENGTH_SHORT).show();
                     NotificationHelper.showDownloadProgress(requireContext());
                     reports.generateFullReport();
                 }
@@ -158,7 +164,7 @@ final class HeaderSection extends HomeSection {
                 @Override
                 public void onExportExcelClicked() {
                     if (prefs().getBoolean("is_pro_member", false)) {
-                        Toast.makeText(getContext(), "Generating Excel Backup...", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), R.string.home_excel_generating, Toast.LENGTH_SHORT).show();
                         host.dataTransfer().export(requireContext());
                     } else {
                         showUpgradeDialog();
@@ -173,10 +179,10 @@ final class HeaderSection extends HomeSection {
                 @Override
                 public void onRestoreClicked() {
                     new MaterialAlertDialogBuilder(requireContext())
-                            .setTitle("Restore Data")
-                            .setMessage("Select a previously exported VitalFlow Excel (.xlsx) file to restore your medications.")
-                            .setPositiveButton("Select File", (dialog, which) -> host.pickRestoreFile())
-                            .setNegativeButton("Cancel", null)
+                            .setTitle(R.string.home_restore_title)
+                            .setMessage(R.string.home_restore_message)
+                            .setPositiveButton(R.string.home_restore_choose, (dialog, which) -> host.pickRestoreFile())
+                            .setNegativeButton(android.R.string.cancel, null)
                             .show();
                 }
             });
@@ -188,7 +194,7 @@ final class HeaderSection extends HomeSection {
             if (!reports.claimForExport(report)) return;
             Uri pdf = PdfReportManager.createReport(requireContext(), report);
             if (pdf != null) NotificationHelper.showDownloadComplete(requireContext(), pdf);
-            else Toast.makeText(getContext(), "Failed to save report.", Toast.LENGTH_SHORT).show();
+            else Toast.makeText(getContext(), R.string.home_pdf_failed, Toast.LENGTH_SHORT).show();
         });
         reports.getErrorState().observe(getViewLifecycleOwner(), error -> {
             if (reports.claimError(error)) Toast.makeText(getContext(), error, Toast.LENGTH_LONG).show();
@@ -196,23 +202,24 @@ final class HeaderSection extends HomeSection {
     }
 
     private void showUpgradeDialog() {
+        Context c = requireContext();
         String[] features = {
-                "📊  Export Data to Excel (Doctor Ready)",
-                "☁️  Secure Cloud Backup & Sync",
-                "🤖  Advanced AI Health Insights",
-                "📈  Unlimited History Trends",
-                "🚫  Ad-Free Experience"
+                c.getString(R.string.home_pro_excel),
+                c.getString(R.string.home_pro_backup),
+                c.getString(R.string.home_pro_ai),
+                c.getString(R.string.home_pro_history),
+                c.getString(R.string.home_pro_ads)
         };
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Unlock VitalFlow Premium 👑")
+        new MaterialAlertDialogBuilder(c)
+                .setTitle(R.string.home_pro_title)
                 .setItems(features, null)
-                .setPositiveButton("Subscribe - $4.99/mo", (dialog, which) -> {
+                .setPositiveButton(R.string.home_pro_subscribe, (dialog, which) -> {
                     // Mock purchase (no billing yet).
                     prefs().edit().putBoolean("is_pro_member", true).apply();
                     host.celebrate();
-                    Toast.makeText(getContext(), "Welcome to Pro! You can now export to Excel.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(getContext(), R.string.home_pro_welcome, Toast.LENGTH_LONG).show();
                 })
-                .setNegativeButton("Maybe Later", (dialog, which) -> dialog.dismiss())
+                .setNegativeButton(R.string.home_pro_later, (dialog, which) -> dialog.dismiss())
                 .show();
     }
 
@@ -229,10 +236,10 @@ final class HeaderSection extends HomeSection {
                 .subscribe(text -> {
                     host.dismissLoading();
                     Intent send = new Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_TEXT, text).setType("text/plain");
-                    host.startActivity(Intent.createChooser(send, "Share Medical Summary with..."));
+                    host.startActivity(Intent.createChooser(send, requireContext().getString(R.string.home_share_title)));
                 }, e -> {
                     host.dismissLoading();
-                    if (getContext() != null) Toast.makeText(getContext(), "Error gathering your data", Toast.LENGTH_SHORT).show();
+                    if (getContext() != null) Toast.makeText(getContext(), R.string.home_share_failed, Toast.LENGTH_SHORT).show();
                 }));
     }
 
@@ -265,7 +272,7 @@ final class HeaderSection extends HomeSection {
             binding.tvTipText.setText(saved);
             return;
         }
-        binding.tvTipText.setText("Asking AI Coach...");
+        binding.tvTipText.setText(R.string.home_tip_asking);
         String stats = String.format(Locale.US, "Water: %dml/%dml, Steps: %d, Sleep: %s, Mood: %d/5",
                 day.getWaterIntakeMl(), day.getWaterGoalMl(), day.getStepCount(), day.getSleepDuration(), day.getMoodRating());
         viewModel.getGeminiRepository().getDailyTip(stats, new GeminiRepository.GeminiCallback() {

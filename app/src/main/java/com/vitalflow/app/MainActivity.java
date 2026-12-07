@@ -8,6 +8,10 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.splashscreen.SplashScreen;
+import com.vitalflow.app.enums.AppState;
+import androidx.navigation.fragment.NavHostFragment;
+import androidx.navigation.NavGraph;
+import androidx.navigation.NavController;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -24,6 +28,7 @@ import com.vitalflow.app.ui.chatbot.FloatingChatManager;
 import com.vitalflow.app.ui.lock.AppLockDialogFragment;
 import com.vitalflow.app.ui.main.ConnectionStatusBar;
 import com.vitalflow.app.ui.main.MainNavigation;
+import com.vitalflow.app.ui.main.TabSwitcher;
 import com.vitalflow.app.ui.main.StartupPermissions;
 import com.vitalflow.app.ui.profile.ProfileFragment;
 import com.vitalflow.app.ui.theme.ThemeMode;
@@ -41,7 +46,7 @@ import dagger.hilt.android.AndroidEntryPoint;
  */
 @AndroidEntryPoint
 public class MainActivity extends AppCompatActivity
-        implements AppLockDialogFragment.Host, ProfileFragment.Host {
+        implements AppLockDialogFragment.Host, ProfileFragment.Host, TabSwitcher {
 
     @Inject
     GeminiRepository geminiRepository;
@@ -73,6 +78,9 @@ public class MainActivity extends AppCompatActivity
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        startAt(AppState.of(
+                getSharedPreferences("vital_prefs", MODE_PRIVATE).getBoolean("IS_FIRST_RUN", true),
+                signedIn != null));
         if (savedInstanceState == null) permissions.request();
 
         chatManager = new FloatingChatManager(this, geminiRepository, aiFeedback);
@@ -86,12 +94,30 @@ public class MainActivity extends AppCompatActivity
         new ConnectionStatusBar(this, binding.bannerOffline);
 
         // A notification tapped while the app was closed. If the activity is recreated before
-        // Home is reached (rotation during the splash), the waiting destination comes back from state.
+        // Home is reached (rotation on sign-in), the waiting destination comes back from state.
         if (savedInstanceState == null) {
             navigation.openFromNotification(getIntent().getStringExtra(NotificationHelper.EXTRA_NAVIGATE_TO));
         } else {
             navigation.restoreState(savedInstanceState);
         }
+    }
+
+    /**
+     * Opens the first screen straight away: there is no splash screen of the app's own, only the
+     * system's, which stays up until this first screen is drawn. Set on every onCreate; after a
+     * recreation the navigation controller restores where the user was.
+     */
+    private void startAt(AppState state) {
+        NavHostFragment host = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
+        if (host == null) return;
+        NavController controller = host.getNavController();
+        NavGraph graph = controller.getNavInflater().inflate(R.navigation.nav_graph);
+        graph.setStartDestination(switch (state) {
+            case FIRST_RUN -> R.id.onboardingFragment;
+            case LOGGED_OUT -> R.id.loginFragment;
+            case LOGGED_IN -> R.id.homeFragment;
+        });
+        controller.setGraph(graph, null);
     }
 
     @Override
@@ -110,7 +136,6 @@ public class MainActivity extends AppCompatActivity
 
     private void onScreenChanged(int destinationId) {
         boolean beforeSignIn = destinationId == R.id.onboardingFragment
-                || destinationId == R.id.splashFragment
                 || destinationId == R.id.loginFragment;
         if (chatManager != null) chatManager.setVisibility(!beforeSignIn);
         // Posted: the lock cover is a fragment and must not be added while a navigation runs.
@@ -226,5 +251,10 @@ public class MainActivity extends AppCompatActivity
                 }
             }
         });
+    }
+
+    @Override
+    public void openTab(int tabId) {
+        if (navigation != null) navigation.openTab(tabId);
     }
 }

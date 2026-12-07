@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A capsule on the soft signal colour (the streak) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/lumen_signal_soft" />
+    <corners android:radius="100dp" />
+</shape>

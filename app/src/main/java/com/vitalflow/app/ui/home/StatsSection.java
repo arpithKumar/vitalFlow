@@ -1,15 +1,19 @@
 package com.vitalflow.app.ui.home;
 
-import android.animation.ObjectAnimator;
-import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageView;
+import android.widget.TextView;
 
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.core.widget.TextViewCompat;
 
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.DailyHealth;
@@ -20,13 +24,12 @@ import com.vitalflow.app.utils.HealthConnectVitals;
 import com.vitalflow.app.utils.HealthDataPermissions;
 import com.vitalflow.app.workers.HealthSyncWorker;
 
-import java.text.MessageFormat;
+import java.text.NumberFormat;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Set;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -37,10 +40,17 @@ final class StatsSection extends HomeSection {
 
     /** Phone setting: the Health Connect permissions the user has been asked about. */
     private static final String KEY_HC_ASKED_FOR = "hc_perms_asked_for";
-    private static final int[] MOOD_COLORS = {0xFFEF9A9A, 0xFFFFCC80, 0xFFFFF59D, 0xFFA5D6A7, 0xFF66BB6A};
+    /** Goals the sleep and steps rings measure against (the person sets them by tapping the row). */
+    static final String KEY_STEP_GOAL = "step_goal";
+    static final String KEY_SLEEP_GOAL = "sleep_goal_hours";
+    private static final int DEFAULT_STEP_GOAL = 10_000;
+    private static final float DEFAULT_SLEEP_GOAL = 8f;
+    private static final NumberFormat NUMBER = NumberFormat.getIntegerInstance();
 
     private final HealthConnectManager healthConnect;
     private ValueAnimator stepsAnimator;
+    /** The steps on screen, so a new count animates on from there rather than from zero. */
+    private int shownSteps;
 
     StatsSection(HomeFragment host, FragmentHomeBinding binding, HealthConnectManager healthConnect) {
         super(host, binding);
@@ -58,18 +68,19 @@ final class StatsSection extends HomeSection {
             });
         }
 
+        binding.cardSleep.setOnClickListener(v -> editSleepGoal());
+        binding.cardSteps.setOnClickListener(v -> editStepGoal());
+        ViewCompat.replaceAccessibilityAction(binding.cardSleep, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                requireContext().getString(R.string.goal_sleep_title), null);
+        ViewCompat.replaceAccessibilityAction(binding.cardSteps, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                requireContext().getString(R.string.goal_steps_title), null);
+
         viewModel.getLatestHeartRate().observe(getViewLifecycleOwner(), vital -> {
             if (this.binding == null) return;
             this.binding.tvHeartRateValue.setText(vital != null
-                    ? MessageFormat.format("{0} {1}", vital.getValue1(), vital.getUnit()) : "-- bpm");
+                    ? requireContext().getString(R.string.home_hr_value, vital.getValue1(), vital.getUnit())
+                    : requireContext().getString(R.string.home_hr_none));
         });
-
-        ObjectAnimator pulse = ObjectAnimator.ofPropertyValuesHolder(binding.imgHeartPulse,
-                PropertyValuesHolder.ofFloat("scaleX", 1.15f), PropertyValuesHolder.ofFloat("scaleY", 1.15f));
-        pulse.setDuration(600);
-        pulse.setRepeatCount(ObjectAnimator.INFINITE);
-        pulse.setRepeatMode(ObjectAnimator.REVERSE);
-        pulse.start();
     }
 
     @Override
@@ -81,11 +92,57 @@ final class StatsSection extends HomeSection {
 
     void show(DailyHealth day) {
         if (binding == null) return;
+        Context c = requireContext();
+        int stepGoal = stepGoal();
+        float sleepGoal = sleepGoal();
         animateSteps(day.getStepCount());
+        binding.ringSteps.setProgress(Trend.fraction(day.getStepCount(), stepGoal));
+        binding.tvStepsLabel.setText(c.getString(R.string.home_steps_with_goal, NUMBER.format(stepGoal)));
         binding.tvSleepValue.setText(day.getSleepDuration());
+        binding.ringSleep.setProgress(Trend.fraction(Trend.sleepMinutes(day.getSleepDuration()), sleepGoal * 60));
+        binding.tvSleepLabel.setText(c.getString(R.string.home_sleep_with_goal, GoalHours.format(sleepGoal)));
         loadYesterdayTrend(day);
         showMood(day);
         showPet(day);
+    }
+
+    private SharedPreferences prefs() {
+        return requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
+    }
+
+    private int stepGoal() {
+        return prefs().getInt(KEY_STEP_GOAL, DEFAULT_STEP_GOAL);
+    }
+
+    private float sleepGoal() {
+        return prefs().getFloat(KEY_SLEEP_GOAL, DEFAULT_SLEEP_GOAL);
+    }
+
+    private void editStepGoal() {
+        GoalDialog.show(requireContext(), R.string.goal_steps_title, R.string.goal_steps_hint,
+                R.drawable.ic_tb_walk, R.color.lumen_hue_green, R.color.lumen_wash_green,
+                String.valueOf(stepGoal()), false, R.string.goal_steps_range,
+                text -> WholeNumber.parse(text, 1_000, 50_000),
+                goal -> {
+                    prefs().edit().putInt(KEY_STEP_GOAL, goal).apply();
+                    refresh();
+                });
+    }
+
+    private void editSleepGoal() {
+        GoalDialog.show(requireContext(), R.string.goal_sleep_title, R.string.goal_sleep_hint,
+                R.drawable.ic_tb_moon, R.color.lumen_hue_amber, R.color.lumen_wash_amber,
+                GoalHours.format(sleepGoal()), true, R.string.goal_sleep_range,
+                GoalHours::parse,
+                goal -> {
+                    prefs().edit().putFloat(KEY_SLEEP_GOAL, goal).apply();
+                    refresh();
+                });
+    }
+
+    private void refresh() {
+        DailyHealth day = host.today();
+        if (day != null && binding != null) show(day);
     }
 
     /** A step count from the sensor or Health Connect; kept when higher (or within a few steps). */
@@ -106,44 +163,48 @@ final class StatsSection extends HomeSection {
         return new ImageView[]{binding.mood1, binding.mood2, binding.mood3, binding.mood4, binding.mood5};
     }
 
+    /** The chosen face sits on an amber disc; the others stay quiet. */
     private void showMood(DailyHealth day) {
         ImageView[] moods = moods();
         int selected = day.getMoodRating() - 1;
+        int chosen = ContextCompat.getColor(requireContext(), R.color.lumen_hue_amber);
+        int quiet = ContextCompat.getColor(requireContext(), R.color.lumen_muted);
         for (int i = 0; i < moods.length; i++) {
-            ImageView m = moods[i];
-            if (i == selected) {
-                m.setColorFilter(MOOD_COLORS[i]);
-                m.animate().scaleX(1.3f).scaleY(1.3f).setDuration(200).start();
-            } else {
-                m.setColorFilter(ContextCompat.getColor(requireContext(), R.color.text_day_other_month));
-                m.animate().scaleX(1f).scaleY(1f).setDuration(200).start();
-            }
+            boolean on = i == selected;
+            moods[i].setBackgroundResource(on ? R.drawable.bg_mood_circle_selected : R.drawable.bg_mood_circle);
+            moods[i].setImageTintList(ColorStateList.valueOf(on ? chosen : quiet));
+            moods[i].setSelected(on);
         }
     }
 
     private void showPet(DailyHealth day) {
         HealthPet pet = HealthPet.of(day.getWaterIntakeMl(), day.getWaterGoalMl(), day.getStepCount());
-        binding.tvPetEmoji.setText(pet.emoji);
+        binding.imgPetIcon.setImageResource(pet.icon);
         binding.tvPetStatus.setText(pet.status);
         if (pet == HealthPet.THRIVING) {
-            binding.tvPetEmoji.animate().translationY(-15f).setDuration(400)
+            binding.imgPetIcon.animate().translationY(-10f).setDuration(400)
                     .setInterpolator(new DecelerateInterpolator())
                     .withEndAction(() -> {
-                        if (binding != null) binding.tvPetEmoji.animate().translationY(0f).setDuration(400).start();
+                        if (binding != null) binding.imgPetIcon.animate().translationY(0f).setDuration(400).start();
                     }).start();
         } else {
-            binding.tvPetEmoji.setTranslationY(0f);
+            binding.imgPetIcon.setTranslationY(0f);
         }
     }
 
     private void animateSteps(int target) {
         if (stepsAnimator != null) stepsAnimator.cancel();
-        stepsAnimator = ValueAnimator.ofInt(0, target);
+        if (target == shownSteps) {
+            binding.tvStepsValue.setText(NUMBER.format(target));
+            return;
+        }
+        stepsAnimator = ValueAnimator.ofInt(shownSteps, target);
+        shownSteps = target;
         stepsAnimator.setDuration(1200);
         stepsAnimator.setInterpolator(new DecelerateInterpolator());
         stepsAnimator.addUpdateListener(a -> {
             if (binding == null) return;
-            binding.tvStepsValue.setText(String.format(Locale.US, "%,d", (int) a.getAnimatedValue()));
+            binding.tvStepsValue.setText(NUMBER.format((int) a.getAnimatedValue()));
         });
         stepsAnimator.start();
     }
@@ -154,16 +215,28 @@ final class StatsSection extends HomeSection {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(yesterday -> {
                     if (binding == null) return;
-                    int diff = today.getStepCount() - yesterday.getStepCount();
-                    if (yesterday.getStepCount() > 0) {
-                        binding.tvStepsTrend.setVisibility(View.VISIBLE);
-                        boolean up = diff >= 0;
-                        binding.tvStepsTrend.setText((up ? "▲ " : "▼ ") + String.format(Locale.US, "%,d", Math.abs(diff)) + " vs yesterday");
-                        binding.tvStepsTrend.setTextColor(ContextCompat.getColor(requireContext(),
-                                up ? R.color.trend_up : R.color.trend_down));
-                    }
-                    binding.tvSleepTrend.setVisibility(View.GONE);
+                    showTrend(binding.tvStepsTrend, Trend.steps(today.getStepCount(), yesterday.getStepCount()));
+                    showTrend(binding.tvSleepTrend, Trend.sleep(today.getSleepDuration(), yesterday.getSleepDuration()));
                 }, e -> { /* no data for yesterday: no trend */ }));
+    }
+
+    /** A green capsule for up, a rose one for down; hidden when there is nothing to compare. */
+    private void showTrend(TextView view, @Nullable Trend trend) {
+        if (trend == null) {
+            view.setVisibility(View.GONE);
+            return;
+        }
+        Context c = requireContext();
+        int ink = ContextCompat.getColor(c, trend.up ? R.color.lumen_hue_green : R.color.lumen_hue_rose);
+        view.setVisibility(View.VISIBLE);
+        view.setText(trend.label);
+        view.setTextColor(ink);
+        view.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(c,
+                trend.up ? R.color.lumen_wash_green : R.color.lumen_wash_rose)));
+        view.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                trend.up ? R.drawable.ic_tb_trending_up : R.drawable.ic_tb_trending_down, 0, 0, 0);
+        TextViewCompat.setCompoundDrawableTintList(view, ColorStateList.valueOf(ink));
+        view.setContentDescription(c.getString(trend.up ? R.string.home_trend_more : R.string.home_trend_less, trend.label));
     }
 
     // --- Health Connect ---
