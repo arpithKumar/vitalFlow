@@ -1,12 +1,12 @@
 package com.vitalflow.app.ui.home;
 
-import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.FoodLog;
 import com.vitalflow.app.data.entity.Medication;
@@ -150,7 +150,7 @@ public class HomeViewModel extends ViewModel {
 
     /** Saves in the background; a failure is logged instead of crashing the app. */
     private void run(Completable write, String failure) {
-        disposables.add(write.subscribeOn(Schedulers.io()).subscribe(() -> { }, e -> Log.e(TAG, failure, e)));
+        disposables.add(write.subscribeOn(Schedulers.io()).subscribe(() -> { }, e -> AppLog.error(TAG, failure, e)));
     }
 
     @Override

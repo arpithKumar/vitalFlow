@@ -1,12 +1,12 @@
 package com.vitalflow.app.widget;
 
+import android.annotation.SuppressLint;
+import java.time.LocalDateTime;
+import io.reactivex.rxjava3.schedulers.Schedulers;
+import com.vitalflow.app.utils.AppLog;
+import com.vitalflow.app.ui.home.NextDose;
 import java.time.format.FormatStyle;
 import java.time.format.DateTimeFormatter;
-import java.time.LocalTime;
-import java.time.LocalDate;
-import com.vitalflow.app.utils.MedSchedule;
-import com.vitalflow.app.utils.DateKeys;
-import com.vitalflow.app.utils.DoseSchedule;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
@@ -16,9 +16,7 @@ import android.widget.RemoteViews;
 
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.dao.AppDao;
-import com.vitalflow.app.data.entity.Medication;
 
-import java.util.List;
 
 import dagger.hilt.EntryPoint;
 import dagger.hilt.InstallIn;
@@ -33,54 +31,42 @@ public class MedWidgetProvider extends AppWidgetProvider {
         AppDao getAppDao();
     }
 
+    // A widget has no screen to cancel the work from; goAsync() bounds it, so its handle is not kept.
+    @SuppressLint("CheckResult")
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
-        new Thread(() -> {
-            try {
-                MedWidgetEntryPoint ep = EntryPointAccessors.fromApplication(
-                        context.getApplicationContext(), MedWidgetEntryPoint.class);
-                AppDao dao = ep.getAppDao();
-                List<Medication> meds = dao.getAllMedicationsSync().blockingGet();
+        // Read off the main thread; goAsync keeps the app alive until the widget is drawn.
+        PendingResult pending = goAsync();
+        Context app = context.getApplicationContext();
+        EntryPointAccessors.fromApplication(app, MedWidgetEntryPoint.class).getAppDao()
+                .getAllMedicationsSync()
+                .map(meds -> NextDose.of(meds, LocalDateTime.now()))
+                .subscribeOn(Schedulers.io())
+                .doFinally(pending::finish)
+                .subscribe(next -> {
+                    for (int id : ids) manager.updateAppWidget(id, views(app, next));
+                }, e -> AppLog.error("MedWidget", "Widget not updated", e));
+    }
 
-                LocalDate today = LocalDate.now();
-                LocalTime now = LocalTime.now().withSecond(0).withNano(0);
-
-                // The earliest dose still to come today: each medication's next dose not taken yet.
-                String todayKey = DateKeys.day(today);
-                Medication next = null;
-                LocalTime nextTime = null;
-                for (Medication m : meds) {
-                    if (!MedSchedule.isScheduledOn(m, today)) continue;
-                    if ("TAKEN".equalsIgnoreCase(m.getStatus())) continue;
-                    int taken = todayKey.equals(m.getLastActionDate()) ? m.getTimesTakenToday() : 0;
-                    Integer minutes = DoseSchedule.nextDose(
-                            DoseSchedule.forMedication(m.getDoseTimes(), m.getTime(), m.getFrequencyPerDay()), taken);
-                    if (minutes == null) continue;
-                    LocalTime dose = DoseSchedule.time(minutes);
-                    if (dose.isBefore(now)) continue;
-                    if (nextTime == null || dose.isBefore(nextTime)) {
-                        next = m;
-                        nextTime = dose;
-                    }
-                }
-
-                for (int id : ids) {
-                    RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.widget_med);
-                    if (next != null) {
-                        rv.setTextViewText(R.id.tvWidgetMedName, next.getName());
-                        rv.setTextViewText(R.id.tvWidgetMedTime,
-                                nextTime.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)));
-                        rv.setTextViewText(R.id.tvWidgetMedDosage,
-                                next.getDosage() != null ? next.getDosage() : "");
-                    } else {
-                        rv.setTextViewText(R.id.tvWidgetMedName, "All done for today ✅");
-                        rv.setTextViewText(R.id.tvWidgetMedTime, "");
-                        rv.setTextViewText(R.id.tvWidgetMedDosage, "");
-                    }
-                    manager.updateAppWidget(id, rv);
-                }
-            } catch (Exception ignored) {}
-        }).start();
+    /** The same "up next" as the Home card, including a missed dose. */
+    private static RemoteViews views(Context context, NextDose.Result next) {
+        RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.widget_med);
+        String name, time = "", dosage = "";
+        switch (next.kind()) {
+            case NEXT, OVERDUE -> {
+                name = next.med().getName();
+                String at = next.time().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT));
+                time = next.kind() == NextDose.Kind.OVERDUE ? "Overdue · " + at : at;
+                dosage = next.med().getDosage() != null ? next.med().getDosage() : "";
+            }
+            case ALL_DONE -> name = "All done for today ✅";
+            case NONE_TODAY -> name = "No doses today";
+            default -> name = "No medications yet";
+        }
+        rv.setTextViewText(R.id.tvWidgetMedName, name);
+        rv.setTextViewText(R.id.tvWidgetMedTime, time);
+        rv.setTextViewText(R.id.tvWidgetMedDosage, dosage);
+        return rv;
     }
 
     public static void requestUpdate(Context context) {

@@ -1,5 +1,7 @@
 package com.vitalflow.app.widget;
 
+import io.reactivex.rxjava3.core.Completable;
+import com.vitalflow.app.utils.DateKeys;
 import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
@@ -12,6 +14,7 @@ import android.view.View;
 import android.widget.RemoteViews;
 import android.widget.Toast;
 
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.MainActivity;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.dao.AppDao;
@@ -32,6 +35,8 @@ import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 public class WaterWidgetProvider extends AppWidgetProvider {
+
+    private static final String TAG = "WaterWidget";
 
     // -----------------------------------------------------------------------
     // Hilt EntryPoint — AppWidgetProvider cannot use @AndroidEntryPoint;
@@ -130,56 +135,49 @@ public class WaterWidgetProvider extends AppWidgetProvider {
                     }
 
                     appWidgetManager.updateAppWidget(appWidgetId, views);
-                }, Throwable::printStackTrace);
+                }, e -> AppLog.error(TAG, "Widget not updated", e));
     }
 
     // -----------------------------------------------------------------------
     // Receive
     // -----------------------------------------------------------------------
-    @Override
+    // A widget has no screen to cancel the work from; goAsync() bounds it, so its handle is not kept.
     @SuppressLint("CheckResult")
+    @Override
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
-
+        String action = intent.getAction();
         AppDao appDao = getAppDao(context);
-        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
+        String today = DateKeys.today();
+        long now = System.currentTimeMillis();
 
-        if (ACTION_ADD_WATER.equals(intent.getAction())) {
-            appDao.getDailyHealthSync(today)
-                    .defaultIfEmpty(new DailyHealth(today, 0, 2000, 0, "0h", 0))
-                    .flatMapCompletable(data -> {
-                        data.setWaterIntakeMl(data.getWaterIntakeMl() + 250);
-                        return appDao.insertDailyHealth(data);
-                    })
-                    .subscribeOn(Schedulers.io())
-                    .subscribe(() -> triggerUpdate(context), Throwable::printStackTrace);
-
-            Toast.makeText(context, "+250ml Added 💧", Toast.LENGTH_SHORT).show();
-
-        } else if (ACTION_RESET_WATER.equals(intent.getAction())) {
-            appDao.getDailyHealthSync(today)
-                    .flatMapCompletable(data -> {
-                        data.setWaterIntakeMl(0);
-                        return appDao.insertDailyHealth(data);
-                    })
-                    .subscribeOn(Schedulers.io())
-                    .subscribe(() -> triggerUpdate(context), Throwable::printStackTrace);
-
-            Toast.makeText(context, "Water Reset 🔄", Toast.LENGTH_SHORT).show();
-
-        } else if (ACTION_LOG_MOOD.equals(intent.getAction())) {
-            int moodValue = intent.getIntExtra(EXTRA_MOOD_VALUE, 3);
-            appDao.getDailyHealthSync(today)
-                    .defaultIfEmpty(new DailyHealth(today, 0, 2000, 0, "0h", moodValue))
-                    .flatMapCompletable(data -> {
-                        data.setMoodRating(moodValue);
-                        return appDao.insertDailyHealth(data);
-                    })
-                    .subscribeOn(Schedulers.io())
-                    .subscribe(() -> { }, Throwable::printStackTrace);
-
-            Toast.makeText(context, "Mood Logged!", Toast.LENGTH_SHORT).show();
+        // One statement per tap, so quick taps and saves from the app all count.
+        Completable write;
+        String done, failure;
+        if (ACTION_ADD_WATER.equals(action)) {
+            write = appDao.addWater(today, 250, now);
+            done = "+250ml Added 💧";
+            failure = "Water not added from the widget";
+        } else if (ACTION_RESET_WATER.equals(action)) {
+            write = appDao.resetWater(today, now);
+            done = "Water Reset 🔄";
+            failure = "Water not reset from the widget";
+        } else if (ACTION_LOG_MOOD.equals(action)) {
+            write = appDao.setMood(today, intent.getIntExtra(EXTRA_MOOD_VALUE, 3), now);
+            done = "Mood Logged!";
+            failure = "Mood not saved from the widget";
+        } else {
+            return;
         }
+        // Keeps the app alive until the write is done (it used to be able to stop halfway).
+        PendingResult pending = goAsync();
+        write.subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .doFinally(pending::finish)
+                .subscribe(() -> {
+                    triggerUpdate(context);
+                    Toast.makeText(context, done, Toast.LENGTH_SHORT).show();
+                }, e -> AppLog.error(TAG, failure, e));
     }
 
     // -----------------------------------------------------------------------

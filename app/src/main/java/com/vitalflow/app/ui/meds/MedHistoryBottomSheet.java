@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.card.MaterialCardView;
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.MedicationHistory;
@@ -98,7 +99,7 @@ public class MedHistoryBottomSheet extends BottomSheetDialogFragment {
         disposables.add(
                 query.subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
-                        .subscribe(this::showHistory, Throwable::printStackTrace)
+                        .subscribe(this::showHistory, e -> AppLog.error("MedHistory", "History not loaded", e))
         );
     }
 

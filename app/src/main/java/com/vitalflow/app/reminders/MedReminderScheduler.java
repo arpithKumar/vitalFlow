@@ -6,10 +6,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
-import android.util.Log;
 
 import androidx.annotation.WorkerThread;
 
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.utils.DoseSchedule;
@@ -78,7 +78,7 @@ public class MedReminderScheduler {
             }
         }
         prefs.edit().putStringSet(KEY_SCHEDULED, scheduled).apply();
-        if (com.vitalflow.app.BuildConfig.DEBUG) Log.d(TAG, "Reminder alarms set: " + scheduled.size());
+        AppLog.debug(TAG, "Reminder alarms set: " + scheduled.size());
     }
 
     /** Sets the next alarm for one dose after it has rung. */

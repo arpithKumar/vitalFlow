@@ -1,6 +1,7 @@
 package com.vitalflow.app.data.account;
 
-import android.util.Log;
+import com.vitalflow.app.utils.AppLog;
+
 
 import androidx.annotation.WorkerThread;
 
@@ -36,20 +37,20 @@ public final class AccountDeletion {
         try {
             steps.deleteCloudData();
         } catch (Exception e) {
-            Log.e("AccountDeletion", "Cloud data not deleted", e);
+            AppLog.error("AccountDeletion", "Cloud data not deleted", e);
             return Result.CLOUD_FAILED;
         }
         try {
             steps.deleteSignIn();
         } catch (Exception e) {
-            Log.e("AccountDeletion", "Sign-in not deleted", e);
+            AppLog.error("AccountDeletion", "Sign-in not deleted", e);
             return Result.SIGN_IN_FAILED;
         }
         try {
             steps.wipeThisPhone();
         } catch (Exception e) {
             // The owner check erases these leftovers before any other account syncs.
-            Log.e("AccountDeletion", "Phone copy not erased", e);
+            AppLog.error("AccountDeletion", "Phone copy not erased", e);
         }
         return Result.DELETED;
     }

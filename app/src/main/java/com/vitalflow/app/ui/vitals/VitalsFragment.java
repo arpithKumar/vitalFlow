@@ -311,7 +311,9 @@ public class VitalsFragment extends Fragment {
                     java.text.SimpleDateFormat parser = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ROOT);
                     java.text.SimpleDateFormat display = new java.text.SimpleDateFormat("dd MMM yyyy, h:mm a", java.util.Locale.getDefault());
                     displayDate = display.format(parser.parse(tapped.getDate()));
-                } catch (Exception ignored) {}
+                } catch (java.text.ParseException | NullPointerException ignored) {
+                    // A reading saved by an older version: shown as stored.
+                }
 
                 String value = tapped.getValue2() != null && !tapped.getValue2().isEmpty()
                         ? tapped.getValue1() + "/" + tapped.getValue2()
@@ -360,7 +362,7 @@ public class VitalsFragment extends Fragment {
                         binding.tvInsightText.setText("Did you know? Regular sleep lowers resting HR.");
                         binding.cardInsight.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.bg_insight_positive));
                     }
-                } catch (Exception e) {
+                } catch (NumberFormatException e) { // not a whole number: no tip
                     binding.cardInsight.setVisibility(View.GONE);
                 }
             }
@@ -373,7 +375,7 @@ public class VitalsFragment extends Fragment {
                     } else {
                         binding.cardInsight.setVisibility(View.GONE);
                     }
-                } catch (Exception e) {
+                } catch (NumberFormatException e) { // not a whole number: no tip
                     binding.cardInsight.setVisibility(View.GONE);
                 }
             }

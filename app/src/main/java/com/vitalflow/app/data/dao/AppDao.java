@@ -1,6 +1,7 @@
 package com.vitalflow.app.data.dao;
 
 import androidx.lifecycle.LiveData;
+import androidx.annotation.Nullable;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
@@ -111,6 +112,62 @@ public interface AppDao {
         health.setUpdatedAt(System.currentTimeMillis());
         health.setPendingSync(true);
         return clearDeletion(SyncDeletion.DAILY_HEALTH, health.getDate()).andThen(putDailyHealth(health));
+    }
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    Completable putDailyHealthIfAbsent(DailyHealth health);
+
+    @Query("UPDATE daily_health SET stepCount = :steps, updatedAt = :now, pendingSync = 1 "
+            + "WHERE date = :date AND stepCount < :steps")
+    Completable raiseDailySteps(String date, int steps, long now);
+
+    @Query("UPDATE daily_health SET sleepDuration = :sleep, updatedAt = :now, pendingSync = 1 "
+            + "WHERE date = :date AND (sleepDuration IS NULL OR sleepDuration != :sleep)")
+    Completable setDailySleep(String date, String sleep, long now);
+
+    @Query("UPDATE daily_health SET waterIntakeMl = waterIntakeMl + :ml, updatedAt = :now, pendingSync = 1 WHERE date = :date")
+    Completable addWaterToDay(String date, int ml, long now);
+
+    @Query("UPDATE daily_health SET waterIntakeMl = 0, updatedAt = :now, pendingSync = 1 WHERE date = :date")
+    Completable resetWaterOfDay(String date, long now);
+
+    @Query("UPDATE daily_health SET moodRating = :mood, updatedAt = :now, pendingSync = 1 WHERE date = :date")
+    Completable setMoodOfDay(String date, int mood, long now);
+
+    /** Makes sure the day has a row (water goal 2000 ml when new), so single-column updates have one to change. */
+    default Completable ensureDay(String date, long now) {
+        DailyHealth empty = new DailyHealth(date, 0, 2000, 0, "0h 0m", 0);
+        empty.setUpdatedAt(now);
+        empty.setPendingSync(true);
+        return clearDeletion(SyncDeletion.DAILY_HEALTH, date).andThen(putDailyHealthIfAbsent(empty));
+    }
+
+    // One statement per change, so quick taps and saves from other screens all count.
+
+    default Completable addWater(String date, int ml, long now) {
+        return ensureDay(date, now).andThen(addWaterToDay(date, ml, now));
+    }
+
+    default Completable resetWater(String date, long now) {
+        return ensureDay(date, now).andThen(resetWaterOfDay(date, now));
+    }
+
+    default Completable setMood(String date, int mood, long now) {
+        return ensureDay(date, now).andThen(setMoodOfDay(date, mood, now));
+    }
+
+    /**
+     * Health Connect's steps (kept only when higher) and sleep for a day. Each column is updated in
+     * one statement, so what the user saved meanwhile (water, mood, goal) is never overwritten.
+     * Creates the day's row if there is none. {@code sleep} "0h 0m" or null means none recorded.
+     */
+    default Completable applyHealthConnect(String date, @Nullable Long steps, @Nullable String sleep, long now) {
+        Completable result = ensureDay(date, now);
+        if (steps != null && steps > 0) {
+            result = result.andThen(raiseDailySteps(date, (int) Math.min(steps, Integer.MAX_VALUE), now));
+        }
+        if (sleep != null && !sleep.equals("0h 0m")) result = result.andThen(setDailySleep(date, sleep, now));
+        return result;
     }
 
     default Completable deleteDailyHealth(String date) {

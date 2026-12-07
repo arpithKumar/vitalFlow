@@ -1,6 +1,8 @@
 package com.vitalflow.app;
 
 import java.util.Set;
+import com.vitalflow.app.diagnostics.FirebaseCrashBackend;
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.utils.NotificationHelper;
 import com.vitalflow.app.reminders.MedReminderScheduler;
 import com.vitalflow.app.data.AppDatabase;
@@ -10,7 +12,6 @@ import androidx.annotation.NonNull;
 import android.annotation.SuppressLint;
 import android.app.Application;
 import android.content.SharedPreferences;
-import android.util.Log;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
@@ -51,6 +52,10 @@ public class VitalFlowApp extends Application {
         super.onCreate();
         // Match the crash-reporting service to the user's saved opt-in (off by default).
         crashReporting.applySavedChoice();
+        // Handled errors are reported too, only while the user is opted in (see AppLog).
+        AppLog.install(cleaned -> {
+            if (crashReporting.isEnabled()) FirebaseCrashBackend.recordHandled(cleaned);
+        });
 
         // The remote AI off switch and emergency numbers (docs/AI_SAFETY.md §6).
         aiRemoteConfig.refresh();
@@ -83,7 +88,7 @@ public class VitalFlowApp extends Application {
         Completable.fromAction(dateRepair::run)
                 .andThen(Completable.fromAction(reminders::rescheduleAll))
                 .subscribeOn(Schedulers.io())
-                .subscribe(() -> { }, e -> Log.e("VitalFlowApp", "Start-up repair or reminders failed", e));
+                .subscribe(() -> { }, e -> AppLog.error("VitalFlowApp", "Start-up repair or reminders failed", e));
 
         // Reminders follow every change to medications: added, edited, taken, restarted, deleted, restored.
         database.getInvalidationTracker().addObserver(new InvalidationTracker.Observer("medications") {
@@ -91,7 +96,7 @@ public class VitalFlowApp extends Application {
             public void onInvalidated(@NonNull Set<String> tables) {
                 Completable.fromAction(reminders::rescheduleAll)
                         .subscribeOn(Schedulers.io())
-                        .subscribe(() -> { }, e -> Log.e("VitalFlowApp", "Reminders not updated", e));
+                        .subscribe(() -> { }, e -> AppLog.error("VitalFlowApp", "Reminders not updated", e));
             }
         });
 

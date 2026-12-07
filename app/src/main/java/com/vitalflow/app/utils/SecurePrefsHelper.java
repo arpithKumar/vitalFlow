@@ -2,7 +2,6 @@ package com.vitalflow.app.utils;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.util.Log;
 
 import androidx.annotation.Nullable;
 
@@ -82,7 +81,7 @@ public final class SecurePrefsHelper {
             keyStore.load(null);
             if (keyStore.containsAlias(LEGACY_MASTER_KEY)) keyStore.deleteEntry(LEGACY_MASTER_KEY);
         } catch (Exception e) {
-            Log.w(TAG, "Could not delete the old master key", e);
+            AppLog.warn(TAG, "Could not delete the old master key", e);
         }
         legacyCleaned = true;
     }

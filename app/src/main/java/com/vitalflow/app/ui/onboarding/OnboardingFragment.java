@@ -122,7 +122,7 @@ public class OnboardingFragment extends Fragment {
 
         // Save profile form values from last slide — use findViewHolderForAdapterPosition
         // because findViewWithTag("page_4") never works (no tag is set on the inflated views).
-        try {
+        {
             RecyclerView rv =
                     (RecyclerView) binding.viewPager.getChildAt(0);
             if (rv != null) {
@@ -138,18 +138,25 @@ public class OnboardingFragment extends Fragment {
                     if (lastHolder.etWater != null
                             && lastHolder.etWater.getText() != null
                             && lastHolder.etWater.getText().length() > 0) {
-                        editor.putInt("daily_water_goal_ml",
-                                Integer.parseInt(lastHolder.etWater.getText().toString().trim()));
+                        try {
+                            editor.putInt("daily_water_goal_ml",
+                                    Integer.parseInt(lastHolder.etWater.getText().toString().trim()));
+                        } catch (NumberFormatException e) {
+                            // Too long a number: the default goal stays.
+                        }
                     }
                     if (lastHolder.etSleep != null
                             && lastHolder.etSleep.getText() != null
                             && lastHolder.etSleep.getText().length() > 0) {
-                        editor.putFloat("sleep_goal_hours",
-                                Float.parseFloat(lastHolder.etSleep.getText().toString().trim()));
+                        try {
+                            editor.putFloat("sleep_goal_hours",
+                                    Float.parseFloat(lastHolder.etSleep.getText().toString().trim()));
+                        } catch (NumberFormatException e) {
+                            // Only "." typed: the default goal stays.
+                        }
                     }
                 }
             }
-        } catch (Exception ignored) {
         }
 
         editor.apply();

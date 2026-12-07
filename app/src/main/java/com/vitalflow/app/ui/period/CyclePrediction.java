@@ -24,11 +24,11 @@ import java.util.Set;
  * the last one, ovulation is 14 days before that, and the fertile window is the 5 days before
  * ovulation plus ovulation day.
  */
-final class CyclePrediction {
+public final class CyclePrediction {
 
     /** A new cycle starts when flow days are more than this many days apart. */
     static final int GAP_DAYS = 10;
-    static final int DEFAULT_LENGTH = 28;
+    public static final int DEFAULT_LENGTH = 28;
     /** Days counted as the period when only its first day is logged. */
     static final int DEFAULT_PERIOD_DAYS = 5;
     static final int PREDICTED_DAYS = 5;
@@ -41,7 +41,7 @@ final class CyclePrediction {
      * One period and the cycle it starts: first and last day of bleeding, days of bleeding, and
      * days since the previous period started (0 for the first one logged).
      */
-    record Cycle(LocalDate start, LocalDate end, int durationDays, int lengthDays) {
+    public record Cycle(LocalDate start, LocalDate end, int durationDays, int lengthDays) {
     }
 
     record SymptomCount(String name, int count) {
@@ -106,7 +106,7 @@ final class CyclePrediction {
     }
 
     /** Periods found in the logs (flow days grouped while gaps are at most {@link #GAP_DAYS}), newest first. */
-    static List<Cycle> cycles(@Nullable List<PeriodLog> logs) {
+    public static List<Cycle> cycles(@Nullable List<PeriodLog> logs) {
         List<LocalDate> days = new ArrayList<>();
         if (logs != null) {
             for (PeriodLog log : logs) {
@@ -135,6 +135,11 @@ final class CyclePrediction {
         return cycles;
     }
 
+    /** A cycle length a person can have (21–44 days); longer gaps usually mean a period went unlogged. */
+    public static boolean isPlausibleLength(int days) {
+        return days > 20 && days < 45;
+    }
+
     /** Average of plausible cycle lengths (21–44 days); 28 with fewer than two cycles or none plausible. */
     static int averageLength(List<Cycle> cycles) {
         long total = 0;
@@ -156,7 +161,7 @@ final class CyclePrediction {
     }
 
     private static boolean isPlausible(Cycle c) {
-        return c.lengthDays() > 20 && c.lengthDays() < 45;
+        return isPlausibleLength(c.lengthDays());
     }
 
     /** Days until the next predicted period (0 or less when it is due or late). */

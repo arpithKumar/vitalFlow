@@ -1,5 +1,6 @@
 package com.vitalflow.app.ui.period;
 
+import com.vitalflow.app.utils.DateKeys;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -186,13 +187,9 @@ public class BottomSheetPeriodLog extends BottomSheetDialogFragment {
     }
 
     private String formatDatePretty(String dateKey) {
-        try {
-            return new SimpleDateFormat("MMM dd", Locale.getDefault()).format(
-                    new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).parse(dateKey)
-            );
-        } catch (Exception e) {
-            return dateKey;
-        }
+        java.time.LocalDate day = DateKeys.parseDay(dateKey);
+        return day == null ? dateKey
+                : day.format(java.time.format.DateTimeFormatter.ofPattern("MMM dd", Locale.getDefault()));
     }
 
     @Override

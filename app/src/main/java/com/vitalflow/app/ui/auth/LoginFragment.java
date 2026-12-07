@@ -27,6 +27,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.GoogleAuthProvider;
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.R;
 import com.vitalflow.app.auth.AuthProblem;
 import com.vitalflow.app.auth.CredentialRules;
@@ -249,7 +250,7 @@ public class LoginFragment extends Fragment {
             public void onError(Exception e) {
                 if (binding == null) return;
                 setLoading(false);
-                Log.e("Auth", "Google sign-in failed", e);
+                AppLog.error("Auth", "Google sign-in failed", e);
                 Toast.makeText(requireContext(), "Sign In Failed", Toast.LENGTH_SHORT).show();
             }
         });

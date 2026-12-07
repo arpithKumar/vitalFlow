@@ -3,7 +3,7 @@
 
     <!-- Settings: crash reporting (opt-in) -->
     <string name="settings_crash_reports_title">Share crash reports</string>
-    <string name="settings_crash_reports_summary">Anonymous. Sends the crash details, device model and Android version to help fix bugs. Off by default.</string>
+    <string name="settings_crash_reports_summary">Anonymous. Sends details of crashes and errors (never your health data), device model and Android version to help fix bugs. Off by default.</string>
     <string name="daily_reminders">Daily Reminders</string>
 
     <!-- App lock -->

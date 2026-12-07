@@ -33,6 +33,7 @@ import com.github.mikephil.charting.data.BarDataSet;
 import com.github.mikephil.charting.data.BarEntry;
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.databinding.FragmentHomeBinding;
@@ -378,7 +379,7 @@ final class HydrationSection extends HomeSection {
                         labels.add(days.get(i).format(dayName));
                     }
                     showWeek(entries, labels);
-                }, e -> android.util.Log.e("HydrationSection", "Week not loaded", e)));
+                }, e -> AppLog.error("HydrationSection", "Week not loaded", e)));
     }
 
     private void showWeek(List<BarEntry> entries, List<String> labels) {

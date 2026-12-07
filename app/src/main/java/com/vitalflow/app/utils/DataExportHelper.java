@@ -4,7 +4,6 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.util.Log;
 import android.widget.Toast;
 
 import com.vitalflow.app.data.dao.AppDao;
@@ -42,7 +41,7 @@ public class DataExportHelper {
                 .subscribe(
                         file -> shareFile(context, file),
                         e -> {
-                            Log.e("Export", "Error", e);
+                            AppLog.error("Export", "Export failed", e);
                             Toast.makeText(context, "Export Failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                         });
     }
@@ -152,7 +151,7 @@ public class DataExportHelper {
             context.startActivity(chooser);
 
         } catch (Exception e) {
-            Log.e("Export", "Share Error", e);
+            AppLog.error("Export", "Export not shared", e);
         }
     }
 }

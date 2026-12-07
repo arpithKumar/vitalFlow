@@ -2,9 +2,7 @@ package com.vitalflow.app.workers;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.util.Log;
 
-import com.vitalflow.app.BuildConfig;
 
 import androidx.annotation.NonNull;
 import androidx.work.ExistingPeriodicWorkPolicy;
@@ -15,21 +13,20 @@ import androidx.work.WorkManager;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.data.dao.AppDao;
-import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.utils.HealthConnectManager;
 import com.vitalflow.app.utils.HealthConnectVitals;
+import com.vitalflow.app.utils.DateKeys;
 
-import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.Date;
-import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 
 import dagger.hilt.EntryPoint;
 import dagger.hilt.InstallIn;
@@ -37,7 +34,13 @@ import dagger.hilt.android.EntryPointAccessors;
 import dagger.hilt.components.SingletonComponent;
 import kotlin.Unit;
 
+/**
+ * Imports steps, sleep, the day's average heart rate and new device readings (blood pressure,
+ * SpO2, weight) from Health Connect, now and every 4 hours.
+ */
 public class HealthSyncWorker extends Worker {
+
+    private static final String TAG = "HealthSyncWorker";
 
     /** Account setting (erased on log out): Health Connect changes up to this time are imported. */
     private static final String KEY_VITALS_CHANGED_AFTER = "hc_vitals_changed_after";
@@ -49,54 +52,27 @@ public class HealthSyncWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
-        if (BuildConfig.DEBUG) Log.d("HealthSyncWorker", "Starting health sync...");
-
-        HealthWorkerEntryPoint entryPoint = EntryPointAccessors.fromApplication(
-                getApplicationContext(),
-                HealthWorkerEntryPoint.class
-        );
-        AppDao appDao = entryPoint.getAppDao();
-
+        AppDao appDao = EntryPointAccessors.fromApplication(getApplicationContext(), HealthWorkerEntryPoint.class)
+                .getAppDao();
         HealthConnectManager hcManager = new HealthConnectManager(getApplicationContext());
         if (!hcManager.isAvailable()) return Result.success();
 
-        String todayDateKey = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT)
-                .format(new Date());
-        DailyHealth dailyHealth;
-
-        try {
-            dailyHealth = appDao.getDailyHealthSync(todayDateKey)
-                    .blockingGet();
-        } catch (Exception e) {
-            Log.e("HealthSyncWorker", "Error fetching daily health data", e);
-            dailyHealth = null;
-        }
-
-        if (dailyHealth == null) {
-            dailyHealth = new DailyHealth(todayDateKey, 0, 2000, 0, "0h 0m", 0);
-        }
-
+        // Read everything first. Results arrive on the main thread; nothing is written until all
+        // are in (or 15 seconds passed), and then only the columns Health Connect owns.
         CountDownLatch latch = new CountDownLatch(3);
-        final DailyHealth finalHealth = dailyHealth;
-
-        hcManager.readTodaySteps(steps -> {
-            if (steps > finalHealth.getStepCount()) {
-                finalHealth.setStepCount(steps.intValue());
-            }
-            latch.countDown();
-            return Unit.INSTANCE;
-        });
-
-        hcManager.readSleepAndCalories((calories, sleep) -> {
-            if (!sleep.equals("0h 0m")) {
-                finalHealth.setSleepDuration(sleep);
-            }
-            latch.countDown();
-            return Unit.INSTANCE;
-        });
-
-        // Results arrive on the main thread; the database is written below, on this worker's thread.
+        AtomicReference<Long> steps = new AtomicReference<>();
+        AtomicReference<String> sleep = new AtomicReference<>();
         AtomicLong avgBpm = new AtomicLong();
+        hcManager.readTodaySteps(count -> {
+            steps.set(count);
+            latch.countDown();
+            return Unit.INSTANCE;
+        });
+        hcManager.readSleepAndCalories((calories, duration) -> {
+            sleep.set(duration);
+            latch.countDown();
+            return Unit.INSTANCE;
+        });
         hcManager.readAvgHeartRate(bpm -> {
             avgBpm.set(bpm);
             latch.countDown();
@@ -104,18 +80,23 @@ public class HealthSyncWorker extends Worker {
         });
 
         try {
-            latch.await(15, TimeUnit.SECONDS);
-            appDao.insertDailyHealth(finalHealth).blockingAwait();
+            if (!latch.await(15, TimeUnit.SECONDS)) AppLog.warn(TAG, "Health Connect answered only partly; saving what arrived");
+            // Steps and sleep only: water, mood or goals saved meanwhile are kept.
+            appDao.applyHealthConnect(DateKeys.today(), steps.get(), sleep.get(), System.currentTimeMillis())
+                    .blockingAwait();
             if (avgBpm.get() > 0) {
                 // One entry per day, replaced as the average changes.
                 appDao.insertVital(new HealthConnectVitals(ZoneId.systemDefault())
                         .dailyHeartRate(LocalDate.now(), avgBpm.get(), Instant.now())).blockingAwait();
             }
             importVitals(hcManager, appDao);
-            if (BuildConfig.DEBUG) Log.d("HealthSyncWorker", "Health sync completed successfully");
             return Result.success();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return Result.retry();
         } catch (Exception e) {
-            Log.e("HealthSyncWorker", "Error syncing health data", e);
+            // A database or Health Connect failure: try again later.
+            AppLog.error(TAG, "Health data not synced", e);
             return Result.retry();
         }
     }

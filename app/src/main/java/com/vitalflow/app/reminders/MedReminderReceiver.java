@@ -3,8 +3,8 @@ package com.vitalflow.app.reminders;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.util.Log;
 
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.utils.DateKeys;
@@ -50,7 +50,7 @@ public class MedReminderReceiver extends BroadcastReceiver {
                 scheduler.scheduleNext(med, index);
             } catch (Exception e) {
                 // A medication deleted since the alarm was set has nothing to remind about.
-                Log.w(TAG, "No reminder for " + medId, e);
+                AppLog.warn(TAG, "No reminder for " + medId, e);
             } finally {
                 result.finish();
             }

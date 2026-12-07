@@ -1,10 +1,10 @@
 package com.vitalflow.app.ui.vitals;
 
-import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.data.repository.VitalsRepository;
 
@@ -37,7 +37,7 @@ public class VitalsViewModel extends ViewModel {
         disposables.add(
                 vitals.save(vital)
                         .subscribeOn(Schedulers.io())
-                        .subscribe(() -> { }, e -> Log.e("VitalsViewModel", "Reading not saved", e))
+                        .subscribe(() -> { }, e -> AppLog.error("VitalsViewModel", "Reading not saved", e))
         );
     }
 

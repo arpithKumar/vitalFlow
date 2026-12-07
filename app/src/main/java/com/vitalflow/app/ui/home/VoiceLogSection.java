@@ -2,11 +2,11 @@ package com.vitalflow.app.ui.home;
 
 import android.content.Intent;
 import android.speech.RecognizerIntent;
-import android.util.Log;
 import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.R;
 import com.vitalflow.app.ai.safety.AiException;
 import com.vitalflow.app.data.entity.FoodLog;
@@ -97,7 +97,7 @@ final class VoiceLogSection extends HomeSection {
                 case "MEDICATION":
                     disposables.add(viewModel.markMedicationTaken(a.med_id)
                             .subscribeOn(Schedulers.io())
-                            .subscribe(() -> { }, e -> Log.e("VoiceLogSection", "Couldn't mark the dose taken", e)));
+                            .subscribe(() -> { }, e -> AppLog.error("VoiceLogSection", "Couldn't mark the dose taken", e)));
                     logged.add(a.med_name);
                     break;
                 default:

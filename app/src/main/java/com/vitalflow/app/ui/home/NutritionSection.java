@@ -22,6 +22,7 @@ import com.github.mikephil.charting.data.BarDataSet;
 import com.github.mikephil.charting.data.BarEntry;
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.R;
 import com.vitalflow.app.ai.safety.AiException;
 import com.vitalflow.app.data.entity.FoodLog;
@@ -273,6 +274,6 @@ final class NutritionSection extends HomeSection {
                             ContextCompat.getColor(requireContext(), R.color.icon_swipe_delete),
                             android.R.drawable.ic_menu_delete, null,
                             v -> viewModel.insertFoodLog(log));
-                }, e -> android.util.Log.e("NutritionSection", "Meal not deleted", e)));
+                }, e -> AppLog.error("NutritionSection", "Meal not deleted", e)));
     }
 }

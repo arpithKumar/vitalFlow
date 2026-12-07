@@ -8,13 +8,11 @@ import android.widget.Toast;
 
 import androidx.core.app.NotificationManagerCompat;
 
+import com.vitalflow.app.utils.AppLog;
+import com.vitalflow.app.utils.DateKeys;
 import com.vitalflow.app.data.dao.AppDao;
-import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.utils.WidgetUpdateHelper;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
 
 import javax.inject.Inject;
 
@@ -37,20 +35,11 @@ public class WaterActionReceiver extends BroadcastReceiver {
             // 1. Get Extras
             int amountToAdd = intent.getIntExtra("amount", 250);
             int notificationId = intent.getIntExtra("notification_id", 1);
-            String todayKey = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
-
-            // 2. Go Async (Keeps Receiver alive for background work)
+            // Keeps the receiver alive for the database write.
             final PendingResult pendingResult = goAsync();
 
-            // 3. RX CHAIN: Get -> Modify -> Save -> Finish
-            appDao.getDailyHealthSync(todayKey)
-                    .defaultIfEmpty(new DailyHealth(todayKey, 0, 2000, 0, "0h 0m", 0))
-                    .flatMapCompletable(currentData -> {
-                        // Logic: Add water
-                        currentData.setWaterIntakeMl(currentData.getWaterIntakeMl() + amountToAdd);
-                        // Save to DB
-                        return appDao.insertDailyHealth(currentData);
-                    })
+            // One statement, so water logged elsewhere at the same moment is added, not overwritten.
+            appDao.addWater(DateKeys.today(), amountToAdd, System.currentTimeMillis())
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe(() -> {
@@ -61,7 +50,7 @@ public class WaterActionReceiver extends BroadcastReceiver {
                         pendingResult.finish(); // CRITICAL: End async
                     }, throwable -> {
                         // ERROR
-                        throwable.printStackTrace();
+                        AppLog.error("WaterAction", "Water not logged from the notification", throwable);
                         pendingResult.finish(); // CRITICAL: End async even on error
                     });
         }

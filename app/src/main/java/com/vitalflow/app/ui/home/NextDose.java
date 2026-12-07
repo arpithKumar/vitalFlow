@@ -13,18 +13,18 @@ import java.time.LocalTime;
 import java.util.List;
 
 /** The "Up next" card: the soonest dose not taken yet today, or an overdue one. */
-final class NextDose {
+public final class NextDose {
 
-    enum Kind { NO_MEDS, NONE_TODAY, ALL_DONE, NEXT, OVERDUE }
+    public enum Kind { NO_MEDS, NONE_TODAY, ALL_DONE, NEXT, OVERDUE }
 
     /** What the card shows; {@code med} and {@code time} are set for NEXT and OVERDUE only. */
-    record Result(Kind kind, @Nullable Medication med, @Nullable LocalTime time) {
+    public record Result(Kind kind, @Nullable Medication med, @Nullable LocalTime time) {
     }
 
     private NextDose() {
     }
 
-    static Result of(@Nullable List<Medication> meds, LocalDateTime now) {
+    public static Result of(@Nullable List<Medication> meds, LocalDateTime now) {
         if (meds == null || meds.isEmpty()) return new Result(Kind.NO_MEDS, null, null);
         LocalDate day = now.toLocalDate();
         LocalTime clock = now.toLocalTime();

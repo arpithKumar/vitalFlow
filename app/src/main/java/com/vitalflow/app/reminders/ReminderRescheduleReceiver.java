@@ -1,11 +1,12 @@
 package com.vitalflow.app.reminders;
 
+import com.vitalflow.app.utils.AppLog;
+
 import android.annotation.SuppressLint;
 import android.app.AlarmManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.util.Log;
 
 import java.util.Set;
 
@@ -41,7 +42,7 @@ public class ReminderRescheduleReceiver extends BroadcastReceiver {
             try {
                 scheduler.rescheduleAll();
             } catch (Exception e) {
-                Log.e("MedReminders", "Could not set reminders", e);
+                AppLog.error("MedReminders", "Could not set reminders", e);
             } finally {
                 result.finish();
             }

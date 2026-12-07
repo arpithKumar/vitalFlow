@@ -157,6 +157,8 @@ public class ReportFragment extends Fragment {
     }
 
     private String shortenRegularity(String full) {
+        // Fewer than two periods: a dash, like the other cells without data (it was cut to "Insufficie…").
+        if (full.toLowerCase(Locale.ROOT).contains("insufficient")) return "—";
         if (full.toLowerCase(Locale.ROOT).contains("regular") && !full.toLowerCase(Locale.ROOT).contains("irregular"))
             return "Regular";
         if (full.toLowerCase(Locale.ROOT).contains("mild")) return "Mild";
@@ -245,7 +247,7 @@ public class ReportFragment extends Fragment {
             double minutes = parts.length > 1
                     ? Double.parseDouble(parts[1].replace("m", "").trim()) : 0;
             return hours + (minutes / 60.0);
-        } catch (Exception e) {
+        } catch (NumberFormatException | NullPointerException e) { // not "7h 30m"
             return 0;
         }
     }

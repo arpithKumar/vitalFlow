@@ -14,4 +14,9 @@ public final class FirebaseCrashBackend implements CrashReporting.Backend {
     public void deleteUnsentReports() {
         FirebaseCrashlytics.getInstance().deleteUnsentReports();
     }
+
+    /** Records a handled error; Crashlytics sends it with the next report. */
+    public static void recordHandled(Throwable cleaned) {
+        FirebaseCrashlytics.getInstance().recordException(cleaned);
+    }
 }
