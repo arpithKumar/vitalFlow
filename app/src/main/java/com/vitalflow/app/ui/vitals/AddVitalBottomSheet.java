@@ -79,6 +79,7 @@ public class AddVitalBottomSheet extends BottomSheetDialogFragment {
                         || binding.chipChestDiscomfort.isChecked() ? View.VISIBLE : View.GONE));
         showType();
         binding.btnSaveVital.setOnClickListener(v -> saveVital());
+        binding.btnCloseSheet.setOnClickListener(v -> dismiss());
     }
 
     private VitalType type() {

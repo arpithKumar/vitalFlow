@@ -275,6 +275,7 @@
     <string name="vitals_empty_title">No vitals logged yet</string>
     <string name="vitals_empty_hint">Tap Log vitals to add your first reading.</string>
     <string name="vitals_new_reading">New reading</string>
+    <string name="sheet_close">Close</string>
     <string name="vitals_value">Value</string>
     <string name="vitals_example_hr" translatable="false">72</string>
     <string name="vitals_example_systolic" translatable="false">120</string>
