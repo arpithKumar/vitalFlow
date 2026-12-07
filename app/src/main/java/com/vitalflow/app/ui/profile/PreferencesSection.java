@@ -1,23 +1,18 @@
 package com.vitalflow.app.ui.profile;
 
 import android.content.ActivityNotFoundException;
-import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.ContextCompat;
 import androidx.navigation.Navigation;
 
@@ -32,6 +27,7 @@ import com.vitalflow.app.ui.healthdata.HealthDataUseActivity;
 import com.vitalflow.app.ui.meds.ExactAlarmSheet;
 import com.vitalflow.app.ui.privacy.AiConsentSheet;
 import com.vitalflow.app.ui.privacy.DeleteAccountSheet;
+import com.vitalflow.app.ui.theme.ThemeMode;
 import com.vitalflow.app.utils.NotificationHelper;
 import com.vitalflow.app.utils.SecurePrefsHelper;
 
@@ -102,36 +98,47 @@ final class PreferencesSection extends ProfileSection {
     // --- Appearance ---
 
     private void setupAppearance(FragmentProfileBinding binding) {
-        SharedPreferences theme = requireContext().getSharedPreferences("theme_prefs", Context.MODE_PRIVATE);
-        boolean dark = theme.getBoolean("is_dark_mode", false);
-        binding.switchDarkMode.setChecked(dark);
-        binding.switchDarkMode.setOnCheckedChangeListener((button, on) -> {
-            theme.edit().putBoolean("is_dark_mode", on).apply();
-            AppCompatDelegate.setDefaultNightMode(on ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO);
-            Toast.makeText(getContext(), on ? "Dark Mode Active 🌙" : "Light Mode Active ☀️", Toast.LENGTH_SHORT).show();
-        });
+        showThemeMode(binding);
+        binding.rowTheme.setOnClickListener(v -> chooseTheme());
 
-        // True black is a dark-mode option (the app applies it at start only in dark mode); in
-        // light mode it would put dark text on black.
-        binding.switchOled.setChecked(theme.getBoolean("oled_mode", false));
+        // True black is a dark-theme option: in light it would put dark text on black.
+        boolean dark = ThemeMode.isDark(requireContext());
+        binding.switchOled.setChecked(ThemeMode.isOledOn(requireContext()));
         binding.switchOled.setEnabled(dark);
+        if (!dark) binding.switchOled.setContentDescription(getString(R.string.settings_oled_needs_dark));
         binding.switchOled.setOnCheckedChangeListener((button, on) -> {
-            theme.edit().putBoolean("oled_mode", on).apply();
-            applyOled(on);
-            Toast.makeText(getContext(), on ? "OLED Black Active ⬛" : "OLED Mode Off", Toast.LENGTH_SHORT).show();
+            ThemeMode.setOled(requireContext(), on);
+            // The OLED theme is applied when the screen is created; redraw it now.
+            host.requireActivity().recreate();
         });
     }
 
-    private void applyOled(boolean on) {
-        if (binding == null || host.getActivity() == null) return;
-        Window window = host.requireActivity().getWindow();
-        if (on) {
-            window.getDecorView().setBackgroundColor(Color.BLACK);
-            binding.getRoot().setBackgroundColor(Color.BLACK);
-        } else {
-            window.getDecorView().setBackgroundResource(R.drawable.bg_page_gradient);
-            binding.getRoot().setBackgroundResource(R.drawable.bg_page_gradient);
-        }
+    private void showThemeMode(FragmentProfileBinding binding) {
+        binding.tvThemeMode.setText(label(ThemeMode.saved(requireContext())));
+    }
+
+    private void chooseTheme() {
+        ThemeMode[] modes = ThemeMode.values();
+        String[] labels = new String[modes.length];
+        for (int i = 0; i < modes.length; i++) labels[i] = getString(label(modes[i]));
+        int current = ThemeMode.saved(requireContext()).ordinal();
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.settings_theme)
+                .setSingleChoiceItems(labels, current, (dialog, which) -> {
+                    dialog.dismiss();
+                    if (which == current) return;
+                    // Android redraws the open screens in the new theme.
+                    ThemeMode.choose(requireContext(), modes[which]);
+                })
+                .show();
+    }
+
+    private static int label(ThemeMode mode) {
+        return switch (mode) {
+            case LIGHT -> R.string.settings_theme_light;
+            case DARK -> R.string.settings_theme_dark;
+            default -> R.string.settings_theme_system;
+        };
     }
 
     // --- App lock ---

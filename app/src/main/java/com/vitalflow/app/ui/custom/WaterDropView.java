@@ -75,7 +75,7 @@ public class WaterDropView extends View {
         Context context = getContext();
 
         // Water Color: Brand Teal (Primary)
-        int waterColor = ContextCompat.getColor(context, R.color.primary);
+        int waterColor = ContextCompat.getColor(context, R.color.lumen_hue_blue); // water is blue in Lumen
         wavePaint.setColor(waterColor);
 
         int emptyColor = ContextCompat.getColor(context, R.color.app_surface);

@@ -1,38 +1,108 @@
 <resources>
 
-    <style name="Base.Theme.VitalFlow" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryVariant">@color/primary_dark</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <item name="colorSecondary">@color/secondary</item>
-        <item name="colorSecondaryVariant">@color/secondary_dark</item>
-        <item name="colorOnSecondary">@color/black</item>
-
-        <!-- Status bar blends with gradient pages -->
-        <item name="android:statusBarColor">@color/page_gradient_start</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:colorBackground">@color/app_background</item>
-        <item name="colorSurface">@color/app_surface</item>
-        <item name="android:textColorPrimary">@color/text_primary</item>
-        <item name="android:textColorSecondary">@color/text_secondary</item>
+    <!-- Lumen v5 (docs/UPGRADE_AND_REVAMP_PLAN.md §9). One definition for light and dark: every
+         colour is a Lumen token with its own dark value; values-night only changes the OLED
+         variant and the status bar icons. -->
+    <style name="Base.Theme.VitalFlow" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Action: the one filled colour (buttons, selected states) -->
+        <item name="colorPrimary">@color/lumen_action</item>
+        <item name="colorOnPrimary">@color/lumen_on_action</item>
+        <item name="colorPrimaryContainer">@color/lumen_action_wash</item>
+        <item name="colorOnPrimaryContainer">@color/lumen_action_deep</item>
+        <item name="colorPrimaryInverse">@color/lumen_signal</item>
+        <!-- Feature hues for secondary and tertiary roles (meds violet, water blue) -->
+        <item name="colorSecondary">@color/lumen_hue_violet</item>
+        <item name="colorOnSecondary">@color/lumen_on_hue</item>
+        <item name="colorSecondaryContainer">@color/lumen_wash_violet</item>
+        <item name="colorOnSecondaryContainer">@color/lumen_hue_violet</item>
+        <item name="colorTertiary">@color/lumen_hue_blue</item>
+        <item name="colorOnTertiary">@color/lumen_on_hue</item>
+        <item name="colorTertiaryContainer">@color/lumen_wash_blue</item>
+        <item name="colorOnTertiaryContainer">@color/lumen_hue_blue</item>
+        <item name="colorError">@color/notice_danger_fill</item>
+        <item name="colorOnError">@color/lumen_on_hue</item>
+        <item name="colorErrorContainer">@color/notice_danger_bg</item>
+        <item name="colorOnErrorContainer">@color/notice_danger_text</item>
+        <!-- Paper, cards, ink -->
+        <item name="vfPaper">@color/lumen_paper</item>
+        <item name="android:colorBackground">?attr/vfPaper</item>
+        <item name="colorOnBackground">@color/lumen_ink</item>
+        <item name="colorSurface">?attr/vfPaper</item>
+        <item name="colorOnSurface">@color/lumen_ink</item>
+        <item name="colorSurfaceVariant">@color/lumen_paper_alt</item>
+        <item name="colorOnSurfaceVariant">@color/lumen_muted</item>
+        <item name="colorSurfaceContainerLowest">@color/lumen_card</item>
+        <item name="colorSurfaceContainerLow">@color/lumen_card</item>
+        <item name="colorSurfaceContainer">@color/lumen_paper_alt</item>
+        <item name="colorSurfaceContainerHigh">@color/lumen_card</item>
+        <item name="colorSurfaceContainerHighest">@color/lumen_paper_alt</item>
+        <item name="colorSurfaceInverse">@color/lumen_ink</item>
+        <item name="colorOnSurfaceInverse">@color/lumen_paper</item>
+        <item name="colorOutline">@color/lumen_outline</item>
+        <item name="colorOutlineVariant">@color/lumen_hairline</item>
+        <item name="android:textColorPrimary">@color/lumen_ink</item>
+        <item name="android:textColorSecondary">@color/lumen_muted</item>
+        <item name="android:windowBackground">?attr/vfPaper</item>
+        <item name="android:statusBarColor">?attr/vfPaper</item>
+        <item name="android:windowLightStatusBar">@bool/vf_light_system_bars</item>
+        <!-- Shape scale: small 12, medium 20, large 28, extra-large capsule -->
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.VitalFlow.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.VitalFlow.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.VitalFlow.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.VitalFlow.Capsule</item>
+        <!-- Components default to the Lumen versions -->
+        <item name="chipStyle">@style/Widget.VitalFlow.Chip</item>
+        <item name="bottomSheetDialogTheme">@style/CustomBottomSheetDialogTheme</item>
     </style>
 
     <style name="Theme.VitalFlow" parent="Base.Theme.VitalFlow" />
 
-    <!-- OLED variant: no-op in light mode, active in values-night/themes.xml -->
+    <!-- True black for OLED screens: the dark version is in values-night. In light mode it is the
+         normal theme, so switching to light never shows black pages. -->
     <style name="Theme.VitalFlow.OLED" parent="Base.Theme.VitalFlow" />
 
-    <!-- The app-lock cover (ui/lock). Defined once: its parent and colours follow light and dark. -->
-    <style name="Theme.VitalFlow.AppLock" parent="Theme.VitalFlow">
-        <item name="android:statusBarColor">@color/lumen_paper</item>
-        <!-- Opaque: nothing behind the cover may show through. -->
-        <item name="android:windowBackground">@color/lumen_paper</item>
-    </style>
+    <!-- The app-lock cover (ui/lock). Opaque: nothing behind it may show through. -->
+    <style name="Theme.VitalFlow.AppLock" parent="Theme.VitalFlow" />
 
     <!-- Plain Lumen paper screens outside the main activity (ui/healthdata). -->
-    <style name="Theme.VitalFlow.Paper" parent="Theme.VitalFlow">
-        <item name="android:statusBarColor">@color/lumen_paper</item>
-        <item name="android:windowBackground">@color/lumen_paper</item>
+    <style name="Theme.VitalFlow.Paper" parent="Theme.VitalFlow" />
+
+    <!-- Lumen shapes -->
+    <style name="ShapeAppearance.VitalFlow.Small" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <style name="ShapeAppearance.VitalFlow.Medium" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+
+    <style name="ShapeAppearance.VitalFlow.Large" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+
+    <style name="ShapeAppearance.VitalFlow.Capsule" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- Capsule chips: paper-alt when off, action wash with action text when chosen -->
+    <!-- Tappable capsules that run an action (not a selection) -->
+    <style name="Widget.VitalFlow.Chip.Action" parent="Widget.Material3.Chip.Assist">
+        <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>
+        <item name="chipBackgroundColor">@color/chip_bg_unselected</item>
+        <item name="android:textColor">@color/chip_text_unselected</item>
+        <item name="chipStrokeWidth">0dp</item>
+    </style>
+
+    <style name="Widget.VitalFlow.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>
+        <item name="chipBackgroundColor">@color/bg_chip_selector</item>
+        <item name="android:textColor">@color/text_chip_selector</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="checkedIconVisible">false</item>
     </style>
 
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
@@ -58,7 +128,7 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  BOTTOM SHEET STYLES (unchanged)                -->
     <!-- ═══════════════════════════════════════════════ -->
-    <style name="CustomBottomSheetDialogTheme" parent="Theme.MaterialComponents.DayNight.BottomSheetDialog">
+    <style name="CustomBottomSheetDialogTheme" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/CustomBottomSheetStyle</item>
     </style>
 

@@ -9,7 +9,7 @@
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_page_gradient"
+        android:background="@drawable/bg_page"
         tools:ignore="TooManyViews"
         android:fillViewport="true"
         android:overScrollMode="never">
@@ -243,7 +243,7 @@
                     android:layout_marginTop="24dp"
                     android:max="2000"
                     android:progress="0"
-                    app:indicatorColor="@color/primary"
+                    app:indicatorColor="@color/lumen_hue_blue"
                     app:indicatorSize="180dp"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -330,17 +330,17 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipGoal"
-                    style="@style/Widget.MaterialComponents.Chip.Action"
+                    style="@style/Widget.VitalFlow.Chip.Action"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:text="Goal: 2000ml"
-                    android:textColor="@color/primary"
-                    app:chipBackgroundColor="@color/chip_bg_selected"
+                    android:textColor="@color/lumen_hue_blue"
+                    app:chipBackgroundColor="@color/lumen_wash_blue"
                     app:chipIcon="@drawable/ic_edit"
                     app:chipIconTint="@color/chart_axis_text"
                     app:chipIconVisible="true"
-                    app:chipStrokeColor="@color/primary"
+                    app:chipStrokeColor="@color/lumen_hue_blue"
                     app:chipStrokeWidth="1dp"
                     app:layout_constraintHorizontal_chainStyle="packed"
                     app:layout_constraintStart_toStartOf="parent"
@@ -349,7 +349,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnResetHydration"
-                    style="@style/Widget.MaterialComponents.Button.TextButton.Icon"
+                    style="@style/Widget.Material3.Button.TextButton.Icon"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_marginStart="8dp"
@@ -387,56 +387,56 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip250"
-                            style="@style/Widget.MaterialComponents.Chip.Action"
+                            style="@style/Widget.VitalFlow.Chip.Action"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="+250 ml"
-                            android:textColor="@color/primary"
-                            app:chipBackgroundColor="@color/chip_bg_selected"
+                            android:textColor="@color/lumen_hue_blue"
+                            app:chipBackgroundColor="@color/lumen_wash_blue"
                             app:chipIcon="@drawable/ic_water_drop"
-                            app:chipIconTint="@color/primary"
+                            app:chipIconTint="@color/lumen_hue_blue"
                             app:chipIconVisible="true"
-                            app:chipStrokeColor="@color/primary"
+                            app:chipStrokeColor="@color/lumen_hue_blue"
                             app:chipStrokeWidth="1dp" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip500"
-                            style="@style/Widget.MaterialComponents.Chip.Action"
+                            style="@style/Widget.VitalFlow.Chip.Action"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="+500 ml"
-                            android:textColor="@color/primary"
-                            app:chipBackgroundColor="@color/chip_bg_selected"
+                            android:textColor="@color/lumen_hue_blue"
+                            app:chipBackgroundColor="@color/lumen_wash_blue"
                             app:chipIcon="@drawable/ic_water_drop"
-                            app:chipIconTint="@color/primary"
+                            app:chipIconTint="@color/lumen_hue_blue"
                             app:chipIconVisible="true"
-                            app:chipStrokeColor="@color/primary"
+                            app:chipStrokeColor="@color/lumen_hue_blue"
                             app:chipStrokeWidth="1dp" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip750"
-                            style="@style/Widget.MaterialComponents.Chip.Action"
+                            style="@style/Widget.VitalFlow.Chip.Action"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="+750 ml"
-                            android:textColor="@color/primary"
-                            app:chipBackgroundColor="@color/chip_bg_selected"
+                            android:textColor="@color/lumen_hue_blue"
+                            app:chipBackgroundColor="@color/lumen_wash_blue"
                             app:chipIcon="@drawable/ic_water_drop"
-                            app:chipIconTint="@color/primary"
+                            app:chipIconTint="@color/lumen_hue_blue"
                             app:chipIconVisible="true"
-                            app:chipStrokeColor="@color/primary"
+                            app:chipStrokeColor="@color/lumen_hue_blue"
                             app:chipStrokeWidth="1dp" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipCustom"
-                            style="@style/Widget.MaterialComponents.Chip.Action"
+                            style="@style/Widget.VitalFlow.Chip.Action"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Custom"
-                            android:textColor="@color/text_on_primary"
-                            app:chipBackgroundColor="@color/primary"
+                            android:textColor="@color/lumen_on_hue"
+                            app:chipBackgroundColor="@color/lumen_hue_blue"
                             app:chipIcon="@drawable/ic_edit"
-                            app:chipIconTint="@color/text_on_primary"
+                            app:chipIconTint="@color/lumen_on_hue"
                             app:chipIconVisible="true" />
 
                     </com.google.android.material.chip.ChipGroup>
@@ -497,7 +497,7 @@
                         android:letterSpacing="0.1"
                         android:text="UP NEXT"
                         android:textAppearance="@style/TextAppearance.VitalFlow.Label"
-                        android:textColor="@color/primary_light"
+                        android:textColor="@color/text_secondary"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -528,7 +528,7 @@
                             android:layout_height="12dp"
                             android:src="@drawable/ic_clock"
                             android:contentDescription="Clock Icon"
-                            app:tint="@color/text_on_primary_dark" />
+                            app:tint="@color/text_secondary" />
 
                         <TextView
                             android:id="@+id/tvNextMedTime"
@@ -537,7 +537,7 @@
                             android:layout_marginStart="4dp"
                             android:text="--:--"
                             tools:text="2:00 PM"
-                            android:textColor="@color/text_on_primary_dark"
+                            android:textColor="@color/text_secondary"
                             android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -576,7 +576,7 @@
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.1"
                         android:text="HEART RATE"
-                        android:textColor="@color/chart_limit_line"
+                        android:textColor="@color/text_secondary"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 

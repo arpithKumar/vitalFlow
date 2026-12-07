@@ -79,7 +79,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipNone"
-                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:checked="true"
@@ -89,7 +89,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipLight"
-                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Light"
@@ -98,7 +98,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipMedium"
-                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Medium"
@@ -107,7 +107,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipHeavy"
-                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Heavy"
@@ -159,7 +159,7 @@
                         app:chipSpacing="8dp">
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Cramps"
@@ -169,7 +169,7 @@
                             app:checkedIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Headache"
@@ -179,7 +179,7 @@
                             app:checkedIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Back Pain"
@@ -189,7 +189,7 @@
                             app:checkedIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Breast Pain"
@@ -199,7 +199,7 @@
                             app:checkedIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Pelvic Pain"
@@ -209,7 +209,7 @@
                             app:checkedIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Fatigue"
@@ -236,7 +236,7 @@
                         app:chipSpacing="8dp">
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Mood Swings"
@@ -246,7 +246,7 @@
                             app:checkedIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Anxiety"
@@ -256,7 +256,7 @@
                             app:checkedIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Insomnia"
@@ -266,7 +266,7 @@
                             app:checkedIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Brain Fog"
@@ -276,7 +276,7 @@
                             app:checkedIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Cravings"
@@ -303,7 +303,7 @@
                         app:chipSpacing="8dp">
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Bloating"
@@ -313,7 +313,7 @@
                             app:checkedIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Nausea"
@@ -323,7 +323,7 @@
                             app:checkedIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Constipation"
@@ -333,7 +333,7 @@
                             app:checkedIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Diarrhea"
@@ -359,7 +359,7 @@
                         app:chipSpacing="8dp">
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Acne"
@@ -369,7 +369,7 @@
                             app:checkedIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Oily Skin"
@@ -379,7 +379,7 @@
                             app:checkedIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Excess Hair Growth"
@@ -389,7 +389,7 @@
                             app:checkedIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Hair Loss"
@@ -399,7 +399,7 @@
                             app:checkedIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Rapid Weight Gain"
@@ -409,7 +409,7 @@
                             app:checkedIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
-                            style="@style/Widget.MaterialComponents.Chip.Filter"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Spotting"

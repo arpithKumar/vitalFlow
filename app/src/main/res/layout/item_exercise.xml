@@ -51,7 +51,7 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipCategory"
-                style="@style/Widget.MaterialComponents.Chip.Action"
+                style="@style/Widget.VitalFlow.Chip.Action"
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
                 android:text="Yoga"

@@ -9,7 +9,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_page_gradient">
+        android:background="@drawable/bg_page">
 
         <LinearLayout
             android:id="@+id/headerContent"
@@ -75,7 +75,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipAll"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    style="@style/Widget.VitalFlow.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
@@ -89,7 +89,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipMorning"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    style="@style/Widget.VitalFlow.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Morning"
@@ -102,7 +102,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipAfternoon"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    style="@style/Widget.VitalFlow.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Afternoon"
@@ -115,7 +115,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipNight"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    style="@style/Widget.VitalFlow.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Night"

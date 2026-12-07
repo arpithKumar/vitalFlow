@@ -57,7 +57,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipHeartRate"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    style="@style/Widget.VitalFlow.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
@@ -67,7 +67,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipBP"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    style="@style/Widget.VitalFlow.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Blood Pressure"
@@ -76,7 +76,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipOxygen"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    style="@style/Widget.VitalFlow.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Oxygen (SpO2)"
@@ -85,7 +85,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipWeight"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    style="@style/Widget.VitalFlow.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Weight"
@@ -151,19 +151,19 @@
                     app:singleSelection="false">
 
                     <com.google.android.material.chip.Chip
-                        style="@style/Widget.MaterialComponents.Chip.Filter"
+                        style="@style/Widget.VitalFlow.Chip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Post-Workout" />
 
                     <com.google.android.material.chip.Chip
-                        style="@style/Widget.MaterialComponents.Chip.Filter"
+                        style="@style/Widget.VitalFlow.Chip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Missed Meds" />
 
                     <com.google.android.material.chip.Chip
-                        style="@style/Widget.MaterialComponents.Chip.Filter"
+                        style="@style/Widget.VitalFlow.Chip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Stressed" />
@@ -192,19 +192,19 @@
                     app:singleSelection="false">
 
                     <com.google.android.material.chip.Chip
-                        style="@style/Widget.MaterialComponents.Chip.Filter"
+                        style="@style/Widget.VitalFlow.Chip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Dizziness" />
 
                     <com.google.android.material.chip.Chip
-                        style="@style/Widget.MaterialComponents.Chip.Filter"
+                        style="@style/Widget.VitalFlow.Chip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Nausea" />
 
                     <com.google.android.material.chip.Chip
-                        style="@style/Widget.MaterialComponents.Chip.Filter"
+                        style="@style/Widget.VitalFlow.Chip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Headache" />

@@ -2,6 +2,12 @@
     <string name="app_name">VitalFlow</string>
 
     <!-- Settings: crash reporting (opt-in) -->
+    <!-- Settings: theme -->
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System default</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_oled_needs_dark">Turn on Dark theme to use true black.</string>
     <string name="settings_crash_reports_title">Share crash reports</string>
     <string name="settings_crash_reports_summary">Anonymous. Sends details of crashes and errors (never your health data), device model and Android version to help fix bugs. Off by default.</string>
     <string name="daily_reminders">Daily Reminders</string>

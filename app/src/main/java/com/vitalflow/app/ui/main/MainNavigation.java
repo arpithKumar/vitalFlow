@@ -185,6 +185,9 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         int pending = PendingDoses.countNow(meds, LocalDateTime.now());
         if (pending > 0) {
             BadgeDrawable badge = binding.bottomNav.getOrCreateBadge(R.id.medsFragment);
+            // "Pending" is what the Lumen signal colour is for.
+            badge.setBackgroundColor(ContextCompat.getColor(activity, R.color.lumen_signal));
+            badge.setBadgeTextColor(ContextCompat.getColor(activity, R.color.lumen_on_action));
             badge.setNumber(pending);
             badge.setVisible(true);
         } else {
@@ -197,8 +200,10 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         // BottomNavigationView adds for it would only show as empty space under the labels.
         ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNav, (v, insets) -> insets);
         float density = activity.getResources().getDisplayMetrics().density;
+        // Lumen: a soft wash behind the selected tab, so the coral badge (pending doses) stays
+        // visible on any tab, in light and dark.
         binding.bottomNav.setItemActiveIndicatorColor(
-                ColorStateList.valueOf(ContextCompat.getColor(activity, R.color.primary)));
+                ColorStateList.valueOf(ContextCompat.getColor(activity, R.color.lumen_action_wash)));
         binding.bottomNav.setItemActiveIndicatorShapeAppearance(new ShapeAppearanceModel.Builder()
                 .setAllCornerSizes(new RelativeCornerSize(0.5f)).build());
         binding.bottomNav.setItemActiveIndicatorWidth((int) (density * 72));
