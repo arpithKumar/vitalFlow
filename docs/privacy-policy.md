@@ -60,7 +60,7 @@ policy, including the Limited Use requirements.
 
 ## AI features
 
-Tips, the chat assistant (VitalBot), meal and prescription scans, voice logging and health reports use
+Tips, the chat assistant (VitalFlow Assistant), meal and prescription scans, voice logging and health reports use
 Google's Gemini API, with an API key that you create and enter yourself. Nothing is sent until you say
 yes: the app asks before the first AI feature runs, and **Settings > Privacy & account > AI features**
 turns them off again at any time. Without AI, tips come from the app itself. When one of these features runs, the
