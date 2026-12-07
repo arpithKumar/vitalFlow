@@ -21,6 +21,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LiveData;
 import androidx.navigation.NavBackStackEntry;
@@ -148,21 +149,33 @@ public final class MainNavigation implements DefaultLifecycleObserver {
 
     /**
      * Opens the tab a notification points to ({@link NotificationHelper#DEST_HOME} etc.). Before
-     * sign-in (splash, login, onboarding) it is kept and opened on reaching Home.
+     * sign-in (login, onboarding) it is kept and opened on reaching Home; on a cold start straight
+     * into Home it waits until Home has settled.
      */
     public void openFromNotification(@Nullable String destination) {
         if (destination == null) return;
         int current = currentDestinationId();
-        boolean beforeSignIn = current == 0 || current == R.id.splashFragment
+        boolean beforeSignIn = current == 0
                 || current == R.id.loginFragment || current == R.id.onboardingFragment;
-        if (beforeSignIn) pendingDestination = destination;
-        else open(destination);
+        if (beforeSignIn) {
+            pendingDestination = destination;
+        } else if (current == R.id.homeFragment && navController != null && !homeSettled()) {
+            pendingDestination = destination;
+            openWhenHomeSettles(navController);
+        } else {
+            open(destination);
+        }
+    }
+
+    private boolean homeSettled() {
+        NavBackStackEntry home = navController != null ? navController.getCurrentBackStackEntry() : null;
+        return home != null && home.getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED);
     }
 
     /**
      * Opens the waiting deep link once Home has fully arrived (its back-stack entry is resumed only
-     * after the splash-to-Home transition ends). Navigating during that transition could leave
-     * Home showing. The link is kept until then, so a recreation in between does not lose it.
+     * after any transition into Home ends). Navigating during that transition could leave Home
+     * showing. The link is kept until then, so a recreation in between does not lose it.
      */
     private void openWhenHomeSettles(NavController controller) {
         NavBackStackEntry home = controller.getCurrentBackStackEntry();
@@ -198,7 +211,9 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         NavOptions.Builder options = new NavOptions.Builder()
                 .setLaunchSingleTop(true)
                 .setRestoreState(true)
-                .setPopUpTo(navController.getGraph().getStartDestinationId(), false);
+                // Home is the base of the four tabs whichever screen the app started on
+                // (onboarding and sign-in are gone from the back stack by then).
+                .setPopUpTo(R.id.homeFragment, false);
         // Slide the way the tab order goes.
         if (tabIndex(destId) > tabIndex(currentTab)) {
             options.setEnterAnim(R.anim.slide_in_right).setExitAnim(R.anim.slide_out_left)
