@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tappable box holding a value (start / end date) -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/lumen_signal_soft">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <stroke android:width="1dp" android:color="@color/lumen_hairline" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+</ripple>

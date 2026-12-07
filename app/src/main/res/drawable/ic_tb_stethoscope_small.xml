@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tabler icon "stethoscope" (MIT, see assets/licenses/Tabler-MIT.txt). Tint to recolour. 16dp, beside a label or in a field. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M6 4h-1a2 2 0 0 0 -2 2v3.5a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1"
+        android:strokeWidth="2"
+        android:strokeColor="@color/lumen_ink"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M8 15a6 6 0 1 0 12 0v-3"
+        android:strokeWidth="2"
+        android:strokeColor="@color/lumen_ink"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M11 3v2"
+        android:strokeWidth="2"
+        android:strokeColor="@color/lumen_ink"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M6 3v2"
+        android:strokeWidth="2"
+        android:strokeColor="@color/lumen_ink"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M18 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"
+        android:strokeWidth="2"
+        android:strokeColor="@color/lumen_ink"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

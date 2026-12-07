@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumen hero waves behind the top of Meds, in the medicine hue (Meds) (plan §9.4). Drawn to the full
+     width; the soft circle sits behind the top-right corner. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="185dp"
+    android:viewportWidth="216"
+    android:viewportHeight="200">
+    <path
+        android:fillAlpha="0.1"
+        android:fillColor="@color/lumen_hue_violet"
+        android:pathData="M196 -36a76 76 0 1 1 0 152a76 76 0 1 1 0 -152z" />
+    <path
+        android:fillColor="@color/lumen_wash_violet"
+        android:pathData="M0 0H216V142C180 166 150 122 112 136C74 152 38 174 0 146Z" />
+    <path
+        android:fillAlpha="0.12"
+        android:fillColor="@color/lumen_hue_violet"
+        android:pathData="M0 0H216V90C184 104 158 76 116 86C76 96 38 114 0 94Z" />
+    <path
+        android:fillAlpha="0.14"
+        android:fillColor="@color/lumen_hue_violet"
+        android:pathData="M-20 0H236V114C196 136 166 98 120 110C74 122 26 144 -20 118Z" />
+</vector>

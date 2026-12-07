@@ -1,826 +1,632 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- New / Edit medication (Lumen v5, docs/design/lumen-v5-add-medication.html). Form chips carry
+     the form saved with the medication in their tag; never change the tags. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_bottom_sheet"
-    tools:ignore="TooManyViews"
-    android:paddingTop="24dp"
-    android:paddingBottom="24dp">
+    android:background="@drawable/bg_sheet_top"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="20dp">
 
     <View
-        android:id="@+id/dragHandle"
-        android:layout_width="50dp"
-        android:layout_height="6dp"
-        android:background="@drawable/shape_drag_handle"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:layout_width="38dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/shape_drag_handle" />
 
-    <TextView
-        android:id="@+id/tvSheetTitle"
-        android:layout_width="wrap_content"
+    <!-- Title and close: swiping down, tapping outside and Back also close it -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="24dp"
-        android:text="New Prescription"
-        android:textColor="@color/text_primary"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/dragHandle" />
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvSheetTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/fraunces"
+            android:text="@string/add_med_title_new"
+            android:textColor="@color/lumen_ink"
+            android:textSize="26sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCloseSheet"
+            style="@style/Widget.VitalFlow.RoundButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/sheet_close"
+            app:icon="@drawable/ic_tb_x" />
+    </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scrollContainer"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:fillViewport="true"
-        app:layout_constrainedHeight="true"
-        app:layout_constraintHeight_max="550dp"
-        app:layout_constraintBottom_toTopOf="@id/btnSaveMed"
-        app:layout_constraintTop_toBottomOf="@id/tvSheetTitle">
+        android:layout_height="wrap_content">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="24dp"
-            android:paddingBottom="16dp">
+            android:orientation="vertical">
 
-            <!-- Shown when the fields were filled from a scanned label (docs/AI_SAFETY.md §4). -->
+            <!-- Filled in from a photo by AI: check it -->
             <TextView
                 android:id="@+id/tvScanHint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_notice_warning"
-                android:drawablePadding="8dp"
-                android:gravity="center_vertical"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_bubble"
+                android:backgroundTint="@color/lumen_wash_blue"
+                android:drawablePadding="10dp"
                 android:padding="12dp"
                 android:text="@string/scan_check_label"
-                android:textColor="@color/notice_warning_text"
+                android:textColor="@color/lumen_ink"
                 android:textSize="14sp"
                 android:visibility="gone"
-                app:drawableStartCompat="@drawable/ic_warning"
-                app:drawableTint="@color/notice_warning_text" />
+                app:drawableStartCompat="@drawable/ic_tb_scan"
+                app:drawableTint="@color/lumen_hue_blue" />
 
-            <HorizontalScrollView
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupType"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:scrollbars="none">
+                android:layout_marginTop="12dp"
+                app:chipSpacingHorizontal="8dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
 
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/chipGroupType"
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipPill"
+                    style="@style/Widget.VitalFlow.Chip.Choice.Violet"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:selectionRequired="true"
-                    app:singleSelection="true">
+                    android:checked="true"
+                    android:tag="Pill"
+                    android:text="@string/med_form_pill"
+                    app:chipIcon="@drawable/ic_tb_pill" />
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipPill"
-                        style="@style/Widget.VitalFlow.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true"
-                        android:text="Pill"
-                        android:textColor="@color/text_chip_selector"
-                        app:chipBackgroundColor="@color/bg_chip_selector" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipCapsule"
-                        style="@style/Widget.VitalFlow.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Capsule"
-                        android:textColor="@color/text_chip_selector"
-                        app:chipBackgroundColor="@color/bg_chip_selector" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipLiquid"
-                        style="@style/Widget.VitalFlow.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Liquid"
-                        android:textColor="@color/text_chip_selector"
-                        app:chipBackgroundColor="@color/bg_chip_selector" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipInjections"
-                        style="@style/Widget.VitalFlow.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Injection"
-                        android:textColor="@color/text_chip_selector"
-                        app:chipBackgroundColor="@color/bg_chip_selector" />
-                </com.google.android.material.chip.ChipGroup>
-            </HorizontalScrollView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardNameInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/glass_card_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCapsule"
+                    style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="16dp">
+                    android:tag="Capsule"
+                    android:text="@string/med_form_capsule"
+                    app:chipIcon="@drawable/ic_tb_capsule" />
 
-                    <View
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/circle_shape"
-                        android:backgroundTint="@color/chip_bg_selected" />
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_marginStart="-32dp"
-                        android:src="@drawable/ic_medicine_pro"
-                        app:tint="@color/primary" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="24dp"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Medicine Name"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <EditText
-                            android:id="@+id/etName"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:background="@android:color/transparent"
-                            android:hint="e.g. Amoxicillin"
-                            android:inputType="textCapWords"
-                            android:paddingTop="4dp"
-                            android:textColor="@color/text_primary"
-                            android:textSize="18sp"
-                            android:textStyle="bold"
-                            tools:ignore="TouchTargetSizeCheck" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardDoseInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/glass_card_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipLiquid"
+                    style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="16dp">
+                    android:tag="Liquid"
+                    android:text="@string/med_form_liquid"
+                    app:chipIcon="@drawable/ic_tb_droplet" />
 
-                    <View
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/circle_shape"
-                        android:backgroundTint="@color/chip_bg_selected" />
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_marginStart="-32dp"
-                        android:src="@drawable/ic_dosage_pro"
-                        app:tint="@color/primary" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="24dp"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Dosage Amount"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <EditText
-                            android:id="@+id/etDosage"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:background="@android:color/transparent"
-                            android:hint="e.g. 500mg"
-                            android:inputType="text"
-                            android:paddingTop="4dp"
-                            android:textColor="@color/text_primary"
-                            android:textSize="18sp"
-                            android:textStyle="bold"
-                            tools:ignore="TouchTargetSizeCheck" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardQuantityInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/glass_card_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipInjections"
+                    style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="16dp">
+                    android:tag="Injection"
+                    android:text="@string/med_form_injection"
+                    app:chipIcon="@drawable/ic_tb_vaccine" />
+            </com.google.android.material.chip.ChipGroup>
 
-                    <View
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/circle_shape"
-                        android:backgroundTint="@color/chip_bg_selected" />
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_marginStart="-32dp"
-                        android:src="@drawable/ic_medicine_pro"
-                        app:tint="@color/primary" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="24dp"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/tvQuantityLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Total Quantity (Pills)"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <EditText
-                            android:id="@+id/etQuantity"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:background="@android:color/transparent"
-                            android:hint="e.g. 30"
-                            android:inputType="number"
-                            android:paddingTop="4dp"
-                            android:textColor="@color/text_primary"
-                            android:textSize="18sp"
-                            android:textStyle="bold"
-                            tools:ignore="TouchTargetSizeCheck" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardFrequency"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/glass_card_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="16dp">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_clock"
-                        app:tint="@color/primary" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="16dp"
-                        android:text="Frequency (Times per day)"
-                        android:textColor="@color/text_primary"
-                        android:textStyle="bold" />
-
-                    <ImageButton
-                        android:id="@+id/btnMinusFreq"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:background="@drawable/circle_shape"
-                        android:backgroundTint="@color/chip_bg_unselected"
-                        android:src="@drawable/ic_minus"
-                        app:tint="@color/text_secondary"
-                        tools:ignore="TouchTargetSizeCheck,SpeakableTextPresentCheck" />
-
-                    <TextView
-                        android:id="@+id/tvFrequency"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="16dp"
-                        android:text="1"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <ImageButton
-                        android:id="@+id/btnPlusFreq"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:background="@drawable/circle_shape"
-                        android:backgroundTint="@color/chip_bg_selected"
-                        android:src="@drawable/ic_add"
-                        app:tint="@color/primary"
-                        tools:ignore="TouchTargetSizeCheck,SpeakableTextPresentCheck" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- One row per dose, added and removed with "Times per day" above (AddMedBottomSheet.showDoses). -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardDoseTimes"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/glass_card_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingHorizontal="16dp"
-                    android:paddingTop="12dp"
-                    android:paddingBottom="4dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/add_med_dose_times"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp" />
-
-                    <LinearLayout
-                        android:id="@+id/layoutDoseTimes"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
+            <!-- Name. Fields here have a visible label (labelFor) and an example as the hint, on
+                 purpose: screen readers say both ("Medicine name, e.g. Metformin"). -->
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:layout_marginStart="4dp"
-                android:text="@string/add_med_dose_times_hint"
-                android:textAppearance="@style/TextAppearance.VitalFlow.Caption" />
+                style="@style/Widget.VitalFlow.GlanceLabel"
+                android:layout_marginTop="14dp"
+                android:labelFor="@+id/etName"
+                android:text="@string/add_med_name" />
 
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardDays"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/glass_card_stroke"
-                app:strokeWidth="1dp">
+            <EditText
+                android:id="@+id/etName"
+                tools:ignore="LabelFor"
+                style="@style/Widget.VitalFlow.LineField"
+                android:fontFamily="@font/fraunces"
+                android:hint="@string/add_med_name_hint"
+                android:importantForAutofill="no"
+                android:inputType="textCapWords"
+                android:textSize="22sp" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <!-- How often it is taken (AddMedBottomSheet.showRepeat): every day, days of the week,
-                         every few days, every few weeks on chosen days, or monthly on a date. -->
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/repeat_title"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/chipGroupRepeat"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        app:selectionRequired="true"
-                        app:singleSelection="true">
-
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chipRepeatDaily"
-                            style="@style/Widget.VitalFlow.Chip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:checked="true"
-                            android:text="@string/repeat_daily"
-                            android:textColor="@color/text_chip_selector"
-                            app:chipBackgroundColor="@color/bg_chip_selector" />
-
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chipRepeatWeekdays"
-                            style="@style/Widget.VitalFlow.Chip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/repeat_weekdays"
-                            android:textColor="@color/text_chip_selector"
-                            app:chipBackgroundColor="@color/bg_chip_selector" />
-
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chipRepeatEveryDays"
-                            style="@style/Widget.VitalFlow.Chip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/repeat_every_days"
-                            android:textColor="@color/text_chip_selector"
-                            app:chipBackgroundColor="@color/bg_chip_selector" />
-
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chipRepeatEveryWeeks"
-                            style="@style/Widget.VitalFlow.Chip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/repeat_every_weeks"
-                            android:textColor="@color/text_chip_selector"
-                            app:chipBackgroundColor="@color/bg_chip_selector" />
-
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chipRepeatMonthly"
-                            style="@style/Widget.VitalFlow.Chip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/repeat_monthly"
-                            android:textColor="@color/text_chip_selector"
-                            app:chipBackgroundColor="@color/bg_chip_selector" />
-                    </com.google.android.material.chip.ChipGroup>
-
-                    <LinearLayout
-                        android:id="@+id/layoutRepeatInterval"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:visibility="gone">
-
-                        <TextView
-                            android:id="@+id/tvRepeatPrefix"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:textColor="@color/text_primary"
-                            android:textSize="15sp" />
-
-                        <ImageButton
-                            android:id="@+id/btnRepeatMinus"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/repeat_less"
-                            android:src="@drawable/ic_minus"
-                            app:tint="@color/primary" />
-
-                        <TextView
-                            android:id="@+id/tvRepeatValue"
-                            android:layout_width="36dp"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:textColor="@color/text_primary"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <ImageButton
-                            android:id="@+id/btnRepeatPlus"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/repeat_more"
-                            android:src="@drawable/ic_add"
-                            app:tint="@color/primary" />
-
-                        <TextView
-                            android:id="@+id/tvRepeatUnit"
-                            android:layout_width="56dp"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/text_primary"
-                            android:textSize="15sp" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tvRepeatNote"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.VitalFlow.Caption"
-                        android:visibility="gone" />
-
-                    <HorizontalScrollView
-                        android:id="@+id/scrollRepeatDays"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:scrollbars="none">
-
-                        <com.google.android.material.chip.ChipGroup
-                            android:id="@+id/chipGroupDays"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            app:singleSelection="false">
-
-                            <com.google.android.material.chip.Chip
-                                android:id="@+id/chipMon"
-                                style="@style/Widget.VitalFlow.Chip"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Mon" />
-
-                            <com.google.android.material.chip.Chip
-                                android:id="@+id/chipTue"
-                                style="@style/Widget.VitalFlow.Chip"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Tue" />
-
-                            <com.google.android.material.chip.Chip
-                                android:id="@+id/chipWed"
-                                style="@style/Widget.VitalFlow.Chip"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Wed" />
-
-                            <com.google.android.material.chip.Chip
-                                android:id="@+id/chipThu"
-                                style="@style/Widget.VitalFlow.Chip"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Thu" />
-
-                            <com.google.android.material.chip.Chip
-                                android:id="@+id/chipFri"
-                                style="@style/Widget.VitalFlow.Chip"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Fri" />
-
-                            <com.google.android.material.chip.Chip
-                                android:id="@+id/chipSat"
-                                style="@style/Widget.VitalFlow.Chip"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Sat" />
-
-                            <com.google.android.material.chip.Chip
-                                android:id="@+id/chipSun"
-                                style="@style/Widget.VitalFlow.Chip"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Sun" />
-
-                        </com.google.android.material.chip.ChipGroup>
-                    </HorizontalScrollView>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
+            <!-- Dose and how many are in the pack -->
             <LinearLayout
-                android:id="@+id/layoutDateTime"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="14dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardDatePicker"
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Widget.VitalFlow.GlanceLabel"
+                        android:labelFor="@+id/etDosage"
+                        android:text="@string/add_med_dose" />
+
+                    <EditText
+                        android:id="@+id/etDosage"
+                        tools:ignore="LabelFor"
+                        style="@style/Widget.VitalFlow.LineField"
+                        android:hint="@string/add_med_dose_hint"
+                        android:importantForAutofill="no"
+                        android:inputType="text" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginEnd="4dp"
-                    app:cardBackgroundColor="@color/bg_date_start"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="0dp">
+                    android:orientation="vertical">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <TextView
+                        android:id="@+id/tvQuantityLabel"
+                        style="@style/Widget.VitalFlow.GlanceLabel"
+                        android:labelFor="@+id/etQuantity"
+                        android:text="@string/add_med_qty_pills" />
+
+                    <EditText
+                        android:id="@+id/etQuantity"
+                        style="@style/Widget.VitalFlow.LineField"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:maxLength="5"
+                        tools:hint="30" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Doses a day, and a time for each -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="12dp">
+                        android:text="@string/add_med_doses_a_day"
+                        android:textColor="@color/lumen_ink"
+                        android:textSize="15sp" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Start"
-                            android:textColor="@color/text_date_start_label"
-                            android:textSize="12sp" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/add_med_dose_times_hint"
+                        android:textColor="@color/lumen_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
-                        <TextView
-                            android:id="@+id/tvStartDate"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="Today"
-                            android:textColor="@color/text_date_start_val"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnMinusFreq"
+                    style="@style/Widget.VitalFlow.RoundButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/add_med_fewer_doses"
+                    app:icon="@drawable/ic_tb_minus" />
 
-                <com.google.android.material.card.MaterialCardView
+                <TextView
+                    android:id="@+id/tvFrequency"
+                    android:layout_width="36dp"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:fontFamily="@font/fraunces"
+                    android:gravity="center"
+                    android:text="1"
+                    android:textColor="@color/lumen_ink"
+                    android:textSize="22sp"
+                    tools:ignore="HardcodedText" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPlusFreq"
+                    style="@style/Widget.VitalFlow.RoundButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/add_med_more_doses"
+                    app:icon="@drawable/ic_tb_plus" />
+            </LinearLayout>
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/layoutDoseTimes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                app:chipSpacingHorizontal="8dp" />
+
+            <!-- Repeats -->
+            <TextView
+                style="@style/Widget.VitalFlow.GlanceLabel"
+                android:layout_marginTop="16dp"
+                android:text="@string/repeat_title" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupRepeat"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:chipSpacingHorizontal="8dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipRepeatDaily"
+                    style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/repeat_daily" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipRepeatWeekdays"
+                    style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/repeat_weekdays" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipRepeatEveryDays"
+                    style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/repeat_every_days" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipRepeatEveryWeeks"
+                    style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/repeat_every_weeks" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipRepeatMonthly"
+                    style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/repeat_monthly" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- "Every [−] 2 [+] days" (every few days / weeks, monthly) -->
+            <LinearLayout
+                android:id="@+id/layoutRepeatInterval"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvRepeatPrefix"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/lumen_ink"
+                    android:textSize="15sp"
+                    tools:text="Every" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnRepeatMinus"
+                    style="@style/Widget.VitalFlow.RoundButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="10dp"
+                    android:contentDescription="@string/repeat_less"
+                    app:icon="@drawable/ic_tb_minus" />
+
+                <TextView
+                    android:id="@+id/tvRepeatValue"
+                    android:layout_width="40dp"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:fontFamily="@font/fraunces"
+                    android:gravity="center"
+                    android:textColor="@color/lumen_ink"
+                    android:textSize="22sp"
+                    tools:text="2" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnRepeatPlus"
+                    style="@style/Widget.VitalFlow.RoundButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/repeat_more"
+                    app:icon="@drawable/ic_tb_plus" />
+
+                <TextView
+                    android:id="@+id/tvRepeatUnit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:textColor="@color/lumen_ink"
+                    android:textSize="15sp"
+                    tools:text="days" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvRepeatNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/lumen_muted"
+                android:textSize="12sp"
+                android:visibility="gone"
+                tools:text="Counted from the start date." />
+
+            <!-- Weekdays (days of the week / every few weeks): seven circles sharing the row -->
+            <LinearLayout
+                android:id="@+id/scrollRepeatDays"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipMon"
+                        style="@style/Widget.VitalFlow.Chip.Day"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/day_mon"
+                        android:text="@string/day_mon_short" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipTue"
+                        style="@style/Widget.VitalFlow.Chip.Day"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/day_tue"
+                        android:text="@string/day_tue_short" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipWed"
+                        style="@style/Widget.VitalFlow.Chip.Day"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/day_wed"
+                        android:text="@string/day_wed_short" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipThu"
+                        style="@style/Widget.VitalFlow.Chip.Day"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/day_thu"
+                        android:text="@string/day_thu_short" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipFri"
+                        style="@style/Widget.VitalFlow.Chip.Day"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/day_fri"
+                        android:text="@string/day_fri_short" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipSat"
+                        style="@style/Widget.VitalFlow.Chip.Day"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/day_sat"
+                        android:text="@string/day_sat_short" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipSun"
+                        style="@style/Widget.VitalFlow.Chip.Day"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/day_sun"
+                        android:text="@string/day_sun_short" />
+                </FrameLayout>
+            </LinearLayout>
+
+            <!-- Start and end -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/cardDatePicker"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_field_box"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="10dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:drawablePadding="6dp"
+                        android:gravity="center_vertical"
+                        android:text="@string/add_med_starts"
+                        android:textColor="@color/lumen_muted"
+                        android:textSize="12sp"
+                        app:drawableStartCompat="@drawable/ic_tb_calendar_small"
+                        app:drawableTint="@color/lumen_muted" />
+
+                    <TextView
+                        android:id="@+id/tvStartDate"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/fraunces"
+                        android:textColor="@color/lumen_ink"
+                        android:textSize="16sp"
+                        tools:text="Dec 7, 2026" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/cardEndDatePicker"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginHorizontal="4dp"
-                    app:cardBackgroundColor="@color/bg_date_end"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="0dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="End"
-                            android:textColor="@color/text_date_end_label"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:id="@+id/tvEndDate"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="Forever"
-                            android:textColor="@color/text_date_end_val"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardDoctor"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:cardBackgroundColor="@color/bg_doctor_card"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/stroke_doctor_card"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_field_box"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="10dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
-                        android:text="Prescription Details (Optional)"
-                        android:textColor="@color/primary_dark"
+                        android:drawablePadding="6dp"
+                        android:gravity="center_vertical"
+                        android:text="@string/add_med_ends"
+                        android:textColor="@color/lumen_muted"
                         android:textSize="12sp"
-                        android:textStyle="bold" />
+                        app:drawableStartCompat="@drawable/ic_tb_calendar_small"
+                        app:drawableTint="@color/lumen_muted" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <TextView
+                        android:id="@+id/tvEndDate"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:src="@drawable/ic_doctor"
-                                    app:tint="@color/text_secondary" />
-
-                                <EditText
-                                    android:id="@+id/etDoctor"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:background="@android:color/transparent"
-                                    android:hint="Dr. Name"
-                                    android:inputType="textPersonName"
-                                    android:paddingVertical="8dp"
-                                    android:paddingStart="8dp"
-                                    android:textSize="14sp" />
-                            </LinearLayout>
-
-                            <View
-                                android:layout_width="match_parent"
-                                android:layout_height="1dp"
-                                android:background="@color/divider_color" />
-                        </LinearLayout>
-
-                        <View
-                            android:layout_width="16dp"
-                            android:layout_height="1dp" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:src="@drawable/ic_hospital"
-                                    app:tint="@color/text_secondary" />
-
-                                <EditText
-                                    android:id="@+id/etHospital"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:background="@android:color/transparent"
-                                    android:hint="Hospital"
-                                    android:inputType="text"
-                                    android:paddingVertical="8dp"
-                                    android:paddingStart="8dp"
-                                    android:textSize="14sp" />
-                            </LinearLayout>
-
-                            <View
-                                android:layout_width="match_parent"
-                                android:layout_height="1dp"
-                                android:background="@color/divider_color" />
-                        </LinearLayout>
-                    </LinearLayout>
+                        android:fontFamily="@font/fraunces"
+                        android:textColor="@color/lumen_ink"
+                        android:textSize="16sp"
+                        tools:text="No end date" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnNoEndDate"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:text="@string/add_med_remove_end"
+                android:textColor="@color/lumen_action"
+                android:visibility="gone" />
+
+            <!-- Doctor and hospital (optional) -->
+            <TextView
+                style="@style/Widget.VitalFlow.GlanceLabel"
+                android:layout_marginTop="16dp"
+                android:text="@string/add_med_prescription_details" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/etDoctor"
+                    style="@style/Widget.VitalFlow.LineField"
+                    android:layout_width="0dp"
+                    android:layout_marginEnd="16dp"
+                    android:layout_weight="1"
+                    android:drawablePadding="8dp"
+                    android:hint="@string/add_med_doctor"
+                    android:importantForAutofill="no"
+                    android:inputType="textPersonName|textCapWords"
+                    android:textSize="15sp"
+                    app:drawableStartCompat="@drawable/ic_tb_stethoscope_small"
+                    app:drawableTint="@color/lumen_muted" />
+
+                <EditText
+                    android:id="@+id/etHospital"
+                    style="@style/Widget.VitalFlow.LineField"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:drawablePadding="8dp"
+                    android:hint="@string/add_med_hospital"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapWords"
+                    android:textSize="15sp"
+                    app:drawableStartCompat="@drawable/ic_tb_building_hospital_small"
+                    app:drawableTint="@color/lumen_muted" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvInteractionNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/add_med_interaction_note"
+                android:textColor="@color/lumen_muted"
+                android:textSize="12sp"
+                android:visibility="gone" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSaveMed"
+        style="@style/Widget.VitalFlow.ActionCapsule"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="16dp"
-        android:elevation="4dp"
-        android:text="Save Schedule"
-        android:textColor="@color/text_on_primary"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        app:backgroundTint="@color/primary"
-        app:cornerRadius="16dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/scrollContainer" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:minHeight="52dp"
+        android:text="@string/add_med_save"
+        app:icon="@drawable/ic_tb_check"
+        app:iconGravity="textStart" />
+</LinearLayout>

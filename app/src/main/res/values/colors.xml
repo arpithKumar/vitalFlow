@@ -41,7 +41,6 @@
     <color name="chip_bg_unselected">@color/lumen_paper_alt</color>
     <color name="chip_text_selected">@color/lumen_action</color>
     <color name="chip_text_unselected">@color/lumen_muted</color>
-    <color name="tab_text_selected">@color/lumen_on_action</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  SEMANTIC STATUS                                -->
@@ -76,18 +75,11 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  MEDS DATE CARDS                                -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="bg_date_start">#DBEAFE</color>
-    <color name="text_date_start_label">#2563EB</color>
-    <color name="text_date_start_val">#1E40AF</color>
     <color name="bg_date_end">#FEE2E2</color>
-    <color name="text_date_end_label">#DC2626</color>
-    <color name="text_date_end_val">#991B1B</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  THEMED CARDS                                   -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="bg_doctor_card">#F0F6FA</color>
-    <color name="stroke_doctor_card">#B8D4E3</color>
 
     <color name="bg_tip_card">#FFFBEB</color>
 
@@ -122,7 +114,6 @@
     <color name="text_profile_tertiary">@color/lumen_muted</color>
     <color name="text_pro_badge">#D97706</color>
     <color name="text_skip">#F97316</color>
-    <color name="stroke_skip">#FED7AA</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  REPORTS                                        -->
@@ -217,12 +208,10 @@
     <color name="status_online_bg">#E1F5EE</color>
     <color name="status_online_text">#085041</color>
     <!-- AI safety notices (docs/AI_SAFETY.md) -->
-    <color name="notice_warning_bg">#FFF7E0</color>
     <color name="notice_danger_bg">#FDECEC</color>
     <color name="notice_danger_text">#8E1B1B</color>
     <color name="notice_danger_stroke">#F2B8B8</color>
     <color name="notice_danger_fill">#C62828</color>
-    <color name="notice_warning_text">#7A4F00</color>
     <!-- Cycle: today card (normal / late) -->
     <color name="cycle_card_bg">#E1F5EE</color>
     <color name="cycle_card_title">#085041</color>

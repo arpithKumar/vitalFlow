@@ -1,71 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A medication that has ended or not started yet: greyed, with "Restart" for ended ones. Tap to edit. -->
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- A medication not due today, upcoming, or ended: muted form orb, name, detail, and the next day
+     it is due / its start date, or Restart for an ended one. Tap to edit. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/cardInactive"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
-    app:cardBackgroundColor="@color/glass_card_bg_elevated"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/glass_card_stroke"
-    app:strokeWidth="1dp">
+    android:background="@drawable/bg_row_divider_top"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="64dp"
+    android:orientation="horizontal"
+    android:paddingVertical="10dp">
+
+    <ImageView
+        android:id="@+id/imgInactiveIcon"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:alpha="0.7"
+        android:background="@drawable/bg_circle_card"
+        android:importantForAccessibility="no"
+        android:padding="10dp"
+        tools:backgroundTint="@color/lumen_paper_alt"
+        tools:src="@drawable/ic_tb_pill" />
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="14dp">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvInactiveName"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/text_secondary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvInactiveDetail"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textAppearance="@style/TextAppearance.VitalFlow.Caption" />
-        </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnRestart"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:letterSpacing="0"
-            android:minHeight="48dp"
-            android:text="@string/meds_restart"
-            android:textAllCaps="false"
-            android:textColor="@color/primary"
-            app:cornerRadius="12dp"
-            app:icon="@drawable/ic_refresh"
-            app:iconSize="16dp"
-            app:iconTint="@color/primary"
-            app:strokeColor="@color/text_tertiary" />
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
         <TextView
-            android:id="@+id/tvStartsBadge"
+            android:id="@+id/tvInactiveName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_time_badge"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="4dp"
-            android:textColor="@color/primary"
+            android:fontFamily="@font/fraunces"
+            android:textColor="@color/lumen_ink"
+            android:textSize="17sp"
+            tools:text="Amoxicillin" />
+
+        <TextView
+            android:id="@+id/tvInactiveDetail"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/lumen_muted"
             android:textSize="12sp"
-            android:textStyle="bold" />
+            tools:text="500mg · ended Dec 1, 2026" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.chip.Chip
+        android:id="@+id/btnRestart"
+        style="@style/Widget.VitalFlow.Chip.Outline"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:text="@string/meds_restart"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvStartsBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/bg_capsule_tint"
+        android:backgroundTint="@color/lumen_wash_violet"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp"
+        android:textColor="@color/lumen_ink"
+        android:textSize="12sp"
+        android:visibility="gone"
+        tools:text="Next Wed" />
+</LinearLayout>

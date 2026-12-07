@@ -1,7 +1,5 @@
 package com.vitalflow.app.ui.meds;
 
-import android.app.DatePickerDialog;
-import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,6 +13,7 @@ import androidx.lifecycle.LifecycleOwner;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ui.lumen.LumenPickers;
 import com.vitalflow.app.databinding.BottomSheetRestartMedBinding;
 import com.vitalflow.app.utils.DateKeys;
 
@@ -27,6 +26,8 @@ import java.time.format.FormatStyle;
  * fragment result API (medication id and ISO dates), so it survives rotation.
  */
 public class RestartMedBottomSheet extends BottomSheetDialogFragment {
+
+    private static final String PICK_DATE = "pick_restart_date";
 
     private static final String TAG = "RestartMed";
     private static final String REQUEST = "restart_med_result";
@@ -95,6 +96,11 @@ public class RestartMedBottomSheet extends BottomSheetDialogFragment {
         binding.tvRestartTitle.setText(getString(R.string.restart_title, requireArguments().getString(ARG_NAME)));
         binding.rowRestartStart.setOnClickListener(v -> pick(true));
         binding.rowRestartEnd.setOnClickListener(v -> pick(false));
+        binding.btnRestartNoEnd.setOnClickListener(v -> {
+            end = null;
+            showDates();
+        });
+        if (savedInstanceState != null) LumenPickers.dropStale(getChildFragmentManager(), PICK_DATE);
         binding.btnRestartCancel.setOnClickListener(v -> dismiss());
         binding.btnRestartConfirm.setOnClickListener(v -> confirm());
         showDates();
@@ -102,23 +108,18 @@ public class RestartMedBottomSheet extends BottomSheetDialogFragment {
 
     private void pick(boolean isStart) {
         LocalDate shown = isStart || end == null ? start : end;
-        DatePickerDialog dialog = new DatePickerDialog(requireContext(), (picker, year, month, day) -> {
-            LocalDate picked = LocalDate.of(year, month + 1, day); // the picker's months are 0-based
-            if (isStart) start = picked;
-            else end = picked;
-            showDates();
-        }, shown.getYear(), shown.getMonthValue() - 1, shown.getDayOfMonth());
-        if (!isStart) {
-            dialog.setButton(DialogInterface.BUTTON_NEUTRAL, getString(R.string.restart_no_end), (d, which) -> {
-                end = null;
-                showDates();
-            });
-        }
-        dialog.show();
+        LumenPickers.date(getChildFragmentManager(), PICK_DATE, isStart ? R.string.add_med_starts : R.string.add_med_ends,
+                shown, picked -> {
+                    if (binding == null) return;
+                    if (isStart) start = picked;
+                    else end = picked;
+                    showDates();
+                });
     }
 
     private void showDates() {
         DateTimeFormatter format = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM);
+        binding.btnRestartNoEnd.setVisibility(end == null ? View.GONE : View.VISIBLE);
         String startText = start.equals(LocalDate.now())
                 ? getString(R.string.restart_today, start.format(format)) : start.format(format);
         binding.rowRestartStart.setText(getString(R.string.restart_start, startText));
