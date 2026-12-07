@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The chat panel: a card rising from the bottom with large top corners -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/lumen_card" />
+    <corners
+        android:topLeftRadius="34dp"
+        android:topRightRadius="34dp" />
+</shape>

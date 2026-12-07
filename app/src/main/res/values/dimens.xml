@@ -8,4 +8,6 @@
     <!-- Between the bottom bar and the system navigation (gesture handle or buttons) -->
     <dimen name="nav_bar_gap">8dp</dimen>
     <dimen name="tab_content_end_space">168dp</dimen>
+    <!-- Space above the assistant panel (under the status bar), where the scrim shows -->
+    <dimen name="chat_top_gap">56dp</dimen>
 </resources>

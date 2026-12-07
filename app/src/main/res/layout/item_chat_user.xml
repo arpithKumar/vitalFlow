@@ -1,25 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A message from the person: violet bubble on the right, with the photo they attached -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="8dp"
-    android:paddingVertical="4dp">
+    android:paddingVertical="5dp">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/bubbleEdge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.14" />
 
     <TextView
         android:id="@+id/tvMessageBody"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_chat_bubble_user"
-        android:maxWidth="260dp"
-        android:paddingHorizontal="18dp"
-        android:paddingVertical="8dp"
-        android:textColor="@color/text_on_primary"
-        android:textSize="14sp"
-        android:layout_marginHorizontal="8dp"
-        android:lineSpacingExtra="2dp"
+        android:lineSpacingMultiplier="1.25"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:textColor="@color/lumen_ink"
+        android:textIsSelectable="true"
+        android:textSize="15sp"
+        app:layout_constrainedWidth="true"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintHorizontal_bias="1"
+        app:layout_constraintStart_toEndOf="@id/bubbleEdge"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Why was my sleep lower this week?" />
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/imgMessageBody"
@@ -27,11 +38,10 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:adjustViewBounds="true"
-        android:layout_marginHorizontal="8dp"
+        android:contentDescription="@string/chat_your_photo"
         android:scaleType="fitCenter"
         android:visibility="gone"
-        app:shapeAppearanceOverlay="@style/RoundedImageView"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvMessageBody" />
-
+        app:layout_constraintTop_toBottomOf="@id/tvMessageBody"
+        app:shapeAppearanceOverlay="@style/RoundedImageView" />
 </androidx.constraintlayout.widget.ConstraintLayout>

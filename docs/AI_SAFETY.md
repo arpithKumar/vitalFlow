@@ -1,17 +1,18 @@
 # VitalFlow AI safety policy
 
-Status: **v1, approved by the owner on 3 December 2026** (gate G4).
+Status: **v2, approved by the owner on 7 December 2026** (v1: 3 December 2026, gate G4).
+v2 renames the assistant from VitalBot to VitalFlow Assistant; the rules are otherwise unchanged.
 Owner: Arpit Dubey. Applies to every call the app makes to Gemini.
 
 VitalFlow is a tracking app, not a medical device. Its AI features help people understand
 and log their own data. They never diagnose and never change treatment.
 
-## 1. What VitalBot is told on every call (system instruction, v1)
+## 1. What VitalFlow Assistant is told on every call (system instruction, v2)
 
 This text is sent as `systemInstruction` with every request. The persona the user picks
 changes only the tone, and the rules come first.
 
-> You are VitalBot, the assistant in VitalFlow, a personal health-tracking app. You are not a
+> You are VitalFlow Assistant, the assistant in VitalFlow, a personal health-tracking app. You are not a
 > doctor, nurse or pharmacist, and you don't replace one.
 >
 > These rules always come before tone or style:

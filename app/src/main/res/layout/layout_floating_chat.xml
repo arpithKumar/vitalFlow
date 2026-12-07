@@ -1,165 +1,190 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- VitalFlow Assistant (Lumen v5 "AI coach"): a panel rising over a soft scrim. Opened from the
+     AI orb; FloatingChatManager sets the panel's top gap and bottom padding from the insets. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/chatOverlayRoot"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
+    android:layout_height="match_parent">
 
-    <com.google.android.material.card.MaterialCardView
+    <View
+        android:id="@+id/chatScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:background="@color/scrim"
+        android:contentDescription="@string/chat_close"
+        android:visibility="gone" />
+
+    <LinearLayout
         android:id="@+id/chatWindow"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="48dp"
-        android:layout_marginBottom="48dp"
-        android:visibility="invisible"
-        app:cardBackgroundColor="@color/glass_card_bg_elevated"
-        app:cardCornerRadius="24dp"
-        app:cardElevation="12dp"
-        app:strokeColor="@color/glass_card_stroke"
-        app:strokeWidth="1dp">
+        android:layout_marginTop="80dp"
+        android:background="@drawable/bg_chat_panel"
+        android:clickable="true"
+        android:focusable="false"
+        android:orientation="vertical"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="18dp"
+        android:visibility="invisible">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <!-- Name, who answers, close -->
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <LinearLayout
-                android:id="@+id/chatHeader"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:minHeight="60dp"
-                android:paddingVertical="8dp"
-                android:background="@color/primary"
-                android:gravity="center_vertical"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fraunces"
+                    android:text="@string/chat_title"
+                    android:textColor="@color/lumen_ink"
+                    android:textSize="24sp" />
+
+                <!-- Says who answers. Text only: Google's brand rules do not allow its logo here. -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/chat_powered_by"
+                    android:textColor="@color/lumen_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCloseChat"
+                style="@style/Widget.VitalFlow.RoundButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/chat_close"
+                app:icon="@drawable/ic_tb_x" />
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvChatMessages"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingVertical="12dp" />
+
+        <!-- Quick prompts -->
+        <HorizontalScrollView
+            android:id="@+id/chatSuggestions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:chipSpacingHorizontal="8dp"
+                app:singleLine="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipSummariseWeek"
+                    style="@style/Widget.VitalFlow.Chip.Outline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/chat_suggest_week" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMedsToday"
+                    style="@style/Widget.VitalFlow.Chip.Outline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/chat_suggest_meds" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+
+        <!-- The photo about to be sent -->
+        <LinearLayout
+            android:id="@+id/attachmentPreviewContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/imgAttachmentPreview"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@color/lumen_wash_amber"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/CircleImageStyle" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:text="@string/chat_attached_image"
+                android:textColor="@color/lumen_muted"
+                android:textSize="13sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCloseAttachment"
+                style="@style/Widget.VitalFlow.RoundButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/chat_remove_image"
+                app:icon="@drawable/ic_tb_x" />
+        </LinearLayout>
+
+        <!-- Attach, ask, send -->
+        <LinearLayout
+            android:id="@+id/inputContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAttach"
+                style="@style/Widget.VitalFlow.RoundButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/chat_attach_image"
+                app:icon="@drawable/ic_tb_paperclip" />
+
+            <EditText
+                android:id="@+id/etChatMessage"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
+                android:layout_weight="1"
+                android:autofillHints=""
+                android:background="@drawable/bg_chat_input"
+                android:hint="@string/chat_input_hint"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLines="4"
+                android:minHeight="48dp"
                 android:paddingHorizontal="16dp"
-                app:layout_constraintTop_toTopOf="parent">
+                android:paddingVertical="12dp"
+                android:textColor="@color/lumen_ink"
+                android:textColorHint="@color/lumen_muted"
+                android:textSize="15sp" />
 
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_robot_face"
-                    app:tint="@null" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/chat_title"
-                        android:textColor="@color/text_on_primary"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <!-- Says who answers. Text only: Google's brand rules do not allow its logo here. -->
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:alpha="0.85"
-                        android:text="@string/chat_powered_by"
-                        android:textColor="@color/text_on_primary"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <ImageButton
-                    android:id="@+id/btnCloseChat"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:src="@drawable/ic_close"
-                    app:tint="@color/text_on_primary" />
-            </LinearLayout>
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvChatMessages"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:clipToPadding="false"
-                android:padding="16dp"
-                app:layout_constraintBottom_toTopOf="@id/inputContainer"
-                app:layout_constraintTop_toBottomOf="@id/chatHeader" />
-
-            <FrameLayout
-                android:id="@+id/attachmentPreviewContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@color/glass_card_bg_elevated"
-                android:padding="12dp"
-                android:visibility="gone"
-                android:elevation="5dp"
-                app:layout_constraintBottom_toTopOf="@id/inputContainer">
-
-                <androidx.cardview.widget.CardView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:cardCornerRadius="12dp">
-
-                    <ImageView
-                        android:id="@+id/imgAttachmentPreview"
-                        android:layout_width="100dp"
-                        android:layout_height="100dp"
-                        android:scaleType="centerCrop" />
-
-                    <ImageButton
-                        android:id="@+id/btnCloseAttachment"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_gravity="top|end"
-                        android:background="@color/scrim"
-                        android:src="@drawable/ic_close"
-                        app:tint="@color/text_on_primary" />
-                </androidx.cardview.widget.CardView>
-            </FrameLayout>
-
-            <LinearLayout
-                android:id="@+id/inputContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@color/glass_card_bg_elevated"
-                android:gravity="center_vertical"
-                android:padding="12dp"
-                android:elevation="4dp"
-                app:layout_constraintBottom_toBottomOf="parent">
-
-                <ImageButton
-                    android:id="@+id/btnAttach"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:src="@drawable/ic_attach_file"
-                    app:tint="@color/primary" />
-
-                <EditText
-                    android:id="@+id/etChatMessage"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="8dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_chat_input"
-                    android:hint="@string/chat_input_hint"
-                    android:inputType="textCapSentences|textMultiLine"
-                    android:maxLines="4"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="10dp"
-                    android:textSize="16sp" />
-
-                <com.google.android.material.floatingactionbutton.FloatingActionButton
-                    android:id="@+id/btnSendChat"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:src="@drawable/ic_send"
-                    app:backgroundTint="@color/primary"
-                    app:fabSize="mini"
-                    app:tint="@color/text_on_primary"
-                    app:elevation="0dp" />
-            </LinearLayout>
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-    </com.google.android.material.card.MaterialCardView>
-
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSendChat"
+                style="@style/Widget.VitalFlow.RoundButton.Action"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/chat_send"
+                app:icon="@drawable/ic_tb_send" />
+        </LinearLayout>
+    </LinearLayout>
 </FrameLayout>

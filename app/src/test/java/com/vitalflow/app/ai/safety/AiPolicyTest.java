@@ -22,10 +22,17 @@ public class AiPolicyTest {
         GeminiRequest r = AiPolicy.apply(new GeminiRequest("hi"), AiTask.CHAT, "Cheerleader", "gemini-3-flash-preview");
         String sys = json(r).getAsJsonObject("systemInstruction").getAsJsonArray("parts")
                 .get(0).getAsJsonObject().get("text").getAsString();
-        assertTrue(sys.startsWith("You are VitalBot"));
+        assertTrue(sys.startsWith("You are VitalFlow Assistant, the assistant in VitalFlow"));
         assertTrue(sys.contains("Never diagnose"));
         assertTrue(sys.contains("Never tell the person to start, stop, skip, double, or change the dose"));
         assertTrue(sys.indexOf("Tone:") > sys.indexOf("10. Stay on health"));
+    }
+
+    /** v2 (7 Dec 2026): the assistant was renamed from VitalBot; the rules are otherwise unchanged. */
+    @Test
+    public void policyVersionMatchesTheApprovedRules() {
+        assertEquals(2, AiPolicy.VERSION);
+        assertTrue(!AiPolicy.RULES.contains("VitalBot"));
     }
 
     @Test
