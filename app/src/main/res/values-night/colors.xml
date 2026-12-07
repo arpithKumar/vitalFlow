@@ -64,7 +64,6 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  INSIGHT CARD STATES                            -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="bg_insight_alert">#450A0A</color>
     <color name="bg_insight_info">#172554</color>
     <color name="bg_insight_positive">#052E16</color>
 

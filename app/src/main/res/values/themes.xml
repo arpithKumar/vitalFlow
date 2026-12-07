@@ -257,6 +257,7 @@
     <style name="Widget.VitalFlow.Chip.Outline" parent="Widget.Material3.Chip.Assist">
         <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>
         <item name="chipBackgroundColor">@android:color/transparent</item>
+        <item name="chipSurfaceColor">@android:color/transparent</item>
         <item name="chipStrokeColor">@color/lumen_outline</item>
         <item name="chipStrokeWidth">1dp</item>
         <item name="android:textColor">@color/lumen_ink</item>
@@ -270,6 +271,47 @@
         <item name="chipStrokeWidth">0dp</item>
         <item name="android:textColor">@color/lumen_on_action</item>
         <item name="chipIconTint">@color/lumen_on_action</item>
+    </style>
+
+    <!-- One choice of a group (the reading type): outline; the screen tints the chosen one -->
+    <style name="Widget.VitalFlow.Chip.Choice" parent="Widget.Material3.Chip.Filter">
+        <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>
+        <item name="chipBackgroundColor">@android:color/transparent</item>
+        <!-- Chips paint a surface colour under the fill; clear, so they suit cards and sheets too -->
+        <item name="chipSurfaceColor">@android:color/transparent</item>
+        <item name="chipStrokeColor">@color/lumen_outline</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="android:textColor">@color/lumen_ink</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipIconVisible">true</item>
+        <item name="android:textAppearance">@style/TextAppearance.VitalFlow.M3.LabelLarge</item>
+    </style>
+
+    <!-- A segment of a small segmented control (1W / 1M / 3M / All) -->
+    <style name="Widget.VitalFlow.Segment" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minWidth">56dp</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>
+        <item name="android:textAppearance">@style/TextAppearance.VitalFlow.M3.LabelLarge</item>
+        <item name="android:textColor">@color/segment_text</item>
+        <item name="backgroundTint">@color/segment_bg</item>
+    </style>
+
+    <!-- A capsule with a short figure (Avg / Min / Max) -->
+    <style name="Widget.VitalFlow.FigureCapsule" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_capsule_tint</item>
+        <item name="android:backgroundTint">@color/lumen_wash_blue</item>
+        <item name="android:paddingHorizontal">12dp</item>
+        <item name="android:paddingVertical">6dp</item>
+        <item name="android:textColor">@color/lumen_ink</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:maxLines">1</item>
     </style>
 
     <style name="Widget.VitalFlow.Chip" parent="Widget.Material3.Chip.Filter">
@@ -364,6 +406,60 @@
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">1dp</item>
         <item name="android:layout_weight">1</item>
+    </style>
+
+    <!-- A large number typed in New reading; the sample shown as a hint is clearly lighter -->
+    <style name="Widget.VitalFlow.ReadingField" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">72dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:background">@null</item>
+        <item name="android:fontFamily">@font/fraunces</item>
+        <item name="android:importantForAutofill">no</item>
+        <item name="android:inputType">number</item>
+        <item name="android:textColor">@color/lumen_ink</item>
+        <item name="android:textColorHint">@color/lumen_outline</item>
+        <item name="android:textSize">46sp</item>
+    </style>
+
+    <!-- Vitals: one of the latest readings (ring, value, unit), tappable -->
+    <style name="Widget.VitalFlow.LatestReading" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:paddingVertical">6dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+
+    <style name="Widget.VitalFlow.LatestRing" parent="">
+        <item name="android:layout_width">60dp</item>
+        <item name="android:layout_height">60dp</item>
+    </style>
+
+    <style name="Widget.VitalFlow.LatestIcon" parent="">
+        <item name="android:layout_width">24dp</item>
+        <item name="android:layout_height">24dp</item>
+        <item name="android:layout_gravity">center</item>
+    </style>
+
+    <style name="Widget.VitalFlow.LatestValue" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:fontFamily">@font/fraunces</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textColor">@color/lumen_ink</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="Widget.VitalFlow.LatestUnit" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/lumen_muted</item>
+        <item name="android:textSize">12sp</item>
     </style>
 
     <!-- Lumen bubble: a tinted speech-bubble card with an icon disc, a title and text -->

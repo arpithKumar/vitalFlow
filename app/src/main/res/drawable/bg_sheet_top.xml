@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The chat panel: a card rising from the bottom with large top corners -->
+<!-- A panel or sheet rising from the bottom (chat, New reading): card with large top corners -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <solid android:color="@color/lumen_card" />
     <corners

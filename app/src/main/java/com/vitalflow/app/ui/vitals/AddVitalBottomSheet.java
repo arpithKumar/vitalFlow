@@ -1,28 +1,33 @@
 package com.vitalflow.app.ui.vitals;
 
 import android.os.Build;
-import android.view.HapticFeedbackConstants;
 import android.os.Bundle;
+import android.text.InputType;
+import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
+import android.widget.EditText;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.chip.Chip;
-import com.vitalflow.app.utils.UiUtils;
+import com.google.android.material.chip.ChipGroup;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.databinding.LayoutAddVitalSheetBinding;
+import com.vitalflow.app.utils.UiUtils;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
+/** New reading: type, value (checked before saving), context and symptoms. */
 public class AddVitalBottomSheet extends BottomSheetDialogFragment {
 
     private LayoutAddVitalSheetBinding binding;
@@ -36,7 +41,6 @@ public class AddVitalBottomSheet extends BottomSheetDialogFragment {
         this.listener = listener;
     }
 
-    // --- 1. THEME & ANIMATION ---
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -59,75 +63,121 @@ public class AddVitalBottomSheet extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
-        // Chip Logic to toggle 2nd input field (BP needs diastolic)
-        binding.chipGroupType.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (!checkedIds.isEmpty()) {
-                int checkedId = checkedIds.get(0);
-                if (checkedId == R.id.chipBP) {
-                    binding.inputLayout2.setVisibility(View.VISIBLE);
-                    binding.inputLayout1.setHint("Systolic");
-                } else {
-                    binding.inputLayout2.setVisibility(View.GONE);
-                    binding.inputLayout1.setHint("Value");
-                }
+        ChoiceChips.tint(binding.chipHeartRate, VitalType.HEART_RATE.wash);
+        ChoiceChips.tint(binding.chipBP, VitalType.BLOOD_PRESSURE.wash);
+        ChoiceChips.tint(binding.chipOxygen, VitalType.SPO2.wash);
+        ChoiceChips.tint(binding.chipWeight, VitalType.WEIGHT.wash);
+        for (ChipGroup group : new ChipGroup[]{binding.chipGroupContext, binding.chipGroupSymptoms}) {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                ChoiceChips.tint((Chip) group.getChildAt(i), R.color.lumen_wash_amber);
             }
-        });
-
+        }
+        binding.chipGroupType.setOnCheckedStateChangeListener((group, ids) -> showType());
+        // Logging these is fine, but if they are happening now the person may need help first.
+        binding.chipGroupSymptoms.setOnCheckedStateChangeListener((group, ids) ->
+                binding.tvUrgentNote.setVisibility(binding.chipShortOfBreath.isChecked()
+                        || binding.chipChestDiscomfort.isChecked() ? View.VISIBLE : View.GONE));
+        showType();
         binding.btnSaveVital.setOnClickListener(v -> saveVital());
     }
 
-    private void saveVital() {
-        String val1 = Objects.requireNonNull(binding.etValue1.getText()).toString();
-        String val2 = Objects.requireNonNull(binding.etValue2.getText()).toString(); // Can be empty
+    private VitalType type() {
+        int id = binding.chipGroupType.getCheckedChipId();
+        if (id == R.id.chipBP) return VitalType.BLOOD_PRESSURE;
+        if (id == R.id.chipOxygen) return VitalType.SPO2;
+        if (id == R.id.chipWeight) return VitalType.WEIGHT;
+        return VitalType.HEART_RATE;
+    }
 
-        if (val1.isEmpty()) {
-            Toast.makeText(getContext(), "Please enter a value", Toast.LENGTH_SHORT).show();
+    /** Blood pressure shows the lower number too; weight allows a decimal point. */
+    private void showType() {
+        VitalType t = type();
+        boolean bp = t == VitalType.BLOOD_PRESSURE;
+        // Blood pressure: the two numbers share the row equally (labels wrap rather than being
+        // cut on narrow phones or with large text); one number keeps its natural width.
+        for (View column : new View[]{binding.groupValue1, binding.groupValue2}) {
+            android.widget.LinearLayout.LayoutParams lp = (android.widget.LinearLayout.LayoutParams) column.getLayoutParams();
+            lp.width = bp ? 0 : ViewGroup.LayoutParams.WRAP_CONTENT;
+            lp.weight = bp ? 1 : 0;
+            column.setLayoutParams(lp);
+        }
+        binding.tvSlash.setVisibility(bp ? View.VISIBLE : View.GONE);
+        binding.groupValue2.setVisibility(bp ? View.VISIBLE : View.GONE);
+        binding.tvLabel1.setVisibility(bp ? View.VISIBLE : View.GONE);
+        // A number typed for another type would not mean the same here.
+        binding.etValue1.setText("");
+        binding.etValue2.setText("");
+        // A sample reading as the hint ("72"); the field's name is spoken by screen readers.
+        binding.etValue1.setHint(switch (t) {
+            case HEART_RATE -> R.string.vitals_example_hr;
+            case BLOOD_PRESSURE -> R.string.vitals_example_systolic;
+            case SPO2 -> R.string.vitals_example_spo2;
+            case WEIGHT -> R.string.vitals_example_weight;
+        });
+        binding.etValue1.setContentDescription(getString(bp ? R.string.vitals_systolic : R.string.vitals_value));
+        binding.etValue2.setHint(R.string.vitals_example_diastolic);
+        binding.etValue2.setContentDescription(getString(R.string.vitals_diastolic));
+        binding.etValue1.setInputType(t == VitalType.WEIGHT
+                ? InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL : InputType.TYPE_CLASS_NUMBER);
+        binding.tvUnit.setText(t.unit);
+        binding.tvValueError.setVisibility(View.GONE);
+    }
+
+    private void saveVital() {
+        VitalType t = type();
+        VitalInput.Result r = VitalInput.check(t, binding.etValue1.getText(),
+                t == VitalType.BLOOD_PRESSURE ? binding.etValue2.getText() : null);
+        if (r.error() != VitalInput.Error.NONE) {
+            showError(t, r.error());
             return;
         }
-
-        String type = "Heart Rate";
-        String unit = "bpm";
-        int idType = binding.chipGroupType.getCheckedChipId();
-
-        if (idType == R.id.chipBP) {
-            type = "Blood Pressure";
-            unit = "mmHg";
-            if (val2.isEmpty()) {
-                Toast.makeText(getContext(), "Enter Diastolic Value", Toast.LENGTH_SHORT).show();
-                return;
-            }
-        } else if (idType == R.id.chipOxygen) {
-            type = "Oxygen (SpO2)";
-            unit = "%";
-        } else if (idType == R.id.chipWeight) {
-            type = "Weight";
-            unit = "kg";
-        }
-
-        StringBuilder ctx = new StringBuilder();
-        for (int id : binding.chipGroupContext.getCheckedChipIds()) {
-            Chip c = binding.getRoot().findViewById(id);
-            if (c != null) ctx.append(c.getText()).append(", ");
-        }
-
-        StringBuilder symptoms = new StringBuilder();
-        for (int id : binding.chipGroupSymptoms.getCheckedChipIds()) {
-            Chip c = binding.getRoot().findViewById(id);
-            if (c != null) symptoms.append(c.getText()).append(", ");
-        }
-
         String date = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(new Date());
-
-        // Create Object
-        Vital nv = new Vital(type, val1, val2.isEmpty() ? null : val2, unit, date, System.currentTimeMillis(), ctx.toString().trim(), symptoms.toString().trim());
-
-        if (listener != null) listener.onVitalAdded(nv);
-        binding.getRoot().performHapticFeedback(
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                        ? HapticFeedbackConstants.CONFIRM
-                        : HapticFeedbackConstants.VIRTUAL_KEY);
+        Vital vital = new Vital(t.stored, r.value1(), r.value2(), t.unit, date, System.currentTimeMillis(),
+                tags(binding.chipGroupContext), tags(binding.chipGroupSymptoms));
+        if (listener != null) listener.onVitalAdded(vital);
+        binding.getRoot().performHapticFeedback(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.VIRTUAL_KEY);
         dismiss();
+    }
+
+    private void showError(VitalType t, VitalInput.Error error) {
+        @StringRes int message;
+        EditText field = binding.etValue1;
+        switch (error) {
+            case EMPTY -> message = R.string.vitals_err_empty;
+            case NOT_A_NUMBER -> message = t == VitalType.SPO2 ? R.string.vitals_err_range_spo2 : R.string.vitals_err_number;
+            case DIASTOLIC_MISSING -> {
+                message = R.string.vitals_err_diastolic_missing;
+                field = binding.etValue2;
+            }
+            case DIASTOLIC_OUT_OF_RANGE -> {
+                message = R.string.vitals_err_range_diastolic;
+                field = binding.etValue2;
+            }
+            case DIASTOLIC_NOT_LOWER -> {
+                message = R.string.vitals_err_diastolic_not_lower;
+                field = binding.etValue2;
+            }
+            default -> message = switch (t) {
+                case HEART_RATE -> R.string.vitals_err_range_hr;
+                case BLOOD_PRESSURE -> R.string.vitals_err_range_systolic;
+                case SPO2 -> R.string.vitals_err_range_spo2;
+                case WEIGHT -> R.string.vitals_err_range_weight;
+            };
+        }
+        binding.tvValueError.setText(message);
+        binding.tvValueError.setVisibility(View.VISIBLE);
+        field.requestFocus();
+    }
+
+    /** The chosen chips' saved values ("Missed Meds, Stressed"), as earlier versions saved them. */
+    private static String tags(ChipGroup group) {
+        List<String> out = new ArrayList<>();
+        for (int id : group.getCheckedChipIds()) {
+            View chip = group.findViewById(id);
+            if (chip != null && chip.getTag() != null) out.add(chip.getTag().toString());
+        }
+        return String.join(", ", out);
     }
 
     @Override

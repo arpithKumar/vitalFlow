@@ -1,241 +1,353 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- New reading (Lumen v5 "Log vitals"): type, value (blood pressure adds the lower number),
+     context and symptoms, Save. Chip tags are the values saved with the reading; never change them. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_bottom_sheet"
-    android:paddingTop="24dp"
-    android:paddingBottom="24dp">
+    android:background="@drawable/bg_sheet_top"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="20dp">
 
     <View
-        android:id="@+id/dragHandle"
-        android:layout_width="50dp"
-        android:layout_height="6dp"
-        android:background="@drawable/shape_drag_handle"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:layout_width="38dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/shape_drag_handle" />
 
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="24dp"
-        android:text="New Reading"
-        android:textColor="@color/text_primary"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/dragHandle" />
+        android:layout_marginTop="16dp"
+        android:fontFamily="@font/fraunces"
+        android:text="@string/vitals_new_reading"
+        android:textColor="@color/lumen_ink"
+        android:textSize="26sp" />
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scrollContainer"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:fillViewport="true"
-        app:layout_constrainedHeight="true"
-        app:layout_constraintHeight_max="550dp"
-        app:layout_constraintBottom_toTopOf="@id/btnSaveVital"
-        app:layout_constraintTop_toBottomOf="@id/tvTitle">
+        android:layout_height="wrap_content">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="24dp"
-            android:paddingBottom="16dp">
+            android:orientation="vertical">
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipGroupType"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
+                android:layout_marginTop="12dp"
+                app:chipSpacingHorizontal="8dp"
                 app:selectionRequired="true"
                 app:singleSelection="true">
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipHeartRate"
-                    style="@style/Widget.VitalFlow.Chip"
+                    style="@style/Widget.VitalFlow.Chip.Choice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="Heart Rate"
-                    android:textColor="@color/text_chip_selector"
-                    app:chipBackgroundColor="@color/bg_chip_selector" />
+                    android:text="@string/vitals_type_heart_rate" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipBP"
-                    style="@style/Widget.VitalFlow.Chip"
+                    style="@style/Widget.VitalFlow.Chip.Choice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Blood Pressure"
-                    android:textColor="@color/text_chip_selector"
-                    app:chipBackgroundColor="@color/bg_chip_selector" />
+                    android:text="@string/vitals_type_blood_pressure" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipOxygen"
-                    style="@style/Widget.VitalFlow.Chip"
+                    style="@style/Widget.VitalFlow.Chip.Choice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Oxygen (SpO2)"
-                    android:textColor="@color/text_chip_selector"
-                    app:chipBackgroundColor="@color/bg_chip_selector" />
+                    android:text="@string/vitals_type_spo2_long" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipWeight"
-                    style="@style/Widget.VitalFlow.Chip"
+                    style="@style/Widget.VitalFlow.Chip.Choice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Weight"
-                    android:textColor="@color/text_chip_selector"
-                    app:chipBackgroundColor="@color/bg_chip_selector" />
+                    android:text="@string/vitals_type_weight" />
             </com.google.android.material.chip.ChipGroup>
 
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/inputLayout1"
+            <!-- The value: one number, or upper / lower for blood pressure (each with a label) -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Value"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp">
+                android:layout_marginTop="16dp"
+                android:baselineAligned="false"
+                android:gravity="bottom"
+                android:orientation="horizontal">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etValue1"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="numberDecimal" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/inputLayout2"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Diastolic"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp"
-                android:visibility="gone">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etValue2"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="numberDecimal" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:layout_marginBottom="8dp"
-                android:text="CONTEXT"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:scrollbars="none">
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/chipGroupContext"
+                <LinearLayout
+                    android:id="@+id/groupValue1"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:singleSelection="false">
+                    android:orientation="vertical">
 
-                    <com.google.android.material.chip.Chip
-                        style="@style/Widget.VitalFlow.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Post-Workout" />
+                    <TextView
+                        android:id="@+id/tvLabel1"
+                        style="@style/Widget.VitalFlow.GlanceLabel"
+                        android:importantForAccessibility="no"
+                        android:labelFor="@id/etValue1"
+                        android:text="@string/vitals_systolic"
+                        android:visibility="gone" />
 
-                    <com.google.android.material.chip.Chip
-                        style="@style/Widget.VitalFlow.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Missed Meds" />
+                    <EditText
+                        android:id="@+id/etValue1"
+                        style="@style/Widget.VitalFlow.ReadingField"
+                        android:importantForAutofill="no"
+                        android:maxLength="5" />
+                </LinearLayout>
 
-                    <com.google.android.material.chip.Chip
-                        style="@style/Widget.VitalFlow.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Stressed" />
-                </com.google.android.material.chip.ChipGroup>
-            </HorizontalScrollView>
+                <TextView
+                    android:id="@+id/tvSlash"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="6dp"
+                    android:fontFamily="@font/fraunces"
+                    android:importantForAccessibility="no"
+                    android:text="/"
+                    android:textColor="@color/lumen_muted"
+                    android:textSize="46sp"
+                    android:visibility="gone"
+                    tools:ignore="HardcodedText" />
+
+                <LinearLayout
+                    android:id="@+id/groupValue2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        style="@style/Widget.VitalFlow.GlanceLabel"
+                        android:importantForAccessibility="no"
+                        android:labelFor="@id/etValue2"
+                        android:text="@string/vitals_diastolic" />
+
+                    <EditText
+                        android:id="@+id/etValue2"
+                        style="@style/Widget.VitalFlow.ReadingField"
+                        android:importantForAutofill="no"
+                        android:maxLength="3" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvUnit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginBottom="12dp"
+                    android:textColor="@color/lumen_muted"
+                    android:textSize="15sp"
+                    tools:text="bpm" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/lumen_hairline" />
+
+            <TextView
+                android:id="@+id/tvValueError"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:accessibilityLiveRegion="polite"
+                android:textColor="@color/lumen_signal"
+                android:textSize="13sp"
+                android:visibility="gone"
+                tools:text="Between 20 and 250 bpm" />
+
+            <TextView
+                style="@style/Widget.VitalFlow.GlanceLabel"
+                android:layout_marginTop="18dp"
+                android:text="@string/vitals_context" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupContext"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:chipSpacingHorizontal="8dp">
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.VitalFlow.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Post-Workout"
+                    android:text="@string/vitals_ctx_post_workout" />
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.VitalFlow.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Missed Meds"
+                    android:text="@string/vitals_ctx_missed_meds" />
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.VitalFlow.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Stressed"
+                    android:text="@string/vitals_ctx_stressed" />
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.VitalFlow.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Resting"
+                    android:text="@string/vitals_ctx_resting" />
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.VitalFlow.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Just Woke Up"
+                    android:text="@string/vitals_ctx_woke_up" />
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.VitalFlow.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="After A Meal"
+                    android:text="@string/vitals_ctx_after_meal" />
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.VitalFlow.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="After Caffeine"
+                    android:text="@string/vitals_ctx_caffeine" />
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.VitalFlow.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Poor Sleep"
+                    android:text="@string/vitals_ctx_poor_sleep" />
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.VitalFlow.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Feeling Unwell"
+                    android:text="@string/vitals_ctx_unwell" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <TextView
+                style="@style/Widget.VitalFlow.GlanceLabel"
+                android:layout_marginTop="12dp"
+                android:text="@string/vitals_symptoms" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupSymptoms"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:chipSpacingHorizontal="8dp">
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.VitalFlow.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Dizziness"
+                    android:text="@string/vitals_sym_dizziness" />
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.VitalFlow.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Nausea"
+                    android:text="@string/vitals_sym_nausea" />
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.VitalFlow.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Headache"
+                    android:text="@string/vitals_sym_headache" />
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.VitalFlow.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Fatigue"
+                    android:text="@string/vitals_sym_fatigue" />
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.VitalFlow.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Palpitations"
+                    android:text="@string/vitals_sym_palpitations" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipShortOfBreath"
+                    style="@style/Widget.VitalFlow.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Short Of Breath"
+                    android:text="@string/vitals_sym_breath" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipChestDiscomfort"
+                    style="@style/Widget.VitalFlow.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Chest Discomfort"
+                    android:text="@string/vitals_sym_chest" />
+
+                <com.google.android.material.chip.Chip
+                    style="@style/Widget.VitalFlow.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Blurred Vision"
+                    android:text="@string/vitals_sym_vision" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Shown when a symptom that can be an emergency is chosen -->
+            <TextView
+                android:id="@+id/tvUrgentNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:accessibilityLiveRegion="polite"
+                android:background="@drawable/bg_bubble"
+                android:backgroundTint="@color/lumen_wash_rose"
+                android:drawablePadding="10dp"
+                android:padding="12dp"
+                android:text="@string/vitals_urgent_note"
+                android:textColor="@color/lumen_ink"
+                android:textSize="14sp"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_tb_alert_circle"
+                app:drawableTint="@color/lumen_hue_rose" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:layout_marginBottom="8dp"
-                android:text="SYMPTOMS"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:scrollbars="none">
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/chipGroupSymptoms"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:singleSelection="false">
-
-                    <com.google.android.material.chip.Chip
-                        style="@style/Widget.VitalFlow.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Dizziness" />
-
-                    <com.google.android.material.chip.Chip
-                        style="@style/Widget.VitalFlow.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Nausea" />
-
-                    <com.google.android.material.chip.Chip
-                        style="@style/Widget.VitalFlow.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Headache" />
-                </com.google.android.material.chip.ChipGroup>
-            </HorizontalScrollView>
-
-            <!-- Device readings (watch, cuff, scale) arrive through Health Connect, not here. -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:layout_marginBottom="24dp"
                 android:text="@string/add_vital_devices_hint"
-                android:textAppearance="@style/TextAppearance.VitalFlow.Caption" />
+                android:textColor="@color/lumen_muted"
+                android:textSize="12sp" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSaveVital"
+        style="@style/Widget.VitalFlow.ActionCapsule"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:layout_marginHorizontal="24dp"
-        android:elevation="4dp"
-        android:text="Save Reading"
-        android:textColor="@color/text_on_primary"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        app:backgroundTint="@color/primary"
-        app:cornerRadius="16dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/scrollContainer" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+        android:minHeight="52dp"
+        android:text="@string/vitals_save"
+        app:icon="@drawable/ic_tb_check"
+        app:iconGravity="textStart" />
+</LinearLayout>

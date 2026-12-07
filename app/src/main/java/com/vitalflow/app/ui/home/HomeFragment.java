@@ -27,9 +27,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 import androidx.health.connect.client.PermissionController;
 import androidx.lifecycle.ViewModelProvider;
@@ -43,6 +40,7 @@ import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repository.DataTransfer;
 import com.vitalflow.app.databinding.FragmentHomeBinding;
+import com.vitalflow.app.ui.lumen.StatusBarFit;
 import com.vitalflow.app.ui.report.ReportViewModel;
 import com.vitalflow.app.utils.DataImportHelper;
 import com.vitalflow.app.utils.DateKeys;
@@ -179,7 +177,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         reportViewModel = new ViewModelProvider(this).get(ReportViewModel.class);
         todayKey = DateKeys.today();
         viewModel.setDate(todayKey);
-        fitUnderStatusBar();
+        StatusBarFit.apply(binding.getRoot(), binding.homeContent, binding.statusScrim, binding.homeScroll, binding.swipeRefresh);
 
         header = new HeaderSection(this, binding, reportViewModel);
         hydration = new HydrationSection(this, binding);
@@ -379,26 +377,6 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         binding.glanceList.setVisibility(View.VISIBLE);
     }
 
-    /**
-     * The page runs up behind the status bar (the waves show there); its content starts below it,
-     * and a paper strip fades in behind the clock once the page scrolls, so text never runs under it.
-     */
-    private void fitUnderStatusBar() {
-        int basePadding = binding.homeContent.getPaddingTop();
-        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
-            int top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
-            binding.homeContent.setPadding(binding.homeContent.getPaddingLeft(), basePadding + top,
-                    binding.homeContent.getPaddingRight(), binding.homeContent.getPaddingBottom());
-            ViewGroup.LayoutParams lp = binding.statusScrim.getLayoutParams();
-            lp.height = top;
-            binding.statusScrim.setLayoutParams(lp);
-            binding.swipeRefresh.setProgressViewOffset(false, top, top + binding.swipeRefresh.getProgressViewEndOffset());
-            return insets;
-        });
-        float fadeOver = 24 * getResources().getDisplayMetrics().density;
-        binding.homeScroll.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener)
-                (sv, x, y, oldX, oldY) -> binding.statusScrim.setAlpha(Math.min(1f, y / fadeOver)));
-    }
 
     @Override
     public void onDestroyView() {

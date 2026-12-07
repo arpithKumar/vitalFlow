@@ -1,9 +1,12 @@
 package com.vitalflow.app.ui.vitals;
 
+import android.content.Context;
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -11,25 +14,33 @@ import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.databinding.ItemVitalBinding;
 
-import java.text.MessageFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
+/** Recent logs: one row per reading, newest first; a tap shows the reading in the chart. */
 public class VitalsAdapter extends RecyclerView.Adapter<VitalsAdapter.VitalViewHolder> {
 
-    private List<Vital> list;
+    public interface OnReadingTapped {
+        void onTapped(Vital vital);
+    }
 
-    public VitalsAdapter(List<Vital> list) {
-        this.list = list;
+    private List<Vital> list = new ArrayList<>();
+    private final OnReadingTapped onTapped;
+
+    public VitalsAdapter(OnReadingTapped onTapped) {
+        this.onTapped = onTapped;
     }
 
     public void updateData(List<Vital> newList) {
         List<Vital> oldList = this.list;
-        DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+        DiffUtil.DiffResult diff = DiffUtil.calculateDiff(new DiffUtil.Callback() {
             @Override
             public int getOldListSize() {
                 return oldList.size();
@@ -44,59 +55,69 @@ public class VitalsAdapter extends RecyclerView.Adapter<VitalsAdapter.VitalViewH
             public boolean areItemsTheSame(int oldPos, int newPos) {
                 Vital o = oldList.get(oldPos);
                 Vital n = newList.get(newPos);
-                return o.getTimestamp() == n.getTimestamp() && o.getType().equals(n.getType());
+                return o.getTimestamp() == n.getTimestamp() && Objects.equals(o.getType(), n.getType());
             }
 
             @Override
             public boolean areContentsTheSame(int oldPos, int newPos) {
                 Vital o = oldList.get(oldPos);
                 Vital n = newList.get(newPos);
-                boolean value2Match = (o.getValue2() == null && n.getValue2() == null) ||
-                        (o.getValue2() != null && o.getValue2().equals(n.getValue2()));
-                return o.getValue1().equals(n.getValue1()) && value2Match;
+                return Objects.equals(o.getValue1(), n.getValue1()) && Objects.equals(o.getValue2(), n.getValue2())
+                        && Objects.equals(o.getContextTags(), n.getContextTags())
+                        && Objects.equals(o.getSymptoms(), n.getSymptoms());
             }
         });
         this.list = new ArrayList<>(newList);
-        diffResult.dispatchUpdatesTo(this);
+        diff.dispatchUpdatesTo(this);
     }
 
     @NonNull
     @Override
     public VitalViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        ItemVitalBinding binding = ItemVitalBinding.inflate(
-                LayoutInflater.from(parent.getContext()), parent, false);
-        return new VitalViewHolder(binding);
+        return new VitalViewHolder(ItemVitalBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
     public void onBindViewHolder(@NonNull VitalViewHolder holder, int position) {
         Vital item = list.get(position);
+        ItemVitalBinding b = holder.binding;
+        Context c = b.getRoot().getContext();
+        VitalType type = VitalType.of(item.getType());
 
-        holder.binding.tvTitle.setText(item.getType().toUpperCase(java.util.Locale.ROOT));
-        try {
-            Date parsed = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).parse(item.getDate());
-            holder.binding.tvDate.setText(new SimpleDateFormat("MMM d, h:mm a", Locale.getDefault()).format(parsed));
-        } catch (ParseException e) {
-            holder.binding.tvDate.setText(item.getDate());
-        }
-        holder.binding.tvUnit.setText(item.getUnit());
+        String name = type != null ? c.getString(type.label == R.string.vitals_type_spo2
+                ? R.string.vitals_type_spo2_long : type.label) : item.getType();
+        b.tvTitle.setText(name);
+        int hue = type != null ? type.hue : R.color.lumen_muted;
+        int wash = type != null ? type.wash : R.color.lumen_paper_alt;
+        b.imgIcon.setImageResource(type != null ? type.icon : R.drawable.ic_tb_activity);
+        b.imgIcon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, hue)));
+        b.imgIcon.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(c, wash)));
 
-        // Display Logic (e.g. "120/80")
-        if (item.getValue2() != null && !item.getValue2().isEmpty()) {
-            holder.binding.tvValue.setText(MessageFormat.format("{0}/{1}", item.getValue1(), item.getValue2()));
-        } else {
-            holder.binding.tvValue.setText(item.getValue1());
-        }
+        String value = item.getValue2() != null && !item.getValue2().isEmpty()
+                ? item.getValue1() + "/" + item.getValue2() : item.getValue1();
+        b.tvValue.setText(value);
+        b.tvUnit.setText(item.getUnit());
 
-        if (item.getType().contains("Heart")) {
-            holder.binding.imgIcon.setImageResource(R.drawable.ic_heart);
-        } else if (item.getType().contains("Pressure")) {
-            holder.binding.imgIcon.setImageResource(R.drawable.ic_water_drop);
-        } else if (item.getType().contains("Oxygen")) {
-            holder.binding.imgIcon.setImageResource(R.drawable.ic_water_drop); // Or specific SpO2 icon
-        } else {
-            holder.binding.imgIcon.setImageResource(R.drawable.ic_edit);
-        }
+        String when = when(c, item.getTimestamp());
+        String tags = VitalTags.label(c, item.getContextTags(), item.getSymptoms());
+        b.tvDate.setText(tags.isEmpty() ? when : when + " · " + tags);
+        b.getRoot().setContentDescription(c.getString(R.string.vitals_reading_desc, name, value, item.getUnit(),
+                b.tvDate.getText()));
+        b.getRoot().setOnClickListener(v -> onTapped.onTapped(item));
+    }
+
+    /** "Today, 10:00 AM", "Yesterday, 9:40 PM", "Mon, 7:30 AM" or "3 Dec, 7:30 AM". */
+    static String when(Context c, long timestamp) {
+        LocalDateTime t = LocalDateTime.ofInstant(Instant.ofEpochMilli(timestamp), ZoneId.systemDefault());
+        String clock = t.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT));
+        return switch (ReadingTime.day(t, LocalDateTime.now())) {
+            case TODAY -> c.getString(R.string.vitals_today_at, clock);
+            case YESTERDAY -> c.getString(R.string.vitals_yesterday_at, clock);
+            case THIS_WEEK -> c.getString(R.string.vitals_day_at,
+                    t.format(DateTimeFormatter.ofPattern("EEE", Locale.getDefault())), clock);
+            case EARLIER -> c.getString(R.string.vitals_day_at,
+                    t.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())), clock);
+        };
     }
 
     @Override

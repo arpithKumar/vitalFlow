@@ -57,7 +57,6 @@
     <!--  CHARTS (MPAndroidChart)                        -->
     <!-- ═══════════════════════════════════════════════ -->
     <color name="chart_axis_text">@color/lumen_muted_soft</color>
-    <color name="chart_grid_line">@color/lumen_hairline</color>
     <color name="chart_circle_hole">@color/lumen_card</color>
 
     <!-- ═══════════════════════════════════════════════ -->
@@ -102,7 +101,6 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  INSIGHT CARD STATES                            -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="bg_insight_alert">#FEF2F2</color>
     <color name="bg_insight_info">#EFF6FF</color>
     <color name="bg_insight_positive">#F0FDF4</color>
 
