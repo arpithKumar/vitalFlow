@@ -2,49 +2,48 @@
 <resources>
 
     <!-- ═══════════════════════════════════════════════ -->
-    <!--  BRAND — "Clinical Calm": muted slate blue +    -->
-    <!--  warm coral accent. Reads trusted/medical        -->
-    <!--  rather than generic wellness-app teal.          -->
+    <!--  Older colour names, kept for the screens that  -->
+    <!--  use them. Each points to a Lumen v5 token      -->
+    <!--  (end of this file), which has its dark value   -->
+    <!--  in values-night/colors.xml.                    -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="primary">#3D5A80</color>
-    <color name="primary_dark">#293241</color>
-    <color name="primary_light">#98C1D9</color>
-    <color name="secondary">#EE6C4D</color>
-    <color name="secondary_dark">#D65A3A</color>
+    <color name="primary">@color/lumen_action</color>
+    <color name="primary_dark">@color/lumen_action_deep</color>
+    <color name="primary_light">@color/lumen_action_wash</color>
+    <color name="secondary">@color/lumen_signal</color>
+    <color name="secondary_dark">@color/lumen_action</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  SURFACES                                       -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="app_background">#F0F4F8</color>
-    <color name="app_surface">#FFFFFF</color>
-    <color name="surface_variant">#F8FAFC</color>
+    <color name="app_surface">@color/lumen_card</color>
+    <color name="surface_variant">@color/lumen_paper_alt</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  TEXT                                           -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="text_primary">#0D1B2A</color>
-    <color name="text_secondary">#64748B</color>
-    <color name="text_tertiary">#94A3B8</color>
-    <color name="text_on_primary">#FFFFFF</color>
-    <color name="text_on_primary_soft">#E0F2F1</color>
+    <color name="text_primary">@color/lumen_ink</color>
+    <color name="text_secondary">@color/lumen_muted</color>
+    <color name="text_tertiary">@color/lumen_muted_soft</color>
+    <color name="text_on_primary">@color/lumen_on_action</color>
+    <color name="text_on_primary_soft">@color/lumen_on_action_soft</color>
     <color name="text_on_primary_dark">#004D40</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  SYSTEM                                         -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="divider_color">#E2E8F0</color>
-    <color name="icon_unselected">#94A3B8</color>
-    <color name="black">#FF000000</color>
+    <color name="divider_color">@color/lumen_hairline</color>
+    <color name="icon_unselected">@color/lumen_muted_soft</color>
     <color name="white">#FFFFFFFF</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  CHIPS &amp; TABS                               -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="chip_bg_selected">#DCE7EE</color>
-    <color name="chip_bg_unselected">#F1F5F9</color>
-    <color name="chip_text_selected">#29506E</color>
-    <color name="chip_text_unselected">#64748B</color>
-    <color name="tab_text_selected">#FFFFFF</color>
+    <color name="chip_bg_selected">@color/lumen_action_wash</color>
+    <color name="chip_bg_unselected">@color/lumen_paper_alt</color>
+    <color name="chip_text_selected">@color/lumen_action</color>
+    <color name="chip_text_unselected">@color/lumen_muted</color>
+    <color name="tab_text_selected">@color/lumen_on_action</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  SEMANTIC STATUS                                -->
@@ -59,16 +58,15 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  CHARTS (MPAndroidChart)                        -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="chart_axis_text">#94A3B8</color>
-    <color name="chart_grid_line">#E2E8F0</color>
-    <color name="chart_limit_line">#FECDD3</color>
-    <color name="chart_circle_hole">#FFFFFF</color>
+    <color name="chart_axis_text">@color/lumen_muted_soft</color>
+    <color name="chart_grid_line">@color/lumen_hairline</color>
+    <color name="chart_circle_hole">@color/lumen_card</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  PERIOD / CALENDAR                              -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="pink_500">#EC4899</color>
-    <color name="pink_100">#FCE7F3</color>
+    <color name="pink_500">@color/lumen_hue_magenta</color>
+    <color name="pink_100">@color/lumen_wash_magenta</color>
     <color name="bg_day_period">#FECDD3</color>
     <color name="text_day_period">#BE123C</color>
     <color name="bg_day_fertile">#BBF7D0</color>
@@ -88,7 +86,6 @@
     <color name="text_date_end_label">#DC2626</color>
     <color name="text_date_end_val">#991B1B</color>
     <color name="bg_time">#DCE7EE</color>
-    <color name="text_time_label">#29506E</color>
     <color name="text_time_val">#1D3A57</color>
 
     <!-- ═══════════════════════════════════════════════ -->
@@ -137,14 +134,10 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  PROFILE / MISC TEXT                            -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="text_profile_tertiary">#475569</color>
+    <color name="text_profile_tertiary">@color/lumen_muted</color>
     <color name="text_pro_badge">#D97706</color>
     <color name="text_skip">#F97316</color>
     <color name="stroke_skip">#FED7AA</color>
-
-    <!-- ═══════════════════════════════════════════════ -->
-    <!--  TOOLTIP                                        -->
-    <!-- ═══════════════════════════════════════════════ -->
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  REPORTS                                        -->
@@ -153,34 +146,24 @@
     <color name="icon_excel">#22C55E</color>
 
     <!-- ═══════════════════════════════════════════════ -->
-    <!--  GLASSMORPHISM — PAGE BACKGROUNDS               -->
+    <!--  CARDS                          -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="page_gradient_start">#EAF1F5</color>
-    <color name="page_gradient_mid">#F2F6F8</color>
-    <color name="page_gradient_end">#F6F1EC</color>
+    <!-- Card border -->
+    <color name="glass_card_stroke">@color/lumen_hairline</color>
+    <!-- Card fill -->
+    <color name="glass_card_bg_elevated">@color/lumen_card</color>
 
     <!-- ═══════════════════════════════════════════════ -->
-    <!--  GLASSMORPHISM — CARDS                          -->
+    <!--  BOTTOM NAV                     -->
     <!-- ═══════════════════════════════════════════════ -->
-    <!-- 25% white — glass card border -->
-    <color name="glass_card_stroke">#40FFFFFF</color>
-    <!-- 90% white — more opaque glass for elevated/overlapping cards -->
-    <color name="glass_card_bg_elevated">#E6FFFFFF</color>
-
-    <!-- ═══════════════════════════════════════════════ -->
-    <!--  GLASSMORPHISM — BOTTOM NAV                     -->
-    <!-- ═══════════════════════════════════════════════ -->
-    <!-- 94% white — floating nav bar background -->
-    <color name="nav_bg">#F0FFFFFF</color>
-    <!-- Nav selected pill: reuses @color/primary (#00897B) -->
-    <!-- Nav icon active: reuses @color/primary -->
-    <!-- Nav icon inactive: reuses @color/icon_unselected -->
+    <!-- Floating nav bar fill -->
+    <color name="nav_bg">@color/lumen_card</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  STAT CARDS                                     -->
     <!-- ═══════════════════════════════════════════════ -->
     <!-- Icon container background on stat cards -->
-    <color name="stat_icon_bg">#E4EEF3</color>
+    <color name="stat_icon_bg">@color/lumen_paper_alt</color>
     <!-- Trend arrows -->
     <color name="trend_up">#2E7D32</color>
     <color name="trend_down">#C62828</color>
@@ -202,14 +185,14 @@
     <color name="chip_bg_tips">#DCE7EE</color>
     <color name="text_chip_tips">#29506E</color>
 
-    <!-- Brand mark (launcher icon and splash). The same in light and dark. -->
+    <!-- Brand mark (launcher icon). The same in light and dark. -->
     <color name="brand_paper">#F8F5EF</color>
     <color name="brand_coral">#E5502F</color>
     <color name="brand_violet">#7B63D6</color>
     <color name="brand_overlap">#FFC2AE</color>
-    <color name="splash_background">#F8F5EF</color>
+    <color name="splash_background">@color/lumen_paper</color>
 
-    <!-- Lumen design tokens. Used by the app-lock screen; the rest of the app moves to them later. -->
+    <!-- Lumen v5 design tokens (docs/UPGRADE_AND_REVAMP_PLAN.md §9.2). The source of every colour above. -->
     <color name="lumen_paper">#F8F5EF</color>
     <color name="lumen_card">#FFFFFF</color>
     <color name="lumen_hairline">#E7E0D3</color>
@@ -228,6 +211,18 @@
     <color name="lumen_hue_violet">#6650C0</color>
     <color name="lumen_hue_blue">#2578AD</color>
     <color name="lumen_hue_rose">#C23F58</color>
+    <!-- Lumen v5, completed for the whole app (docs/UPGRADE_AND_REVAMP_PLAN.md §9.2). -->
+    <color name="lumen_paper_alt">#F2EEE6</color>
+    <color name="lumen_muted_soft">#75708A</color>
+    <color name="lumen_action_deep">#A8321A</color>
+    <color name="lumen_action_wash">#FBE3DA</color>
+    <color name="lumen_on_action_soft">#FFE3DA</color>
+    <color name="lumen_wash_magenta">#FBE2F0</color>
+    <color name="lumen_hue_magenta">#B83A8A</color>
+    <!-- Dims the screen behind an overlay (the same in light and dark) -->
+    <color name="scrim">#80000000</color>
+    <!-- Text and icons on a filled feature hue or error colour -->
+    <color name="lumen_on_hue">#FFFFFF</color>
 
     <!-- Connection pill (offline / back online) -->
     <color name="status_offline_bg">#EEF0F4</color>

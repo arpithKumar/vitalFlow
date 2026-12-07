@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LiveData;
+import androidx.navigation.NavBackStackEntry;
 import androidx.navigation.NavController;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
@@ -83,11 +84,7 @@ public final class MainNavigation implements DefaultLifecycleObserver {
                 currentTab = id;
                 if (binding.bottomNav.getSelectedItemId() != id) binding.bottomNav.getMenu().findItem(id).setChecked(true);
             }
-            if (id == R.id.homeFragment && pendingDestination != null) {
-                String dest = pendingDestination;
-                pendingDestination = null;
-                binding.getRoot().post(() -> open(dest));
-            }
+            if (id == R.id.homeFragment && pendingDestination != null) openWhenHomeSettles(controller);
             listener.onScreenChanged(id);
         });
         medications.observe(activity, list -> {
@@ -136,6 +133,26 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         else open(destination);
     }
 
+    /**
+     * Opens the waiting deep link once Home has fully arrived (its back-stack entry is resumed only
+     * after the splash-to-Home transition ends). Navigating during that transition could leave
+     * Home showing. The link is kept until then, so a recreation in between does not lose it.
+     */
+    private void openWhenHomeSettles(NavController controller) {
+        NavBackStackEntry home = controller.getCurrentBackStackEntry();
+        if (home == null) return;
+        home.getLifecycle().addObserver(new DefaultLifecycleObserver() {
+            @Override
+            public void onResume(@NonNull LifecycleOwner owner) {
+                owner.getLifecycle().removeObserver(this);
+                String dest = pendingDestination;
+                pendingDestination = null;
+                // Not if the user already went somewhere else meanwhile.
+                if (dest != null && currentDestinationId() == R.id.homeFragment) open(dest);
+            }
+        });
+    }
+
     private void open(String destination) {
         switch (destination) {
             case NotificationHelper.DEST_MEDS -> binding.bottomNav.setSelectedItemId(R.id.medsFragment);
@@ -168,6 +185,9 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         int pending = PendingDoses.countNow(meds, LocalDateTime.now());
         if (pending > 0) {
             BadgeDrawable badge = binding.bottomNav.getOrCreateBadge(R.id.medsFragment);
+            // "Pending" is what the Lumen signal colour is for.
+            badge.setBackgroundColor(ContextCompat.getColor(activity, R.color.lumen_signal));
+            badge.setBadgeTextColor(ContextCompat.getColor(activity, R.color.lumen_on_action));
             badge.setNumber(pending);
             badge.setVisible(true);
         } else {
@@ -180,8 +200,10 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         // BottomNavigationView adds for it would only show as empty space under the labels.
         ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNav, (v, insets) -> insets);
         float density = activity.getResources().getDisplayMetrics().density;
+        // Lumen: a soft wash behind the selected tab, so the coral badge (pending doses) stays
+        // visible on any tab, in light and dark.
         binding.bottomNav.setItemActiveIndicatorColor(
-                ColorStateList.valueOf(ContextCompat.getColor(activity, R.color.primary)));
+                ColorStateList.valueOf(ContextCompat.getColor(activity, R.color.lumen_action_wash)));
         binding.bottomNav.setItemActiveIndicatorShapeAppearance(new ShapeAppearanceModel.Builder()
                 .setAllCornerSizes(new RelativeCornerSize(0.5f)).build());
         binding.bottomNav.setItemActiveIndicatorWidth((int) (density * 72));

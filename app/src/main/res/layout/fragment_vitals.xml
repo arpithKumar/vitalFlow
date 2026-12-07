@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_page_gradient">
+    android:background="@drawable/bg_page">
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeRefresh"
@@ -268,7 +268,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipVitalHR"
-                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:checked="true"
@@ -278,7 +278,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipVitalBP"
-                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Blood Pressure"
@@ -287,7 +287,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipVitalSpO2"
-                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="SpO2"
@@ -296,7 +296,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipVitalWeight"
-                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Weight"
@@ -325,7 +325,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip1W"
-                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="1W"
@@ -335,7 +335,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip1M"
-                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="1M"
@@ -344,7 +344,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip3M"
-                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="3M"
@@ -353,7 +353,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipAll"
-                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="ALL"

@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_page_gradient">
+    android:background="@drawable/bg_page">
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
@@ -94,7 +94,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnEditProfile"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="wrap_content"
                         android:layout_height="36dp"
                         android:layout_marginTop="12dp"
@@ -179,7 +179,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnProAction"
-                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="UPGRADE"
@@ -301,7 +301,7 @@
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipBackupOff"
-                                style="@style/Widget.MaterialComponents.Chip.Choice"
+                                style="@style/Widget.VitalFlow.Chip"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/backup_off"
@@ -310,7 +310,7 @@
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipBackupDaily"
-                                style="@style/Widget.MaterialComponents.Chip.Choice"
+                                style="@style/Widget.VitalFlow.Chip"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/backup_daily"
@@ -319,7 +319,7 @@
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipBackupWeekly"
-                                style="@style/Widget.MaterialComponents.Chip.Choice"
+                                style="@style/Widget.VitalFlow.Chip"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/backup_weekly"
@@ -328,7 +328,7 @@
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipBackupMonthly"
-                                style="@style/Widget.MaterialComponents.Chip.Choice"
+                                style="@style/Widget.VitalFlow.Chip"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/backup_monthly"
@@ -734,10 +734,14 @@
                     android:orientation="vertical"
                     android:padding="8dp">
 
+                    <!-- Theme: System default / Light / Dark (opens a choice) -->
                     <LinearLayout
+                        android:id="@+id/rowTheme"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
                         android:gravity="center_vertical"
+                        android:minHeight="48dp"
                         android:padding="12dp">
 
                         <ImageView
@@ -745,6 +749,7 @@
                             android:layout_height="24dp"
                             android:background="@drawable/circle_shape"
                             android:backgroundTint="@color/surface_variant"
+                            android:importantForAccessibility="no"
                             android:padding="6dp"
                             android:src="@drawable/ic_moon"
                             app:tint="@color/icon_unselected" />
@@ -754,14 +759,17 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="16dp"
                             android:layout_weight="1"
-                            android:text="Dark Mode"
+                            android:text="@string/settings_theme"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
 
-                        <com.google.android.material.switchmaterial.SwitchMaterial
-                            android:id="@+id/switchDarkMode"
+                        <TextView
+                            android:id="@+id/tvThemeMode"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="14sp"
+                            tools:text="System default" />
                     </LinearLayout>
 
                     <View
@@ -808,7 +816,7 @@
                                 android:textSize="11sp" />
                         </LinearLayout>
 
-                        <com.google.android.material.switchmaterial.SwitchMaterial
+                        <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switchOled"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content" />
@@ -844,7 +852,7 @@
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
 
-                        <com.google.android.material.switchmaterial.SwitchMaterial
+                        <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switchNotifications"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content" />
@@ -940,7 +948,7 @@
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
 
-                        <com.google.android.material.switchmaterial.SwitchMaterial
+                        <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switchBiometric"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content" />
@@ -991,7 +999,7 @@
                                 android:textSize="12sp" />
                         </LinearLayout>
 
-                        <com.google.android.material.switchmaterial.SwitchMaterial
+                        <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switchCrashReports"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -1073,7 +1081,7 @@
                                 android:textSize="12sp" />
                         </LinearLayout>
 
-                        <com.google.android.material.switchmaterial.SwitchMaterial
+                        <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switchAiFeatures"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"

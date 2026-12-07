@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_page_gradient">
+    android:background="@drawable/bg_page">
 
     <!-- Brand — floats on gradient -->
     <TextView
@@ -14,7 +14,7 @@
         android:layout_marginTop="56dp"
         android:layout_marginStart="32dp"
         android:text="VitalFlow"
-        android:fontFamily="@font/custom_font"
+        android:fontFamily="@font/fraunces"
         android:textSize="40sp"
         android:textStyle="bold"
         android:textColor="@color/primary"
@@ -29,7 +29,7 @@
         android:layout_marginTop="6dp"
         android:layout_marginStart="32dp"
         android:text="Your health, simplified."
-        android:fontFamily="@font/custom_font"
+        android:fontFamily="@font/fraunces"
         android:textSize="15sp"
         android:textColor="@color/text_secondary"
         android:letterSpacing="0.01"
@@ -118,7 +118,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnTabLogin"
-                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
                     android:layout_height="36dp"
                     android:insetTop="0dp"
@@ -134,7 +134,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnTabSignup"
-                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
                     android:layout_height="36dp"
                     android:insetTop="0dp"
@@ -170,7 +170,7 @@
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/layoutEmail"
-                style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox"
+                style="@style/Widget.Material3.TextInputLayout.FilledBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Email Address"
@@ -201,7 +201,7 @@
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/layoutPassword"
-                style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox"
+                style="@style/Widget.Material3.TextInputLayout.FilledBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"

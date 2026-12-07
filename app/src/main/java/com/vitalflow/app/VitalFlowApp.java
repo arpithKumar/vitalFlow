@@ -1,6 +1,7 @@
 package com.vitalflow.app;
 
 import java.util.Set;
+import com.vitalflow.app.ui.theme.ThemeMode;
 import com.vitalflow.app.diagnostics.FirebaseCrashBackend;
 import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.utils.NotificationHelper;
@@ -11,9 +12,7 @@ import androidx.room.InvalidationTracker;
 import androidx.annotation.NonNull;
 import android.annotation.SuppressLint;
 import android.app.Application;
-import android.content.SharedPreferences;
 
-import androidx.appcompat.app.AppCompatDelegate;
 
 import com.vitalflow.app.data.repair.StoredDateRepairJob;
 import com.vitalflow.app.ai.safety.AiRemoteConfig;
@@ -67,17 +66,8 @@ public class VitalFlowApp extends Application {
         // Automatic backups at the time chosen in Settings (moves older schedules over).
         BackupScheduler.ensureScheduled(this);
 
-        // Apply theme before any Activity creates its window to prevent cold-start flash
-        SharedPreferences prefs = getSharedPreferences("theme_prefs", MODE_PRIVATE);
-        AppCompatDelegate.setDefaultNightMode(
-                prefs.getBoolean("is_dark_mode", false)
-                        ? AppCompatDelegate.MODE_NIGHT_YES
-                        : AppCompatDelegate.MODE_NIGHT_NO);
-
-        // OLED true-black: set window background to black before Activity inflates
-        if (prefs.getBoolean("oled_mode", false) && prefs.getBoolean("is_dark_mode", false)) {
-            setTheme(R.style.Theme_VitalFlow_OLED);
-        }
+        // Light, dark or the phone's setting, applied before any screen opens (no flash).
+        ThemeMode.applySaved(this);
 
         // Bluetooth pairing was removed; forget the last paired device older versions saved.
         deleteSharedPreferences("ble_prefs");

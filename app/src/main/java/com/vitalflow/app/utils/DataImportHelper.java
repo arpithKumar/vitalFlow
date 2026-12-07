@@ -1,5 +1,6 @@
 package com.vitalflow.app.utils;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.net.Uri;
 
@@ -34,6 +35,9 @@ public class DataImportHelper {
      * Delivers the result on the main thread via {@code callback}.
      * No raw threads — uses RxJava {@code Single.fromCallable}.
      */
+    // Not tied to the screen on purpose: a restore that stopped halfway would leave part of the
+    // data restored, so it always runs to the end, even if Settings is closed.
+    @SuppressLint("CheckResult")
     public static void restoreFromExcel(Context context, Uri excelUri, AppDao appDao,
                                         StoredDateRepairJob dateRepair, ImportCallback callback) {
         Single.fromCallable(() -> {
@@ -46,8 +50,13 @@ public class DataImportHelper {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(
                         callback::onSuccess,
-                        error -> callback.onError(
-                                error.getMessage() != null ? error.getMessage() : "Unknown import error")
+                        error -> {
+                            AppLog.error("Import", "Restore from Excel failed", error);
+                            // Our own messages explain the problem; anything else is not shown as raw text.
+                            callback.onError(error instanceof ImportProblem && error.getMessage() != null
+                                    ? error.getMessage()
+                                    : "The file couldn't be restored. Check that it is a VitalFlow export.");
+                        }
                 );
     }
 
@@ -60,11 +69,11 @@ public class DataImportHelper {
         Map<String, List<List<String>>> workbook;
         try (InputStream inputStream = context.getContentResolver().openInputStream(excelUri)) {
             if (inputStream == null) {
-                throw new Exception("Could not open the file. It might be inaccessible or deleted.");
+                throw new ImportProblem("Could not open the file. It might be inaccessible or deleted.");
             }
             workbook = XlsxReader.read(inputStream);
         } catch (java.io.IOException e) {
-            throw new Exception("This file can't be read. Choose a VitalFlow Excel export (.xlsx).", e);
+            throw new ImportProblem("This file can't be read. Choose a VitalFlow Excel export (.xlsx).", e);
         }
         List<Medication> restoredMeds    = new ArrayList<>();
         List<PeriodLog>  restoredPeriods = new ArrayList<>();
@@ -168,7 +177,7 @@ public class DataImportHelper {
         }
 
         if (total == 0) {
-            throw new Exception("No valid data found to restore. Check the Excel file format.");
+            throw new ImportProblem("No valid data found to restore. Check the Excel file format.");
         }
         return total;
     }
@@ -176,5 +185,16 @@ public class DataImportHelper {
     /** The cell's text, or "" if the row is shorter. */
     private static String cell(List<String> row, int column) {
         return column < row.size() ? row.get(column) : "";
+    }
+
+    /** A problem with the chosen file, worded for the user. */
+    static final class ImportProblem extends Exception {
+        ImportProblem(String message) {
+            super(message);
+        }
+
+        ImportProblem(String message, Throwable cause) {
+            super(message, cause);
+        }
     }
 }

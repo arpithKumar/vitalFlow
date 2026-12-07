@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Lumen: the selected tab's icon in the action colour on a soft wash; others muted. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- White icon/text when sitting inside the teal active indicator pill -->
-    <item android:state_checked="true" android:color="@color/white" />
-    <!-- Grey when unselected -->
+    <item android:color="@color/primary" android:state_checked="true" />
     <item android:color="@color/icon_unselected" />
 </selector>

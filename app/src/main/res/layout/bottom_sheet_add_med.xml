@@ -80,7 +80,7 @@
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipPill"
-                        style="@style/Widget.MaterialComponents.Chip.Choice"
+                        style="@style/Widget.VitalFlow.Chip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:checked="true"
@@ -90,7 +90,7 @@
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipCapsule"
-                        style="@style/Widget.MaterialComponents.Chip.Choice"
+                        style="@style/Widget.VitalFlow.Chip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Capsule"
@@ -99,7 +99,7 @@
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipLiquid"
-                        style="@style/Widget.MaterialComponents.Chip.Choice"
+                        style="@style/Widget.VitalFlow.Chip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Liquid"
@@ -108,7 +108,7 @@
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipInjections"
-                        style="@style/Widget.MaterialComponents.Chip.Choice"
+                        style="@style/Widget.VitalFlow.Chip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Injection"
@@ -445,7 +445,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipRepeatDaily"
-                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:checked="true"
@@ -455,7 +455,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipRepeatWeekdays"
-                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/repeat_weekdays"
@@ -464,7 +464,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipRepeatEveryDays"
-                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/repeat_every_days"
@@ -473,7 +473,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipRepeatEveryWeeks"
-                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/repeat_every_weeks"
@@ -482,7 +482,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipRepeatMonthly"
-                            style="@style/Widget.MaterialComponents.Chip.Choice"
+                            style="@style/Widget.VitalFlow.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/repeat_monthly"
@@ -564,49 +564,49 @@
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipMon"
-                                style="@style/Widget.MaterialComponents.Chip.Filter"
+                                style="@style/Widget.VitalFlow.Chip"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Mon" />
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipTue"
-                                style="@style/Widget.MaterialComponents.Chip.Filter"
+                                style="@style/Widget.VitalFlow.Chip"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Tue" />
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipWed"
-                                style="@style/Widget.MaterialComponents.Chip.Filter"
+                                style="@style/Widget.VitalFlow.Chip"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Wed" />
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipThu"
-                                style="@style/Widget.MaterialComponents.Chip.Filter"
+                                style="@style/Widget.VitalFlow.Chip"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Thu" />
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipFri"
-                                style="@style/Widget.MaterialComponents.Chip.Filter"
+                                style="@style/Widget.VitalFlow.Chip"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Fri" />
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipSat"
-                                style="@style/Widget.MaterialComponents.Chip.Filter"
+                                style="@style/Widget.VitalFlow.Chip"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Sat" />
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipSun"
-                                style="@style/Widget.MaterialComponents.Chip.Filter"
+                                style="@style/Widget.VitalFlow.Chip"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Sun" />

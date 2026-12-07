@@ -1,38 +1,206 @@
 <resources>
 
-    <style name="Base.Theme.VitalFlow" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryVariant">@color/primary_dark</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <item name="colorSecondary">@color/secondary</item>
-        <item name="colorSecondaryVariant">@color/secondary_dark</item>
-        <item name="colorOnSecondary">@color/black</item>
-
-        <!-- Status bar blends with gradient pages -->
-        <item name="android:statusBarColor">@color/page_gradient_start</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:colorBackground">@color/app_background</item>
-        <item name="colorSurface">@color/app_surface</item>
-        <item name="android:textColorPrimary">@color/text_primary</item>
-        <item name="android:textColorSecondary">@color/text_secondary</item>
+    <!-- Lumen v5 (docs/UPGRADE_AND_REVAMP_PLAN.md §9). One definition for light and dark: every
+         colour is a Lumen token with its own dark value; values-night only changes the OLED
+         variant and the status bar icons. -->
+    <style name="Base.Theme.VitalFlow" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Action: the one filled colour (buttons, selected states) -->
+        <item name="colorPrimary">@color/lumen_action</item>
+        <item name="colorOnPrimary">@color/lumen_on_action</item>
+        <item name="colorPrimaryContainer">@color/lumen_action_wash</item>
+        <item name="colorOnPrimaryContainer">@color/lumen_action_deep</item>
+        <item name="colorPrimaryInverse">@color/lumen_signal</item>
+        <item name="colorAccent">@color/lumen_action</item>
+        <item name="colorControlActivated">@color/lumen_action</item>
+        <!-- Feature hues for secondary and tertiary roles (meds violet, water blue) -->
+        <item name="colorSecondary">@color/lumen_hue_violet</item>
+        <item name="colorOnSecondary">@color/lumen_on_hue</item>
+        <item name="colorSecondaryContainer">@color/lumen_wash_violet</item>
+        <item name="colorOnSecondaryContainer">@color/lumen_hue_violet</item>
+        <item name="colorTertiary">@color/lumen_hue_blue</item>
+        <item name="colorOnTertiary">@color/lumen_on_hue</item>
+        <item name="colorTertiaryContainer">@color/lumen_wash_blue</item>
+        <item name="colorOnTertiaryContainer">@color/lumen_hue_blue</item>
+        <item name="colorError">@color/notice_danger_fill</item>
+        <item name="colorOnError">@color/lumen_on_hue</item>
+        <item name="colorErrorContainer">@color/notice_danger_bg</item>
+        <item name="colorOnErrorContainer">@color/notice_danger_text</item>
+        <!-- Paper, cards, ink -->
+        <item name="vfPaper">@color/lumen_paper</item>
+        <item name="android:colorBackground">?attr/vfPaper</item>
+        <item name="colorOnBackground">@color/lumen_ink</item>
+        <item name="colorSurface">?attr/vfPaper</item>
+        <item name="colorOnSurface">@color/lumen_ink</item>
+        <item name="colorSurfaceVariant">@color/lumen_paper_alt</item>
+        <item name="colorOnSurfaceVariant">@color/lumen_muted</item>
+        <item name="colorSurfaceContainerLowest">@color/lumen_card</item>
+        <item name="colorSurfaceContainerLow">@color/lumen_card</item>
+        <item name="colorSurfaceContainer">@color/lumen_paper_alt</item>
+        <item name="colorSurfaceContainerHigh">@color/lumen_card</item>
+        <item name="colorSurfaceContainerHighest">@color/lumen_paper_alt</item>
+        <item name="colorSurfaceInverse">@color/lumen_ink</item>
+        <item name="colorOnSurfaceInverse">@color/lumen_paper</item>
+        <item name="colorOutline">@color/lumen_outline</item>
+        <item name="colorOutlineVariant">@color/lumen_hairline</item>
+        <item name="android:textColorPrimary">@color/lumen_ink</item>
+        <item name="android:textColorSecondary">@color/lumen_muted</item>
+        <item name="android:windowBackground">?attr/vfPaper</item>
+        <item name="android:statusBarColor">?attr/vfPaper</item>
+        <item name="android:windowLightStatusBar">@bool/vf_light_system_bars</item>
+        <!-- Shape scale: small 12, medium 20, large and extra-large 28; capsules are set on chips -->
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.VitalFlow.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.VitalFlow.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.VitalFlow.Large</item>
+        <!-- Dialogs and sheets use extra-large: curved, never a capsule (text would be cut off) -->
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.VitalFlow.Large</item>
+        <!-- Type: Fraunces for titles and numerals, Manrope for everything else (§9.3) -->
+        <!-- Only the platform attribute: AppCompat's fontFamily here would win over a layout's own
+             android:fontFamily (Fraunces titles would show in Manrope). -->
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.VitalFlow.M3.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.VitalFlow.M3.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.VitalFlow.M3.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.VitalFlow.M3.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.VitalFlow.M3.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.VitalFlow.M3.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.VitalFlow.M3.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.VitalFlow.M3.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.VitalFlow.M3.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.VitalFlow.M3.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.VitalFlow.M3.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.VitalFlow.M3.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.VitalFlow.M3.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.VitalFlow.M3.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.VitalFlow.M3.LabelSmall</item>
+        <!-- Components default to the Lumen versions -->
+        <item name="chipStyle">@style/Widget.VitalFlow.Chip</item>
+        <item name="bottomSheetDialogTheme">@style/CustomBottomSheetDialogTheme</item>
     </style>
 
     <style name="Theme.VitalFlow" parent="Base.Theme.VitalFlow" />
 
-    <!-- OLED variant: no-op in light mode, active in values-night/themes.xml -->
+    <!-- True black for OLED screens: the dark version is in values-night. In light mode it is the
+         normal theme, so switching to light never shows black pages. -->
     <style name="Theme.VitalFlow.OLED" parent="Base.Theme.VitalFlow" />
 
-    <!-- The app-lock cover (ui/lock). Defined once: its parent and colours follow light and dark. -->
-    <style name="Theme.VitalFlow.AppLock" parent="Theme.VitalFlow">
-        <item name="android:statusBarColor">@color/lumen_paper</item>
-        <!-- Opaque: nothing behind the cover may show through. -->
-        <item name="android:windowBackground">@color/lumen_paper</item>
-    </style>
+    <!-- The app-lock cover (ui/lock). Opaque: nothing behind it may show through. -->
+    <style name="Theme.VitalFlow.AppLock" parent="Theme.VitalFlow" />
 
     <!-- Plain Lumen paper screens outside the main activity (ui/healthdata). -->
-    <style name="Theme.VitalFlow.Paper" parent="Theme.VitalFlow">
-        <item name="android:statusBarColor">@color/lumen_paper</item>
-        <item name="android:windowBackground">@color/lumen_paper</item>
+    <style name="Theme.VitalFlow.Paper" parent="Theme.VitalFlow" />
+
+    <!-- Material 3 type roles in the Lumen fonts -->
+    <style name="TextAppearance.VitalFlow.M3.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="android:fontFamily">@font/fraunces</item>
+        <item name="fontFamily">@font/fraunces</item>
+    </style>
+
+    <style name="TextAppearance.VitalFlow.M3.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="android:fontFamily">@font/fraunces</item>
+        <item name="fontFamily">@font/fraunces</item>
+    </style>
+
+    <style name="TextAppearance.VitalFlow.M3.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:fontFamily">@font/fraunces</item>
+        <item name="fontFamily">@font/fraunces</item>
+    </style>
+
+    <style name="TextAppearance.VitalFlow.M3.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:fontFamily">@font/fraunces</item>
+        <item name="fontFamily">@font/fraunces</item>
+    </style>
+
+    <style name="TextAppearance.VitalFlow.M3.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/fraunces</item>
+        <item name="fontFamily">@font/fraunces</item>
+    </style>
+
+    <style name="TextAppearance.VitalFlow.M3.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/fraunces</item>
+        <item name="fontFamily">@font/fraunces</item>
+    </style>
+
+    <style name="TextAppearance.VitalFlow.M3.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/fraunces</item>
+        <item name="fontFamily">@font/fraunces</item>
+    </style>
+
+    <style name="TextAppearance.VitalFlow.M3.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+    </style>
+
+    <style name="TextAppearance.VitalFlow.M3.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+    </style>
+
+    <style name="TextAppearance.VitalFlow.M3.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+    </style>
+
+    <style name="TextAppearance.VitalFlow.M3.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+    </style>
+
+    <style name="TextAppearance.VitalFlow.M3.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+    </style>
+
+    <style name="TextAppearance.VitalFlow.M3.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+    </style>
+
+    <style name="TextAppearance.VitalFlow.M3.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+    </style>
+
+    <style name="TextAppearance.VitalFlow.M3.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+    </style>
+
+    <!-- Lumen shapes -->
+    <style name="ShapeAppearance.VitalFlow.Small" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <style name="ShapeAppearance.VitalFlow.Medium" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+
+    <style name="ShapeAppearance.VitalFlow.Large" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+
+    <style name="ShapeAppearance.VitalFlow.Capsule" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- Capsule chips: paper-alt when off, action wash with action text when chosen -->
+    <!-- Tappable capsules that run an action (not a selection) -->
+    <style name="Widget.VitalFlow.Chip.Action" parent="Widget.Material3.Chip.Assist">
+        <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>
+        <item name="chipBackgroundColor">@color/chip_bg_unselected</item>
+        <item name="android:textColor">@color/chip_text_unselected</item>
+        <item name="chipStrokeWidth">0dp</item>
+    </style>
+
+    <style name="Widget.VitalFlow.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>
+        <item name="chipBackgroundColor">@color/bg_chip_selector</item>
+        <item name="android:textColor">@color/text_chip_selector</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="checkedIconVisible">false</item>
     </style>
 
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
@@ -58,7 +226,7 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  BOTTOM SHEET STYLES (unchanged)                -->
     <!-- ═══════════════════════════════════════════════ -->
-    <style name="CustomBottomSheetDialogTheme" parent="Theme.MaterialComponents.DayNight.BottomSheetDialog">
+    <style name="CustomBottomSheetDialogTheme" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/CustomBottomSheetStyle</item>
     </style>
 
@@ -72,7 +240,7 @@
 
     <!-- 24sp — section page titles ("Good Morning") -->
     <style name="TextAppearance.VitalFlow.Headline" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="android:fontFamily">@font/custom_font</item>
+        <item name="android:fontFamily">@font/fraunces</item>
         <item name="android:textSize">24sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">-0.01</item>
@@ -81,7 +249,7 @@
 
     <!-- 18sp — card titles, fragment headers -->
     <style name="TextAppearance.VitalFlow.Title" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:fontFamily">@font/custom_font</item>
+        <item name="android:fontFamily">@font/fraunces</item>
         <item name="android:textSize">18sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/text_primary</item>
@@ -89,7 +257,7 @@
 
     <!-- 16sp — sub-headers, chip labels, button text -->
     <style name="TextAppearance.VitalFlow.Subheading" parent="TextAppearance.Material3.TitleSmall">
-        <item name="android:fontFamily">@font/custom_font</item>
+        <item name="android:fontFamily">@font/manrope</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textStyle">normal</item>
         <item name="android:textColor">@color/text_primary</item>
@@ -97,7 +265,7 @@
 
     <!-- 14sp — body text, card descriptions -->
     <style name="TextAppearance.VitalFlow.Body" parent="TextAppearance.Material3.BodyMedium">
-        <item name="android:fontFamily">@font/custom_font</item>
+        <item name="android:fontFamily">@font/manrope</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textStyle">normal</item>
         <item name="android:lineSpacingMultiplier">1.4</item>
@@ -106,7 +274,7 @@
 
     <!-- 12sp — timestamps, badges, helper text -->
     <style name="TextAppearance.VitalFlow.Caption" parent="TextAppearance.Material3.BodySmall">
-        <item name="android:fontFamily">@font/custom_font</item>
+        <item name="android:fontFamily">@font/manrope</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textStyle">normal</item>
         <item name="android:textColor">@color/text_tertiary</item>
@@ -114,7 +282,7 @@
 
     <!-- 11sp — nav bar labels, micro badges -->
     <style name="TextAppearance.VitalFlow.Label" parent="TextAppearance.Material3.LabelSmall">
-        <item name="android:fontFamily">@font/custom_font</item>
+        <item name="android:fontFamily">@font/manrope_medium</item>
         <item name="android:textSize">11sp</item>
         <item name="android:textStyle">normal</item>
         <item name="android:textColor">@color/text_tertiary</item>

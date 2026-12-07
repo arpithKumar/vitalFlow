@@ -2,48 +2,14 @@
 <resources>
 
     <!-- ═══════════════════════════════════════════════ -->
-    <!--  BRAND  ("Clinical Calm" — brighter slate blue  -->
-    <!--  + coral for dark backgrounds)                  -->
-    <!-- ═══════════════════════════════════════════════ -->
-    <color name="primary">#7FA8CC</color>
-    <color name="primary_dark">#4A6D8C</color>
-    <color name="primary_light">#C2DCEC</color>
-    <color name="secondary">#F08A6C</color>
-    <color name="secondary_dark">#E2643F</color>
-
-    <!-- ═══════════════════════════════════════════════ -->
-    <!--  SURFACES  (deep navy — premium dark)           -->
-    <!-- ═══════════════════════════════════════════════ -->
-    <color name="app_background">#0A0F1A</color>
-    <color name="app_surface">#111827</color>
-    <color name="surface_variant">#1A2436</color>
-
-    <!-- ═══════════════════════════════════════════════ -->
     <!--  TEXT                                           -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="text_primary">#F1F5F9</color>
-    <color name="text_secondary">#94A3B8</color>
-    <color name="text_tertiary">#64748B</color>
-    <color name="text_on_primary">#0A0F1A</color>
-    <color name="text_on_primary_soft">#D6E6F0</color>
     <color name="text_on_primary_dark">#1D3A57</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  SYSTEM                                         -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="divider_color">#1E293B</color>
-    <color name="icon_unselected">#475569</color>
-    <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-
-    <!-- ═══════════════════════════════════════════════ -->
-    <!--  CHIPS &amp; TABS                               -->
-    <!-- ═══════════════════════════════════════════════ -->
-    <color name="chip_bg_selected">#1D3A57</color>
-    <color name="chip_bg_unselected">#1E293B</color>
-    <color name="chip_text_selected">#9DC3E0</color>
-    <color name="chip_text_unselected">#64748B</color>
-    <color name="tab_text_selected">#0A0F1A</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  SEMANTIC STATUS                                -->
@@ -58,16 +24,10 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  CHARTS  (MPAndroidChart)                       -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="chart_axis_text">#475569</color>
-    <color name="chart_grid_line">#1E293B</color>
-    <color name="chart_limit_line">#881337</color>
-    <color name="chart_circle_hole">#111827</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  PERIOD / CALENDAR                              -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="pink_500">#F472B6</color>
-    <color name="pink_100">#831843</color>
     <color name="bg_day_period">#881337</color>
     <color name="text_day_period">#FDA4AF</color>
     <color name="bg_day_fertile">#14532D</color>
@@ -87,7 +47,6 @@
     <color name="text_date_end_label">#FCA5A5</color>
     <color name="text_date_end_val">#FEE2E2</color>
     <color name="bg_time">#1D3A57</color>
-    <color name="text_time_label">#9DC3E0</color>
     <color name="text_time_val">#D6E6F0</color>
 
     <!-- ═══════════════════════════════════════════════ -->
@@ -136,14 +95,9 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  PROFILE / MISC TEXT                            -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="text_profile_tertiary">#94A3B8</color>
     <color name="text_pro_badge">#FBBF24</color>
     <color name="text_skip">#FB923C</color>
     <color name="stroke_skip">#7C2D12</color>
-
-    <!-- ═══════════════════════════════════════════════ -->
-    <!--  TOOLTIP                                        -->
-    <!-- ═══════════════════════════════════════════════ -->
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  REPORTS                                        -->
@@ -152,33 +106,8 @@
     <color name="icon_excel">#4ADE80</color>
 
     <!-- ═══════════════════════════════════════════════ -->
-    <!--  GLASSMORPHISM — PAGE BACKGROUNDS               -->
-    <!-- ═══════════════════════════════════════════════ -->
-    <color name="page_gradient_start">#0D1F2D</color>
-    <color name="page_gradient_mid">#0A1628</color>
-    <color name="page_gradient_end">#130D1F</color>
-
-    <!-- ═══════════════════════════════════════════════ -->
-    <!--  GLASSMORPHISM — CARDS                          -->
-    <!-- ═══════════════════════════════════════════════ -->
-    <!-- 20% white — glass card border (subtle in dark) -->
-    <color name="glass_card_stroke">#33FFFFFF</color>
-    <!-- 90% dark navy — more opaque glass for elevated cards -->
-    <color name="glass_card_bg_elevated">#E6111827</color>
-
-    <!-- ═══════════════════════════════════════════════ -->
-    <!--  GLASSMORPHISM — BOTTOM NAV                     -->
-    <!-- ═══════════════════════════════════════════════ -->
-    <!-- 90% dark navy — floating nav bar background -->
-    <color name="nav_bg">#E6111827</color>
-    <!-- Nav selected pill: reuses @color/primary (#2DD4BF) -->
-    <!-- Nav icon active: reuses @color/primary -->
-    <!-- Nav icon inactive: reuses @color/icon_unselected -->
-
-    <!-- ═══════════════════════════════════════════════ -->
     <!--  STAT CARDS                                     -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="stat_icon_bg">#16283A</color>
     <color name="trend_up">#66BB6A</color>
     <color name="trend_down">#EF5350</color>
 
@@ -199,8 +128,6 @@
     <color name="chip_bg_tips">#16283A</color>
     <color name="text_chip_tips">#7FA8CC</color>
 
-    <color name="splash_background">#0A0911</color>
-
     <!-- Lumen design tokens -->
     <color name="lumen_paper">#0A0911</color>
     <color name="lumen_card">#15131E</color>
@@ -219,6 +146,16 @@
     <color name="lumen_hue_violet">#B4A4FF</color>
     <color name="lumen_hue_blue">#6FD0FF</color>
     <color name="lumen_hue_rose">#FF8DA5</color>
+    <!-- Lumen v5, completed for the whole app (docs/UPGRADE_AND_REVAMP_PLAN.md §9.2). -->
+    <color name="lumen_paper_alt">#1B1926</color>
+    <color name="lumen_muted_soft">#8E89A3</color>
+    <color name="lumen_action_deep">#E07055</color>
+    <color name="lumen_action_wash">#3A1A12</color>
+    <color name="lumen_on_action_soft">#5A2416</color>
+    <color name="lumen_wash_magenta">#44203D</color>
+    <color name="lumen_hue_magenta">#FF9AD5</color>
+    <!-- Text and icons on a filled feature hue or error colour -->
+    <color name="lumen_on_hue">#15131E</color>
 
     <!-- Connection pill (offline / back online) -->
     <color name="status_offline_bg">#1F2937</color>

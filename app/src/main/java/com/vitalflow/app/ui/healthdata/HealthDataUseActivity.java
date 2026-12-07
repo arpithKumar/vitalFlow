@@ -11,6 +11,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.health.connect.client.HealthConnectClient;
 
+import com.vitalflow.app.ui.theme.ThemeMode;
 import com.vitalflow.app.databinding.ActivityHealthDataUseBinding;
 
 /**
@@ -23,6 +24,7 @@ public class HealthDataUseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ThemeMode.applyOled(this);
         super.onCreate(savedInstanceState);
         ActivityHealthDataUseBinding binding = ActivityHealthDataUseBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());

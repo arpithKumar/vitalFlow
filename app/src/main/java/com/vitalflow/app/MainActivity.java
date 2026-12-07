@@ -26,6 +26,7 @@ import com.vitalflow.app.ui.main.ConnectionStatusBar;
 import com.vitalflow.app.ui.main.MainNavigation;
 import com.vitalflow.app.ui.main.StartupPermissions;
 import com.vitalflow.app.ui.profile.ProfileFragment;
+import com.vitalflow.app.ui.theme.ThemeMode;
 import com.vitalflow.app.utils.NotificationHelper;
 
 import javax.inject.Inject;
@@ -64,6 +65,7 @@ public class MainActivity extends AppCompatActivity
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
+        ThemeMode.applyOled(this); // after the splash sets the normal theme, before anything is drawn
         super.onCreate(savedInstanceState);
         // Record whose data is on this phone if that is not known yet (see LocalDataOwner).
         FirebaseUser signedIn = FirebaseAuth.getInstance().getCurrentUser();
