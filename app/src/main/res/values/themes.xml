@@ -212,8 +212,15 @@
         <item name="iconSize">22dp</item>
         <item name="android:minWidth">48dp</item>
         <item name="android:minHeight">48dp</item>
+        <!-- No insets and equal padding on every side, so a square button draws a true circle
+             (the icon-button parent insets only the sides, which made it a tall oval). -->
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:padding">13dp</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconGravity">textStart</item>
         <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>
     </style>
 

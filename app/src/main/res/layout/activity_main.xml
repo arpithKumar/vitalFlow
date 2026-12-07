@@ -26,7 +26,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
         android:layout_marginEnd="20dp"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="8dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:visibility="gone"
@@ -55,15 +55,17 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <!-- AI orb: opens the AI coach (it was the floating chat bubble) -->
+        <!-- AI orb: opens the AI coach (it was the floating chat bubble). The frame is larger
+             than the 52dp ring so the ring is not cut off when the pulse grows it to 112%. -->
         <FrameLayout
-            android:layout_width="52dp"
-            android:layout_height="52dp">
+            android:layout_width="60dp"
+            android:layout_height="60dp">
 
             <View
                 android:id="@+id/aiOrbPulse"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:layout_gravity="center"
                 android:background="@drawable/bg_ai_orb_ring"
                 android:importantForAccessibility="no" />
 
