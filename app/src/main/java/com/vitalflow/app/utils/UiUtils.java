@@ -7,6 +7,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 
@@ -36,11 +37,14 @@ public class UiUtils {
         bg.setColor(backgroundColor);
         view.setBackground(bg);
 
-        // Sit just above a button at the bottom of the screen, or else above the navigation bar, so
-        // the message never covers the middle of the page.
-        View nav = rootView.getRootView().findViewById(R.id.nav_card);
+        // Sit just above a button at the bottom of the screen, or else above the dock or the bar
+        // when they are on screen, so the message never covers them or the middle of the page.
         if (anchorView != null) snackbar.setAnchorView(anchorView);
-        else if (nav != null && nav.isShown()) snackbar.setAnchorView(nav);
+        else {
+            View floating = onScreen(rootView.getRootView().findViewById(R.id.dock));
+            if (floating == null) floating = onScreen(rootView.getRootView().findViewById(R.id.nav_card));
+            if (floating != null) snackbar.setAnchorView(floating);
+        }
 
         int textColor = ReadableText.isDark(backgroundColor) ? Color.WHITE
                 : ContextCompat.getColor(context, R.color.text_primary);
@@ -90,5 +94,11 @@ public class UiUtils {
         // On a wide screen (landscape, tablet) keep it a readable width, centred, instead of stretching
         // edge to edge with uneven gaps beside the system bars.
         behavior.setMaxWidth(Math.round(SHEET_MAX_WIDTH_DP * sheet.getResources().getDisplayMetrics().density));
+    }
+
+    /** The view if it is showing and not slid away (the dock and bar step aside while scrolling). */
+    @Nullable
+    private static View onScreen(@Nullable View v) {
+        return v != null && v.isShown() && v.getTranslationY() == 0f ? v : null;
     }
 }

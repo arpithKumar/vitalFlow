@@ -3,4 +3,9 @@
     <!-- App-lock screen -->
     <dimen name="lock_orb_size">176dp</dimen>
     <dimen name="lock_wave_height">240dp</dimen>
+    <!-- Room at the end of each tab's content so its last item can scroll clear of the floating
+         dock and bar (dock 60 + 8, bar 66 + its margin, and a little air). -->
+    <!-- Between the bottom bar and the system navigation (gesture handle or buttons) -->
+    <dimen name="nav_bar_gap">8dp</dimen>
+    <dimen name="tab_content_end_space">168dp</dimen>
 </resources>

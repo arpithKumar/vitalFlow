@@ -9,6 +9,8 @@ import android.animation.ObjectAnimator;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityManager;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 
@@ -17,6 +19,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LiveData;
@@ -70,6 +73,8 @@ public final class MainNavigation implements DefaultLifecycleObserver {
     };
 
     @Nullable private ObjectAnimator orbPulse;
+    /** The dock and bar have slid off the bottom while the user scrolls down a tab. */
+    private boolean steppedAside;
 
     public MainNavigation(AppCompatActivity activity, ActivityMainBinding binding,
                           LiveData<List<Medication>> medications, Listener listener) {
@@ -80,10 +85,12 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         if (host == null) return;
         navController = host.getNavController();
         styleBar();
+        binding.screenFrame.setListener(this::onScreenScrolled);
         binding.bottomNav.setOnItemSelectedListener(item -> selectTab(item.getItemId()));
         navController.addOnDestinationChangedListener((controller, destination, args) -> {
             int id = destination.getId();
             boolean onTab = isTab(id);
+            stepAside(false);
             if (onTab) showBar();
             else hideBar();
             if (onTab) {
@@ -288,8 +295,44 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         orbPulse.start();
     }
 
+    /**
+     * The dock and bar float over the screen: scrolling down slides them off the bottom so the
+     * page has the whole height, scrolling up brings them back. They stay put for TalkBack users,
+     * who move by focus rather than by sight.
+     */
+    private void onScreenScrolled(int dy) {
+        if (!isTab(currentDestinationId()) || binding.navCard.getVisibility() != View.VISIBLE) return;
+        AccessibilityManager a11y = ContextCompat.getSystemService(activity, AccessibilityManager.class);
+        if (a11y != null && a11y.isTouchExplorationEnabled()) return;
+        if (dy > 0) stepAside(true);
+        else if (dy < 0) stepAside(false);
+    }
+
+    private void stepAside(boolean aside) {
+        if (aside == steppedAside) return;
+        steppedAside = aside;
+        // Far enough that the dock, the higher of the two, is fully off screen.
+        float distance = aside ? binding.getRoot().getHeight() - binding.dock.getTop() : 0f;
+        for (View v : new View[]{binding.dock, binding.navCard}) {
+            v.animate().translationY(distance).setDuration(aside ? 200 : 260)
+                    .setInterpolator(aside ? new AccelerateInterpolator() : new DecelerateInterpolator())
+                    .start();
+        }
+    }
+
     private void styleBar() {
-        // The bar floats clear of the gesture area through nav_card's own margin, so the padding
+        // The bar sits above the system navigation (gesture handle or buttons), plus its own gap.
+        int gap = activity.getResources().getDimensionPixelSize(R.dimen.nav_bar_gap);
+        ViewCompat.setOnApplyWindowInsetsListener(binding.navCard, (v, insets) -> {
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            int bottom = gap + insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            if (lp.bottomMargin != bottom) {
+                lp.bottomMargin = bottom;
+                v.setLayoutParams(lp);
+            }
+            return insets;
+        });
+        // nav_card's margin (set above) already clears the system navigation, so the padding
         // BottomNavigationView adds for it would only show as empty space.
         ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNav, (v, insets) -> insets);
         // The blob and dot are drawn by navTrack; the component's own indicator stays off.

@@ -5,18 +5,25 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_page">
 
-    <!-- Screens end above the dock (tabs) or at the bottom (other screens, where dock and bar are gone) -->
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/nav_host_fragment"
-        android:name="androidx.navigation.fragment.NavHostFragment"
+    <!-- Screens fill the whole window; on the tabs the dock and bar float over them, and step
+         aside while scrolling down (MainNavigation listens through ScrollWatchFrame). -->
+    <com.vitalflow.app.ui.main.ScrollWatchFrame
+        android:id="@+id/screenFrame"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:defaultNavHost="true"
-        app:navGraph="@navigation/nav_graph"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/dock"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/nav_host_fragment"
+            android:name="androidx.navigation.fragment.NavHostFragment"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:defaultNavHost="true"
+            app:navGraph="@navigation/nav_graph" />
+    </com.vitalflow.app.ui.main.ScrollWatchFrame>
 
     <!-- Dock (Lumen §9.6): the screen's main action on the left, the AI orb on the right.
          Shown with the bar on the four tabs; MainNavigation sets the actions per tab. -->
@@ -27,6 +34,7 @@
         android:layout_marginStart="20dp"
         android:layout_marginEnd="20dp"
         android:layout_marginBottom="8dp"
+        android:clipChildren="false"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:visibility="gone"
@@ -87,11 +95,11 @@
         android:id="@+id/nav_card"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="@dimen/nav_bar_gap"
         android:visibility="gone"
         app:cardBackgroundColor="@color/lumen_card"
         app:cardCornerRadius="30dp"
-        app:cardElevation="0dp"
+        app:cardElevation="6dp"
         app:strokeColor="@color/lumen_hairline"
         app:strokeWidth="1dp"
         app:layout_constraintBottom_toBottomOf="parent"
