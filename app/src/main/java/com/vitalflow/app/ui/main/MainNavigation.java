@@ -179,6 +179,11 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         });
     }
 
+    /** Opens a main tab as a tap on the bar would (used by shortcuts on the screens). */
+    public void openTab(int tabId) {
+        if (isTab(tabId)) binding.bottomNav.setSelectedItemId(tabId);
+    }
+
     private void open(String destination) {
         switch (destination) {
             case NotificationHelper.DEST_MEDS -> binding.bottomNav.setSelectedItemId(R.id.medsFragment);

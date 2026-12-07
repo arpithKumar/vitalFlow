@@ -2,4 +2,18 @@
 <resources>
     <!-- Page background: Lumen paper, or black in the OLED theme. -->
     <attr name="vfPaper" format="color" />
+
+    <!-- ui/lumen/RingView: a tinted disc inside a thin progress ring -->
+    <declare-styleable name="RingView">
+        <attr name="ringColor" format="color" />
+        <attr name="ringFill" format="color" />
+        <attr name="ringWidth" format="dimension" />
+        <attr name="ringProgress" format="float" />
+    </declare-styleable>
+
+    <!-- ui/lumen/PebbleBarsView: pill-shaped bars for a week -->
+    <declare-styleable name="PebbleBarsView">
+        <attr name="pebbleColor" format="color" />
+        <attr name="pebbleTint" format="color" />
+    </declare-styleable>
 </resources>

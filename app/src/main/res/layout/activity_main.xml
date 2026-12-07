@@ -44,7 +44,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDockPrimary"
-            style="@style/Widget.VitalFlow.ActionCapsule"
+            style="@style/Widget.VitalFlow.ActionCapsule.Floating"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:visibility="gone"
@@ -52,7 +52,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDockSecondary"
-            style="@style/Widget.VitalFlow.RoundButton"
+            style="@style/Widget.VitalFlow.RoundButton.Floating"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_marginStart="8dp"
@@ -79,7 +79,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/aiOrb"
-                style="@style/Widget.VitalFlow.RoundButton"
+                style="@style/Widget.VitalFlow.RoundButton.Floating"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_gravity="center"

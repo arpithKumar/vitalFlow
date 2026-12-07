@@ -4,7 +4,6 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  TEXT                                           -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="text_on_primary_dark">#1D3A57</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  SYSTEM                                         -->
@@ -46,8 +45,6 @@
     <color name="bg_date_end">#7F1D1D</color>
     <color name="text_date_end_label">#FCA5A5</color>
     <color name="text_date_end_val">#FEE2E2</color>
-    <color name="bg_time">#1D3A57</color>
-    <color name="text_time_val">#D6E6F0</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  THEMED CARDS                                   -->
@@ -56,22 +53,13 @@
     <color name="stroke_doctor_card">#3D5A80</color>
 
     <color name="bg_tip_card">#1C1810</color>
-    <color name="stroke_tip_card">#92400E</color>
-    <color name="text_tip_body">#FEF3C7</color>
 
-    <color name="bg_nutrition_card">#052E16</color>
-    <color name="stroke_nutrition_card">#14532D</color>
 
     <color name="bg_ai_insight">#2D0B1E</color>
     <color name="stroke_ai_insight">#831843</color>
     <color name="text_ai_insight">#FDF2F8</color>
     <color name="icon_ai_insight">#F9A8D4</color>
 
-    <color name="bg_food_item">#052E16</color>
-    <color name="stroke_food_item">#14532D</color>
-    <color name="text_food_primary">#D1FAE5</color>
-    <color name="text_food_secondary">#6EE7B7</color>
-    <color name="text_food_time">#34D399</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  INSIGHT CARD STATES                            -->
@@ -109,7 +97,6 @@
     <!--  STAT CARDS                                     -->
     <!-- ═══════════════════════════════════════════════ -->
     <color name="trend_up">#66BB6A</color>
-    <color name="trend_down">#EF5350</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  MEDICATION STATUS STRIPS                       -->
@@ -156,6 +143,8 @@
     <color name="lumen_on_action_soft">#5A2416</color>
     <color name="lumen_wash_magenta">#44203D</color>
     <color name="lumen_hue_magenta">#FF9AD5</color>
+    <color name="lumen_wash_amber">#40301A</color>
+    <color name="lumen_hue_amber">#FFC864</color>
     <!-- Text and icons on a filled feature hue or error colour -->
     <color name="lumen_on_hue">#15131E</color>
 

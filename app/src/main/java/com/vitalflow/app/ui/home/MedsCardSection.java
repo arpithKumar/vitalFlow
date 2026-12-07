@@ -1,10 +1,14 @@
 package com.vitalflow.app.ui.home;
 
-import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
+
+import androidx.core.content.ContextCompat;
+
+import com.vitalflow.app.R;
 
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.databinding.FragmentHomeBinding;
@@ -33,53 +37,68 @@ final class MedsCardSection extends HomeSection {
     private void showNext(List<Medication> meds) {
         if (binding == null) return;
         NextDose.Result r = NextDose.of(meds, LocalDateTime.now());
+        Context c = requireContext();
+        int timeColor = R.color.lumen_ink;
         switch (r.kind()) {
             case NO_MEDS:
-                binding.tvNextMedName.setText("No Meds");
-                binding.tvNextMedTime.setText("Add Prescription");
+                binding.tvNextMedName.setText(R.string.home_no_meds);
+                binding.tvNextMedTime.setText(R.string.home_no_meds_hint);
                 break;
             case NONE_TODAY:
-                binding.tvNextMedName.setText("No Active");
-                binding.tvNextMedTime.setText("Prescriptions");
+                binding.tvNextMedName.setText(R.string.home_none_today);
+                binding.tvNextMedTime.setText("");
                 break;
             case ALL_DONE:
-                binding.tvNextMedName.setText("All Done");
-                binding.tvNextMedTime.setText("See you tomorrow");
+                binding.tvNextMedName.setText(R.string.home_all_done);
+                binding.tvNextMedTime.setText(R.string.home_all_done_hint);
                 break;
             default:
                 String time = r.time().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT));
                 binding.tvNextMedName.setText(r.med().getName());
                 // A dose whose time has passed is shown as overdue, not as "All Done".
-                binding.tvNextMedTime.setText(r.kind() == NextDose.Kind.OVERDUE ? "Overdue · " + time : time);
+                if (r.kind() == NextDose.Kind.OVERDUE) {
+                    binding.tvNextMedTime.setText(c.getString(R.string.home_overdue, time));
+                    timeColor = R.color.lumen_signal;
+                } else {
+                    binding.tvNextMedTime.setText(time);
+                }
                 break;
         }
+        binding.tvNextMedTime.setTextColor(ContextCompat.getColor(c, timeColor));
     }
 
     private void showToday(List<Medication> meds) {
         if (binding == null) return;
         TodaysDoses doses = TodaysDoses.of(meds, LocalDate.now());
+        float fraction = doses.expected() == 0 ? 0f : (float) doses.taken() / doses.expected();
+        binding.ringMeds.setProgress(fraction);
         if (doses.expected() == 0) {
             binding.cardAdherence.setVisibility(View.GONE);
             return;
         }
+        Context c = requireContext();
         int percent = doses.percent();
         binding.cardAdherence.setVisibility(View.VISIBLE);
-        binding.tvAdherencePercent.setText(percent + "%");
-        ObjectAnimator progress = ObjectAnimator.ofInt(binding.progressAdherence, "progress", 0, percent);
+        binding.tvAdherencePercent.setText(c.getString(R.string.home_percent, percent));
+        ValueAnimator progress = ValueAnimator.ofFloat(binding.ringAdherence.getProgress(), fraction);
+        progress.addUpdateListener(a -> {
+            if (binding != null) binding.ringAdherence.setProgress((float) a.getAnimatedValue());
+        });
         progress.setDuration(800);
         progress.setInterpolator(new DecelerateInterpolator());
         progress.start();
 
         String label;
         if (percent == 100) {
-            label = "Perfect today! 🎉";
+            label = c.getString(R.string.home_doses_perfect);
             celebrateOncePerDay();
         } else if (percent >= 75) {
-            label = "Great job, almost there!";
+            label = c.getString(R.string.home_doses_almost);
         } else if (percent >= 50) {
-            label = doses.expected() - doses.taken() + " dose(s) remaining today";
+            int left = doses.expected() - doses.taken();
+            label = c.getResources().getQuantityString(R.plurals.home_doses_remaining, left, left);
         } else {
-            label = "Don't forget your medications";
+            label = c.getString(R.string.home_doses_reminder);
         }
         binding.tvAdherenceLabel.setText(label);
     }

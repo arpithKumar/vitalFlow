@@ -1,16 +1,21 @@
 package com.vitalflow.app.ui.home;
 
+import androidx.annotation.DrawableRes;
+import androidx.annotation.StringRes;
+
+import com.vitalflow.app.R;
+
 /** The health companion's mood from today's water and steps. */
 enum HealthPet {
-    THRIVING("🌟", "Thriving! You're crushing it today!"),
-    GROWING("🌱", "Growing steady! Keep up the good work."),
-    WILTING("🥀", "Feeling sluggish. Feed me water or steps!");
+    THRIVING(R.drawable.ic_tb_mood_happy, R.string.home_pet_thriving),
+    GROWING(R.drawable.ic_tb_mood_smile, R.string.home_pet_growing),
+    WILTING(R.drawable.ic_tb_mood_sad, R.string.home_pet_wilting);
 
-    final String emoji;
-    final String status;
+    @DrawableRes final int icon;
+    @StringRes final int status;
 
-    HealthPet(String emoji, String status) {
-        this.emoji = emoji;
+    HealthPet(@DrawableRes int icon, @StringRes int status) {
+        this.icon = icon;
         this.status = status;
     }
 

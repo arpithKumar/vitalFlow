@@ -1,6 +1,5 @@
 package com.vitalflow.app.ui.home;
 
-import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -26,33 +25,29 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
-import com.github.mikephil.charting.charts.BarChart;
-import com.github.mikephil.charting.components.XAxis;
-import com.github.mikephil.charting.data.BarData;
-import com.github.mikephil.charting.data.BarDataSet;
-import com.github.mikephil.charting.data.BarEntry;
-import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.databinding.FragmentHomeBinding;
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.utils.NotificationHelper;
 
-import java.text.MessageFormat;
+import java.text.NumberFormat;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
-/** Water: the ring and amount, quick-add chips, goal, reset, reminders and the 7-day chart. */
+/**
+ * Water: the orb and amount, quick-add chips, goal, reset, reminders and the 7-day bars.
+ */
 final class HydrationSection extends HomeSection {
 
-    /** The amount currently on screen, for smooth counting to a new value. */
+    private static final NumberFormat NUMBER = NumberFormat.getIntegerInstance();
+
+    /**
+     * The amount currently on screen, for smooth counting to a new value.
+     */
     private int displayedWaterAmount = 0;
     private boolean goalReachedTriggered = false;
 
@@ -65,10 +60,11 @@ final class HydrationSection extends HomeSection {
         binding.chipGoal.setOnClickListener(v -> showSetGoalDialog());
         binding.btnResetHydration.setOnClickListener(v -> resetHydration());
         binding.btnWaterReminder.setOnClickListener(v -> showReminderChoices());
-        setupWeeklyGraph();
     }
 
-    /** Shows today's water; animates when the amount changed from what is on screen. */
+    /**
+     * Shows today's water; animates when the amount changed from what is on screen.
+     */
     void show(DailyHealth day) {
         if (binding == null) return;
         boolean animate = displayedWaterAmount != day.getWaterIntakeMl();
@@ -78,29 +74,19 @@ final class HydrationSection extends HomeSection {
         if (animate) {
             animateTextCounter(displayedWaterAmount, current);
         } else {
-            binding.tvIntakeAmount.setText(String.valueOf(current));
+            binding.tvIntakeAmount.setText(NUMBER.format(current));
             displayedWaterAmount = current;
         }
+        binding.waterOrb.setLevel(goal > 0 ? (float) current / goal : 0f, animate);
 
-        binding.progressHydration.setMax(goal);
-        if (animate) {
-            ObjectAnimator animation = ObjectAnimator.ofInt(binding.progressHydration, "progress",
-                    binding.progressHydration.getProgress(), Math.min(current, goal));
-            animation.setDuration(1000);
-            animation.setInterpolator(new DecelerateInterpolator());
-            animation.start();
-        } else {
-            binding.progressHydration.setProgress(Math.min(current, goal));
-        }
-        binding.waterDropView.setProgress((float) current, (float) goal, animate);
-        binding.btnResetHydration.setVisibility(View.VISIBLE);
-
+        Context c = requireContext();
         if (current >= goal) {
             int extra = current - goal;
-            binding.chipGoal.setText(extra > 0 ? "Goal Reached! (+" + extra + "ml)" : "Goal Reached!");
-            binding.chipGoal.setTextColor(ContextCompat.getColor(requireContext(), R.color.primary));
-            binding.chipGoal.setChipIconResource(R.drawable.ic_check_circle);
-            binding.chipGoal.setChipIconTint(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.primary)));
+            binding.chipGoal.setText(extra > 0
+                    ? c.getString(R.string.home_goal_reached_extra, NUMBER.format(extra))
+                    : c.getString(R.string.home_goal_reached));
+            binding.chipGoal.setChipIconResource(R.drawable.ic_tb_check);
+            binding.chipGoal.setChipIconTint(ColorStateList.valueOf(ContextCompat.getColor(c, R.color.lumen_hue_green)));
             binding.chipGoal.setClickable(false);
             if (!goalReachedTriggered && animate) {
                 host.celebrate();
@@ -108,28 +94,28 @@ final class HydrationSection extends HomeSection {
                 goalReachedTriggered = true;
             }
         } else {
-            binding.chipGoal.setText(MessageFormat.format("Goal: {0}ml", goal));
-            binding.chipGoal.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_day_normal));
-            binding.chipGoal.setChipIconResource(R.drawable.ic_edit);
-            binding.chipGoal.setChipIconTint(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.chart_axis_text)));
+            binding.chipGoal.setText(c.getString(R.string.home_goal, NUMBER.format(goal)));
+            binding.chipGoal.setChipIconResource(R.drawable.ic_tb_pencil);
+            binding.chipGoal.setChipIconTint(ColorStateList.valueOf(ContextCompat.getColor(c, R.color.lumen_ink)));
             binding.chipGoal.setClickable(true);
         }
         loadWeek();
     }
 
-    /** Adds water to today (chips, custom amount, voice log). */
+    /**
+     * Adds water to today (chips, custom amount, voice log).
+     */
     void addWater(int amount) {
         DailyHealth day = host.today();
         if (day == null || binding == null) return;
         int newTotal = day.getWaterIntakeMl() + amount;
         if (newTotal > day.getWaterGoalMl() + 2000) {
             triggerShakeError();
-            Toast.makeText(getContext(), "Today's goal reached!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), R.string.home_water_too_much, Toast.LENGTH_SHORT).show();
             return;
         }
         day.setWaterIntakeMl(newTotal);
         host.saveDay();
-        playWaterSplash();
         binding.getRoot().performHapticFeedback(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.VIRTUAL_KEY);
     }
@@ -139,7 +125,8 @@ final class HydrationSection extends HomeSection {
         animator.setDuration(1000);
         animator.setInterpolator(new DecelerateInterpolator());
         animator.addUpdateListener(animation -> {
-            if (binding != null) binding.tvIntakeAmount.setText(String.valueOf((int) animation.getAnimatedValue()));
+            if (binding != null)
+                binding.tvIntakeAmount.setText(NUMBER.format((int) animation.getAnimatedValue()));
         });
         animator.start();
         displayedWaterAmount = end;
@@ -151,21 +138,6 @@ final class HydrationSection extends HomeSection {
                         .setDuration(140)
                         .setInterpolator(new OvershootInterpolator(2f))
                         .withEndAction(action).start()).start();
-    }
-
-    private void playWaterSplash() {
-        if (binding == null) return;
-        com.airbnb.lottie.LottieAnimationView splash = binding.lottieWaterSplash;
-        splash.setVisibility(View.VISIBLE);
-        splash.playAnimation();
-        splash.addAnimatorListener(new android.animation.AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(android.animation.Animator a) {
-                // The view is held directly, so this is safe after the screen closed.
-                splash.setVisibility(View.GONE);
-                splash.removeAllAnimatorListeners();
-            }
-        });
     }
 
     private void triggerShakeError() {
@@ -180,7 +152,8 @@ final class HydrationSection extends HomeSection {
 
     private AlertDialog plainDialog(View view) {
         AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext()).setView(view).setCancelable(true).create();
-        if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        if (dialog.getWindow() != null)
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         return dialog;
     }
 
@@ -194,7 +167,7 @@ final class HydrationSection extends HomeSection {
             // A very long number used to crash here; out-of-range amounts are refused instead.
             Integer amount = WholeNumber.parse(etAmount.getText(), 1, 5000);
             if (amount == null) {
-                etAmount.setError("1-5000 ml");
+                etAmount.setError(requireContext().getString(R.string.home_water_amount_range));
                 return;
             }
             addWater(amount);
@@ -215,7 +188,7 @@ final class HydrationSection extends HomeSection {
         dialogView.findViewById(R.id.btnSaveGoal).setOnClickListener(v -> {
             Integer goal = WholeNumber.parse(etGoal.getText(), 500, 7000);
             if (goal == null) {
-                etGoal.setError("500-7000ml");
+                etGoal.setError(requireContext().getString(R.string.home_goal_range));
                 return;
             }
             day.setWaterGoalMl(goal);
@@ -245,7 +218,10 @@ final class HydrationSection extends HomeSection {
 
     private void showReminderChoices() {
         SharedPreferences prefs = requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
-        String[] options = {"Off (No Reminders)", "Every 30 Mins", "Every 1 Hour", "Every 2 Hours", "Custom..."};
+        Context c = requireContext();
+        String[] options = {c.getString(R.string.home_reminders_off_option), c.getString(R.string.home_reminders_30),
+                c.getString(R.string.home_reminders_60), c.getString(R.string.home_reminders_120),
+                c.getString(R.string.home_reminders_custom)};
         int[] predefinedIntervals = {0, 30, 60, 120};
         int currentInterval = prefs.getInt("water_reminder_interval", 0);
         int checkedItem = 4;
@@ -256,7 +232,7 @@ final class HydrationSection extends HomeSection {
             }
         }
         new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Water Reminders")
+                .setTitle(R.string.home_water_reminders)
                 .setSingleChoiceItems(options, checkedItem, (dialog, which) -> {
                     dialog.dismiss();
                     if (which < 4) {
@@ -264,11 +240,11 @@ final class HydrationSection extends HomeSection {
                         prefs.edit().putInt("water_reminder_interval", selectedInterval).apply();
                         if (selectedInterval == 0) {
                             NotificationHelper.cancelReminders(requireContext());
-                            Toast.makeText(getContext(), "Water reminders turned off", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(getContext(), R.string.home_reminders_off, Toast.LENGTH_SHORT).show();
                         } else {
                             NotificationHelper.scheduleDailyReminder(requireContext(), selectedInterval);
-                            String timeLabel = selectedInterval >= 60 ? (selectedInterval / 60) + " hours" : selectedInterval + " mins";
-                            Toast.makeText(getContext(), "Reminding every " + timeLabel, Toast.LENGTH_SHORT).show();
+                            Toast.makeText(getContext(), c.getString(R.string.home_reminding_every,
+                                    interval(c, selectedInterval)), Toast.LENGTH_SHORT).show();
                         }
                     } else {
                         showCustomReminderDialog(prefs);
@@ -291,7 +267,8 @@ final class HydrationSection extends HomeSection {
         hourPicker.setMaxValue(24);
         hourPicker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS); // no keyboard on tap
         TextView tvHours = new TextView(context);
-        tvHours.setText(" hrs   ");
+        tvHours.setText(context.getString(R.string.home_reminder_hours_unit));
+        tvHours.setPaddingRelative(padding / 4, 0, padding, 0);
         tvHours.setTextSize(16f);
         tvHours.setTextColor(textColorSecondary);
 
@@ -300,7 +277,8 @@ final class HydrationSection extends HomeSection {
         minPicker.setMaxValue(59);
         minPicker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
         TextView tvMins = new TextView(context);
-        tvMins.setText(" mins");
+        tvMins.setText(context.getString(R.string.home_reminder_minutes_unit));
+        tvMins.setPaddingRelative(padding / 4, 0, 0, 0);
         tvMins.setTextSize(16f);
         tvMins.setTextColor(textColorSecondary);
 
@@ -314,10 +292,10 @@ final class HydrationSection extends HomeSection {
         minPicker.setValue(currentTotalMins > 0 ? currentTotalMins % 60 : 0);
 
         new MaterialAlertDialogBuilder(context)
-                .setTitle("Custom Interval")
-                .setMessage("Remind me to drink water every:")
+                .setTitle(R.string.home_reminder_custom_title)
+                .setMessage(R.string.home_reminder_custom_message)
                 .setView(layout)
-                .setPositiveButton("Save", (dialog, whichButton) -> {
+                .setPositiveButton(R.string.home_save, (dialog, whichButton) -> {
                     int hours = hourPicker.getValue();
                     int minutes = minPicker.getValue();
                     int totalMinutes = (hours * 60) + minutes;
@@ -325,82 +303,40 @@ final class HydrationSection extends HomeSection {
                     if (totalMinutes >= 15 && totalMinutes <= 1440) {
                         prefs.edit().putInt("water_reminder_interval", totalMinutes).apply();
                         NotificationHelper.scheduleDailyReminder(context, totalMinutes);
-                        String timeLabel = (hours > 0 ? hours + " hrs " : "") + (minutes > 0 ? minutes + " mins" : "");
-                        Toast.makeText(context, "Reminding every " + timeLabel.trim(), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(context, context.getString(R.string.home_reminding_every,
+                                interval(context, totalMinutes)), Toast.LENGTH_SHORT).show();
                     } else {
-                        Toast.makeText(context, "Please pick a time of at least 15 mins.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(context, R.string.home_reminder_too_short, Toast.LENGTH_SHORT).show();
                     }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    /**
+     * "2 h", "45 min" or "1 h 30 min".
+     */
+    private static String interval(Context context, int minutes) {
+        int h = minutes / 60;
+        int m = minutes % 60;
+        String hours = h > 0 ? context.getString(R.string.home_reminder_hours, h) : "";
+        String mins = m > 0 ? context.getString(R.string.home_reminder_minutes, m) : "";
+        return (hours + " " + mins).trim();
     }
 
     // --- Weekly chart ---
 
-    private void setupWeeklyGraph() {
-        if (binding == null) return;
-        BarChart chart = binding.chartWeekly;
-        chart.setDrawBarShadow(false);
-        chart.setDrawValueAboveBar(false);
-        chart.getDescription().setEnabled(false);
-        chart.getLegend().setEnabled(false);
-        chart.setPinchZoom(false);
-        chart.setDoubleTapToZoomEnabled(false);
-        chart.setScaleEnabled(false);
-        chart.setExtraBottomOffset(10f);
-        XAxis xAxis = chart.getXAxis();
-        xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
-        xAxis.setDrawGridLines(false);
-        xAxis.setDrawAxisLine(false);
-        xAxis.setTextColor(ContextCompat.getColor(requireContext(), R.color.chart_axis_text));
-        xAxis.setTextSize(12f);
-        xAxis.setGranularity(1f);
-        chart.getAxisRight().setEnabled(false);
-        chart.getAxisLeft().setEnabled(false);
-        chart.getAxisLeft().setAxisMinimum(0f);
-        chart.setNoDataText("Loading history...");
-        chart.setNoDataTextColor(ContextCompat.getColor(requireContext(), R.color.primary));
-    }
-
-    /** The last 7 calendar days, one bar each (a day without a log shows as empty). */
+    /**
+     * The last 7 calendar days, one bar each (a day without a log shows as empty).
+     */
     private void loadWeek() {
         disposables.add(viewModel.getLastSevenDaysSync()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(history -> {
+                    if (binding == null) return;
                     LocalDate today = LocalDate.now();
-                    float[] values = Week.water(history, today);
-                    List<BarEntry> entries = new ArrayList<>();
-                    List<String> labels = new ArrayList<>();
-                    List<LocalDate> days = Week.ending(today);
-                    DateTimeFormatter dayName = DateTimeFormatter.ofPattern("EEE", Locale.getDefault());
-                    for (int i = 0; i < 7; i++) {
-                        entries.add(new BarEntry(i, values[i]));
-                        labels.add(days.get(i).format(dayName));
-                    }
-                    showWeek(entries, labels);
+                    binding.chartWeekly.setData(Week.water(history, today), Week.initials(today), 6);
                 }, e -> AppLog.error("HydrationSection", "Week not loaded", e)));
-    }
-
-    private void showWeek(List<BarEntry> entries, List<String> labels) {
-        if (binding == null) return;
-        BarChart chart = binding.chartWeekly;
-        if (chart.getData() != null && chart.getData().getDataSetCount() > 0) {
-            BarDataSet set = (BarDataSet) chart.getData().getDataSetByIndex(0);
-            set.setValues(entries);
-            chart.getData().notifyDataChanged();
-            chart.notifyDataSetChanged();
-        } else {
-            BarDataSet set = new BarDataSet(entries, "Hydration");
-            set.setColor(ContextCompat.getColor(requireContext(), R.color.primary));
-            set.setDrawValues(false);
-            set.setHighLightAlpha(0);
-            BarData data = new BarData(set);
-            data.setBarWidth(0.5f);
-            chart.setData(data);
-        }
-        chart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
-        chart.invalidate();
-        chart.animateY(1000);
     }
 }

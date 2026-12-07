@@ -42,7 +42,9 @@ public class FoodLogAdapter extends ListAdapter<FoodLog, FoodLogAdapter.Holder> 
         holder.tvTime.setText(item.time);
         holder.tvFoodName.setText(item.foodName);
         holder.tvMacros.setText(item.macros);
-        holder.tvCalories.setText(item.calories + " kcal");
+        holder.tvCalories.setText(String.valueOf(item.calories));
+        holder.tvCalories.setContentDescription(holder.itemView.getContext().getString(R.string.home_kcal_value,
+                java.text.NumberFormat.getIntegerInstance().format(item.calories)));
     }
 
     static class Holder extends RecyclerView.ViewHolder {

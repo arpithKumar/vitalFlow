@@ -44,7 +44,7 @@ final class VoiceLogSection extends HomeSection {
         }
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "What did you just do? (e.g., 'I drank water and took my vitamins')");
+        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, requireContext().getString(R.string.home_voice_prompt));
         host.recognizeSpeech(intent);
     }
 
@@ -58,7 +58,7 @@ final class VoiceLogSection extends HomeSection {
                         host.dismissLoading();
                         if (binding == null || !isAdded()) return;
                         if (actions.isEmpty()) {
-                            Toast.makeText(getContext(), "Nothing to log was found in that.", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(getContext(), R.string.home_voice_nothing, Toast.LENGTH_SHORT).show();
                             return;
                         }
                         // Nothing is saved until the person confirms (docs/AI_SAFETY.md §4).
@@ -87,7 +87,7 @@ final class VoiceLogSection extends HomeSection {
             switch (a.action) {
                 case "WATER":
                     host.hydration().addWater(a.amount_ml);
-                    logged.add(a.amount_ml + " ml water");
+                    logged.add(requireContext().getString(R.string.home_voice_water, a.amount_ml));
                     break;
                 case "FOOD":
                     viewModel.insertFoodLog(new FoodLog(host.todayKey(), DateKeys.clock(LocalTime.now()),
@@ -105,7 +105,8 @@ final class VoiceLogSection extends HomeSection {
             }
         }
         if (logged.isEmpty()) return;
-        UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(), "Logged: " + String.join(", ", logged),
+        UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(),
+                requireContext().getString(R.string.home_voice_logged, String.join(", ", logged)),
                 ContextCompat.getColor(requireContext(), R.color.primary),
                 ContextCompat.getColor(requireContext(), R.color.text_on_primary_soft),
                 R.drawable.ic_check_circle, null, null);
