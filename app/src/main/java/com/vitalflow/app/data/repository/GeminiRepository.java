@@ -1,15 +1,16 @@
 package com.vitalflow.app.data.repository;
 
+import io.reactivex.rxjava3.schedulers.Schedulers;
+import io.reactivex.rxjava3.core.Single;
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import android.annotation.SuppressLint;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
-import android.os.Handler;
-import android.os.Looper;
 import android.util.Base64;
-import android.util.Log;
 
 import androidx.annotation.Nullable;
 
@@ -35,6 +36,7 @@ import com.vitalflow.app.data.entity.gemini.GeminiResponse;
 import com.vitalflow.app.data.network.GeminiApiService;
 import com.vitalflow.app.privacy.AiConsent;
 import com.vitalflow.app.privacy.AiNotAllowedException;
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.utils.BitmapUtils;
 import com.vitalflow.app.utils.ConnectionNotice;
 import com.vitalflow.app.utils.SecurePrefsHelper;
@@ -45,8 +47,6 @@ import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -68,8 +68,6 @@ public class GeminiRepository {
     private final GeminiApiService apiService;
     private final Context context;
     private final AiRemoteConfig remoteConfig;
-    private final ExecutorService executor = Executors.newCachedThreadPool();
-    private final Handler main = new Handler(Looper.getMainLooper());
     private final Gson gson = new Gson();
 
     @Inject
@@ -363,6 +361,7 @@ public class GeminiRepository {
     public static final String BLOCKED_REPLY =
             "I can't help with that one. For anything about your health, a doctor or pharmacist can.";
 
+    @SuppressLint("CheckResult") // see the comment on the call below
     private void run(AiTask task, RequestBuilder builder, Reply reply) {
         AiSwitches switches = remoteConfig.switches();
         if (switches.isOff(task)) {
@@ -382,29 +381,48 @@ public class GeminiRepository {
         String model = currentModel();
         String persona = prefs().getString("ai_persona", null);
 
-        executor.execute(() -> {
+        // The call (and one retry on the fallback model) runs on RxJava's io threads; replies are
+        // handed to the main thread by each feature (deliver). Calls are not tied to a screen, so
+        // they are not cancelled; a screen that closed ignores the reply.
+        Single.fromCallable(() -> withFallback(model, switches.fallbackModel,
+                        m -> send(task, builder, apiKey, m, persona)))
+                .subscribeOn(Schedulers.io())
+                .subscribe(text -> {
+                    try {
+                        reply.text(text);
+                    } catch (Exception t) {
+                        reply.error(t);
+                    }
+                }, reply::error);
+    }
+
+    /** One attempt with a given model: the reply text, or null when it was blocked or empty. */
+    interface ModelAttempt {
+        @Nullable
+        String call(String model) throws Exception;
+    }
+
+    /**
+     * Calls the model, and once more with the fallback model when the first is missing, busy or out
+     * of quota (each model has its own quota). An empty or blocked reply is {@link AiException.Reason#BLOCKED}.
+     */
+    static String withFallback(String model, String fallback, ModelAttempt attempt) throws Exception {
+        String text;
+        try {
+            text = attempt.call(model);
+        } catch (FallbackNeeded first) {
             try {
-                String text = send(task, builder, apiKey, model, persona);
-                if (text == null) throw new AiException(AiException.Reason.BLOCKED);
-                reply.text(text);
-            } catch (FallbackNeeded e) {
-                try {
-                    String text = send(task, builder, apiKey, switches.fallbackModel, persona);
-                    if (text == null) throw new AiException(AiException.Reason.BLOCKED);
-                    reply.text(text);
-                } catch (FallbackNeeded again) {
-                    reply.error(AiException.fromHttp(again.code));
-                } catch (Exception t) {
-                    reply.error(t);
-                }
-            } catch (Exception t) {
-                reply.error(t);
+                text = attempt.call(fallback);
+            } catch (FallbackNeeded again) {
+                throw AiException.fromHttp(again.code);
             }
-        });
+        }
+        if (text == null) throw new AiException(AiException.Reason.BLOCKED);
+        return text;
     }
 
     /** The model is missing, busy or out of quota: worth one try on the fallback model. */
-    private static final class FallbackNeeded extends Exception {
+    static final class FallbackNeeded extends Exception {
         final int code;
 
         FallbackNeeded(int code) {
@@ -426,7 +444,7 @@ public class GeminiRepository {
         int code = response.code();
         if (BuildConfig.DEBUG) {
             try (okhttp3.ResponseBody errorBody = response.errorBody()) {
-                Log.d(TAG, "HTTP " + code + " from " + model + ": " + (errorBody != null ? errorBody.string() : ""));
+                AppLog.debug(TAG, "HTTP " + code + " from " + model + ": " + (errorBody != null ? errorBody.string() : ""));
             }
         }
         // Missing, busy, or out of quota: each model has its own quota (free keys allow about 20 calls a
@@ -447,7 +465,7 @@ public class GeminiRepository {
     }
 
     private void deliver(Runnable r) {
-        main.post(r);
+        AndroidSchedulers.mainThread().scheduleDirect(r);
     }
 
     private <T> T parse(String json, Type type) throws AiException {
