@@ -39,18 +39,11 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  MEDS DATE CARDS                                -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="bg_date_start">#1E3A5F</color>
-    <color name="text_date_start_label">#93C5FD</color>
-    <color name="text_date_start_val">#DBEAFE</color>
     <color name="bg_date_end">#7F1D1D</color>
-    <color name="text_date_end_label">#FCA5A5</color>
-    <color name="text_date_end_val">#FEE2E2</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  THEMED CARDS                                   -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="bg_doctor_card">#0F1F2E</color>
-    <color name="stroke_doctor_card">#3D5A80</color>
 
     <color name="bg_tip_card">#1C1810</color>
 
@@ -84,7 +77,6 @@
     <!-- ═══════════════════════════════════════════════ -->
     <color name="text_pro_badge">#FBBF24</color>
     <color name="text_skip">#FB923C</color>
-    <color name="stroke_skip">#7C2D12</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  REPORTS                                        -->
@@ -153,12 +145,10 @@
     <color name="status_online_bg">#0D2A27</color>
     <color name="status_online_text">#9FE1CB</color>
     <!-- AI safety notices (docs/AI_SAFETY.md) -->
-    <color name="notice_warning_bg">#2A2110</color>
     <color name="notice_danger_bg">#2A1213</color>
     <color name="notice_danger_text">#F6A5A5</color>
     <color name="notice_danger_stroke">#5C2526</color>
     <color name="notice_danger_fill">#E57373</color>
-    <color name="notice_warning_text">#F5C36B</color>
     <!-- Cycle: today card (normal / late) -->
     <color name="cycle_card_bg">#0D2A27</color>
     <color name="cycle_card_title">#C8F2E4</color>

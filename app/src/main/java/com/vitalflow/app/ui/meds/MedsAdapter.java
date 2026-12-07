@@ -1,10 +1,14 @@
 package com.vitalflow.app.ui.meds;
 
-import android.graphics.Paint;
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.annotation.ColorRes;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
@@ -12,14 +16,20 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.Medication;
+import com.google.android.material.chip.Chip;
 import com.vitalflow.app.databinding.ItemMedicationBinding;
+import com.vitalflow.app.ui.home.NextDose;
+import com.vitalflow.app.utils.DoseSchedule;
 import com.vitalflow.app.utils.NotificationHelper;
 
-import java.text.MessageFormat;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.ArrayList;
 import java.util.List;
 
 public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder> {
+
+    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT);
 
     private List<Medication> list = new ArrayList<>();
     private final OnMedClickListener listener;
@@ -106,157 +116,132 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
 
     @Override
     public void onBindViewHolder(@NonNull MedViewHolder holder, int position) {
-
         Medication med = list.get(position);
+        ItemMedicationBinding b = holder.binding;
+        Context c = b.getRoot().getContext();
+        MedForm form = MedForm.of(med.getType());
 
-        holder.binding.tvMedName.setText(med.getName());
-        holder.binding.tvDosage.setText(MessageFormat.format("{0} ({1})", med.getDosage(), med.getType()));
-        holder.binding.tvTime.setText(nextDoseLabel(med));
+        b.imgIcon.setImageResource(form.icon);
+        b.imgIcon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, form.hue)));
+        b.imgIcon.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(c, form.wash)));
 
-        // Extra Info Logic
+        b.tvMedName.setText(med.getName());
+        showNextDose(b, c, med);
+        String dosage = med.getDosage() == null ? "" : med.getDosage().trim();
+        b.tvDosage.setText(dosage.isEmpty() ? c.getString(form.label)
+                : c.getString(R.string.meds_dosage_form, dosage, c.getString(form.label)));
+
+        // Doctor • repeats • dates
         StringBuilder extra = new StringBuilder();
-        if (med.getDoctorName() != null && !med.getDoctorName().isEmpty())
-            extra.append(med.getDoctorName());
-
-        String repeats = RepeatSummary.of(holder.binding.getRoot().getContext(), med);
+        if (med.getDoctorName() != null && !med.getDoctorName().isEmpty()) extra.append(med.getDoctorName());
+        String repeats = RepeatSummary.of(c, med);
         if (repeats != null) {
             if (extra.length() > 0) extra.append(" • ");
             extra.append(repeats);
         }
-
-        // 2. Dates (Start - End)
         if (med.getStartDate() != null && !med.getStartDate().isEmpty()) {
             if (extra.length() > 0) extra.append(" • ");
-
             extra.append(displayDate(med.getStartDate()));
-
-            // Only add End Date if it's NOT "Forever"
-            if (med.getEndDate() != null && !med.getEndDate().isEmpty() && !med.getEndDate().equalsIgnoreCase("Forever")) {
-                extra.append(" - ").append(displayDate(med.getEndDate()));
+            if (med.getEndDate() != null && !med.getEndDate().isEmpty()
+                    && !med.getEndDate().equalsIgnoreCase(com.vitalflow.app.utils.MedSchedule.NO_END)) {
+                extra.append(" – ").append(displayDate(med.getEndDate()));
             }
         }
-        holder.binding.tvExtraInfo.setText(extra.toString());
+        b.tvExtraInfo.setText(extra.toString());
+        b.tvExtraInfo.setVisibility(extra.length() > 0 ? View.VISIBLE : View.GONE);
 
-        // Refill Warning Logic
-        String medType = med.getType() != null ? med.getType().toLowerCase(java.util.Locale.ROOT) : "pill";
-        String unit;
-
-        if (medType.equals("liquid")) {
-            unit = "ml";
-        } else if (medType.equals("injection")) {
-            unit = "units";
+        // Every dose's time when there is more than one (the time above is the next one).
+        List<Integer> doses = DoseSchedule.forMedication(med.getDoseTimes(), med.getTime(), med.getFrequencyPerDay());
+        if (doses.size() > 1) {
+            List<String> times = new ArrayList<>();
+            for (int minutes : doses) times.add(DoseSchedule.time(minutes).format(CLOCK));
+            b.tvDoseTimes.setText(String.join(" · ", times));
+            b.tvDoseTimes.setVisibility(View.VISIBLE);
         } else {
-            unit = medType + "s";
+            b.tvDoseTimes.setVisibility(View.GONE);
         }
-        holder.binding.tvRefill.setText(MessageFormat.format("{0} {1} left", med.getPillsLeft(), unit));
-        holder.binding.tvRefill.setTextColor(med.getPillsLeft() <= 5
-                ? ContextCompat.getColor(holder.itemView.getContext(), R.color.warning_red)
-                : ContextCompat.getColor(holder.itemView.getContext(), R.color.primary));
+
+        // Pills left; amber with a warning when running low.
+        int left = med.getPillsLeft();
+        b.tvRefill.setText(c.getResources().getQuantityString(form.left, left, left));
+        boolean low = MedForm.isLowStock(left);
+        paint(b.tvRefill, low ? R.color.lumen_wash_amber : 0, low ? R.drawable.ic_tb_alert_circle : 0,
+                low ? R.color.lumen_hue_amber : 0);
 
         if (med.getPrescriptionUri() != null && !med.getPrescriptionUri().isEmpty()) {
-            holder.binding.btnViewPrescription.setVisibility(View.VISIBLE);
-
-            holder.binding.btnViewPrescription.setOnClickListener(v -> {
-                // Create a quick, full-screen dark mode viewer
-                android.app.Dialog dialog = new android.app.Dialog(v.getContext(), android.R.style.Theme_Black_NoTitleBar_Fullscreen);
-                android.widget.ImageView imageView = new android.widget.ImageView(v.getContext());
-
-                imageView.setLayoutParams(new android.view.ViewGroup.LayoutParams(
-                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                        android.view.ViewGroup.LayoutParams.MATCH_PARENT));
-                imageView.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-
-                try {
-                    imageView.setImageURI(android.net.Uri.parse(med.getPrescriptionUri()));
-                } catch (Exception e) {
-                    android.widget.Toast.makeText(v.getContext(), "Could not load image", android.widget.Toast.LENGTH_SHORT).show();
-                }
-
-                // Tap the image to close the viewer
-                imageView.setOnClickListener(imgView -> dialog.dismiss());
-
-                dialog.setContentView(imageView);
-                dialog.show();
-            });
+            b.btnViewPrescription.setVisibility(View.VISIBLE);
+            b.btnViewPrescription.setOnClickListener(v -> showPrescription(v, med.getPrescriptionUri()));
         } else {
-            holder.binding.btnViewPrescription.setVisibility(View.GONE);
+            b.btnViewPrescription.setVisibility(View.GONE);
         }
 
-        // Visual State Update
-        String status = med.getStatus();
-        int taken = med.getTimesTakenToday();
-        int total = med.getFrequencyPerDay();
+        showStatus(b, c, med.getStatus(), med.getTimesTakenToday(), med.getFrequencyPerDay());
 
-        updateVisuals(holder, status, taken, total);
-
-        // Click Listeners (Edit)
-        holder.binding.cardRoot.setOnClickListener(v -> listener.onCardClick(med));
-
-        holder.binding.btnTake.setOnClickListener(v -> {
+        b.cardRoot.setOnClickListener(v -> listener.onCardClick(med));
+        b.btnTake.setOnClickListener(v -> {
             listener.onStatusChange(med, "TAKEN");
-            if (med.getPillsLeft() <= 5) {
+            if (MedForm.isLowStock(med.getPillsLeft())) {
                 NotificationHelper.sendLowStockAlert(v.getContext(), med.getName(), med.getPillsLeft());
             }
         });
-
-        holder.binding.btnSkip.setOnClickListener(v -> listener.onStatusChange(med, "SKIPPED"));
-
-        holder.binding.tvStatus.setOnClickListener(v -> listener.onStatusChange(med, "PENDING"));
+        b.btnSkip.setOnClickListener(v -> listener.onStatusChange(med, "SKIPPED"));
+        b.tvStatus.setOnClickListener(v -> listener.onStatusChange(med, "PENDING"));
     }
 
-    private void updateVisuals(MedViewHolder holder, String status, int taken, int total) {
-        android.content.Context ctx = holder.itemView.getContext();
-        if ("TAKEN".equals(status)) {
-            // SHOW COMPLETED STATE
-            holder.binding.layoutActions.setVisibility(View.GONE);
-            holder.binding.tvStatus.setVisibility(View.VISIBLE);
-
-            holder.binding.tvStatus.setText("ALL DONE");
-            holder.binding.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.text_success));
-            holder.binding.tvStatus.setBackgroundColor(ContextCompat.getColor(ctx, R.color.bg_success));
-
-            holder.binding.cardRoot.animate().alpha(0.75f).setDuration(400).start();
-            holder.binding.viewStatusStrip.setBackgroundColor(
-                    ContextCompat.getColor(ctx, R.color.med_status_taken));
-
-            // Strike-through
-            holder.binding.tvMedName.setPaintFlags(holder.binding.tvMedName.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-
-        } else if ("SKIPPED".equals(status)) {
-            // SHOW SKIPPED STATE
-            holder.binding.layoutActions.setVisibility(View.GONE);
-            holder.binding.tvStatus.setVisibility(View.VISIBLE);
-
-            holder.binding.tvStatus.setText("SKIPPED");
-            holder.binding.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.icon_swipe_delete));
-            holder.binding.tvStatus.setBackgroundColor(ContextCompat.getColor(ctx, R.color.bg_swipe_delete));
-
-            holder.binding.cardRoot.setAlpha(0.8f);
-
-            // Strike-through
-            holder.binding.tvMedName.setPaintFlags(holder.binding.tvMedName.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-            holder.binding.viewStatusStrip.setBackgroundColor(
-                    ContextCompat.getColor(ctx, R.color.med_status_skipped));
-        } else {
-            // PENDING (NORMAL) STATE
-            holder.binding.layoutActions.setVisibility(View.VISIBLE);
-
-            holder.binding.cardRoot.setAlpha(1f);
-            holder.binding.viewStatusStrip.setBackgroundColor(
-                    ContextCompat.getColor(ctx, R.color.med_status_pending));
-
-            // Remove Strike-through
-            holder.binding.tvMedName.setPaintFlags(holder.binding.tvMedName.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG));
-
-            if (total > 1 && taken > 0) {
-                holder.binding.tvStatus.setVisibility(View.VISIBLE);
-                holder.binding.tvStatus.setText(MessageFormat.format("{0} / {1} Taken", taken, total));
-                holder.binding.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.primary));
-                holder.binding.tvStatus.setBackgroundColor(ContextCompat.getColor(ctx, R.color.chip_bg_selected));
-            } else {
-                holder.binding.tvStatus.setVisibility(View.GONE);
-            }
+    /**
+     * Today's state: Skip / Take while doses are due (with "1 of 2 taken" once some are taken),
+     * or a Taken / Skipped capsule. Tapping a capsule undoes it.
+     */
+    private static void showStatus(ItemMedicationBinding b, Context c, String status, int taken, int total) {
+        boolean done = "TAKEN".equals(status);
+        boolean skipped = "SKIPPED".equals(status);
+        boolean partial = !done && !skipped && total > 1 && taken > 0;
+        b.btnSkip.setVisibility(done || skipped ? View.GONE : View.VISIBLE);
+        b.btnTake.setVisibility(done || skipped ? View.GONE : View.VISIBLE);
+        b.tvStatus.setVisibility(done || skipped || partial ? View.VISIBLE : View.GONE);
+        if (done) {
+            b.tvStatus.setText(R.string.meds_status_taken);
+            paint(b.tvStatus, R.color.lumen_wash_green, R.drawable.ic_tb_check, R.color.lumen_hue_green);
+        } else if (skipped) {
+            b.tvStatus.setText(R.string.meds_status_skipped);
+            paint(b.tvStatus, R.color.lumen_paper_alt, 0, 0);
+        } else if (partial) {
+            b.tvStatus.setText(c.getString(R.string.meds_status_partial, taken, total));
+            paint(b.tvStatus, R.color.lumen_wash_violet, R.drawable.ic_tb_check, R.color.lumen_hue_violet);
         }
+        b.tvStatus.setContentDescription(b.tvStatus.getText() + ". " + c.getString(R.string.meds_status_undo_hint));
+    }
+
+    /** A capsule filled with {@code wash} (0: outlined) and an optional tinted icon. */
+    private static void paint(Chip chip, @ColorRes int wash, @DrawableRes int icon, @ColorRes int iconTint) {
+        Context c = chip.getContext();
+        chip.setChipBackgroundColor(ColorStateList.valueOf(wash == 0 ? Color.TRANSPARENT : ContextCompat.getColor(c, wash)));
+        chip.setChipStrokeWidth(wash == 0 ? c.getResources().getDisplayMetrics().density : 0f);
+        if (icon != 0) {
+            chip.setChipIconResource(icon);
+            chip.setChipIconTint(ColorStateList.valueOf(ContextCompat.getColor(c, iconTint)));
+            chip.setChipIconVisible(true);
+        } else {
+            chip.setChipIconVisible(false);
+        }
+    }
+
+    /** The prescription photo, full screen; a tap closes it. */
+    private static void showPrescription(View v, String uri) {
+        android.app.Dialog dialog = new android.app.Dialog(v.getContext(), android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        android.widget.ImageView image = new android.widget.ImageView(v.getContext());
+        image.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        image.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        image.setContentDescription(v.getContext().getString(R.string.meds_view_prescription));
+        try {
+            image.setImageURI(android.net.Uri.parse(uri));
+        } catch (SecurityException | IllegalArgumentException e) {
+            android.widget.Toast.makeText(v.getContext(), R.string.meds_prescription_failed, android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        image.setOnClickListener(x -> dialog.dismiss());
+        dialog.setContentView(image);
+        dialog.show();
     }
 
     @Override
@@ -278,6 +263,16 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
         java.time.LocalDate date = com.vitalflow.app.utils.DateKeys.parseDay(stored);
         return date == null ? stored
                 : date.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM));
+    }
+
+    /** The next dose's time; "Overdue · 8:00 AM" in the signal colour once its time has passed. */
+    private static void showNextDose(ItemMedicationBinding b, Context c, Medication med) {
+        String label = nextDoseLabel(med);
+        boolean pending = !"TAKEN".equals(med.getStatus()) && !"SKIPPED".equals(med.getStatus());
+        NextDose.Result next = NextDose.of(java.util.Collections.singletonList(med), java.time.LocalDateTime.now());
+        boolean overdue = pending && next.kind() == NextDose.Kind.OVERDUE;
+        b.tvTime.setText(overdue ? c.getString(R.string.home_overdue, label) : label);
+        b.tvTime.setTextColor(ContextCompat.getColor(c, overdue ? R.color.lumen_signal : R.color.lumen_muted));
     }
 
     /** The next dose not taken yet today (the last one once all are taken), in the phone's time format. */

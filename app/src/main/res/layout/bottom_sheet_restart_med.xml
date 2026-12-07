@@ -50,6 +50,16 @@
             android:layout_marginTop="8dp"
             app:drawableStartCompat="@drawable/ic_calendar_today" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRestartNoEnd"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:text="@string/add_med_remove_end"
+            android:textColor="@color/lumen_action"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/tvRestartError"
             android:layout_width="match_parent"

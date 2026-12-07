@@ -1,182 +1,142 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- One of today's medications (Lumen v5): form orb, name and next dose time, dose, doctor and
+     schedule, dose times when more than one; pills left, prescription, and Skip / Take or the
+     day's status (tap a status to undo it). Tap the row to edit; swipe right to take, left to delete. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/cardRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="@color/glass_card_bg_elevated"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/glass_card_stroke"
-    app:strokeWidth="1dp">
+    android:background="@drawable/bg_row_divider_top"
+    android:foreground="?attr/selectableItemBackground"
+    android:orientation="horizontal"
+    android:paddingVertical="14dp">
+
+    <ImageView
+        android:id="@+id/imgIcon"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_circle_card"
+        android:importantForAccessibility="no"
+        android:padding="11dp"
+        tools:backgroundTint="@color/lumen_wash_violet"
+        tools:src="@drawable/ic_tb_pill"
+        tools:tint="@color/lumen_hue_violet" />
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-        <View
-            android:id="@+id/viewStatusStrip"
-            android:layout_width="6dp"
-            android:layout_height="match_parent"
-            android:background="@color/med_status_pending" />
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:padding="16dp">
-
-            <ImageView
-                android:id="@+id/imgIcon"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/circle_shape"
-                android:backgroundTint="@color/chip_bg_selected"
-                android:padding="10dp"
-                android:src="@drawable/ic_medicine_pro"
-                app:tint="@color/primary"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+            android:baselineAligned="true"
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/tvMedName"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="8dp"
-                android:text="Amoxicillin"
-                android:textColor="@color/text_primary"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                app:layout_constraintEnd_toStartOf="@+id/btnViewPrescription"
-                app:layout_constraintStart_toEndOf="@id/imgIcon"
-                app:layout_constraintTop_toTopOf="@id/imgIcon" />
-
-            <TextView
-                android:id="@+id/tvDosage"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="500mg (Pill)"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp"
-                app:layout_constraintStart_toStartOf="@id/tvMedName"
-                app:layout_constraintTop_toBottomOf="@id/tvMedName" />
-
-            <ImageView
-                android:id="@+id/btnViewPrescription"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_marginEnd="12dp"
-                android:padding="4dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@android:drawable/ic_menu_gallery"
-                app:tint="@color/primary"
-                android:visibility="gone"
-                app:layout_constraintEnd_toStartOf="@id/tvTime"
-                app:layout_constraintTop_toTopOf="@id/tvTime"
-                app:layout_constraintBottom_toBottomOf="@id/tvTime" />
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="@font/fraunces"
+                android:maxLines="2"
+                android:textColor="@color/lumen_ink"
+                android:textSize="20sp"
+                tools:text="Metformin" />
 
             <TextView
                 android:id="@+id/tvTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_time_badge"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"
-                android:text="08:00 AM"
-                android:textColor="@color/text_primary"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                android:layout_marginStart="8dp"
+                android:textColor="@color/lumen_muted"
+                android:textSize="13sp"
+                tools:text="8:00 PM" />
+        </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/layoutInfo"
-                android:layout_width="0dp"
+        <TextView
+            android:id="@+id/tvDosage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/lumen_ink"
+            android:textSize="14sp"
+            tools:text="500mg (Pill)" />
+
+        <TextView
+            android:id="@+id/tvExtraInfo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/lumen_muted"
+            android:textSize="12sp"
+            tools:text="Dr. Rao • Every day" />
+
+        <TextView
+            android:id="@+id/tvDoseTimes"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:drawablePadding="4dp"
+            android:gravity="center_vertical"
+            android:textColor="@color/lumen_muted"
+            android:textSize="12sp"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_tb_clock_small"
+            app:drawableTint="@color/lumen_muted"
+            tools:text="8:00 AM · 8:00 PM"
+            tools:visibility="visible" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            app:chipSpacingHorizontal="8dp"
+            app:chipSpacingVertical="4dp">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/tvRefill"
+                style="@style/Widget.VitalFlow.Chip.Outline"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="@id/tvMedName"
-                app:layout_constraintTop_toBottomOf="@id/tvDosage">
+                android:clickable="false"
+                android:focusable="false"
+                tools:text="5 pills left" />
 
-                <TextView
-                    android:id="@+id/tvExtraInfo"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="Dr. Smith • Mon, Wed"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tvRefill"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="12 pills left"
-                    android:textColor="@color/primary"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/layoutActions"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:orientation="horizontal"
-                android:weightSum="2"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/layoutInfo">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSkip"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="40dp"
-                    android:layout_marginEnd="8dp"
-                    android:layout_weight="1"
-                    android:text="Skip"
-                    android:textColor="@color/text_skip"
-                    app:strokeColor="@color/stroke_skip"
-                    app:strokeWidth="1dp"
-                    tools:ignore="TouchTargetSizeCheck" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnTake"
-                    style="@style/Widget.Material3.Button"
-                    android:layout_width="0dp"
-                    android:layout_height="40dp"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:text="Take"
-                    android:textColor="@color/text_on_primary"
-                    app:backgroundTint="@color/primary"
-                    tools:ignore="TouchTargetSizeCheck" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/tvStatus"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@color/bg_success"
-                android:gravity="center"
-                android:padding="10dp"
-                android:text="TAKEN"
-                android:textColor="@color/text_success"
-                android:textStyle="bold"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnViewPrescription"
+                style="@style/Widget.VitalFlow.RoundButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/meds_view_prescription"
                 android:visibility="gone"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/layoutInfo" />
+                app:icon="@drawable/ic_tb_file_text"
+                tools:visibility="visible" />
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/tvStatus"
+                style="@style/Widget.VitalFlow.Chip.Outline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                tools:text="Taken"
+                tools:visibility="visible" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/btnSkip"
+                style="@style/Widget.VitalFlow.Chip.Outline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/meds_skip" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/btnTake"
+                style="@style/Widget.VitalFlow.Chip.Filled"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/meds_take" />
+        </com.google.android.material.chip.ChipGroup>
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</LinearLayout>

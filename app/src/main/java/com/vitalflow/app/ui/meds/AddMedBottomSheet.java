@@ -1,7 +1,5 @@
 package com.vitalflow.app.ui.meds;
 
-import android.app.DatePickerDialog;
-import android.app.TimePickerDialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,6 +15,7 @@ import com.google.android.material.chip.Chip;
 
 import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ui.lumen.LumenPickers;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repair.StoredDateRepair;
 import com.vitalflow.app.data.repository.GeminiRepository;
@@ -67,6 +66,8 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     private static final String STATE_START = "start";
     private static final String STATE_END = "end";
     private static final String STATE_RX_URI = "rx_uri";
+    private static final String PICK_TIME = "pick_dose_time";
+    private static final String PICK_DATE = "pick_med_date";
 
     private BottomSheetAddMedBinding binding;
     /** Loaded by id when editing, so it is back after the screen is turned. */
@@ -164,12 +165,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
             binding.etDosage.setText(autoDosage);
             frequency = autoFreq > 0 ? autoFreq : 1;
             binding.tvFrequency.setText(String.valueOf(frequency));
-
-            if ("Liquid".equalsIgnoreCase(autoType)) binding.chipLiquid.setChecked(true);
-            else if ("Capsule".equalsIgnoreCase(autoType)) binding.chipCapsule.setChecked(true);
-            else if ("Injection".equalsIgnoreCase(autoType))
-                binding.chipInjections.setChecked(true);
-            else binding.chipPill.setChecked(true);
+            formChip(MedForm.of(autoType)).setChecked(true);
 
             setDefaultDateTime();
             updateQuantityHint(binding.chipGroupType.getCheckedChipId());
@@ -180,6 +176,15 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
 
         // Filled from a scanned label: ask for a check (also after the phone is turned).
         binding.tvScanHint.setVisibility(editId == null && autoName != null ? View.VISIBLE : View.GONE);
+        // Said only when the check will run: a new medication, with AI on.
+        binding.tvInteractionNote.setVisibility(editId == null && AiConsent.isAllowed(requireContext())
+                ? View.VISIBLE : View.GONE);
+        binding.btnCloseSheet.setOnClickListener(v -> dismiss());
+        binding.btnNoEndDate.setOnClickListener(v -> {
+            endDate = null;
+            showDates();
+        });
+        if (savedInstanceState != null) LumenPickers.dropStale(getChildFragmentManager(), PICK_TIME, PICK_DATE);
 
         binding.chipGroupType.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (!checkedIds.isEmpty()) {
@@ -209,7 +214,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         String name = binding.etName.getText().toString().trim();
         String dosage = binding.etDosage.getText().toString().trim();
         if (name.isEmpty() || dosage.isEmpty()) {
-            Toast.makeText(getContext(), "Please enter Name and Dosage", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), R.string.add_med_name_dose_needed, Toast.LENGTH_SHORT).show();
             return;
         }
         // Checked before anything is saved or sent to Gemini.
@@ -242,7 +247,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
             @Override
             public void setChecking(boolean checking) {
                 binding.btnSaveMed.setEnabled(!checking);
-                binding.btnSaveMed.setText(checking ? "Checking Interactions..." : "Save Schedule");
+                binding.btnSaveMed.setText(checking ? R.string.add_med_checking : R.string.add_med_save);
             }
 
             @Override
@@ -269,27 +274,30 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         doses = DoseSchedule.forMedication(medToEdit.getDoseTimes(), medToEdit.getTime(), frequency);
         showDoses();
 
-        String type = medToEdit.getType();
-        if (type != null) {
-            if (type.equals("Pill")) binding.chipPill.setChecked(true);
-            else if (type.equals("Capsule")) binding.chipCapsule.setChecked(true);
-            else if (type.equals("Liquid")) binding.chipLiquid.setChecked(true);
-            else if (type.equals("Injection")) binding.chipInjections.setChecked(true);
-        }
+        formChip(MedForm.of(medToEdit.getType())).setChecked(true);
         updateQuantityHint(binding.chipGroupType.getCheckedChipId());
 
         repeat.fill(medToEdit);
     }
 
-    /** What the quantity means for the chosen form. */
-    private void updateQuantityHint(int checkedId) {
-        if (checkedId == R.id.chipLiquid) showQuantity("Total Volume (ml)", "e.g. 200");
-        else if (checkedId == R.id.chipInjections) showQuantity("Total Units / Vials", "e.g. 5");
-        else if (checkedId == R.id.chipCapsule) showQuantity("Total Quantity (Capsules)", "e.g. 30");
-        else showQuantity("Total Quantity (Pills)", "e.g. 30");
+    private Chip formChip(MedForm form) {
+        return switch (form) {
+            case CAPSULE -> binding.chipCapsule;
+            case LIQUID -> binding.chipLiquid;
+            case INJECTION -> binding.chipInjections;
+            case PILL -> binding.chipPill;
+        };
     }
 
-    private void showQuantity(String label, String hint) {
+    /** What the quantity means for the chosen form. */
+    private void updateQuantityHint(int checkedId) {
+        if (checkedId == R.id.chipLiquid) showQuantity(R.string.add_med_qty_liquid, R.string.add_med_qty_hint_liquid);
+        else if (checkedId == R.id.chipInjections) showQuantity(R.string.add_med_qty_injection, R.string.add_med_qty_hint_injection);
+        else if (checkedId == R.id.chipCapsule) showQuantity(R.string.add_med_qty_capsules, R.string.add_med_qty_hint_pack);
+        else showQuantity(R.string.add_med_qty_pills, R.string.add_med_qty_hint_pack);
+    }
+
+    private void showQuantity(int label, int hint) {
         binding.tvQuantityLabel.setText(label);
         binding.etQuantity.setHint(hint);
     }
@@ -307,11 +315,12 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         Integer typed = MedInput.quantity(binding.etQuantity.getText().toString());
         int quantity = typed != null ? typed : MedInput.DEFAULT_QUANTITY; // checked before saving
 
-        String type = "Pill";
+        // The chip's tag is the form as saved ("Pill"), whatever its label says.
+        String type = MedForm.PILL.stored;
         int selectedId = binding.chipGroupType.getCheckedChipId();
         if (selectedId != View.NO_ID) {
             Chip selectedChip = binding.getRoot().findViewById(selectedId);
-            if (selectedChip != null) type = selectedChip.getText().toString();
+            if (selectedChip != null && selectedChip.getTag() != null) type = selectedChip.getTag().toString();
         }
 
         String finalDaysString = repeat.selectedDays();
@@ -380,8 +389,8 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     }
 
     private void showEditTitles() {
-        binding.tvSheetTitle.setText("Edit Prescription");
-        binding.btnSaveMed.setText("Update Schedule");
+        binding.tvSheetTitle.setText(R.string.add_med_title_edit);
+        binding.btnSaveMed.setText(R.string.add_med_update);
     }
 
     @Override
@@ -413,7 +422,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         showDates();
     }
 
-    /** One row per dose; tapping a row changes that dose's time. */
+    /** One capsule per dose ("Dose 1 · 8:00 AM"); tapping one changes that dose's time. */
     private void showDoses() {
         if (binding == null) return;
         binding.layoutDoseTimes.removeAllViews();
@@ -422,8 +431,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
             ItemDoseTimeBinding row = ItemDoseTimeBinding.inflate(getLayoutInflater(), binding.layoutDoseTimes, true);
             String label = getString(R.string.add_med_dose_label, i + 1);
             String at = DoseSchedule.time(doses.get(i)).format(shown);
-            row.tvDoseLabel.setText(label);
-            row.tvDoseTime.setText(at);
+            row.rowDoseTime.setText(getString(R.string.add_med_dose_chip, label, at));
             row.rowDoseTime.setContentDescription(getString(R.string.add_med_dose_row_description, i + 1, at));
             final int index = i;
             row.rowDoseTime.setOnClickListener(v -> pickDoseTime(index));
@@ -431,40 +439,38 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     }
 
     private void pickDoseTime(int index) {
-        java.time.LocalTime current = DoseSchedule.time(doses.get(index));
-        new TimePickerDialog(getContext(), (view, hourOfDay, minute) -> {
-            int picked = hourOfDay * 60 + minute;
-            if (picked != doses.get(index) && doses.contains(picked)) {
-                Toast.makeText(getContext(), R.string.add_med_dose_duplicate, Toast.LENGTH_SHORT).show();
-                return;
-            }
-            List<Integer> updated = new ArrayList<>(doses);
-            updated.set(index, picked);
-            doses = DoseSchedule.parse(DoseSchedule.format(updated)); // back into day order
-            showDoses();
-        }, current.getHour(), current.getMinute(),
-                android.text.format.DateFormat.is24HourFormat(requireContext())).show();
+        LumenPickers.time(requireContext(), getChildFragmentManager(), PICK_TIME, R.string.add_med_dose_time_title,
+                DoseSchedule.time(doses.get(index)), chosen -> {
+                    if (binding == null || index >= doses.size()) return;
+                    int picked = DoseSchedule.minutes(chosen);
+                    if (picked != doses.get(index) && doses.contains(picked)) {
+                        Toast.makeText(getContext(), R.string.add_med_dose_duplicate, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    List<Integer> updated = new ArrayList<>(doses);
+                    updated.set(index, picked);
+                    doses = DoseSchedule.parse(DoseSchedule.format(updated)); // back into day order
+                    showDoses();
+                });
     }
 
     private void showDatePicker(String type) {
         boolean end = "end".equals(type);
         LocalDate shown = end && endDate != null ? endDate : startDate;
-        // DatePickerDialog months are 0-based.
-        new DatePickerDialog(requireContext(), (view, year, month, day) -> {
-            LocalDate picked = LocalDate.of(year, month + 1, day);
-            if (end) {
-                endDate = picked;
-            } else {
-                startDate = picked;
-            }
-            showDates();
-        }, shown.getYear(), shown.getMonthValue() - 1, shown.getDayOfMonth()).show();
+        LumenPickers.date(getChildFragmentManager(), PICK_DATE, end ? R.string.add_med_ends : R.string.add_med_starts,
+                shown, picked -> {
+                    if (end) endDate = picked;
+                    else startDate = picked;
+                    showDates();
+                });
     }
 
     private void showDates() {
         DateTimeFormatter format = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM);
         binding.tvStartDate.setText(startDate.format(format));
-        binding.tvEndDate.setText(endDate == null ? MedSchedule.NO_END : endDate.format(format));
+        binding.tvEndDate.setText(endDate == null ? getString(R.string.add_med_no_end) : endDate.format(format));
+        // An end date, once set, can be taken away again.
+        binding.btnNoEndDate.setVisibility(endDate == null ? View.GONE : View.VISIBLE);
     }
 
     /** A saved start or end date; older versions saved the on-screen text ("Dec 31, 2026"). */

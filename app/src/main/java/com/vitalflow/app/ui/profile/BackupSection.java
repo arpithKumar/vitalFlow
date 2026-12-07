@@ -8,9 +8,8 @@ import android.text.format.DateUtils;
 import android.view.View;
 import android.widget.Toast;
 
-import com.google.android.material.timepicker.MaterialTimePicker;
-import com.google.android.material.timepicker.TimeFormat;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ui.lumen.LumenPickers;
 import com.vitalflow.app.backup.BackupSchedule;
 import com.vitalflow.app.backup.BackupScheduler;
 import com.vitalflow.app.data.repository.SyncRepository;
@@ -71,19 +70,11 @@ final class BackupSection extends ProfileSection {
 
     private void pickTime() {
         Context context = requireContext();
-        LocalTime current = BackupScheduler.time(context);
-        MaterialTimePicker picker = new MaterialTimePicker.Builder()
-                .setTimeFormat(DateFormat.is24HourFormat(context) ? TimeFormat.CLOCK_24H : TimeFormat.CLOCK_12H)
-                .setHour(current.getHour())
-                .setMinute(current.getMinute())
-                .setTitleText(R.string.backup_time)
-                .build();
-        picker.addOnPositiveButtonClickListener(x -> {
-            LocalTime chosen = LocalTime.of(picker.getHour(), picker.getMinute());
-            BackupScheduler.set(context, BackupScheduler.frequency(context), chosen);
-            showChoice(BackupScheduler.frequency(context), chosen);
-        });
-        picker.show(getParentFragmentManager(), "backup_time");
+        LumenPickers.time(context, getParentFragmentManager(), "backup_time", R.string.backup_time,
+                BackupScheduler.time(context), chosen -> {
+                    BackupScheduler.set(context, BackupScheduler.frequency(context), chosen);
+                    showChoice(BackupScheduler.frequency(context), chosen);
+                });
     }
 
     private void showChoice(BackupSchedule.Frequency frequency, LocalTime time) {

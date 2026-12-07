@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A list filter's text: card colour on the ink fill when chosen, ink otherwise -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/lumen_card" android:state_checked="true" />
+    <item android:color="@color/lumen_ink" />
+</selector>

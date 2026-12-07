@@ -54,6 +54,13 @@ public class InactiveMedsAdapter extends ListAdapter<Medication, InactiveMedsAda
         Medication med = getItem(position);
         ItemMedInactiveBinding b = holder.binding;
         b.tvInactiveName.setText(med.getName());
+        android.content.Context c = b.getRoot().getContext();
+        MedForm form = MedForm.of(med.getType());
+        b.imgInactiveIcon.setImageResource(form.icon);
+        b.imgInactiveIcon.setImageTintList(android.content.res.ColorStateList.valueOf(
+                androidx.core.content.ContextCompat.getColor(c, form.hue)));
+        b.imgInactiveIcon.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                androidx.core.content.ContextCompat.getColor(c, form.wash)));
         String dosage = med.getDosage() == null ? "" : med.getDosage();
         if (mode == Mode.NOT_TODAY) {
             String repeats = RepeatSummary.of(b.getRoot().getContext(), med);
@@ -72,13 +79,23 @@ public class InactiveMedsAdapter extends ListAdapter<Medication, InactiveMedsAda
             b.tvStartsBadge.setVisibility(View.GONE);
             b.btnRestart.setOnClickListener(v -> listener.onRestart(med));
         } else {
-            b.tvInactiveDetail.setText(med.getTime() == null ? dosage : dosage + " · " + med.getTime());
+            String time = firstDose(med);
+            b.tvInactiveDetail.setText(time == null ? dosage : dosage + " · " + time);
             b.btnRestart.setVisibility(View.GONE);
             b.tvStartsBadge.setVisibility(View.VISIBLE);
             b.tvStartsBadge.setText(b.getRoot().getContext().getString(
                     R.string.meds_starts_on, display(med.getStartDate())));
         }
         b.cardInactive.setOnClickListener(v -> listener.onEdit(med));
+    }
+
+    /** The first dose's time in the phone's format, or null. */
+    @androidx.annotation.Nullable
+    private static String firstDose(Medication med) {
+        java.util.List<Integer> doses = com.vitalflow.app.utils.DoseSchedule.forMedication(
+                med.getDoseTimes(), med.getTime(), med.getFrequencyPerDay());
+        return doses.isEmpty() ? null : com.vitalflow.app.utils.DoseSchedule.time(doses.get(0))
+                .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT));
     }
 
     private static String display(String stored) {

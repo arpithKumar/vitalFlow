@@ -30,6 +30,7 @@ import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repository.DoseTaking;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.FragmentMedsBinding;
+import com.vitalflow.app.ui.lumen.StatusBarFit;
 import com.vitalflow.app.ui.main.DockActions;
 import com.vitalflow.app.ui.privacy.AiConsentSheet;
 import com.vitalflow.app.utils.UiUtils;
@@ -86,6 +87,7 @@ public class MedsFragment extends Fragment implements DockActions {
         viewModel = new ViewModelProvider(this).get(MedsViewModel.class);
         geminiRepository = viewModel.getGeminiRepository();
 
+        StatusBarFit.padTop(binding.getRoot(), binding.headerContent, binding.swipeRefresh);
         binding.btnBack.setOnClickListener(v -> Navigation.findNavController(view).popBackStack());
         setupRecyclerView();
 
@@ -105,7 +107,7 @@ public class MedsFragment extends Fragment implements DockActions {
         // The add/edit sheet saves by itself and reports here, also after the phone was turned.
         getChildFragmentManager().setFragmentResultListener(AddMedBottomSheet.RESULT_SAVED, getViewLifecycleOwner(),
                 (key, result) -> {
-                    Toast.makeText(requireContext(), "Medication Saved", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), R.string.meds_saved, Toast.LENGTH_SHORT).show();
                     // Reminders are set by MedReminderScheduler when the table changes; on Android 12+
                     // ask once whether they may ring at the exact minute.
                     ExactAlarmSheet.askOnce(getChildFragmentManager(), requireContext());
@@ -123,7 +125,7 @@ public class MedsFragment extends Fragment implements DockActions {
 
     private void setupPullToRefresh() {
         binding.swipeRefresh.setColorSchemeColors(
-                androidx.core.content.ContextCompat.getColor(requireContext(), R.color.primary));
+                androidx.core.content.ContextCompat.getColor(requireContext(), R.color.lumen_action));
         binding.swipeRefresh.setOnRefreshListener(() -> {
             com.vitalflow.app.utils.ConnectionNotice.internetNeeded();
             androidx.work.OneTimeWorkRequest syncWork =
@@ -198,36 +200,37 @@ public class MedsFragment extends Fragment implements DockActions {
 
         if (filteredList.isEmpty() && !hasInactive) {
             if (allMeds.isEmpty()) {
-                binding.tvEmptyTitle.setText("No medications yet");
-                binding.tvEmptySubtitle.setText("Tap + to add your first prescription");
+                binding.tvEmptyTitle.setText(R.string.meds_empty_title);
+                binding.tvEmptySubtitle.setText(R.string.meds_empty_hint);
                 binding.scrollFilters.setVisibility(View.GONE);
+                binding.tvSwipeHint.setVisibility(View.GONE);
             } else {
-                binding.tvEmptyTitle.setText("No medications found");
-                binding.tvEmptySubtitle.setText("Try selecting a different time filter");
+                binding.tvEmptyTitle.setText(R.string.meds_empty_filter_title);
+                binding.tvEmptySubtitle.setText(R.string.meds_empty_filter_hint);
                 binding.scrollFilters.setVisibility(View.VISIBLE);
+                binding.tvSwipeHint.setVisibility(View.GONE);
             }
             binding.layoutEmpty.setVisibility(View.VISIBLE);
             binding.rvMeds.setVisibility(View.GONE);
         } else {
             binding.layoutEmpty.setVisibility(View.GONE);
             binding.scrollFilters.setVisibility(View.VISIBLE);
+            binding.tvSwipeHint.setVisibility(filteredList.isEmpty() ? View.GONE : View.VISIBLE);
             binding.rvMeds.setVisibility(View.VISIBLE);
             nothingDueHeader.show(filteredList.isEmpty() ? getString(R.string.meds_nothing_due) : null);
             adapter.updateList(filteredList);
         }
     }
 
+    /** The chosen filter shows its count ("Morning (2)"). */
     private void updateChipVisuals(int activeChipId, int count) {
         // No resize animation here: it ran while the text changed and left labels cut off ("Mornir").
-        binding.chipAll.setText("All");
-        binding.chipMorning.setText("Morning");
-        binding.chipAfternoon.setText("Afternoon");
-        binding.chipNight.setText("Night");
-
-        Chip activeChip = binding.getRoot().findViewById(activeChipId);
-        if (activeChip != null) {
-            String base = activeChip.getText().toString().split(" ")[0];
-            activeChip.setText(base + " (" + count + ")");
+        Chip[] chips = {binding.chipAll, binding.chipMorning, binding.chipAfternoon, binding.chipNight};
+        int[] names = {R.string.meds_filter_all, R.string.meds_filter_morning, R.string.meds_filter_afternoon,
+                R.string.meds_filter_night};
+        for (int i = 0; i < chips.length; i++) {
+            String name = getString(names[i]);
+            chips[i].setText(chips[i].getId() == activeChipId ? getString(R.string.meds_filter_count, name, count) : name);
         }
     }
 
@@ -253,10 +256,10 @@ public class MedsFragment extends Fragment implements DockActions {
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                         ? HapticFeedbackConstants.CONFIRM
                         : HapticFeedbackConstants.VIRTUAL_KEY);
-        UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(), "Marked as Taken",
-                ContextCompat.getColor(requireContext(), R.color.primary),
-                ContextCompat.getColor(requireContext(), R.color.text_on_primary_soft),
-                R.drawable.ic_check_circle, null,
+        UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(), getString(R.string.meds_marked_taken),
+                ContextCompat.getColor(requireContext(), R.color.lumen_ink),
+                ContextCompat.getColor(requireContext(), R.color.lumen_signal),
+                R.drawable.ic_tb_check, null,
                 v -> {
                     med.setDbStatus(oldStatus);
                     med.setTimesTakenToday(oldTaken);
@@ -344,10 +347,10 @@ public class MedsFragment extends Fragment implements DockActions {
             @Override
             public void onDelete(Medication med) {
                 viewModel.deleteMedication(med);
-                UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(), "Medication deleted",
-                        ContextCompat.getColor(requireContext(), R.color.bg_swipe_delete),
-                        ContextCompat.getColor(requireContext(), R.color.icon_swipe_delete),
-                        android.R.drawable.ic_menu_delete, null,
+                UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(), getString(R.string.meds_deleted),
+                        ContextCompat.getColor(requireContext(), R.color.lumen_ink),
+                        ContextCompat.getColor(requireContext(), R.color.lumen_signal),
+                        R.drawable.ic_tb_trash, null,
                         v -> viewModel.insertMedication(med));
             }
 
@@ -377,9 +380,38 @@ public class MedsFragment extends Fragment implements DockActions {
         binding.shimmerMedsContainer.setVisibility(View.GONE);
     }
 
+    // --- The empty state's pill sways a little while the screen is shown (not when animations are off) ---
+
+    @Nullable private android.animation.ObjectAnimator emptySway;
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (binding == null || !android.animation.ValueAnimator.areAnimatorsEnabled()) return;
+        android.animation.Keyframe[] tip = {android.animation.Keyframe.ofFloat(0f, 0f),
+                android.animation.Keyframe.ofFloat(0.12f, -10f), android.animation.Keyframe.ofFloat(0.26f, 8f),
+                android.animation.Keyframe.ofFloat(0.38f, -4f), android.animation.Keyframe.ofFloat(0.48f, 0f),
+                android.animation.Keyframe.ofFloat(1f, 0f)};
+        emptySway = android.animation.ObjectAnimator.ofPropertyValuesHolder(binding.imgEmptyPill,
+                android.animation.PropertyValuesHolder.ofKeyframe(View.ROTATION, tip));
+        emptySway.setDuration(2600);
+        emptySway.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        emptySway.start();
+    }
+
+    @Override
+    public void onPause() {
+        if (emptySway != null) emptySway.cancel();
+        emptySway = null;
+        if (binding != null) binding.imgEmptyPill.setRotation(0f);
+        super.onPause();
+    }
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (emptySway != null) emptySway.cancel();
+        emptySway = null;
         scan.release();
         binding = null;
     }

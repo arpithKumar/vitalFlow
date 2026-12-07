@@ -175,9 +175,8 @@
     <string name="restart_done">%1$s is back on your list</string>
 
     <!-- Add / edit medication: dose times -->
-    <string name="add_med_dose_times">Dose times</string>
     <string name="add_med_dose_label">Dose %1$d</string>
-    <string name="add_med_dose_times_hint">Adding a dose suggests a time; tap any to change it.</string>
+    <string name="add_med_dose_times_hint">A time for each dose; tap one to change it</string>
     <string name="add_med_quantity_invalid">Enter a whole number, 0 or more</string>
     <string name="add_med_end_before_start">The end date is before the start date. Pick an end date on or after the start.</string>
     <string name="add_med_not_saved">Couldn\'t save the medication. Try again.</string>
@@ -231,6 +230,96 @@
     <string name="meds_all_doses_taken">All of today\'s doses are already taken</string>
     <string name="water_add">Add</string>
     <string name="home_todays_doses">Today\'s doses</string>
+
+    <!-- Meds (Lumen v5) -->
+    <string name="meds_title">My medications</string>
+    <string name="meds_history">Medication history</string>
+    <string name="meds_filter_all">All</string>
+    <string name="meds_filter_morning">Morning</string>
+    <string name="meds_filter_afternoon">Afternoon</string>
+    <string name="meds_filter_night">Night</string>
+    <string name="meds_filter_count">%1$s (%2$d)</string>
+    <string name="meds_swipe_hint">Swipe right to take · left to delete</string>
+    <string name="meds_view_prescription">View prescription</string>
+    <string name="meds_prescription_failed">Couldn\'t open the prescription photo</string>
+    <string name="meds_skip">Skip</string>
+    <string name="meds_take">Take</string>
+    <string name="meds_status_taken">Taken</string>
+    <string name="meds_status_skipped">Skipped</string>
+    <string name="meds_status_partial">%1$d of %2$d taken</string>
+    <string name="meds_status_undo_hint">Tap to undo</string>
+    <string name="meds_dosage_form">%1$s (%2$s)</string>
+    <string name="meds_empty_title">No medications yet</string>
+    <string name="meds_empty_hint">Tap Add medication to add your first one.</string>
+    <string name="meds_empty_filter_title">Nothing in this part of the day</string>
+    <string name="meds_empty_filter_hint">Try another filter.</string>
+    <string name="meds_saved">Medication saved</string>
+    <string name="meds_marked_taken">Marked as taken</string>
+    <string name="meds_deleted">Medication deleted</string>
+    <string name="add_med_title_new">New medication</string>
+    <string name="add_med_title_edit">Edit medication</string>
+    <string name="add_med_name">Medicine name</string>
+    <string name="add_med_name_hint">e.g. Metformin</string>
+    <string name="add_med_dose">Dose</string>
+    <string name="add_med_dose_hint">e.g. 500 mg</string>
+    <string name="add_med_qty_pills">Pills in pack</string>
+    <string name="add_med_qty_capsules">Capsules in pack</string>
+    <string name="add_med_qty_liquid">Millilitres in bottle</string>
+    <string name="add_med_qty_injection">Units or vials</string>
+    <string name="add_med_qty_hint_pack" translatable="false">30</string>
+    <string name="add_med_qty_hint_liquid" translatable="false">200</string>
+    <string name="add_med_qty_hint_injection" translatable="false">5</string>
+    <string name="add_med_doses_a_day">Doses a day</string>
+    <string name="add_med_fewer_doses">Fewer doses a day</string>
+    <string name="add_med_more_doses">More doses a day</string>
+    <string name="add_med_dose_chip">%1$s · %2$s</string>
+    <string name="add_med_starts">Starts</string>
+    <string name="add_med_ends">Ends</string>
+    <string name="add_med_no_end">No end date</string>
+    <string name="add_med_remove_end">Remove end date</string>
+    <string name="add_med_dose_time_title">Dose time</string>
+    <string name="add_med_prescription_details">Prescription details (optional)</string>
+    <string name="add_med_doctor">Doctor</string>
+    <string name="add_med_hospital">Hospital</string>
+    <string name="add_med_interaction_note">Before saving, the AI checks for possible interactions with your other medications. Only a possible interaction is shown.</string>
+    <string name="add_med_save">Save medication</string>
+    <string name="add_med_update">Save changes</string>
+    <string name="add_med_checking">Checking for interactions…</string>
+    <string name="add_med_name_dose_needed">Enter the medicine\'s name and dose</string>
+    <string name="day_mon">Monday</string>
+    <string name="day_tue">Tuesday</string>
+    <string name="day_wed">Wednesday</string>
+    <string name="day_thu">Thursday</string>
+    <string name="day_fri">Friday</string>
+    <string name="day_sat">Saturday</string>
+    <string name="day_sun">Sunday</string>
+    <string name="day_mon_short">M</string>
+    <string name="day_tue_short">T</string>
+    <string name="day_wed_short">W</string>
+    <string name="day_thu_short">T</string>
+    <string name="day_fri_short">F</string>
+    <string name="day_sat_short">S</string>
+    <string name="day_sun_short">S</string>
+    <string name="med_form_pill">Pill</string>
+    <string name="med_form_capsule">Capsule</string>
+    <string name="med_form_liquid">Liquid</string>
+    <string name="med_form_injection">Injection</string>
+    <plurals name="med_left_pills">
+        <item quantity="one">%d pill left</item>
+        <item quantity="other">%d pills left</item>
+    </plurals>
+    <plurals name="med_left_capsules">
+        <item quantity="one">%d capsule left</item>
+        <item quantity="other">%d capsules left</item>
+    </plurals>
+    <plurals name="med_left_ml">
+        <item quantity="one">%d ml left</item>
+        <item quantity="other">%d ml left</item>
+    </plurals>
+    <plurals name="med_left_units">
+        <item quantity="one">%d unit left</item>
+        <item quantity="other">%d units left</item>
+    </plurals>
 
     <!-- Vitals (Lumen v5) -->
     <string name="vitals_title">Health dashboard</string>

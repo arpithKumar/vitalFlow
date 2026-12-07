@@ -68,15 +68,16 @@ final class MedSwipeActions extends ItemTouchHelper.SimpleCallback {
             View item = holder.itemView;
             Context context = item.getContext();
             boolean delete = dX < 0;
+            // Lumen washes: rose with a bin to delete, green with a tick to take.
             ColorDrawable bg = new ColorDrawable(ContextCompat.getColor(context,
-                    delete ? R.color.bg_swipe_delete : R.color.med_status_taken));
+                    delete ? R.color.lumen_wash_rose : R.color.lumen_wash_green));
             if (delete) bg.setBounds(item.getRight() + (int) dX, item.getTop(), item.getRight(), item.getBottom());
             else bg.setBounds(item.getLeft(), item.getTop(), item.getLeft() + (int) dX, item.getBottom());
             bg.draw(c);
-            Drawable icon = AppCompatResources.getDrawable(context, delete ? R.drawable.ic_trash_can : R.drawable.ic_check_circle);
+            Drawable icon = AppCompatResources.getDrawable(context, delete ? R.drawable.ic_tb_trash : R.drawable.ic_tb_check);
             if (icon != null) icon = icon.mutate(); // tinted here only, not everywhere it is used
             if (icon != null) {
-                icon.setTint(ContextCompat.getColor(context, delete ? R.color.icon_swipe_delete : R.color.text_on_primary));
+                icon.setTint(ContextCompat.getColor(context, delete ? R.color.lumen_hue_rose : R.color.lumen_hue_green));
                 int margin = (item.getHeight() - icon.getIntrinsicHeight()) / 2;
                 int top = item.getTop() + margin;
                 int left = delete ? item.getRight() - margin - icon.getIntrinsicWidth() : item.getLeft() + margin;

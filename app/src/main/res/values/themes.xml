@@ -57,6 +57,9 @@
         <!-- Only the platform attribute: AppCompat's fontFamily here would win over a layout's own
              android:fontFamily (Fraunces titles would show in Manrope). -->
         <item name="android:fontFamily">@font/manrope</item>
+        <!-- Date and time pickers (ui/lumen/LumenPickers) -->
+        <item name="materialTimePickerTheme">@style/ThemeOverlay.VitalFlow.TimePicker</item>
+        <item name="materialCalendarTheme">@style/ThemeOverlay.VitalFlow.Calendar</item>
         <item name="textAppearanceDisplayLarge">@style/TextAppearance.VitalFlow.M3.DisplayLarge</item>
         <item name="textAppearanceDisplayMedium">@style/TextAppearance.VitalFlow.M3.DisplayMedium</item>
         <item name="textAppearanceDisplaySmall">@style/TextAppearance.VitalFlow.M3.DisplaySmall</item>
@@ -285,6 +288,69 @@
         <item name="checkedIconVisible">false</item>
         <item name="chipIconVisible">true</item>
         <item name="android:textAppearance">@style/TextAppearance.VitalFlow.M3.LabelLarge</item>
+    </style>
+
+    <!-- A list filter (Meds: All / Morning / Afternoon / Night): ink fill when chosen -->
+    <style name="Widget.VitalFlow.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>
+        <item name="chipBackgroundColor">@color/filter_chip_bg</item>
+        <item name="chipSurfaceColor">@android:color/transparent</item>
+        <item name="chipStrokeColor">@color/filter_chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="android:textColor">@color/filter_chip_text</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textAppearance">@style/TextAppearance.VitalFlow.M3.LabelLarge</item>
+    </style>
+
+    <!-- An option in the medication sheet (form, repeat): violet wash when chosen -->
+    <style name="Widget.VitalFlow.Chip.Choice.Violet">
+        <item name="chipBackgroundColor">@color/choice_violet_bg</item>
+        <item name="chipStrokeColor">@color/filter_chip_stroke</item>
+        <item name="chipIconTint">@color/lumen_hue_violet</item>
+    </style>
+
+    <!-- A weekday circle (M T W …) in the medication sheet -->
+    <style name="Widget.VitalFlow.Chip.Day" parent="Widget.VitalFlow.Chip.Choice.Violet">
+        <item name="android:minWidth">44dp</item>
+        <item name="chipMinHeight">44dp</item>
+        <!-- A fixed 44dp circle; the circles share the row, so each one's share is wider still -->
+        <item name="ensureMinTouchTargetSize">false</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAlignment">center</item>
+        <item name="chipStartPadding">0dp</item>
+        <item name="chipEndPadding">0dp</item>
+        <item name="textStartPadding">0dp</item>
+        <item name="textEndPadding">0dp</item>
+    </style>
+
+    <!-- A text field with a line under it (medication sheet) -->
+    <style name="Widget.VitalFlow.LineField" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:background">@drawable/bg_field_line</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textColor">@color/lumen_ink</item>
+        <item name="android:textColorHint">@color/lumen_outline</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+
+    <!-- Time picker: AM / PM chosen in the coral wash, not the default tertiary blue -->
+    <style name="ThemeOverlay.VitalFlow.TimePicker" parent="ThemeOverlay.Material3.MaterialTimePicker">
+        <item name="colorTertiaryContainer">@color/lumen_action_wash</item>
+        <item name="colorOnTertiaryContainer">@color/lumen_action_deep</item>
+    </style>
+
+    <!-- Date picker: the chosen date in the header in Fraunces -->
+    <style name="ThemeOverlay.VitalFlow.Calendar" parent="ThemeOverlay.Material3.MaterialCalendar">
+        <item name="materialCalendarHeaderSelection">@style/Widget.VitalFlow.CalendarHeaderSelection</item>
+    </style>
+
+    <style name="Widget.VitalFlow.CalendarHeaderSelection" parent="Widget.Material3.MaterialCalendar.HeaderSelection">
+        <item name="android:textAppearance">@style/TextAppearance.VitalFlow.M3.HeadlineLarge</item>
+        <item name="android:fontFamily">@font/fraunces</item>
+        <item name="android:textColor">@color/lumen_ink</item>
     </style>
 
     <!-- A segment of a small segmented control (1W / 1M / 3M / All) -->

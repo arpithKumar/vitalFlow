@@ -18,6 +18,21 @@ public final class StatusBarFit {
     private StatusBarFit() {
     }
 
+    /**
+     * For a tab whose header stays put while a list scrolls under it (Meds): the header starts
+     * below the status bar, and so does the refresh spinner.
+     */
+    public static void padTop(View root, View header, SwipeRefreshLayout refresh) {
+        int basePadding = header.getPaddingTop();
+        int spinnerEnd = refresh.getProgressViewEndOffset();
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            int top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+            header.setPadding(header.getPaddingLeft(), basePadding + top, header.getPaddingRight(), header.getPaddingBottom());
+            refresh.setProgressViewOffset(false, top, top + spinnerEnd);
+            return insets;
+        });
+    }
+
     public static void apply(View root, View content, View scrim, NestedScrollView scroll, SwipeRefreshLayout refresh) {
         int basePadding = content.getPaddingTop();
         int spinnerEnd = refresh.getProgressViewEndOffset();
