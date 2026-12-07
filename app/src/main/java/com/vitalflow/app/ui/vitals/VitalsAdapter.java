@@ -24,18 +24,31 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-/** Recent logs: one row per reading, newest first; a tap shows the reading in the chart. */
+/**
+ * Recent logs: one row per reading, newest first. A tap shows the reading in the chart; swiping
+ * left (or the screen reader's "Delete reading" action) deletes it, with Undo.
+ */
 public class VitalsAdapter extends RecyclerView.Adapter<VitalsAdapter.VitalViewHolder> {
 
     public interface OnReadingTapped {
         void onTapped(Vital vital);
     }
 
+    public interface OnDelete {
+        void onDelete(Vital vital);
+    }
+
     private List<Vital> list = new ArrayList<>();
     private final OnReadingTapped onTapped;
+    private final OnDelete onDelete;
 
-    public VitalsAdapter(OnReadingTapped onTapped) {
+    public VitalsAdapter(OnReadingTapped onTapped, OnDelete onDelete) {
         this.onTapped = onTapped;
+        this.onDelete = onDelete;
+    }
+
+    Vital item(int position) {
+        return list.get(position);
     }
 
     public void updateData(List<Vital> newList) {
@@ -104,6 +117,15 @@ public class VitalsAdapter extends RecyclerView.Adapter<VitalsAdapter.VitalViewH
         b.getRoot().setContentDescription(c.getString(R.string.vitals_reading_desc, name, value, item.getUnit(),
                 b.tvDate.getText()));
         b.getRoot().setOnClickListener(v -> onTapped.onTapped(item));
+        // Swiping is not available to everyone: the same delete as a screen reader action.
+        androidx.core.view.ViewCompat.removeAccessibilityAction(b.getRoot(), R.id.action_delete_reading);
+        androidx.core.view.ViewCompat.replaceAccessibilityAction(b.getRoot(),
+                new androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat(
+                        R.id.action_delete_reading, c.getString(R.string.vitals_delete)),
+                null, (v, args) -> {
+                    onDelete.onDelete(item);
+                    return true;
+                });
     }
 
     /** "Today, 10:00 AM", "Yesterday, 9:40 PM", "Mon, 7:30 AM" or "3 Dec, 7:30 AM". */

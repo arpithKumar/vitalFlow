@@ -68,6 +68,11 @@ public interface AppDao {
         return clearDeletion(SyncDeletion.VITALS, vital.getId()).andThen(putVital(vital));
     }
 
+    /** Deletes a reading here and, through the deletion marker, from the backup and other phones. */
+    default Completable deleteVital(Vital vital) {
+        return logDeletion(SyncDeletion.VITALS, vital.getId()).andThen(removeVital(vital.getId()));
+    }
+
     @Query("SELECT * FROM vitals ORDER BY timestamp DESC")
     LiveData<List<Vital>> getAllVitals();
 

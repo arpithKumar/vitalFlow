@@ -12,13 +12,13 @@ import com.vitalflow.app.R;
  * Connect, Home and the PDF report, so it never changes; {@link #label} is what people see.
  */
 enum VitalType {
-    HEART_RATE("Heart Rate", "bpm", 60f, 100f, R.string.vitals_type_heart_rate, R.drawable.ic_tb_heartbeat,
+    HEART_RATE("Heart Rate", "bpm", 60f, 100f, R.string.vitals_type_heart_rate, R.string.vitals_in_sentence_heart_rate, R.drawable.ic_tb_heartbeat,
             R.color.lumen_hue_rose, R.color.lumen_wash_rose),
-    BLOOD_PRESSURE("Blood Pressure", "mmHg", 90f, 120f, R.string.vitals_type_blood_pressure, R.drawable.ic_tb_activity,
+    BLOOD_PRESSURE("Blood Pressure", "mmHg", 90f, 120f, R.string.vitals_type_blood_pressure, R.string.vitals_in_sentence_blood_pressure, R.drawable.ic_tb_activity,
             R.color.lumen_hue_violet, R.color.lumen_wash_violet),
-    SPO2("Oxygen (SpO2)", "%", 95f, 100f, R.string.vitals_type_spo2, R.drawable.ic_tb_wind,
+    SPO2("Oxygen (SpO2)", "%", 95f, 100f, R.string.vitals_type_spo2, R.string.vitals_in_sentence_spo2, R.drawable.ic_tb_wind,
             R.color.lumen_hue_blue, R.color.lumen_wash_blue),
-    WEIGHT("Weight", "kg", Float.NaN, Float.NaN, R.string.vitals_type_weight, R.drawable.ic_tb_scale,
+    WEIGHT("Weight", "kg", Float.NaN, Float.NaN, R.string.vitals_type_weight, R.string.vitals_in_sentence_weight, R.drawable.ic_tb_scale,
             R.color.lumen_hue_amber, R.color.lumen_wash_amber);
 
     final String stored;
@@ -26,16 +26,19 @@ enum VitalType {
     /** The usual range drawn behind the chart (systolic for blood pressure); none for weight. */
     final float bandLow, bandHigh;
     @StringRes final int label;
+    /** The name inside a sentence (lower case where the language does that). */
+    @StringRes final int inSentence;
     @DrawableRes final int icon;
     @ColorRes final int hue, wash;
 
     VitalType(String stored, String unit, float bandLow, float bandHigh, @StringRes int label,
-              @DrawableRes int icon, @ColorRes int hue, @ColorRes int wash) {
+              @StringRes int inSentence, @DrawableRes int icon, @ColorRes int hue, @ColorRes int wash) {
         this.stored = stored;
         this.unit = unit;
         this.bandLow = bandLow;
         this.bandHigh = bandHigh;
         this.label = label;
+        this.inSentence = inSentence;
         this.icon = icon;
         this.hue = hue;
         this.wash = wash;

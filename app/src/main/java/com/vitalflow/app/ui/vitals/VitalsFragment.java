@@ -2,6 +2,9 @@ package com.vitalflow.app.ui.vitals;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,7 +17,9 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
@@ -26,6 +31,7 @@ import com.vitalflow.app.databinding.FragmentVitalsBinding;
 import com.vitalflow.app.ui.lumen.StatusBarFit;
 import com.vitalflow.app.ui.main.DockActions;
 import com.vitalflow.app.utils.ConnectionNotice;
+import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.workers.HealthSyncWorker;
 import com.vitalflow.app.workers.SyncWorker;
 
@@ -50,13 +56,13 @@ public class VitalsFragment extends Fragment implements DockActions {
 
     /** Recent logs show this many until "Show all". */
     private static final int RECENT_SHOWN = 15;
-    private static final long DAY = 24L * 60 * 60 * 1000;
 
     private FragmentVitalsBinding binding;
     private VitalsViewModel viewModel;
     private VitalsAdapter adapter;
     private List<Vital> vitals = new ArrayList<>();
     private boolean showAll;
+    @Nullable private LatestIconMotion iconMotion;
     /** The reading to point at after the chart is redrawn (a tapped log), or null. */
     @Nullable private Vital pending;
 
@@ -72,11 +78,14 @@ public class VitalsFragment extends Fragment implements DockActions {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         StatusBarFit.apply(binding.getRoot(), binding.vitalsContent, binding.statusScrim, binding.vitalsScroll, binding.swipeRefresh);
+        iconMotion = new LatestIconMotion(binding.imgLatestHR, binding.imgLatestBP, binding.imgLatestSpO2,
+                binding.imgLatestWeight, binding.imgEmptyHeart);
         binding.btnBack.setOnClickListener(v -> Navigation.findNavController(view).popBackStack());
 
-        adapter = new VitalsAdapter(this::showInChart);
+        adapter = new VitalsAdapter(this::showInChart, this::delete);
         binding.rvVitals.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.rvVitals.setAdapter(adapter);
+        new ItemTouchHelper(new SwipeToDelete()).attachToRecyclerView(binding.rvVitals);
         binding.btnShowAll.setOnClickListener(v -> {
             showAll = !showAll;
             showRecent();
@@ -90,7 +99,8 @@ public class VitalsFragment extends Fragment implements DockActions {
         binding.latestHeartRate.setOnClickListener(v -> chooseType(VitalType.HEART_RATE, true));
         binding.latestBloodPressure.setOnClickListener(v -> chooseType(VitalType.BLOOD_PRESSURE, true));
         binding.latestSpO2.setOnClickListener(v -> chooseType(VitalType.SPO2, true));
-        for (VitalType t : new VitalType[]{VitalType.HEART_RATE, VitalType.BLOOD_PRESSURE, VitalType.SPO2}) {
+        binding.latestWeight.setOnClickListener(v -> chooseType(VitalType.WEIGHT, true));
+        for (VitalType t : VitalType.values()) {
             latestView(t).setContentDescription(getString(R.string.vitals_show_type, getString(t.label)));
         }
         binding.chartVitals.setOnPointSelected(index -> { /* the bubble shows the reading */ });
@@ -111,10 +121,12 @@ public class VitalsFragment extends Fragment implements DockActions {
 
     private void showLatest() {
         String none = getString(R.string.vitals_latest_none);
-        Vital hr = latest(VitalType.HEART_RATE), bp = latest(VitalType.BLOOD_PRESSURE), o2 = latest(VitalType.SPO2);
+        Vital hr = latest(VitalType.HEART_RATE), bp = latest(VitalType.BLOOD_PRESSURE), o2 = latest(VitalType.SPO2),
+                kg = latest(VitalType.WEIGHT);
         binding.tvLatestHR.setText(hr != null ? hr.getValue1() : none);
         binding.tvLatestBP.setText(bp != null ? bp.getValue1() + "/" + bp.getValue2() : none);
         binding.tvLatestSpO2.setText(o2 != null ? o2.getValue1() : none);
+        binding.tvLatestWeight.setText(kg != null ? kg.getValue1() : none);
     }
 
     @Nullable
@@ -124,8 +136,12 @@ public class VitalsFragment extends Fragment implements DockActions {
     }
 
     private View latestView(VitalType t) {
-        return t == VitalType.HEART_RATE ? binding.latestHeartRate
-                : t == VitalType.BLOOD_PRESSURE ? binding.latestBloodPressure : binding.latestSpO2;
+        return switch (t) {
+            case HEART_RATE -> binding.latestHeartRate;
+            case BLOOD_PRESSURE -> binding.latestBloodPressure;
+            case SPO2 -> binding.latestSpO2;
+            case WEIGHT -> binding.latestWeight;
+        };
     }
 
     // --- Trend chart ---
@@ -152,12 +168,7 @@ public class VitalsFragment extends Fragment implements DockActions {
     }
 
     private long since() {
-        long now = System.currentTimeMillis();
-        int id = binding.rangeGroup.getCheckedButtonId();
-        if (id == R.id.range1W) return now - 7 * DAY;
-        if (id == R.id.range1M) return now - 30 * DAY;
-        if (id == R.id.range3M) return now - 90 * DAY;
-        return 0L;
+        return VitalRange.ofButton(binding.rangeGroup.getCheckedButtonId()).since(System.currentTimeMillis());
     }
 
     private void showChart() {
@@ -180,7 +191,7 @@ public class VitalsFragment extends Fragment implements DockActions {
         binding.rowSummary.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.tvChartEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
         if (empty) {
-            binding.tvChartEmpty.setText(getString(R.string.vitals_chart_empty, name.toLowerCase(Locale.getDefault())));
+            binding.tvChartEmpty.setText(getString(R.string.vitals_chart_empty, getString(type.inSentence)));
             pending = null;
             return;
         }
@@ -217,9 +228,7 @@ public class VitalsFragment extends Fragment implements DockActions {
     private void showInChart(Vital vital) {
         VitalType type = VitalType.of(vital.getType());
         if (type == null) return;
-        long age = System.currentTimeMillis() - vital.getTimestamp();
-        @IdRes int range = age <= 7 * DAY ? R.id.range1W : age <= 30 * DAY ? R.id.range1M
-                : age <= 90 * DAY ? R.id.range3M : R.id.rangeAll;
+        @IdRes int range = VitalRange.toShow(vital.getTimestamp(), System.currentTimeMillis()).button;
         pending = vital;
         if (binding.rangeGroup.getCheckedButtonId() != range) binding.rangeGroup.check(range); // redraws
         chooseType(type, true);
@@ -275,6 +284,62 @@ public class VitalsFragment extends Fragment implements DockActions {
         adapter.updateData(showAll || !more ? vitals : vitals.subList(0, RECENT_SHOWN));
     }
 
+    /** Deletes a reading (here, the backup and other phones), with Undo. */
+    private void delete(Vital vital) {
+        viewModel.deleteVital(vital, () -> {
+            if (binding == null) return;
+            Context c = requireContext();
+            UiUtils.showCustomSnackbar(binding.getRoot(), c, getString(R.string.vitals_deleted),
+                    ContextCompat.getColor(c, R.color.lumen_ink), ContextCompat.getColor(c, R.color.lumen_signal),
+                    R.drawable.ic_tb_trash, null, v -> viewModel.insertVital(vital));
+        });
+    }
+
+    /** Swipe a reading left to delete it: a rose wash with a bin shows behind it. */
+    private final class SwipeToDelete extends ItemTouchHelper.SimpleCallback {
+        private final Paint wash = new Paint();
+        @Nullable private final Drawable bin;
+
+        SwipeToDelete() {
+            super(0, ItemTouchHelper.LEFT);
+            Context c = requireContext();
+            wash.setColor(ContextCompat.getColor(c, R.color.lumen_wash_rose));
+            bin = ContextCompat.getDrawable(c, R.drawable.ic_tb_trash);
+            if (bin != null) bin.setTint(ContextCompat.getColor(c, R.color.lumen_hue_rose));
+        }
+
+        @Override
+        public boolean onMove(@NonNull RecyclerView r, @NonNull RecyclerView.ViewHolder v, @NonNull RecyclerView.ViewHolder t) {
+            return false;
+        }
+
+        @Override
+        public void onSwiped(@NonNull RecyclerView.ViewHolder holder, int direction) {
+            int position = holder.getBindingAdapterPosition();
+            if (position == RecyclerView.NO_POSITION || position >= adapter.getItemCount()) return;
+            delete(adapter.item(position));
+        }
+
+        @Override
+        public void onChildDraw(@NonNull Canvas c, @NonNull RecyclerView r, @NonNull RecyclerView.ViewHolder holder,
+                                float dX, float dY, int state, boolean active) {
+            if (state == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0) {
+                View item = holder.itemView;
+                c.drawRect(item.getRight() + dX, item.getTop(), item.getRight(), item.getBottom(), wash);
+                if (bin != null) {
+                    int size = Math.round(22 * item.getResources().getDisplayMetrics().density);
+                    int top = item.getTop() + (item.getHeight() - size) / 2;
+                    int right = item.getRight() - size;
+                    if (right - size > item.getRight() + dX) {
+                        bin.setBounds(right - size, top, right, top + size);
+                        bin.draw(c);
+                    }
+                }
+            }
+            super.onChildDraw(c, r, holder, dX, dY, state, active);
+        }
+    }
+
     // --- Refresh, dock, loading ---
 
     private void setupPullToRefresh() {
@@ -321,8 +386,22 @@ public class VitalsFragment extends Fragment implements DockActions {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        if (iconMotion != null) iconMotion.start();
+    }
+
+    @Override
+    public void onPause() {
+        if (iconMotion != null) iconMotion.stop();
+        super.onPause();
+    }
+
+    @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (iconMotion != null) iconMotion.stop();
+        iconMotion = null;
         binding = null;
     }
 }

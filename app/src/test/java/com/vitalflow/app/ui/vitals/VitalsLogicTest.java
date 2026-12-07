@@ -123,4 +123,34 @@ public class VitalsLogicTest {
         assertEquals(ReadingTime.Day.THIS_WEEK, ReadingTime.day(LocalDateTime.of(2026, 12, 2, 9, 0), now));
         assertEquals(ReadingTime.Day.EARLIER, ReadingTime.day(LocalDateTime.of(2026, 11, 30, 9, 0), now));
     }
+
+    // --- Time range of the chart: 1W / 1M / 3M / All ---
+
+    @Test
+    public void range_includesReadingsJustInside_andLeavesOutJustOutside() {
+        long now = 1_000L * 24 * 60 * 60 * 1000; // any fixed "now"
+        long day = 24L * 60 * 60 * 1000;
+        List<Vital> readings = Arrays.asList(
+                vital("Heart Rate", "70", null, now - 6 * day, null),
+                vital("Heart Rate", "71", null, now - 8 * day, null),
+                vital("Heart Rate", "72", null, now - 29 * day, null),
+                vital("Heart Rate", "73", null, now - 31 * day, null),
+                vital("Heart Rate", "74", null, now - 89 * day, null),
+                vital("Heart Rate", "75", null, now - 91 * day, null),
+                vital("Heart Rate", "76", null, now - 400 * day, null));
+        assertEquals(1, VitalSeries.of(readings, VitalType.HEART_RATE, VitalRange.WEEK.since(now)).points().size());
+        assertEquals(3, VitalSeries.of(readings, VitalType.HEART_RATE, VitalRange.MONTH.since(now)).points().size());
+        assertEquals(5, VitalSeries.of(readings, VitalType.HEART_RATE, VitalRange.THREE_MONTHS.since(now)).points().size());
+        assertEquals(7, VitalSeries.of(readings, VitalType.HEART_RATE, VitalRange.ALL.since(now)).points().size());
+    }
+
+    @Test
+    public void range_smallestThatShowsAReading() {
+        long now = 1_000L * 24 * 60 * 60 * 1000;
+        long day = 24L * 60 * 60 * 1000;
+        assertSame(VitalRange.WEEK, VitalRange.toShow(now - 2 * day, now));
+        assertSame(VitalRange.MONTH, VitalRange.toShow(now - 20 * day, now));
+        assertSame(VitalRange.THREE_MONTHS, VitalRange.toShow(now - 60 * day, now));
+        assertSame(VitalRange.ALL, VitalRange.toShow(now - 200 * day, now));
+    }
 }

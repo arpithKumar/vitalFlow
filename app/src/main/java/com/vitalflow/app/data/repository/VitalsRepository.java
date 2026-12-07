@@ -39,4 +39,9 @@ public class VitalsRepository {
     public Completable save(Vital vital) {
         return dao.insertVital(vital);
     }
+
+    /** Deletes a reading everywhere (here, the backup, other phones). {@link #save} brings it back. */
+    public Completable delete(Vital vital) {
+        return dao.deleteVital(vital);
+    }
 }

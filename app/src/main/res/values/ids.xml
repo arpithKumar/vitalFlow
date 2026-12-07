@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Screen reader action on a reading in Recent logs -->
+    <item name="action_delete_reading" type="id" />
+</resources>

@@ -91,6 +91,7 @@
                                 app:ringProgress="1">
 
                                 <ImageView
+                                    android:id="@+id/imgLatestHR"
                                     style="@style/Widget.VitalFlow.LatestIcon"
                                     android:importantForAccessibility="no"
                                     android:src="@drawable/ic_tb_heartbeat"
@@ -118,6 +119,7 @@
                                 app:ringProgress="1">
 
                                 <ImageView
+                                    android:id="@+id/imgLatestBP"
                                     style="@style/Widget.VitalFlow.LatestIcon"
                                     android:importantForAccessibility="no"
                                     android:src="@drawable/ic_tb_activity"
@@ -145,6 +147,7 @@
                                 app:ringProgress="1">
 
                                 <ImageView
+                                    android:id="@+id/imgLatestSpO2"
                                     style="@style/Widget.VitalFlow.LatestIcon"
                                     android:importantForAccessibility="no"
                                     android:src="@drawable/ic_tb_wind"
@@ -159,6 +162,34 @@
                             <TextView
                                 style="@style/Widget.VitalFlow.LatestUnit"
                                 android:text="@string/vitals_unit_spo2" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/latestWeight"
+                            style="@style/Widget.VitalFlow.LatestReading">
+
+                            <com.vitalflow.app.ui.lumen.RingView
+                                style="@style/Widget.VitalFlow.LatestRing"
+                                app:ringColor="@color/lumen_hue_amber"
+                                app:ringFill="@color/lumen_wash_amber"
+                                app:ringProgress="1">
+
+                                <ImageView
+                                    android:id="@+id/imgLatestWeight"
+                                    style="@style/Widget.VitalFlow.LatestIcon"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_tb_scale"
+                                    app:tint="@color/lumen_hue_amber" />
+                            </com.vitalflow.app.ui.lumen.RingView>
+
+                            <TextView
+                                android:id="@+id/tvLatestWeight"
+                                style="@style/Widget.VitalFlow.LatestValue"
+                                android:text="@string/vitals_latest_none" />
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.LatestUnit"
+                                android:text="@string/vitals_unit_kg" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -378,6 +409,7 @@
                             app:ringFill="@color/lumen_wash_rose">
 
                             <ImageView
+                                android:id="@+id/imgEmptyHeart"
                                 android:layout_width="30dp"
                                 android:layout_height="30dp"
                                 android:layout_gravity="center"
