@@ -41,6 +41,16 @@ public class VitalsViewModel extends ViewModel {
         );
     }
 
+    /** Deletes a reading; {@code onDone} runs on the main thread (to offer Undo). */
+    public void deleteVital(Vital vital, Runnable onDone) {
+        disposables.add(
+                vitals.delete(vital)
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(io.reactivex.rxjava3.android.schedulers.AndroidSchedulers.mainThread())
+                        .subscribe(onDone::run, e -> AppLog.error("VitalsViewModel", "Reading not deleted", e))
+        );
+    }
+
     @Override
     protected void onCleared() {
         disposables.clear();

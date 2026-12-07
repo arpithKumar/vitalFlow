@@ -1,49 +1,70 @@
 package com.vitalflow.app.ui.vitals;
 
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkManager;
 
-import com.github.mikephil.charting.charts.LineChart;
-import com.github.mikephil.charting.components.LimitLine;
-import com.github.mikephil.charting.components.XAxis;
-import com.github.mikephil.charting.data.Entry;
-import com.github.mikephil.charting.data.LineData;
-import com.github.mikephil.charting.data.LineDataSet;
-import com.github.mikephil.charting.highlight.Highlight;
-import com.github.mikephil.charting.listener.OnChartValueSelectedListener;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.vitalflow.app.ui.main.DockActions;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.chip.Chip;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.databinding.FragmentVitalsBinding;
+import com.vitalflow.app.ui.lumen.StatusBarFit;
+import com.vitalflow.app.ui.main.DockActions;
+import com.vitalflow.app.utils.ConnectionNotice;
+import com.vitalflow.app.utils.UiUtils;
+import com.vitalflow.app.workers.HealthSyncWorker;
+import com.vitalflow.app.workers.SyncWorker;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-
+import java.util.Locale;
 
 import dagger.hilt.android.AndroidEntryPoint;
-import io.reactivex.rxjava3.disposables.CompositeDisposable;
 
+/**
+ * Vitals: the latest heart rate, blood pressure and oxygen; the trend of one type over a range
+ * with its average, minimum and maximum; a note on the latest reading; and recent logs. Tapping a
+ * latest reading or a log shows it in the chart.
+ */
 @AndroidEntryPoint
 public class VitalsFragment extends Fragment implements DockActions {
 
+    /** Recent logs show this many until "Show all". */
+    private static final int RECENT_SHOWN = 15;
+
     private FragmentVitalsBinding binding;
-    private VitalsAdapter adapter;
-    private List<Vital> vitalsList = new ArrayList<>();
-    private final CompositeDisposable disposables = new CompositeDisposable();
     private VitalsViewModel viewModel;
+    private VitalsAdapter adapter;
+    private List<Vital> vitals = new ArrayList<>();
+    private boolean showAll;
+    @Nullable private LatestIconMotion iconMotion;
+    /** The reading to point at after the chart is redrawn (a tapped log), or null. */
+    @Nullable private Vital pending;
 
     @Nullable
     @Override
@@ -56,363 +77,294 @@ public class VitalsFragment extends Fragment implements DockActions {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
-        // 2. SETUP ADAPTER (Empty initially)
-        adapter = new VitalsAdapter(new ArrayList<>());
-        binding.rvVitals.setLayoutManager(new LinearLayoutManager(getContext()));
-        binding.rvVitals.setAdapter(adapter);
+        StatusBarFit.apply(binding.getRoot(), binding.vitalsContent, binding.statusScrim, binding.vitalsScroll, binding.swipeRefresh);
+        iconMotion = new LatestIconMotion(binding.imgLatestHR, binding.imgLatestBP, binding.imgLatestSpO2,
+                binding.imgLatestWeight, binding.imgEmptyHeart);
         binding.btnBack.setOnClickListener(v -> Navigation.findNavController(view).popBackStack());
 
-
-        startVitalsShimmer();
-
-        viewModel.getAllVitals().observe(getViewLifecycleOwner(), vitals -> {
-            stopVitalsShimmer();
-            this.vitalsList = vitals;
-            adapter.updateData(vitals);
-            setupGraph();
-            updateEmergencyCards();
-            runInsightEngine();
-            if (vitals.isEmpty()) {
-                binding.layoutEmptyVitals.setVisibility(View.VISIBLE);
-                binding.rvVitals.setVisibility(View.GONE);
-            } else {
-                binding.layoutEmptyVitals.setVisibility(View.GONE);
-                binding.rvVitals.setVisibility(View.VISIBLE);
-            }
+        adapter = new VitalsAdapter(this::showInChart, this::delete);
+        binding.rvVitals.setLayoutManager(new LinearLayoutManager(getContext()));
+        binding.rvVitals.setAdapter(adapter);
+        new ItemTouchHelper(new SwipeToDelete()).attachToRecyclerView(binding.rvVitals);
+        binding.btnShowAll.setOnClickListener(v -> {
+            showAll = !showAll;
+            showRecent();
         });
 
-        binding.chipGroupTimeFrame.setOnCheckedStateChangeListener((group, checkedIds) -> setupGraph());
-        binding.chipGroupVitalType.setOnCheckedStateChangeListener((group, checkedIds) -> setupGraph());
+        for (VitalType t : VitalType.values()) ChoiceChips.tint(chip(t), t.wash);
+        binding.chipGroupVitalType.setOnCheckedStateChangeListener((group, ids) -> showChart());
+        binding.rangeGroup.addOnButtonCheckedListener((group, id, checked) -> {
+            if (checked) showChart();
+        });
+        binding.latestHeartRate.setOnClickListener(v -> chooseType(VitalType.HEART_RATE, true));
+        binding.latestBloodPressure.setOnClickListener(v -> chooseType(VitalType.BLOOD_PRESSURE, true));
+        binding.latestSpO2.setOnClickListener(v -> chooseType(VitalType.SPO2, true));
+        binding.latestWeight.setOnClickListener(v -> chooseType(VitalType.WEIGHT, true));
+        for (VitalType t : VitalType.values()) {
+            latestView(t).setContentDescription(getString(R.string.vitals_show_type, getString(t.label)));
+        }
+        binding.chartVitals.setOnPointSelected(index -> { /* the bubble shows the reading */ });
 
+        startShimmer();
+        viewModel.getAllVitals().observe(getViewLifecycleOwner(), list -> {
+            stopShimmer();
+            vitals = list != null ? list : new ArrayList<>();
+            showLatest();
+            showChart();
+            showInsight();
+            showRecent();
+        });
         setupPullToRefresh();
     }
 
-    private void setupPullToRefresh() {
-        binding.swipeRefresh.setColorSchemeColors(
-                androidx.core.content.ContextCompat.getColor(requireContext(), R.color.primary));
-        binding.swipeRefresh.setOnRefreshListener(() -> {
-            com.vitalflow.app.utils.ConnectionNotice.internetNeeded();
-            androidx.work.OneTimeWorkRequest syncWork =
-                    new androidx.work.OneTimeWorkRequest.Builder(
-                            com.vitalflow.app.workers.SyncWorker.class).build();
-            androidx.work.WorkManager.getInstance(requireContext()).enqueue(syncWork);
-            com.vitalflow.app.workers.HealthSyncWorker.schedule(requireContext());
-            // LiveData from Room auto-updates; just stop spinner
-            binding.swipeRefresh.postDelayed(
-                    () -> { if (binding != null) binding.swipeRefresh.setRefreshing(false); },
-                    1500);
-        });
+    // --- Latest readings ---
+
+    private void showLatest() {
+        String none = getString(R.string.vitals_latest_none);
+        Vital hr = latest(VitalType.HEART_RATE), bp = latest(VitalType.BLOOD_PRESSURE), o2 = latest(VitalType.SPO2),
+                kg = latest(VitalType.WEIGHT);
+        binding.tvLatestHR.setText(hr != null ? hr.getValue1() : none);
+        binding.tvLatestBP.setText(bp != null ? bp.getValue1() + "/" + bp.getValue2() : none);
+        binding.tvLatestSpO2.setText(o2 != null ? o2.getValue1() : none);
+        binding.tvLatestWeight.setText(kg != null ? kg.getValue1() : none);
     }
 
-    private long calculateCutoff(int id, long now) {
-        if (id == R.id.chip1W) return now - (7L * 24 * 60 * 60 * 1000);
-        if (id == R.id.chip1M) return now - (30L * 24 * 60 * 60 * 1000);
-        if (id == R.id.chip3M) return now - (90L * 24 * 60 * 60 * 1000);
-        return 0L;
+    @Nullable
+    private Vital latest(VitalType type) {
+        for (Vital v : vitals) if (type.stored.equals(v.getType())) return v; // newest first
+        return null;
     }
 
-    private void setupGraph() {
-        if (vitalsList == null || vitalsList.isEmpty()) {
-            binding.chartVitals.clear();
+    private View latestView(VitalType t) {
+        return switch (t) {
+            case HEART_RATE -> binding.latestHeartRate;
+            case BLOOD_PRESSURE -> binding.latestBloodPressure;
+            case SPO2 -> binding.latestSpO2;
+            case WEIGHT -> binding.latestWeight;
+        };
+    }
+
+    // --- Trend chart ---
+
+    private Chip chip(VitalType t) {
+        return switch (t) {
+            case HEART_RATE -> binding.chipVitalHR;
+            case BLOOD_PRESSURE -> binding.chipVitalBP;
+            case SPO2 -> binding.chipVitalSpO2;
+            case WEIGHT -> binding.chipVitalWeight;
+        };
+    }
+
+    private VitalType chosenType() {
+        int id = binding.chipGroupVitalType.getCheckedChipId();
+        for (VitalType t : VitalType.values()) if (chip(t).getId() == id) return t;
+        return VitalType.HEART_RATE;
+    }
+
+    private void chooseType(VitalType type, boolean scroll) {
+        if (chosenType() != type) chip(type).setChecked(true); // redraws through the listener
+        else showChart();
+        if (scroll) binding.vitalsScroll.smoothScrollTo(0, binding.tvTrendTitle.getTop() - binding.tvTrendTitle.getHeight());
+    }
+
+    private long since() {
+        return VitalRange.ofButton(binding.rangeGroup.getCheckedButtonId()).since(System.currentTimeMillis());
+    }
+
+    private void showChart() {
+        if (binding == null) return;
+        Context c = requireContext();
+        VitalType type = chosenType();
+        String name = getString(type.label);
+        binding.tvTrendTitle.setText(getString(R.string.vitals_trends, name));
+        int wash = ContextCompat.getColor(c, type.wash);
+        ColorStateList segment = new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}},
+                new int[]{wash, android.graphics.Color.TRANSPARENT});
+        for (int i = 0; i < binding.rangeGroup.getChildCount(); i++) {
+            ((MaterialButton) binding.rangeGroup.getChildAt(i)).setBackgroundTintList(segment);
+        }
+
+        VitalSeries series = VitalSeries.of(vitals, type, since());
+        List<VitalSeries.Point> points = series.points();
+        boolean empty = points.isEmpty();
+        binding.chartVitals.setVisibility(empty ? View.GONE : View.VISIBLE);
+        binding.rowSummary.setVisibility(empty ? View.GONE : View.VISIBLE);
+        binding.tvChartEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        if (empty) {
+            binding.tvChartEmpty.setText(getString(R.string.vitals_chart_empty, getString(type.inSentence)));
+            pending = null;
             return;
         }
 
-        long now = System.currentTimeMillis();
-        int selectedId = binding.chipGroupTimeFrame.getCheckedChipId();
-        long cutoffTime = calculateCutoff(selectedId, now);
-
-        // Resolve selected vital type
-        int typeChipId = binding.chipGroupVitalType.getCheckedChipId();
-        String selectedType;
-        String unitLabel;
-        if (typeChipId == R.id.chipVitalBP) {
-            selectedType = "Blood Pressure";
-            unitLabel = "mmHg (systolic)";
-        } else if (typeChipId == R.id.chipVitalSpO2) {
-            selectedType = "Oxygen (SpO2)";
-            unitLabel = "%";
-        } else if (typeChipId == R.id.chipVitalWeight) {
-            selectedType = "Weight";
-            unitLabel = "kg";
-        } else {
-            selectedType = "Heart Rate";
-            unitLabel = "bpm";
+        long[] times = new long[points.size()];
+        float[] values = new float[points.size()];
+        for (int i = 0; i < points.size(); i++) {
+            times[i] = points.get(i).time();
+            values[i] = points.get(i).value();
         }
+        DateTimeFormatter day = DateTimeFormatter.ofPattern("EEE d", Locale.getDefault());
+        binding.chartVitals.setColor(ContextCompat.getColor(c, type.hue));
+        binding.chartVitals.setData(times, values, type.bandLow, type.bandHigh,
+                type.hasBand() ? getString(R.string.vitals_normal_range) : null,
+                i -> getString(R.string.vitals_point, shown(points.get(i).source()),
+                        Instant.ofEpochMilli(points.get(i).time()).atZone(ZoneId.systemDefault()).format(day)));
 
-        List<Entry> entries = new ArrayList<>();
-        int index = 0;
+        String avg = number(type, series.average()), min = number(type, series.min()), max = number(type, series.max());
+        binding.tvAvg.setText(getString(R.string.vitals_avg, avg));
+        binding.tvMin.setText(getString(R.string.vitals_min, min));
+        binding.tvMax.setText(getString(R.string.vitals_max, max, type.unit));
+        binding.chartVitals.setContentDescription(getString(R.string.vitals_chart_desc, name, points.size(),
+                avg, type.unit, min, max));
 
-        // Sort logic to ensure graph draws correctly left-to-right
-        List<Vital> chronologicalList = new ArrayList<>(vitalsList);
-        Collections.reverse(chronologicalList);
-
-        for (Vital v : chronologicalList) {
-            if (v.getType().equals(selectedType) && v.getTimestamp() >= cutoffTime) {
-                try {
-                    entries.add(new Entry(index++, Float.parseFloat(v.getValue1())));
-                } catch (NumberFormatException ignored) {
-                }
+        if (pending != null) {
+            for (int i = 0; i < points.size(); i++) {
+                if (points.get(i).source() == pending) binding.chartVitals.select(i);
             }
+            pending = null;
         }
-
-        if (entries.isEmpty()) {
-            binding.chartVitals.clear();
-            binding.chartVitals.setNoDataText("No data for this time range");
-            return;
-        }
-
-        LineDataSet dataSet = new LineDataSet(entries, selectedType);
-
-        // 1. THEME COLOR
-        int themeColor = ContextCompat.getColor(requireContext(), R.color.primary);
-
-        // 2. SMOOTH CURVES (Like the reference image)
-        dataSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
-        dataSet.setCubicIntensity(0.2f);
-
-        // 3. THICK LINE
-        dataSet.setColor(themeColor);
-        dataSet.setLineWidth(3f);
-
-        // 4. DONUT MARKERS (White fill, Colored Border)
-        dataSet.setDrawCircles(true);
-        dataSet.setCircleRadius(5f);       // Visible size
-        dataSet.setCircleHoleRadius(3f);   // Large white hole
-        dataSet.setCircleColor(themeColor);// Border is Teal
-        dataSet.setCircleHoleColor(ContextCompat.getColor(requireContext(), R.color.chart_circle_hole));
-        dataSet.setDrawValues(false);      // Clean look
-
-        // 5. GRADIENT FILL
-        dataSet.setDrawFilled(true);
-        Drawable drawable = ContextCompat.getDrawable(requireContext(), R.drawable.fade_teal);
-        dataSet.setFillDrawable(drawable);
-
-        // Summary chips
-        if (!entries.isEmpty()) {
-            float min = Float.MAX_VALUE, max = -Float.MAX_VALUE, sum = 0;
-            for (Entry e : entries) {
-                sum += e.getY();
-                if (e.getY() < min) min = e.getY();
-                if (e.getY() > max) max = e.getY();
-            }
-            float avg = sum / entries.size();
-            binding.tvChartSummary.setText(
-                    "Avg " + (int) avg + "  ·  Min " + (int) min + "  ·  Max " + (int) max + " " + unitLabel);
-            binding.tvChartSummary.setVisibility(View.VISIBLE);
-        } else {
-            binding.tvChartSummary.setVisibility(View.GONE);
-        }
-
-        // 6. CHART CONFIGURATION
-        LineChart chart = binding.chartVitals;
-        chart.getDescription().setEnabled(false);
-        chart.getLegend().setEnabled(false);
-        chart.setTouchEnabled(true);
-        chart.setPinchZoom(false);
-        chart.setScaleEnabled(false);
-
-        // X-Axis (Bottom)
-        XAxis xAxis = chart.getXAxis();
-        xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
-        xAxis.setDrawGridLines(false);
-        xAxis.setDrawAxisLine(false);
-        xAxis.setTextColor(ContextCompat.getColor(requireContext(), R.color.chart_axis_text));
-
-        // Y-Axis (Left)
-        chart.getAxisLeft().setDrawGridLines(true);
-        chart.getAxisLeft().setGridColor(ContextCompat.getColor(requireContext(), R.color.chart_grid_line));
-        chart.getAxisLeft().setDrawAxisLine(false);
-        chart.getAxisLeft().setTextColor(ContextCompat.getColor(requireContext(), R.color.chart_axis_text));
-
-        chart.getAxisRight().setEnabled(false); // Hide right axis
-
-        // 7. REFERENCE BANDS (normal HR range 60–100)
-        chart.getAxisLeft().removeAllLimitLines();
-
-        // HR-specific reference bands (60–100 bpm normal range)
-        if ("Heart Rate".equals(selectedType)) {
-            LimitLine llMin = new LimitLine(60f, "Min");
-            llMin.setLineColor(ContextCompat.getColor(requireContext(), R.color.trend_up));
-            llMin.setLineWidth(1f);
-            llMin.setTextColor(ContextCompat.getColor(requireContext(), R.color.trend_up));
-            llMin.setTextSize(9f);
-            llMin.enableDashedLine(8f, 4f, 0f);
-            llMin.setLabelPosition(LimitLine.LimitLabelPosition.RIGHT_BOTTOM);
-            chart.getAxisLeft().addLimitLine(llMin);
-
-            LimitLine llMax = new LimitLine(100f, "Max");
-            llMax.setLineColor(ContextCompat.getColor(requireContext(), R.color.med_status_pending));
-            llMax.setLineWidth(1f);
-            llMax.setTextColor(ContextCompat.getColor(requireContext(), R.color.med_status_pending));
-            llMax.setTextSize(9f);
-            llMax.enableDashedLine(8f, 4f, 0f);
-            llMax.setLabelPosition(LimitLine.LimitLabelPosition.RIGHT_TOP);
-            chart.getAxisLeft().addLimitLine(llMax);
-        } else if ("Oxygen (SpO2)".equals(selectedType)) {
-            // SpO2 reference: 95% threshold
-            LimitLine llSpO2 = new LimitLine(95f, "95%");
-            llSpO2.setLineColor(ContextCompat.getColor(requireContext(), R.color.med_status_pending));
-            llSpO2.setLineWidth(1f);
-            llSpO2.setTextColor(ContextCompat.getColor(requireContext(), R.color.med_status_pending));
-            llSpO2.setTextSize(9f);
-            llSpO2.enableDashedLine(8f, 4f, 0f);
-            llSpO2.setLabelPosition(LimitLine.LimitLabelPosition.RIGHT_BOTTOM);
-            chart.getAxisLeft().addLimitLine(llSpO2);
-        } else if ("Blood Pressure".equals(selectedType)) {
-            // BP systolic normal range 90–120
-            LimitLine llBPLow = new LimitLine(90f, "Low");
-            llBPLow.setLineColor(ContextCompat.getColor(requireContext(), R.color.trend_up));
-            llBPLow.setLineWidth(1f);
-            llBPLow.setTextColor(ContextCompat.getColor(requireContext(), R.color.trend_up));
-            llBPLow.setTextSize(9f);
-            llBPLow.enableDashedLine(8f, 4f, 0f);
-            llBPLow.setLabelPosition(LimitLine.LimitLabelPosition.RIGHT_BOTTOM);
-            chart.getAxisLeft().addLimitLine(llBPLow);
-
-            LimitLine llBPHigh = new LimitLine(120f, "Normal");
-            llBPHigh.setLineColor(ContextCompat.getColor(requireContext(), R.color.med_status_pending));
-            llBPHigh.setLineWidth(1f);
-            llBPHigh.setTextColor(ContextCompat.getColor(requireContext(), R.color.med_status_pending));
-            llBPHigh.setTextSize(9f);
-            llBPHigh.enableDashedLine(8f, 4f, 0f);
-            llBPHigh.setLabelPosition(LimitLine.LimitLabelPosition.RIGHT_TOP);
-            chart.getAxisLeft().addLimitLine(llBPHigh);
-        }
-
-        chart.getAxisLeft().setDrawLimitLinesBehindData(true);
-
-        // TAP-TO-DETAIL: build an index map of chart entries → source vitals
-        final List<Vital> chartVitals = new ArrayList<>();
-        final String tapUnitLabel = unitLabel;
-        for (Vital v : chronologicalList) {
-            if (v.getType().equals(selectedType) && v.getTimestamp() >= cutoffTime) {
-                try {
-                    Float.parseFloat(v.getValue1());
-                    chartVitals.add(v);
-                } catch (NumberFormatException ignored) {}
-            }
-        }
-
-        chart.setOnChartValueSelectedListener(new OnChartValueSelectedListener() {
-            @Override
-            public void onValueSelected(Entry e, Highlight h) {
-                int idx = (int) e.getX();
-                if (idx < 0 || idx >= chartVitals.size()) return;
-                Vital tapped = chartVitals.get(idx);
-
-                String displayDate = tapped.getDate();
-                try {
-                    java.text.SimpleDateFormat parser = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ROOT);
-                    java.text.SimpleDateFormat display = new java.text.SimpleDateFormat("dd MMM yyyy, h:mm a", java.util.Locale.getDefault());
-                    displayDate = display.format(parser.parse(tapped.getDate()));
-                } catch (java.text.ParseException | NullPointerException ignored) {
-                    // A reading saved by an older version: shown as stored.
-                }
-
-                String value = tapped.getValue2() != null && !tapped.getValue2().isEmpty()
-                        ? tapped.getValue1() + "/" + tapped.getValue2()
-                        : tapped.getValue1();
-                String msg = "📊  " + value + " " + tapUnitLabel + "\n📅  " + displayDate;
-                if (tapped.getContextTags() != null && !tapped.getContextTags().isEmpty()) {
-                    msg += "\n🏷️  " + tapped.getContextTags().replace(", ", " · ");
-                }
-
-                new MaterialAlertDialogBuilder(requireContext())
-                        .setTitle(tapped.getType() + " Reading")
-                        .setMessage(msg)
-                        .setPositiveButton("OK", null)
-                        .show();
-            }
-
-            @Override
-            public void onNothingSelected() {}
-        });
-
-        // 9. ANIMATE
-        chart.setData(new LineData(dataSet));
-        chart.animateXY(1500, 1500, com.github.mikephil.charting.animation.Easing.EaseOutQuart, com.github.mikephil.charting.animation.Easing.EaseOutQuart);
-        chart.invalidate();
     }
 
-    // --- INSIGHT ENGINE ---
-    private void runInsightEngine() {
-        if (vitalsList == null || vitalsList.isEmpty()) return;
-        Vital latest = vitalsList.get(0);
+    /** A tapped log: its type, a range that includes it, and the chart pointing at it. */
+    private void showInChart(Vital vital) {
+        VitalType type = VitalType.of(vital.getType());
+        if (type == null) return;
+        @IdRes int range = VitalRange.toShow(vital.getTimestamp(), System.currentTimeMillis()).button;
+        pending = vital;
+        if (binding.rangeGroup.getCheckedButtonId() != range) binding.rangeGroup.check(range); // redraws
+        chooseType(type, true);
+    }
+
+    /** "118/76" for blood pressure, otherwise the value as saved. */
+    private static String shown(Vital v) {
+        return v.getValue2() != null && !v.getValue2().isEmpty() ? v.getValue1() + "/" + v.getValue2() : v.getValue1();
+    }
+
+    /** Whole numbers, except weight with one decimal. */
+    private static String number(VitalType type, float value) {
+        BigDecimal d = BigDecimal.valueOf(value).setScale(type == VitalType.WEIGHT ? 1 : 0, RoundingMode.HALF_UP);
+        return d.stripTrailingZeros().toPlainString();
+    }
+
+    // --- Note on the latest reading ---
+
+    private void showInsight() {
+        VitalInsight insight = VitalInsight.of(vitals.isEmpty() ? null : vitals.get(0));
+        if (insight == null) {
+            binding.cardInsight.setVisibility(View.GONE);
+            return;
+        }
+        Context c = requireContext();
+        boolean tip = insight.kind() == VitalInsight.Kind.TIP;
         binding.cardInsight.setVisibility(View.VISIBLE);
+        binding.cardInsight.setBackgroundTintList(ColorStateList.valueOf(
+                ContextCompat.getColor(c, tip ? R.color.lumen_wash_blue : R.color.lumen_wash_rose)));
+        binding.imgInsight.setImageResource(tip ? R.drawable.ic_tb_bulb : R.drawable.ic_tb_alert_circle);
+        binding.imgInsight.setImageTintList(ColorStateList.valueOf(
+                ContextCompat.getColor(c, tip ? R.color.lumen_hue_blue : R.color.lumen_hue_rose)));
+        binding.tvInsightTitle.setText(tip ? R.string.vitals_did_you_know : R.string.vitals_about_reading);
+        binding.tvInsightText.setText(switch (insight.message()) {
+            case HR_SLEEP_TIP -> getString(R.string.vitals_insight_hr_sleep);
+            case HR_HIGH -> getString(R.string.vitals_insight_hr_high, insight.value());
+            case HR_HIGH_MISSED_MEDS -> getString(R.string.vitals_insight_hr_high_missed, insight.value());
+            case SPO2_LOW -> getString(R.string.vitals_insight_spo2_low, insight.value());
+            case SPO2_VERY_LOW -> getString(R.string.vitals_insight_spo2_very_low, insight.value());
+        });
+    }
 
-        boolean missedMeds = latest.getContextTags() != null && latest.getContextTags().contains("Missed Meds");
+    // --- Recent logs ---
 
-        switch (latest.getType()) {
-            case "Heart Rate" -> {
-                try {
-                    int hr = Integer.parseInt(latest.getValue1());
-                    if (hr > 100 && missedMeds) {
-                        binding.tvInsightText.setText("Alert: High HR (" + hr + " bpm) likely due to missed medication.");
-                        binding.cardInsight.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.bg_insight_alert));
-                    } else if (hr > 100) {
-                        binding.tvInsightText.setText("Heart rate elevated. Try drinking 500ml water to lower it.");
-                        binding.cardInsight.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.bg_insight_info));
-                    } else {
-                        binding.tvInsightText.setText("Did you know? Regular sleep lowers resting HR.");
-                        binding.cardInsight.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.bg_insight_positive));
+    private void showRecent() {
+        boolean empty = vitals.isEmpty();
+        binding.layoutEmptyVitals.setVisibility(empty ? View.VISIBLE : View.GONE);
+        binding.rvVitals.setVisibility(empty ? View.GONE : View.VISIBLE);
+        boolean more = vitals.size() > RECENT_SHOWN;
+        binding.btnShowAll.setVisibility(more ? View.VISIBLE : View.GONE);
+        binding.btnShowAll.setText(showAll ? getString(R.string.vitals_show_fewer)
+                : getString(R.string.vitals_show_all, vitals.size()));
+        adapter.updateData(showAll || !more ? vitals : vitals.subList(0, RECENT_SHOWN));
+    }
+
+    /** Deletes a reading (here, the backup and other phones), with Undo. */
+    private void delete(Vital vital) {
+        viewModel.deleteVital(vital, () -> {
+            if (binding == null) return;
+            Context c = requireContext();
+            UiUtils.showCustomSnackbar(binding.getRoot(), c, getString(R.string.vitals_deleted),
+                    ContextCompat.getColor(c, R.color.lumen_ink), ContextCompat.getColor(c, R.color.lumen_signal),
+                    R.drawable.ic_tb_trash, null, v -> viewModel.insertVital(vital));
+        });
+    }
+
+    /** Swipe a reading left to delete it: a rose wash with a bin shows behind it. */
+    private final class SwipeToDelete extends ItemTouchHelper.SimpleCallback {
+        private final Paint wash = new Paint();
+        @Nullable private final Drawable bin;
+
+        SwipeToDelete() {
+            super(0, ItemTouchHelper.LEFT);
+            Context c = requireContext();
+            wash.setColor(ContextCompat.getColor(c, R.color.lumen_wash_rose));
+            bin = ContextCompat.getDrawable(c, R.drawable.ic_tb_trash);
+            if (bin != null) bin.setTint(ContextCompat.getColor(c, R.color.lumen_hue_rose));
+        }
+
+        @Override
+        public boolean onMove(@NonNull RecyclerView r, @NonNull RecyclerView.ViewHolder v, @NonNull RecyclerView.ViewHolder t) {
+            return false;
+        }
+
+        @Override
+        public void onSwiped(@NonNull RecyclerView.ViewHolder holder, int direction) {
+            int position = holder.getBindingAdapterPosition();
+            if (position == RecyclerView.NO_POSITION || position >= adapter.getItemCount()) return;
+            delete(adapter.item(position));
+        }
+
+        @Override
+        public void onChildDraw(@NonNull Canvas c, @NonNull RecyclerView r, @NonNull RecyclerView.ViewHolder holder,
+                                float dX, float dY, int state, boolean active) {
+            if (state == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0) {
+                View item = holder.itemView;
+                c.drawRect(item.getRight() + dX, item.getTop(), item.getRight(), item.getBottom(), wash);
+                if (bin != null) {
+                    int size = Math.round(22 * item.getResources().getDisplayMetrics().density);
+                    int top = item.getTop() + (item.getHeight() - size) / 2;
+                    int right = item.getRight() - size;
+                    if (right - size > item.getRight() + dX) {
+                        bin.setBounds(right - size, top, right, top + size);
+                        bin.draw(c);
                     }
-                } catch (NumberFormatException e) { // not a whole number: no tip
-                    binding.cardInsight.setVisibility(View.GONE);
                 }
             }
-            case "Oxygen (SpO2)" -> {
-                try {
-                    int spo2 = Integer.parseInt(latest.getValue1());
-                    if (spo2 < 95) {
-                        binding.tvInsightText.setText("Warning: Low Oxygen (" + spo2 + "%). Seek fresh air or help.");
-                        binding.cardInsight.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.bg_insight_alert));
-                    } else {
-                        binding.cardInsight.setVisibility(View.GONE);
-                    }
-                } catch (NumberFormatException e) { // not a whole number: no tip
-                    binding.cardInsight.setVisibility(View.GONE);
-                }
-            }
-            default -> binding.cardInsight.setVisibility(View.GONE);
+            super.onChildDraw(c, r, holder, dX, dY, state, active);
         }
     }
 
-    private void updateEmergencyCards() {
-        if (vitalsList == null || vitalsList.isEmpty()) return;
+    // --- Refresh, dock, loading ---
 
-        vitalsList.stream().filter(v -> v.getType().equals("Heart Rate")).findFirst()
-                .ifPresent(v -> binding.tvLatestHR.setText(v.getValue1()));
-        vitalsList.stream().filter(v -> v.getType().equals("Blood Pressure")).findFirst()
-                .ifPresent(v -> binding.tvLatestBP.setText(v.getValue1() + "/" + v.getValue2()));
-        vitalsList.stream().filter(v -> v.getType().contains("Oxygen")).findFirst()
-                .ifPresent(v -> {
-                    if (binding.tvLatestSpO2 != null) {
-                        binding.tvLatestSpO2.setText(v.getValue1() + "%");
-                    }
-                });
-    }
-
-    private void showAddVitalSheet() {
-        AddVitalBottomSheet sheet = new AddVitalBottomSheet();
-        sheet.setListener(vital -> viewModel.insertVital(vital));
-        sheet.show(getParentFragmentManager(), "AddVitalSheet");
+    private void setupPullToRefresh() {
+        binding.swipeRefresh.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.lumen_action));
+        binding.swipeRefresh.setOnRefreshListener(() -> {
+            ConnectionNotice.internetNeeded();
+            WorkManager.getInstance(requireContext()).enqueue(new OneTimeWorkRequest.Builder(SyncWorker.class).build());
+            HealthSyncWorker.schedule(requireContext());
+            // Room's live query refreshes the screen; the spinner only stops.
+            binding.swipeRefresh.postDelayed(() -> {
+                if (binding != null) binding.swipeRefresh.setRefreshing(false);
+            }, 1500);
+        });
     }
 
     /** Dock: "Log vitals". */
     @Override
     public void onDockPrimary() {
-        if (binding != null) showAddVitalSheet();
-    }
-
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        binding = null;
-    }
-
-    private void startVitalsShimmer() {
         if (binding == null) return;
+        AddVitalBottomSheet sheet = new AddVitalBottomSheet();
+        sheet.setListener(vital -> viewModel.insertVital(vital));
+        sheet.show(getParentFragmentManager(), "AddVitalSheet");
+    }
+
+    private void startShimmer() {
         binding.shimmerVitalsContainer.setVisibility(View.VISIBLE);
         for (int i = 0; i < binding.shimmerVitalsContainer.getChildCount(); i++) {
             View child = binding.shimmerVitalsContainer.getChildAt(i);
@@ -422,7 +374,7 @@ public class VitalsFragment extends Fragment implements DockActions {
         }
     }
 
-    private void stopVitalsShimmer() {
+    private void stopShimmer() {
         if (binding == null) return;
         for (int i = 0; i < binding.shimmerVitalsContainer.getChildCount(); i++) {
             View child = binding.shimmerVitalsContainer.getChildAt(i);
@@ -431,5 +383,25 @@ public class VitalsFragment extends Fragment implements DockActions {
             }
         }
         binding.shimmerVitalsContainer.setVisibility(View.GONE);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (iconMotion != null) iconMotion.start();
+    }
+
+    @Override
+    public void onPause() {
+        if (iconMotion != null) iconMotion.stop();
+        super.onPause();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (iconMotion != null) iconMotion.stop();
+        iconMotion = null;
+        binding = null;
     }
 }

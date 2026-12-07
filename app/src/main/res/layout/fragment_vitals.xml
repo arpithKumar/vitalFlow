@@ -1,498 +1,451 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Vitals in Lumen v5 (docs/design/lumen-v5-mockups.html, plan §9.7): latest readings, the trend
+     of one type over a range, a note on the latest reading, and recent logs. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/swipeRefresh"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_page">
+    android:background="?attr/vfPaper"
+    tools:ignore="Overdraw">
 
-    <androidx.core.widget.NestedScrollView
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefresh"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:layout_height="match_parent">
 
-        <LinearLayout
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/vitalsScroll"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingBottom="@dimen/tab_content_end_space">
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never">
 
-            <LinearLayout
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingTop="24dp"
-                android:paddingBottom="24dp">
+                android:layout_height="wrap_content">
 
-                <LinearLayout
+                <ImageView
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="32dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:layout_height="300dp"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/bg_hero_waves_rose" />
 
-                    <ImageView
-                        android:id="@+id/btnBack"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:layout_marginEnd="12dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:clickable="true"
-                        android:contentDescription="Go back"
-                        android:focusable="true"
-                        android:padding="8dp"
-                        android:src="@drawable/ic_arrow_back"
-                        app:tint="@color/text_primary"
-                        tools:ignore="TouchTargetSizeCheck" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Health Dashboard"
-                        android:textAppearance="@style/TextAppearance.VitalFlow.Headline"
-                        android:textColor="@color/text_primary"
-                        android:textSize="26sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Latest critical readings"
-                    android:textAppearance="@style/TextAppearance.VitalFlow.Body"
-                    android:textColor="@color/text_secondary"
-                    android:layout_marginStart="52dp"
-                    android:textSize="14sp" />
-
+                <!-- paddingTop gets the status bar's height added in VitalsFragment -->
                 <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:orientation="horizontal"
-                    android:baselineAligned="false"
-                    android:layout_marginBottom="15dp"
-                    android:weightSum="3">
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:layout_width="0dp"
-                        android:layout_height="110dp"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="4dp"
-                        app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                        app:cardCornerRadius="12dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/glass_card_stroke"
-                        app:strokeWidth="1dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:orientation="vertical">
-
-                            <ImageView
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_heart"
-                                app:tint="@color/warning_red" />
-
-                            <TextView
-                                android:id="@+id/tvLatestHR"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="--"
-                                android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                                android:textSize="22sp"
-                                android:textStyle="bold"
-                                android:textColor="@color/text_primary"
-                                android:layout_marginTop="4dp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="HR (bpm)"
-                                android:textAppearance="@style/TextAppearance.VitalFlow.Label"
-                                android:textSize="11sp"
-                                android:textColor="@color/text_secondary" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:layout_width="0dp"
-                        android:layout_height="110dp"
-                        android:layout_weight="1"
-                        android:layout_marginHorizontal="4dp"
-                        app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                        app:cardCornerRadius="12dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/glass_card_stroke"
-                        app:strokeWidth="1dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:orientation="vertical">
-
-                            <ImageView
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_water_drop"
-                                app:tint="@color/warning_yellow" />
-
-                            <TextView
-                                android:id="@+id/tvLatestBP"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="--/--"
-                                android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                                android:textSize="22sp"
-                                android:textStyle="bold"
-                                android:textColor="@color/text_primary"
-                                android:layout_marginTop="4dp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="BP (mmHg)"
-                                android:textAppearance="@style/TextAppearance.VitalFlow.Label"
-                                android:textSize="11sp"
-                                android:textColor="@color/text_secondary" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:layout_width="0dp"
-                        android:layout_height="110dp"
-                        android:layout_weight="1"
-                        android:layout_marginStart="4dp"
-                        app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                        app:cardCornerRadius="12dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/glass_card_stroke"
-                        app:strokeWidth="1dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:orientation="vertical">
-
-                            <ImageView
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_water_drop"
-                                app:tint="@color/info_blue" />
-
-                            <TextView
-                                android:id="@+id/tvLatestSpO2"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="--"
-                                android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                                android:textSize="22sp"
-                                android:textStyle="bold"
-                                android:textColor="@color/text_primary"
-                                android:layout_marginTop="4dp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="SpO2 (%)"
-                                android:textAppearance="@style/TextAppearance.VitalFlow.Label"
-                                android:textSize="11sp"
-                                android:textColor="@color/text_secondary" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                </LinearLayout>
-            </LinearLayout>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="8dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                app:strokeColor="@color/glass_card_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
+                    android:id="@+id/vitalsContent"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:paddingHorizontal="20dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="@dimen/tab_content_end_space">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnBack"
+                            style="@style/Widget.VitalFlow.RoundButton"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:contentDescription="@string/vitals_back"
+                            app:icon="@drawable/ic_tb_arrow_left" />
 
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
                             android:layout_weight="1"
-                            android:text="Heart Rate Trends"
-                            android:textAppearance="@style/TextAppearance.VitalFlow.Subheading"
-                            android:textSize="16sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/text_primary" />
-
-                        <View
-                            android:layout_width="8dp"
-                            android:layout_height="8dp"
-                            android:background="@drawable/circle_shape"
-                            android:backgroundTint="@color/primary" />
+                            android:fontFamily="@font/fraunces"
+                            android:text="@string/vitals_title"
+                            android:textColor="@color/lumen_ink"
+                            android:textSize="30sp" />
                     </LinearLayout>
 
-                    <!-- Vital type selector chips -->
+                    <!-- Latest critical readings: tap one to chart it -->
+                    <TextView
+                        style="@style/Widget.VitalFlow.HomeSectionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:text="@string/vitals_latest" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:id="@+id/latestHeartRate"
+                            style="@style/Widget.VitalFlow.LatestReading">
+
+                            <com.vitalflow.app.ui.lumen.RingView
+                                style="@style/Widget.VitalFlow.LatestRing"
+                                app:ringColor="@color/lumen_hue_rose"
+                                app:ringFill="@color/lumen_wash_rose"
+                                app:ringProgress="1">
+
+                                <ImageView
+                                    android:id="@+id/imgLatestHR"
+                                    style="@style/Widget.VitalFlow.LatestIcon"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_tb_heartbeat"
+                                    app:tint="@color/lumen_hue_rose" />
+                            </com.vitalflow.app.ui.lumen.RingView>
+
+                            <TextView
+                                android:id="@+id/tvLatestHR"
+                                style="@style/Widget.VitalFlow.LatestValue"
+                                android:text="@string/vitals_latest_none" />
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.LatestUnit"
+                                android:text="@string/vitals_unit_bpm" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/latestBloodPressure"
+                            style="@style/Widget.VitalFlow.LatestReading">
+
+                            <com.vitalflow.app.ui.lumen.RingView
+                                style="@style/Widget.VitalFlow.LatestRing"
+                                app:ringColor="@color/lumen_hue_violet"
+                                app:ringFill="@color/lumen_wash_violet"
+                                app:ringProgress="1">
+
+                                <ImageView
+                                    android:id="@+id/imgLatestBP"
+                                    style="@style/Widget.VitalFlow.LatestIcon"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_tb_activity"
+                                    app:tint="@color/lumen_hue_violet" />
+                            </com.vitalflow.app.ui.lumen.RingView>
+
+                            <TextView
+                                android:id="@+id/tvLatestBP"
+                                style="@style/Widget.VitalFlow.LatestValue"
+                                android:text="@string/vitals_latest_none" />
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.LatestUnit"
+                                android:text="@string/vitals_unit_mmhg" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/latestSpO2"
+                            style="@style/Widget.VitalFlow.LatestReading">
+
+                            <com.vitalflow.app.ui.lumen.RingView
+                                style="@style/Widget.VitalFlow.LatestRing"
+                                app:ringColor="@color/lumen_hue_blue"
+                                app:ringFill="@color/lumen_wash_blue"
+                                app:ringProgress="1">
+
+                                <ImageView
+                                    android:id="@+id/imgLatestSpO2"
+                                    style="@style/Widget.VitalFlow.LatestIcon"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_tb_wind"
+                                    app:tint="@color/lumen_hue_blue" />
+                            </com.vitalflow.app.ui.lumen.RingView>
+
+                            <TextView
+                                android:id="@+id/tvLatestSpO2"
+                                style="@style/Widget.VitalFlow.LatestValue"
+                                android:text="@string/vitals_latest_none" />
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.LatestUnit"
+                                android:text="@string/vitals_unit_spo2" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/latestWeight"
+                            style="@style/Widget.VitalFlow.LatestReading">
+
+                            <com.vitalflow.app.ui.lumen.RingView
+                                style="@style/Widget.VitalFlow.LatestRing"
+                                app:ringColor="@color/lumen_hue_amber"
+                                app:ringFill="@color/lumen_wash_amber"
+                                app:ringProgress="1">
+
+                                <ImageView
+                                    android:id="@+id/imgLatestWeight"
+                                    style="@style/Widget.VitalFlow.LatestIcon"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_tb_scale"
+                                    app:tint="@color/lumen_hue_amber" />
+                            </com.vitalflow.app.ui.lumen.RingView>
+
+                            <TextView
+                                android:id="@+id/tvLatestWeight"
+                                style="@style/Widget.VitalFlow.LatestValue"
+                                android:text="@string/vitals_latest_none" />
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.LatestUnit"
+                                android:text="@string/vitals_unit_kg" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Trend of the chosen type -->
+                    <TextView
+                        android:id="@+id/tvTrendTitle"
+                        style="@style/Widget.VitalFlow.HomeSectionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_marginTop="28dp"
+                        tools:text="Heart rate trends" />
+
                     <com.google.android.material.chip.ChipGroup
                         android:id="@+id/chipGroupVitalType"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        app:singleSelection="true"
-                        app:selectionRequired="true">
+                        app:chipSpacingHorizontal="8dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipVitalHR"
-                            style="@style/Widget.VitalFlow.Chip"
+                            style="@style/Widget.VitalFlow.Chip.Choice"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:checked="true"
-                            android:text="Heart Rate"
-                            android:textColor="@color/text_chip_selector"
-                            app:chipBackgroundColor="@color/bg_chip_selector" />
+                            android:text="@string/vitals_type_heart_rate" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipVitalBP"
-                            style="@style/Widget.VitalFlow.Chip"
+                            style="@style/Widget.VitalFlow.Chip.Choice"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Blood Pressure"
-                            android:textColor="@color/text_chip_selector"
-                            app:chipBackgroundColor="@color/bg_chip_selector" />
+                            android:text="@string/vitals_type_blood_pressure" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipVitalSpO2"
-                            style="@style/Widget.VitalFlow.Chip"
+                            style="@style/Widget.VitalFlow.Chip.Choice"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="SpO2"
-                            android:textColor="@color/text_chip_selector"
-                            app:chipBackgroundColor="@color/bg_chip_selector" />
+                            android:text="@string/vitals_type_spo2" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipVitalWeight"
-                            style="@style/Widget.VitalFlow.Chip"
+                            style="@style/Widget.VitalFlow.Chip.Choice"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Weight"
-                            android:textColor="@color/text_chip_selector"
-                            app:chipBackgroundColor="@color/bg_chip_selector" />
-
+                            android:text="@string/vitals_type_weight" />
                     </com.google.android.material.chip.ChipGroup>
-
-                    <TextView
-                        android:id="@+id/tvChartSummary"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textAppearance="@style/TextAppearance.VitalFlow.Caption"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
-                        android:visibility="gone" />
-
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/chipGroupTimeFrame"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        app:singleSelection="true"
-                        app:selectionRequired="true">
-
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chip1W"
-                            style="@style/Widget.VitalFlow.Chip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="1W"
-                            android:textColor="@color/text_chip_selector"
-                            app:chipBackgroundColor="@color/bg_chip_selector"
-                            android:checked="true" />
-
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chip1M"
-                            style="@style/Widget.VitalFlow.Chip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="1M"
-                            android:textColor="@color/text_chip_selector"
-                            app:chipBackgroundColor="@color/bg_chip_selector" />
-
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chip3M"
-                            style="@style/Widget.VitalFlow.Chip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="3M"
-                            android:textColor="@color/text_chip_selector"
-                            app:chipBackgroundColor="@color/bg_chip_selector" />
-
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chipAll"
-                            style="@style/Widget.VitalFlow.Chip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="ALL"
-                            android:textColor="@color/text_chip_selector"
-                            app:chipBackgroundColor="@color/bg_chip_selector" />
-
-                    </com.google.android.material.chip.ChipGroup>
-
-                    <com.github.mikephil.charting.charts.LineChart
-                        android:id="@+id/chartVitals"
-                        android:layout_width="match_parent"
-                        android:layout_height="220dp"
-                        android:layout_marginTop="8dp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardInsight"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="16dp"
-                app:cardBackgroundColor="@color/bg_date_start"
-                app:strokeColor="@color/text_date_start_label"
-                app:strokeWidth="1dp"
-                app:cardCornerRadius="12dp"
-                android:visibility="gone">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="16dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_water_drop"
-                        app:tint="@color/text_date_start_label"
-                        android:background="@drawable/circle_shape"
-                        android:backgroundTint="@color/glass_card_bg_elevated"
-                        android:padding="6dp" />
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:id="@+id/rowSummary"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvAvg"
+                            style="@style/Widget.VitalFlow.FigureCapsule"
+                            tools:text="Avg 75" />
+
+                        <TextView
+                            android:id="@+id/tvMin"
+                            style="@style/Widget.VitalFlow.FigureCapsule"
+                            android:layout_marginStart="8dp"
+                            tools:text="Min 58" />
+
+                        <TextView
+                            android:id="@+id/tvMax"
+                            style="@style/Widget.VitalFlow.FigureCapsule"
+                            android:layout_marginStart="8dp"
+                            tools:text="Max 112 bpm" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/rangeGroup"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_segmented"
+                        android:padding="3dp"
+                        app:checkedButton="@id/range1W"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/range1W"
+                            style="@style/Widget.VitalFlow.Segment"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/vitals_range_1w" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/range1M"
+                            style="@style/Widget.VitalFlow.Segment"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/vitals_range_1m" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/range3M"
+                            style="@style/Widget.VitalFlow.Segment"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/vitals_range_3m" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/rangeAll"
+                            style="@style/Widget.VitalFlow.Segment"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/vitals_range_all" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                    <!-- Full width: the chart runs to the screen's edges -->
+                    <com.vitalflow.app.ui.lumen.AreaChartView
+                        android:id="@+id/chartVitals"
+                        android:layout_width="match_parent"
+                        android:layout_height="200dp"
+                        android:layout_marginHorizontal="-20dp"
+                        android:layout_marginTop="8dp" />
+
+                    <TextView
+                        android:id="@+id/tvChartEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginVertical="24dp"
+                        android:gravity="center"
+                        android:textColor="@color/lumen_muted"
+                        android:textSize="14sp"
+                        android:visibility="gone"
+                        tools:text="No heart rate readings in this time range." />
+
+                    <!-- A note on the latest reading -->
+                    <LinearLayout
+                        android:id="@+id/cardInsight"
+                        style="@style/Widget.VitalFlow.Bubble"
+                        android:layout_marginTop="16dp"
+                        android:backgroundTint="@color/lumen_wash_blue"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:id="@+id/imgInsight"
+                            style="@style/Widget.VitalFlow.BubbleIcon"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_tb_bulb"
+                            app:tint="@color/lumen_hue_blue" />
+
+                        <LinearLayout style="@style/Widget.VitalFlow.BubbleText">
+
+                            <TextView
+                                android:id="@+id/tvInsightTitle"
+                                style="@style/Widget.VitalFlow.BubbleTitle"
+                                android:text="@string/vitals_did_you_know" />
+
+                            <TextView
+                                android:id="@+id/tvInsightText"
+                                style="@style/Widget.VitalFlow.BubbleBody"
+                                tools:text="Regular sleep can lower your resting heart rate." />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Recent logs -->
+                    <TextView
+                        style="@style/Widget.VitalFlow.HomeSectionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_marginTop="28dp"
+                        android:text="@string/vitals_recent" />
+
+                    <LinearLayout
+                        android:id="@+id/shimmerVitalsContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
                         android:orientation="vertical">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Did you know?"
-                            android:textAppearance="@style/TextAppearance.VitalFlow.Caption"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/text_date_start_label" />
+                        <include layout="@layout/layout_skeleton_vital_item" />
+
+                        <include layout="@layout/layout_skeleton_vital_item" />
+
+                        <include layout="@layout/layout_skeleton_vital_item" />
+                    </LinearLayout>
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvVitals"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:nestedScrollingEnabled="false"
+                        android:overScrollMode="never"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnShowAll"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:textColor="@color/lumen_action"
+                        android:visibility="gone"
+                        tools:text="Show all 42" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutEmptyVitals"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <com.vitalflow.app.ui.lumen.RingView
+                            android:layout_width="72dp"
+                            android:layout_height="72dp"
+                            app:ringColor="@color/lumen_hue_rose"
+                            app:ringFill="@color/lumen_wash_rose">
+
+                            <ImageView
+                                android:id="@+id/imgEmptyHeart"
+                                android:layout_width="30dp"
+                                android:layout_height="30dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_tb_heartbeat"
+                                app:tint="@color/lumen_hue_rose" />
+                        </com.vitalflow.app.ui.lumen.RingView>
 
                         <TextView
-                            android:id="@+id/tvInsightText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Insight text..."
-                            android:textAppearance="@style/TextAppearance.VitalFlow.Body"
-                            android:textColor="@color/text_date_start_val"
-                            android:textSize="13sp"
-                            android:layout_marginTop="2dp" />
+                            android:layout_marginTop="12dp"
+                            android:fontFamily="@font/fraunces"
+                            android:text="@string/vitals_empty_title"
+                            android:textColor="@color/lumen_ink"
+                            android:textSize="20sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/vitals_empty_hint"
+                            android:textColor="@color/lumen_muted"
+                            android:textSize="14sp" />
                     </LinearLayout>
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
+        </androidx.core.widget.NestedScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Recent Logs"
-                android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                android:layout_marginHorizontal="24dp"
-                android:layout_marginTop="24dp"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:textColor="@color/text_primary" />
-
-            <!-- Shimmer skeleton shown while loading -->
-            <LinearLayout
-                android:id="@+id/shimmerVitalsContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="vertical"
-                android:visibility="visible">
-
-                <include layout="@layout/layout_skeleton_vital_item" />
-                <include layout="@layout/layout_skeleton_vital_item" />
-                <include layout="@layout/layout_skeleton_vital_item" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/layoutEmptyVitals"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingVertical="24dp"
-                android:visibility="gone">
-
-                <com.airbnb.lottie.LottieAnimationView
-                    android:layout_width="180dp"
-                    android:layout_height="180dp"
-                    app:lottie_rawRes="@raw/anim_empty_vitals"
-                    app:lottie_autoPlay="true"
-                    app:lottie_loop="true" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="No vitals logged yet"
-                    android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                    android:textColor="@color/text_secondary"
-                    android:layout_marginTop="8dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Tap Log Vitals to add your first reading"
-                    android:textAppearance="@style/TextAppearance.VitalFlow.Caption"
-                    android:textColor="@color/text_tertiary"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvVitals"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:clipToPadding="false"
-                android:nestedScrollingEnabled="false"
-                android:overScrollMode="never"
-                android:visibility="gone" />
-
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-
-</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    <!-- Behind the status bar: fades in once the page scrolls -->
+    <View
+        android:id="@+id/statusScrim"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:alpha="0"
+        android:background="?attr/vfPaper"
+        android:importantForAccessibility="no" />
+</FrameLayout>

@@ -232,6 +232,97 @@
     <string name="water_add">Add</string>
     <string name="home_todays_doses">Today\'s doses</string>
 
+    <!-- Vitals (Lumen v5) -->
+    <string name="vitals_title">Health dashboard</string>
+    <string name="vitals_back">Go back</string>
+    <string name="vitals_latest">Latest readings</string>
+    <string name="vitals_latest_none">–</string>
+    <string name="vitals_show_type">Show %s in the chart</string>
+    <string name="vitals_type_heart_rate">Heart rate</string>
+    <string name="vitals_type_blood_pressure">Blood pressure</string>
+    <string name="vitals_type_spo2">SpO2</string>
+    <string name="vitals_type_spo2_long">Oxygen (SpO2)</string>
+    <string name="vitals_type_weight">Weight</string>
+    <!-- The same names within a sentence ("No heart rate readings…") -->
+    <string name="vitals_in_sentence_heart_rate">heart rate</string>
+    <string name="vitals_in_sentence_blood_pressure">blood pressure</string>
+    <string name="vitals_in_sentence_spo2">SpO2</string>
+    <string name="vitals_in_sentence_weight">weight</string>
+    <string name="vitals_unit_bpm">bpm</string>
+    <string name="vitals_unit_mmhg">mmHg</string>
+    <string name="vitals_unit_kg">kg</string>
+    <string name="vitals_unit_spo2" formatted="false">% SpO2</string>
+    <string name="vitals_reading_desc">%1$s, %2$s %3$s, %4$s</string>
+    <string name="vitals_trends">%s trends</string>
+    <string name="vitals_avg">Avg %s</string>
+    <string name="vitals_min">Min %s</string>
+    <string name="vitals_max">Max %1$s %2$s</string>
+    <string name="vitals_range_1w">1W</string>
+    <string name="vitals_range_1m">1M</string>
+    <string name="vitals_range_3m">3M</string>
+    <string name="vitals_range_all">All</string>
+    <string name="vitals_normal_range">Normal range</string>
+    <string name="vitals_chart_empty">No %s readings in this time range.</string>
+    <string name="vitals_chart_desc">%1$s chart, %2$d readings. Average %3$s %4$s, lowest %5$s, highest %6$s.</string>
+    <string name="vitals_point">%1$s · %2$s</string>
+    <string name="vitals_did_you_know">Did you know?</string>
+    <string name="vitals_about_reading">About your last reading</string>
+    <string name="vitals_insight_hr_sleep">Regular sleep can lower your resting heart rate.</string>
+    <string name="vitals_insight_hr_high">Your last heart rate, %d bpm, is above the usual resting range of 60–100. Rest for a few minutes and measure again. If it stays high or you feel unwell, talk to your doctor.</string>
+    <string name="vitals_insight_hr_high_missed">Your last heart rate, %d bpm, is above the usual resting range, and you noted missed medicines. If it stays high or you feel unwell, talk to your doctor.</string>
+    <string name="vitals_insight_spo2_low">Your last oxygen reading, %d%%, is below the usual 95–100%%. Measure again at rest. If it stays low, talk to your doctor.</string>
+    <string name="vitals_insight_spo2_very_low">Your last oxygen reading, %d%%, is low. If you feel short of breath, confused or unwell, get medical help now.</string>
+    <string name="vitals_recent">Recent logs</string>
+    <string name="vitals_show_all">Show all %d</string>
+    <string name="vitals_show_fewer">Show fewer</string>
+    <string name="vitals_today_at">Today, %s</string>
+    <string name="vitals_yesterday_at">Yesterday, %s</string>
+    <string name="vitals_day_at">%1$s, %2$s</string>
+    <string name="vitals_empty_title">No vitals logged yet</string>
+    <string name="vitals_empty_hint">Tap Log vitals to add your first reading.</string>
+    <string name="vitals_new_reading">New reading</string>
+    <string name="sheet_close">Close</string>
+    <string name="vitals_delete">Delete reading</string>
+    <string name="vitals_deleted">Reading deleted</string>
+    <string name="vitals_value">Value</string>
+    <string name="vitals_example_hr" translatable="false">72</string>
+    <string name="vitals_example_systolic" translatable="false">120</string>
+    <string name="vitals_example_diastolic" translatable="false">80</string>
+    <string name="vitals_example_spo2" translatable="false">98</string>
+    <string name="vitals_example_weight" translatable="false">64.5</string>
+    <string name="vitals_systolic">Upper (systolic)</string>
+    <string name="vitals_diastolic">Lower (diastolic)</string>
+    <string name="vitals_context">Context</string>
+    <string name="vitals_symptoms">Symptoms</string>
+    <string name="vitals_ctx_post_workout">Post-workout</string>
+    <string name="vitals_ctx_missed_meds">Missed meds</string>
+    <string name="vitals_ctx_stressed">Stressed</string>
+    <string name="vitals_sym_dizziness">Dizziness</string>
+    <string name="vitals_sym_nausea">Nausea</string>
+    <string name="vitals_sym_headache">Headache</string>
+    <string name="vitals_ctx_resting">Resting</string>
+    <string name="vitals_ctx_woke_up">Just woke up</string>
+    <string name="vitals_ctx_after_meal">After a meal</string>
+    <string name="vitals_ctx_caffeine">After caffeine</string>
+    <string name="vitals_ctx_poor_sleep">Poor sleep</string>
+    <string name="vitals_ctx_unwell">Feeling unwell</string>
+    <string name="vitals_sym_fatigue">Fatigue</string>
+    <string name="vitals_sym_palpitations">Palpitations</string>
+    <string name="vitals_sym_breath">Short of breath</string>
+    <string name="vitals_sym_chest">Chest discomfort</string>
+    <string name="vitals_sym_vision">Blurred vision</string>
+    <string name="vitals_urgent_note">If this is happening now and feels severe, call your local emergency number.</string>
+    <string name="vitals_save">Save reading</string>
+    <string name="vitals_err_empty">Enter a value</string>
+    <string name="vitals_err_number">Numbers only</string>
+    <string name="vitals_err_range_hr">Between 20 and 250 bpm</string>
+    <string name="vitals_err_range_systolic">Between 50 and 260 mmHg</string>
+    <string name="vitals_err_range_diastolic">Between 30 and 160 mmHg</string>
+    <string name="vitals_err_range_spo2">A whole number from 50 to 100</string>
+    <string name="vitals_err_range_weight">Between 1 and 400 kg</string>
+    <string name="vitals_err_diastolic_missing">Enter the lower number</string>
+    <string name="vitals_err_diastolic_not_lower">Should be lower than the upper number</string>
+
     <!-- Home (Lumen v5) -->
     <string name="home_name_fallback">there</string>
     <string name="home_greeting_morning">Good morning,</string>

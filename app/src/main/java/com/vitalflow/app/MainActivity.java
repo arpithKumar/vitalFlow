@@ -28,6 +28,7 @@ import com.vitalflow.app.security.ScreenLock;
 import com.vitalflow.app.ui.chatbot.FloatingChatManager;
 import com.vitalflow.app.ui.lock.AppLockDialogFragment;
 import com.vitalflow.app.ui.main.ConnectionStatusBar;
+import com.vitalflow.app.ui.main.FloatingBars;
 import com.vitalflow.app.ui.main.MainNavigation;
 import com.vitalflow.app.ui.main.TabSwitcher;
 import com.vitalflow.app.ui.main.StartupPermissions;
@@ -47,7 +48,7 @@ import dagger.hilt.android.AndroidEntryPoint;
  */
 @AndroidEntryPoint
 public class MainActivity extends AppCompatActivity
-        implements AppLockDialogFragment.Host, ProfileFragment.Host, TabSwitcher {
+        implements AppLockDialogFragment.Host, ProfileFragment.Host, TabSwitcher, FloatingBars {
 
     @Inject
     GeminiRepository geminiRepository;
@@ -259,5 +260,10 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void openTab(int tabId) {
         if (navigation != null) navigation.openTab(tabId);
+    }
+
+    @Override
+    public void showBarsNow() {
+        if (navigation != null) navigation.showBarsNow();
     }
 }

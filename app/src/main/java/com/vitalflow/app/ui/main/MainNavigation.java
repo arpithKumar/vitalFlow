@@ -328,6 +328,15 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         else if (dy < 0) stepAside(false);
     }
 
+    /** The dock and bar back on screen at once, e.g. before an Undo message is shown. */
+    public void showBarsNow() {
+        steppedAside = false;
+        for (View v : new View[]{binding.dock, binding.navCard}) {
+            v.animate().cancel();
+            if (v.getVisibility() == View.VISIBLE) v.setTranslationY(0f);
+        }
+    }
+
     private void stepAside(boolean aside) {
         if (aside == steppedAside) return;
         steppedAside = aside;

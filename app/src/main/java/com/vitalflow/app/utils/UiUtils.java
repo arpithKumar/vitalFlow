@@ -13,6 +13,7 @@ import androidx.core.graphics.drawable.DrawableCompat;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ui.main.FloatingBars;
 
 public class UiUtils {
 
@@ -26,7 +27,18 @@ public class UiUtils {
             View anchorView,
             View.OnClickListener onUndo) {
 
-        Snackbar snackbar = Snackbar.make(rootView, message, 4000);
+        // The dock and bar may have stepped aside while scrolling; bring them back so they can't
+        // slide over the message (and its Undo) a moment later.
+        Context host = rootView.getContext();
+        while (host instanceof android.content.ContextWrapper && !(host instanceof FloatingBars)) {
+            Context base = ((android.content.ContextWrapper) host).getBaseContext();
+            if (base == host) break;
+            host = base;
+        }
+        if (host instanceof FloatingBars) ((FloatingBars) host).showBarsNow();
+
+        // Long enough to read and reach Undo.
+        Snackbar snackbar = Snackbar.make(rootView, message, onUndo != null ? 6000 : 4000);
         View view = snackbar.getView();
         view.setBackgroundTintList(null);
 
