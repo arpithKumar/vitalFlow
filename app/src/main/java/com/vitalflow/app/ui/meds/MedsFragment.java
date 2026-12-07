@@ -30,6 +30,7 @@ import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repository.DoseTaking;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.FragmentMedsBinding;
+import com.vitalflow.app.ui.main.DockActions;
 import com.vitalflow.app.ui.privacy.AiConsentSheet;
 import com.vitalflow.app.utils.UiUtils;
 
@@ -40,7 +41,7 @@ import java.util.stream.Collectors;
 import dagger.hilt.android.AndroidEntryPoint;
 
 @AndroidEntryPoint
-public class MedsFragment extends Fragment {
+public class MedsFragment extends Fragment implements DockActions {
 
     private MedsViewModel viewModel;
     private GeminiRepository geminiRepository;
@@ -86,10 +87,6 @@ public class MedsFragment extends Fragment {
         geminiRepository = viewModel.getGeminiRepository();
 
         binding.btnBack.setOnClickListener(v -> Navigation.findNavController(view).popBackStack());
-        // The prescription photo goes to Gemini: ask first.
-        binding.fabScanMed.setOnClickListener(v -> AiConsentSheet.ensure(getChildFragmentManager(),
-                getViewLifecycleOwner(), requireContext(), scan::start));
-
         setupRecyclerView();
 
         // Start shimmer skeleton while waiting for first data
@@ -103,12 +100,6 @@ public class MedsFragment extends Fragment {
             applyFilters();
         });
 
-        binding.fabAddMed.setOnClickListener(v ->
-                v.animate().scaleX(0.85f).scaleY(0.85f).setDuration(100)
-                        .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f)
-                                .setDuration(150)
-                                .setInterpolator(new android.view.animation.OvershootInterpolator(2f))
-                                .withEndAction(() -> showAddSheet(null)).start()).start());
 
         setupSwipeActions();
         // The add/edit sheet saves by itself and reports here, also after the phone was turned.
@@ -154,6 +145,19 @@ public class MedsFragment extends Fragment {
                 viewModel.insertMedication(m);
             }
         }
+    }
+
+    /** Dock: "Add medication". */
+    @Override
+    public void onDockPrimary() {
+        if (binding != null) showAddSheet(null);
+    }
+
+    /** Dock: scan a prescription. The photo goes to Gemini, so consent is asked first. */
+    @Override
+    public void onDockSecondary() {
+        if (binding == null) return;
+        AiConsentSheet.ensure(getChildFragmentManager(), getViewLifecycleOwner(), requireContext(), scan::start);
     }
 
     private void showAddSheet(Medication medToEdit) {
@@ -252,7 +256,7 @@ public class MedsFragment extends Fragment {
         UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(), "Marked as Taken",
                 ContextCompat.getColor(requireContext(), R.color.primary),
                 ContextCompat.getColor(requireContext(), R.color.text_on_primary_soft),
-                R.drawable.ic_check_circle, binding.fabAddMed,
+                R.drawable.ic_check_circle, null,
                 v -> {
                     med.setDbStatus(oldStatus);
                     med.setTimesTakenToday(oldTaken);
@@ -343,7 +347,7 @@ public class MedsFragment extends Fragment {
                 UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(), "Medication deleted",
                         ContextCompat.getColor(requireContext(), R.color.bg_swipe_delete),
                         ContextCompat.getColor(requireContext(), R.color.icon_swipe_delete),
-                        android.R.drawable.ic_menu_delete, binding.fabAddMed,
+                        android.R.drawable.ic_menu_delete, null,
                         v -> viewModel.insertMedication(med));
             }
 

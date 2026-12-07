@@ -156,7 +156,7 @@
             android:layout_marginTop="8dp"
             android:paddingHorizontal="16dp"
             android:clipToPadding="false"
-            android:paddingBottom="100dp"
+            android:paddingBottom="@dimen/tab_content_end_space"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toBottomOf="@id/scrollFilters" />
@@ -165,6 +165,7 @@
             android:id="@+id/layoutEmpty"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/tab_content_end_space"
             android:orientation="vertical"
             android:gravity="center"
             android:visibility="gone"
@@ -195,38 +196,12 @@
                 android:id="@+id/tvEmptySubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tap + to add your first prescription"
+                android:text="Tap Add medication to add your first prescription"
                 android:textAppearance="@style/TextAppearance.VitalFlow.Body"
                 android:textColor="@color/icon_unselected"
                 android:textSize="14sp"
                 android:layout_marginTop="4dp" />
         </LinearLayout>
-
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/fabScanMed"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
-            android:layout_marginBottom="24dp"
-            android:src="@android:drawable/ic_menu_camera"
-            app:backgroundTint="@color/chip_bg_selected"
-            app:tint="@color/primary"
-            app:fabSize="mini"
-            android:contentDescription="Scan Prescription"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/fabAddMed" />
-
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/fabAddMed"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_margin="24dp"
-            android:src="@drawable/ic_add"
-            app:backgroundTint="@color/primary"
-            android:contentDescription="Button to add medication"
-            app:tint="@color/text_on_primary"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

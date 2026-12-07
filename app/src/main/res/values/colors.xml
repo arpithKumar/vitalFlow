@@ -156,8 +156,6 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  BOTTOM NAV                     -->
     <!-- ═══════════════════════════════════════════════ -->
-    <!-- Floating nav bar fill -->
-    <color name="nav_bg">@color/lumen_card</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  STAT CARDS                                     -->
@@ -214,6 +212,8 @@
     <!-- Lumen v5, completed for the whole app (docs/UPGRADE_AND_REVAMP_PLAN.md §9.2). -->
     <color name="lumen_paper_alt">#F2EEE6</color>
     <color name="lumen_muted_soft">#75708A</color>
+    <!-- Signal at low strength: the blob behind the selected tab -->
+    <color name="lumen_signal_soft">#21E5502F</color>
     <color name="lumen_action_deep">#A8321A</color>
     <color name="lumen_action_wash">#FBE3DA</color>
     <color name="lumen_on_action_soft">#FFE3DA</color>

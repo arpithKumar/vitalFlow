@@ -149,6 +149,8 @@
     <!-- Lumen v5, completed for the whole app (docs/UPGRADE_AND_REVAMP_PLAN.md §9.2). -->
     <color name="lumen_paper_alt">#1B1926</color>
     <color name="lumen_muted_soft">#8E89A3</color>
+    <!-- Signal at low strength: the blob behind the selected tab -->
+    <color name="lumen_signal_soft">#2EFF8F70</color>
     <color name="lumen_action_deep">#E07055</color>
     <color name="lumen_action_wash">#3A1A12</color>
     <color name="lumen_on_action_soft">#5A2416</color>

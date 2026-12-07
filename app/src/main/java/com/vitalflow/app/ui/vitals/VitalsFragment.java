@@ -23,6 +23,7 @@ import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.highlight.Highlight;
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.vitalflow.app.ui.main.DockActions;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.databinding.FragmentVitalsBinding;
@@ -36,7 +37,7 @@ import dagger.hilt.android.AndroidEntryPoint;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 
 @AndroidEntryPoint
-public class VitalsFragment extends Fragment {
+public class VitalsFragment extends Fragment implements DockActions {
 
     private FragmentVitalsBinding binding;
     private VitalsAdapter adapter;
@@ -62,12 +63,6 @@ public class VitalsFragment extends Fragment {
         binding.rvVitals.setAdapter(adapter);
         binding.btnBack.setOnClickListener(v -> Navigation.findNavController(view).popBackStack());
 
-        binding.fabAddVital.setOnClickListener(v ->
-                v.animate().scaleX(0.85f).scaleY(0.85f).setDuration(100)
-                        .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f)
-                                .setDuration(150)
-                                .setInterpolator(new android.view.animation.OvershootInterpolator(2f))
-                                .withEndAction(() -> showAddVitalSheet()).start()).start());
 
         startVitalsShimmer();
 
@@ -402,6 +397,12 @@ public class VitalsFragment extends Fragment {
         AddVitalBottomSheet sheet = new AddVitalBottomSheet();
         sheet.setListener(vital -> viewModel.insertVital(vital));
         sheet.show(getParentFragmentManager(), "AddVitalSheet");
+    }
+
+    /** Dock: "Log vitals". */
+    @Override
+    public void onDockPrimary() {
+        if (binding != null) showAddVitalSheet();
     }
 
     @Override

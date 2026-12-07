@@ -5,11 +5,9 @@ import android.animation.AnimatorListenerAdapter;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.net.Uri;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewAnimationUtils;
 import android.view.ViewGroup;
-import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -49,7 +47,6 @@ public class FloatingChatManager {
 
     // UI Components
     private FrameLayout overlayRoot;
-    private FloatingActionButton fabBubble;
     private CardView chatWindow;
     private RecyclerView rvChat;
     private EditText etInput;
@@ -62,11 +59,8 @@ public class FloatingChatManager {
     private ChatAdapter adapter;
     private boolean isChatOpen = false;
 
-    // Drag Variables
-    private float dX, dY;
-    private float startX, startY;
-
-    private final int clickDragTolerance;
+    /** Where the window grows from and shrinks back to: the AI orb in the dock. */
+    private int revealX, revealY;
 
     private boolean shouldShow = true;
 
@@ -81,9 +75,6 @@ public class FloatingChatManager {
         this.activity = activity;
         this.geminiRepository = geminiRepository;
         this.aiFeedback = aiFeedback;
-
-        float density = activity.getResources().getDisplayMetrics().density;
-        this.clickDragTolerance = (int) (10 * density);
 
         // Initialize Android Photo Picker (No Permissions Needed!)
         pickMedia = activity.registerForActivityResult(
@@ -121,13 +112,11 @@ public class FloatingChatManager {
         rootView.addView(overlayView);
 
         initViews(overlayView);
-        setupDragBehavior();
         setupChatLogic();
     }
 
     private void initViews(View root) {
         overlayRoot = root.findViewById(R.id.chatOverlayRoot);
-        fabBubble = root.findViewById(R.id.fabChatBubble);
         chatWindow = root.findViewById(R.id.chatWindow);
         rvChat = root.findViewById(R.id.rvChatMessages);
         etInput = root.findViewById(R.id.etChatMessage);
@@ -139,50 +128,6 @@ public class FloatingChatManager {
         btnCloseAttachment = root.findViewById(R.id.btnCloseAttachment);
 
         overlayRoot.setVisibility(shouldShow ? View.VISIBLE : View.GONE);
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    private void setupDragBehavior() {
-        fabBubble.setOnTouchListener((view, event) -> {
-            switch (event.getAction()) {
-                case MotionEvent.ACTION_DOWN:
-                    dX = view.getX() - event.getRawX();
-                    dY = view.getY() - event.getRawY();
-                    startX = event.getRawX();
-                    startY = event.getRawY();
-                    return true;
-
-                case MotionEvent.ACTION_MOVE:
-                    view.animate()
-                            .x(event.getRawX() + dX)
-                            .y(event.getRawY() + dY)
-                            .setDuration(0)
-                            .start();
-                    return true;
-
-                case MotionEvent.ACTION_UP:
-                    float endX = event.getRawX();
-                    float endY = event.getRawY();
-                    if (Math.abs(endX - startX) < clickDragTolerance && Math.abs(endY - startY) < clickDragTolerance) {
-                        openChatWindow(); // It was a click
-                    } else {
-                        snapToEdge(view); // It was a drag, snap it
-                    }
-                    return true;
-            }
-            return false;
-        });
-    }
-
-    private void snapToEdge(View view) {
-        int screenWidth = overlayRoot.getWidth();
-        float viewX = view.getX();
-
-        // Snap to Left or Right
-        float targetX = (viewX + view.getWidth() / 2f) < (screenWidth / 2f) ?
-                24f : (screenWidth - view.getWidth() - 24f);
-
-        view.animate().x(targetX).setDuration(300).setInterpolator(new AccelerateDecelerateInterpolator()).start();
     }
 
     private void setupChatLogic() {
@@ -316,44 +261,38 @@ public class FloatingChatManager {
         imgAttachmentPreview.setImageDrawable(null);
     }
 
-    private void openChatWindow() {
-        if (isChatOpen) return;
-
-        // Circular Reveal
-        int cx = (int) (fabBubble.getX() + (float) fabBubble.getWidth() / 2);
-        int cy = (int) (fabBubble.getY() + (float) fabBubble.getHeight() / 2);
-        float finalRadius = (float) Math.hypot(chatWindow.getWidth(), chatWindow.getHeight());
-
-        fabBubble.setVisibility(View.INVISIBLE);
+    /** Opens the chat, growing out of {@code origin} (the AI orb). */
+    public void open(View origin) {
+        if (isChatOpen || chatWindow == null) return;
+        int[] from = new int[2];
+        int[] window = new int[2];
+        origin.getLocationOnScreen(from);
+        chatWindow.getLocationOnScreen(window);
+        revealX = from[0] - window[0] + origin.getWidth() / 2;
+        revealY = from[1] - window[1] + origin.getHeight() / 2;
+        float radius = (float) Math.hypot(chatWindow.getWidth(), chatWindow.getHeight());
         chatWindow.setVisibility(View.VISIBLE);
-
-        Animator anim = ViewAnimationUtils.createCircularReveal(chatWindow, cx, cy, 0f, finalRadius);
+        Animator anim = ViewAnimationUtils.createCircularReveal(chatWindow, revealX, revealY, 0f, radius);
         anim.setDuration(300);
         anim.start();
-
         isChatOpen = true;
+        // Back closes the chat first (it used to leave the screen behind it).
+        backCallback.setEnabled(true);
     }
 
     private void closeChatWindow() {
         if (!isChatOpen) return;
-
         hideKeyboard();
-
-        int cx = (int) (fabBubble.getX() + (float) fabBubble.getWidth() / 2);
-        int cy = (int) (fabBubble.getY() + (float) fabBubble.getHeight() / 2);
-        float startRadius = (float) Math.hypot(chatWindow.getWidth(), chatWindow.getHeight());
-
-        Animator anim = ViewAnimationUtils.createCircularReveal(chatWindow, cx, cy, startRadius, 0f);
+        float radius = (float) Math.hypot(chatWindow.getWidth(), chatWindow.getHeight());
+        Animator anim = ViewAnimationUtils.createCircularReveal(chatWindow, revealX, revealY, radius, 0f);
         anim.setDuration(300);
         anim.addListener(new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
                 chatWindow.setVisibility(View.INVISIBLE);
-                fabBubble.setVisibility(View.VISIBLE);
             }
         });
         anim.start();
-
         isChatOpen = false;
         backCallback.setEnabled(false);
     }
