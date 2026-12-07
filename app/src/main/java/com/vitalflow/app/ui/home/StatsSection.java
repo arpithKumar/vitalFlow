@@ -11,6 +11,8 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.core.widget.TextViewCompat;
 
 import com.vitalflow.app.R;
@@ -38,8 +40,11 @@ final class StatsSection extends HomeSection {
 
     /** Phone setting: the Health Connect permissions the user has been asked about. */
     private static final String KEY_HC_ASKED_FOR = "hc_perms_asked_for";
-    /** The step count the ring is measured against. */
-    private static final int STEP_GOAL = 10_000;
+    /** Goals the sleep and steps rings measure against (the person sets them by tapping the row). */
+    static final String KEY_STEP_GOAL = "step_goal";
+    static final String KEY_SLEEP_GOAL = "sleep_goal_hours";
+    private static final int DEFAULT_STEP_GOAL = 10_000;
+    private static final float DEFAULT_SLEEP_GOAL = 8f;
     private static final NumberFormat NUMBER = NumberFormat.getIntegerInstance();
 
     private final HealthConnectManager healthConnect;
@@ -63,6 +68,13 @@ final class StatsSection extends HomeSection {
             });
         }
 
+        binding.cardSleep.setOnClickListener(v -> editSleepGoal());
+        binding.cardSteps.setOnClickListener(v -> editStepGoal());
+        ViewCompat.replaceAccessibilityAction(binding.cardSleep, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                requireContext().getString(R.string.goal_sleep_title), null);
+        ViewCompat.replaceAccessibilityAction(binding.cardSteps, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                requireContext().getString(R.string.goal_steps_title), null);
+
         viewModel.getLatestHeartRate().observe(getViewLifecycleOwner(), vital -> {
             if (this.binding == null) return;
             this.binding.tvHeartRateValue.setText(vital != null
@@ -80,15 +92,57 @@ final class StatsSection extends HomeSection {
 
     void show(DailyHealth day) {
         if (binding == null) return;
+        Context c = requireContext();
+        int stepGoal = stepGoal();
+        float sleepGoal = sleepGoal();
         animateSteps(day.getStepCount());
-        binding.ringSteps.setProgress(Trend.fraction(day.getStepCount(), STEP_GOAL));
+        binding.ringSteps.setProgress(Trend.fraction(day.getStepCount(), stepGoal));
+        binding.tvStepsLabel.setText(c.getString(R.string.home_steps_with_goal, NUMBER.format(stepGoal)));
         binding.tvSleepValue.setText(day.getSleepDuration());
-        float sleepGoalHours = requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE)
-                .getFloat("sleep_goal_hours", 8f);
-        binding.ringSleep.setProgress(Trend.fraction(Trend.sleepMinutes(day.getSleepDuration()), sleepGoalHours * 60));
+        binding.ringSleep.setProgress(Trend.fraction(Trend.sleepMinutes(day.getSleepDuration()), sleepGoal * 60));
+        binding.tvSleepLabel.setText(c.getString(R.string.home_sleep_with_goal, GoalHours.format(sleepGoal)));
         loadYesterdayTrend(day);
         showMood(day);
         showPet(day);
+    }
+
+    private SharedPreferences prefs() {
+        return requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
+    }
+
+    private int stepGoal() {
+        return prefs().getInt(KEY_STEP_GOAL, DEFAULT_STEP_GOAL);
+    }
+
+    private float sleepGoal() {
+        return prefs().getFloat(KEY_SLEEP_GOAL, DEFAULT_SLEEP_GOAL);
+    }
+
+    private void editStepGoal() {
+        GoalDialog.show(requireContext(), R.string.goal_steps_title, R.string.goal_steps_hint,
+                R.drawable.ic_tb_walk, R.color.lumen_hue_green, R.color.lumen_wash_green,
+                String.valueOf(stepGoal()), false, R.string.goal_steps_range,
+                text -> WholeNumber.parse(text, 1_000, 50_000),
+                goal -> {
+                    prefs().edit().putInt(KEY_STEP_GOAL, goal).apply();
+                    refresh();
+                });
+    }
+
+    private void editSleepGoal() {
+        GoalDialog.show(requireContext(), R.string.goal_sleep_title, R.string.goal_sleep_hint,
+                R.drawable.ic_tb_moon, R.color.lumen_hue_amber, R.color.lumen_wash_amber,
+                GoalHours.format(sleepGoal()), true, R.string.goal_sleep_range,
+                GoalHours::parse,
+                goal -> {
+                    prefs().edit().putFloat(KEY_SLEEP_GOAL, goal).apply();
+                    refresh();
+                });
+    }
+
+    private void refresh() {
+        DailyHealth day = host.today();
+        if (day != null && binding != null) show(day);
     }
 
     /** A step count from the sensor or Health Connect; kept when higher (or within a few steps). */

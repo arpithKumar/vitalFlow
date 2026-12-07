@@ -429,6 +429,7 @@
                             <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
 
                                 <TextView
+                                    android:id="@+id/tvSleepLabel"
                                     style="@style/Widget.VitalFlow.GlanceLabel"
                                     android:text="@string/home_sleep" />
 
@@ -464,6 +465,7 @@
                             <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
 
                                 <TextView
+                                    android:id="@+id/tvStepsLabel"
                                     style="@style/Widget.VitalFlow.GlanceLabel"
                                     android:text="@string/home_steps" />
 

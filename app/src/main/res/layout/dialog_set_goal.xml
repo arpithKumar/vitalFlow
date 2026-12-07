@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Set a daily goal (water, sleep or steps); GoalDialog fills in the title, icon and hints. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="24dp"
-    app:cardBackgroundColor="@color/glass_card_bg_elevated"
+    app:cardBackgroundColor="@color/lumen_card"
     app:cardCornerRadius="28dp"
     app:cardElevation="0dp"
-    app:strokeColor="@color/glass_card_stroke"
+    app:strokeColor="@color/lumen_hairline"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -19,95 +21,91 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="24dp">
+            android:layout_marginBottom="20dp"
+            android:gravity="center_vertical">
 
             <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/circle_shape"
-                android:backgroundTint="@color/chip_bg_selected"
-                android:padding="8dp"
-                android:src="@drawable/ic_edit"
-                app:tint="@color/primary" />
+                android:id="@+id/imgGoalIcon"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_circle_card"
+                android:importantForAccessibility="no"
+                android:padding="10dp"
+                tools:backgroundTint="@color/lumen_wash_blue"
+                tools:src="@drawable/ic_tb_pencil" />
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/tvGoalTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Set Daily Goal"
-                    android:textColor="@color/text_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:fontFamily="@font/fraunces"
+                    android:textColor="@color/lumen_ink"
+                    android:textSize="21sp"
+                    tools:text="Daily water goal" />
 
                 <TextView
+                    android:id="@+id/tvGoalHint"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Recommended: 2000-3000ml"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
+                    android:textColor="@color/lumen_muted"
+                    android:textSize="13sp"
+                    tools:text="Recommended: 2,000–3,000 ml" />
             </LinearLayout>
         </LinearLayout>
 
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/goalInputLayout"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-            app:boxStrokeColor="@color/primary"
-            app:hintTextColor="@color/primary"
-            app:boxCornerRadiusTopStart="16dp"
-            app:boxCornerRadiusTopEnd="16dp"
-            app:boxCornerRadiusBottomStart="16dp"
+            android:layout_marginBottom="20dp"
             app:boxCornerRadiusBottomEnd="16dp"
-            android:layout_marginBottom="24dp">
+            app:boxCornerRadiusBottomStart="16dp"
+            app:boxCornerRadiusTopEnd="16dp"
+            app:boxCornerRadiusTopStart="16dp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etGoalAmount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="e.g. 2500"
-                android:inputType="number"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:textColor="@color/primary"
+                android:fontFamily="@font/fraunces"
                 android:gravity="center"
-                android:padding="16dp" />
+                android:inputType="number"
+                android:padding="16dp"
+                android:textColor="@color/lumen_ink"
+                android:textSize="26sp"
+                tools:hint="2500" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:weightSum="2">
+            android:gravity="end|center_vertical"
+            android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancel"
                 style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                android:text="Cancel"
-                android:textColor="@color/text_secondary"
-                app:cornerRadius="12dp" />
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@android:string/cancel"
+                android:textColor="@color/lumen_muted" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSaveGoal"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
+                style="@style/Widget.VitalFlow.ActionCapsule"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="Set Goal"
-                android:textColor="@color/text_on_primary"
-                android:textStyle="bold"
-                app:backgroundTint="@color/primary"
-                app:cornerRadius="12dp"
-                app:elevation="0dp" />
+                android:text="@string/goal_save" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

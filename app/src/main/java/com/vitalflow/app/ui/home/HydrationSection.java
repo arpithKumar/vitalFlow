@@ -176,26 +176,19 @@ final class HydrationSection extends HomeSection {
         dialog.show();
     }
 
-    @SuppressLint("InflateParams")
     private void showSetGoalDialog() {
         DailyHealth day = host.today();
         if (day == null) return;
-        View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_set_goal, null);
-        AlertDialog dialog = plainDialog(dialogView);
-        EditText etGoal = dialogView.findViewById(R.id.etGoalAmount);
-        etGoal.setText(String.valueOf(day.getWaterGoalMl()));
-        dialogView.findViewById(R.id.btnCancel).setOnClickListener(v -> dialog.dismiss());
-        dialogView.findViewById(R.id.btnSaveGoal).setOnClickListener(v -> {
-            Integer goal = WholeNumber.parse(etGoal.getText(), 500, 7000);
-            if (goal == null) {
-                etGoal.setError(requireContext().getString(R.string.home_goal_range));
-                return;
-            }
-            day.setWaterGoalMl(goal);
-            host.saveDay();
-            dialog.dismiss();
-        });
-        dialog.show();
+        GoalDialog.show(requireContext(), R.string.goal_water_title, R.string.goal_water_hint,
+                R.drawable.ic_tb_pencil, R.color.lumen_hue_blue, R.color.lumen_wash_blue,
+                String.valueOf(day.getWaterGoalMl()), false, R.string.home_goal_range,
+                text -> WholeNumber.parse(text, 500, 7000),
+                goal -> {
+                    DailyHealth now = host.today();
+                    if (now == null) return;
+                    now.setWaterGoalMl(goal);
+                    host.saveDay();
+                });
     }
 
     @SuppressLint("InflateParams")
