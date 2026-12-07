@@ -60,7 +60,6 @@
     <!-- ═══════════════════════════════════════════════ -->
     <color name="chart_axis_text">@color/lumen_muted_soft</color>
     <color name="chart_grid_line">@color/lumen_hairline</color>
-    <color name="chart_limit_line">#FECDD3</color>
     <color name="chart_circle_hole">@color/lumen_card</color>
 
     <!-- ═══════════════════════════════════════════════ -->
