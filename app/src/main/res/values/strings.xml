@@ -64,8 +64,26 @@
     <string name="ai_off_tap_to_turn_on">AI is off. Tap to turn it on ✨</string>
 
     <!-- Chat -->
-    <string name="chat_title">VitalBot</string>
-    <string name="chat_input_hint">Ask VitalBot…</string>
+    <string name="chat_title">VitalFlow Assistant</string>
+    <string name="chat_input_hint">Ask Gemini…</string>
+    <string name="chat_greeting">Hi! Ask me about your sleep, meds or hydration.</string>
+    <string name="chat_greeting_named">Hi %s! Ask me about your sleep, meds or hydration.</string>
+    <string name="chat_close">Close the assistant</string>
+    <string name="chat_attach_image">Attach a photo</string>
+    <string name="chat_attached_image">Attached image</string>
+    <string name="chat_remove_image">Remove the photo</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_thinking">The assistant is answering</string>
+    <string name="chat_your_photo">Your photo</string>
+    <string name="chat_suggest_week">Summarise my week</string>
+    <string name="chat_suggest_meds">Meds due today</string>
+    <string name="chat_meds_header">Today\'s doses:</string>
+    <string name="chat_meds_none">No medication doses are due today.</string>
+    <string name="chat_dose_line">%1$s · %2$s · %3$s</string>
+    <string name="chat_dose_taken">taken</string>
+    <string name="chat_dose_overdue">overdue</string>
+    <string name="chat_dose_due">due</string>
+    <string name="chat_open_meds">Open Meds</string>
     <string name="chat_powered_by">Powered by Google Gemini</string>
 
     <!-- Settings: privacy and account -->

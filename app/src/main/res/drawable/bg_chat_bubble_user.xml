@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The person's message: violet wash, the small corner on their side (bottom right) -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="?attr/colorPrimary" />
-    <corners android:topLeftRadius="18dp" android:topRightRadius="4dp" android:bottomLeftRadius="18dp" android:bottomRightRadius="18dp" />
+    <solid android:color="@color/lumen_wash_violet" />
+    <corners
+        android:bottomLeftRadius="22dp"
+        android:bottomRightRadius="8dp"
+        android:topLeftRadius="22dp"
+        android:topRightRadius="22dp" />
 </shape>

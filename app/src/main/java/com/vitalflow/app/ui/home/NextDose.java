@@ -57,7 +57,7 @@ public final class NextDose {
     }
 
     /** Doses taken on {@code day}: the saved count belongs to the day it was last changed. */
-    static int takenOn(Medication m, LocalDate day) {
+    public static int takenOn(Medication m, LocalDate day) {
         return DateKeys.day(day).equals(m.getLastActionDate()) ? m.getTimesTakenToday() : 0;
     }
 }

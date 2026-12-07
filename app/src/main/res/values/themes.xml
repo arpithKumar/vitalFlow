@@ -233,6 +233,13 @@
         <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>
     </style>
 
+    <!-- A filled round button for the one main action of a row (chat send) -->
+    <style name="Widget.VitalFlow.RoundButton.Action">
+        <item name="backgroundTint">@color/lumen_action</item>
+        <item name="iconTint">@color/lumen_on_action</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
     <!-- Round buttons in the dock float over the page, so they keep a soft shadow -->
     <style name="Widget.VitalFlow.RoundButton.Floating">
         <item name="android:elevation">4dp</item>

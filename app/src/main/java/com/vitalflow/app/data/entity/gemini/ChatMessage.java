@@ -19,6 +19,8 @@ public class ChatMessage {
     private EmergencyCheck.Kind emergency;
     /** 1 = 👍, -1 = 👎, 0 = no rating yet. */
     private int rating;
+    /** A tab the message offers to open (e.g. Meds under today's doses), or 0. */
+    private int openTab;
 
     public ChatMessage(String text, boolean isUser, UploadType type) {
         this.id = String.valueOf(System.currentTimeMillis());
@@ -58,6 +60,17 @@ public class ChatMessage {
         ChatMessage m = new ChatMessage("", false, UploadType.TEXT);
         m.emergency = kind;
         return m;
+    }
+
+    /** A message written by the app itself (not the AI) that offers to open a tab. */
+    public static ChatMessage fromApp(String text, int openTab) {
+        ChatMessage m = new ChatMessage(text, false, UploadType.TEXT);
+        m.openTab = openTab;
+        return m;
+    }
+
+    public int getOpenTab() {
+        return openTab;
     }
 
     public boolean isFromAi() {

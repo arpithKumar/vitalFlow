@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.airbnb.lottie.LottieAnimationView;
 import com.bumptech.glide.Glide;
+import com.google.android.material.button.MaterialButton;
 import com.bumptech.glide.load.MultiTransformation;
 import com.bumptech.glide.load.resource.bitmap.CenterCrop;
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
@@ -32,11 +33,13 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private final List<ChatMessage> messages = new ArrayList<>();
     private final Feedback feedback;
 
-    /** Feedback on an AI reply (docs/AI_SAFETY.md §6). */
+    /** Feedback on an AI reply (docs/AI_SAFETY.md §6), and the tab a message offers to open. */
     public interface Feedback {
         void onRated(ChatMessage message, int rating);
 
         void onReport(ChatMessage message);
+
+        void onOpenTab(int tabId);
     }
 
     public ChatAdapter(Feedback feedback) {
@@ -132,6 +135,8 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     class BotViewHolder extends RecyclerView.ViewHolder {
         TextView tvText;
+        TextView tvNotice;
+        MaterialButton btnOpenTab;
         LottieAnimationView lottieLoader;
         View rowAiFooter;
         ImageButton btnUp;
@@ -141,6 +146,8 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         BotViewHolder(@NonNull View itemView) {
             super(itemView);
             tvText = itemView.findViewById(R.id.tvMessageBody);
+            tvNotice = itemView.findViewById(R.id.tvAiNotice);
+            btnOpenTab = itemView.findViewById(R.id.btnOpenTab);
             lottieLoader = itemView.findViewById(R.id.lottieLoading);
             rowAiFooter = itemView.findViewById(R.id.rowAiFooter);
             btnUp = itemView.findViewById(R.id.btnThumbUp);
@@ -152,6 +159,8 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             if (message.isLoading()) {
                 tvText.setText("");
                 tvText.setVisibility(View.GONE);
+                tvNotice.setVisibility(View.GONE);
+                btnOpenTab.setVisibility(View.GONE);
                 rowAiFooter.setVisibility(View.GONE);
                 lottieLoader.setVisibility(View.VISIBLE);
                 lottieLoader.playAnimation();
@@ -162,10 +171,18 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             tvText.setVisibility(View.VISIBLE);
             tvText.setText(message.getText());
 
+            int tab = message.getOpenTab();
+            btnOpenTab.setVisibility(tab != 0 ? View.VISIBLE : View.GONE);
+            if (tab != 0) {
+                btnOpenTab.setText(R.string.chat_open_meds);
+                btnOpenTab.setOnClickListener(v -> feedback.onOpenTab(tab));
+            }
+
+            tvNotice.setVisibility(message.isFromAi() ? View.VISIBLE : View.GONE);
             rowAiFooter.setVisibility(message.isFromAi() ? View.VISIBLE : View.GONE);
             if (!message.isFromAi()) return;
-            int on = ContextCompat.getColor(itemView.getContext(), R.color.primary);
-            int off = ContextCompat.getColor(itemView.getContext(), R.color.text_secondary);
+            int on = ContextCompat.getColor(itemView.getContext(), R.color.lumen_signal);
+            int off = ContextCompat.getColor(itemView.getContext(), R.color.lumen_muted);
             btnUp.setColorFilter(message.getRating() == 1 ? on : off);
             btnDown.setColorFilter(message.getRating() == -1 ? on : off);
             btnUp.setOnClickListener(v -> rate(message, 1));
