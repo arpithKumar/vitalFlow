@@ -39,7 +39,7 @@
     <string name="health_data_title">Your health data in VitalFlow</string>
     <string name="health_data_intro">What VitalFlow reads from Health Connect, and what it does with it.</string>
     <string name="health_data_reads_title">What it reads</string>
-    <string name="health_data_reads_body">Steps, heart rate, sleep, active calories, blood pressure, blood oxygen (SpO2) and weight. It only reads; it never adds or changes anything in Health Connect.</string>
+    <string name="health_data_reads_body">Steps, heart rate, sleep, blood pressure, blood oxygen (SpO2) and weight. It only reads; it never adds or changes anything in Health Connect.</string>
     <string name="health_data_why_title">Why</string>
     <string name="health_data_why_body">To show your day on Home and Vitals, and to keep your streaks and trends.</string>
     <string name="health_data_where_title">Where it goes</string>
@@ -632,7 +632,7 @@
     <string name="cycle_stat_average">Avg cycle</string>
     <string name="cycle_stat_until">Days until next</string>
     <string name="cycle_stat_none">–</string>
-    <string name="cycle_stat_late">Late</string>
+    <string name="cycle_stat_days_late">Days late</string>
     <string name="cycle_coach_title">AI coach</string>
     <string name="cycle_coach_prompt">Tap for today’s plan, or drag dates to log symptoms.</string>
     <string name="cycle_coach_making">Making today’s plan…</string>
@@ -646,9 +646,19 @@
     <string name="cycle_legend_ovulation">Ovulation</string>
     <string name="cycle_legend_predicted">Predicted</string>
     <string name="cycle_legend_symptoms">Symptoms</string>
-    <string name="cycle_flow_title">Flow intensity history</string>
-    <string name="cycle_flow_empty">Log flow to see it here.</string>
-    <string name="cycle_flow_point">%1$s · %2$s</string>
+    <string name="cycle_length_title">Cycle length</string>
+    <string name="cycle_length_note">Days from one period to the next</string>
+    <string name="cycle_length_usual">Usual 21–35 days</string>
+    <string name="cycle_length_key_bar">Cycle length</string>
+    <string name="cycle_length_key_average">Your average</string>
+    <plurals name="cycle_length_period">
+        <item quantity="one">period %d day</item>
+        <item quantity="other">period %d days</item>
+    </plurals>
+    <string name="cycle_length_detail">%1$s – %2$s · %3$d days · %4$s</string>
+    <string name="cycle_length_outside">Outside the usual range</string>
+    <string name="cycle_length_empty">Log two periods to see how long your cycles are.</string>
+    <string name="cycle_length_described">Cycle lengths, oldest first: %1$s</string>
     <string name="cycle_previous_title">Previous cycles</string>
     <string name="cycle_previous_days">Days</string>
     <string name="cycle_previous_length">Cycle</string>

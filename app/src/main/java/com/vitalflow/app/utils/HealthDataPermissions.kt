@@ -18,13 +18,15 @@ object HealthDataPermissions {
             HealthPermission.getReadPermission(StepsRecord::class),
             HealthPermission.getReadPermission(HeartRateRecord::class),
             HealthPermission.getReadPermission(SleepSessionRecord::class),
-            HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class),
             HealthPermission.getReadPermission(BloodPressureRecord::class),
             HealthPermission.getReadPermission(OxygenSaturationRecord::class),
             HealthPermission.getReadPermission(WeightRecord::class),
         )
 
-    /** What versions before the vitals import asked for, on phones that only stored "asked: yes". */
+    /**
+     * What versions before the vitals import asked for, on phones that only stored "asked: yes"
+     * (active calories was asked for then, though never used; it is no longer asked for).
+     */
     @JvmField
     val ASKED_BEFORE_VITALS: Set<String> =
         setOf(

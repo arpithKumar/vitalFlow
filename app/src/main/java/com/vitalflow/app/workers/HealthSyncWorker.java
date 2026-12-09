@@ -68,7 +68,7 @@ public class HealthSyncWorker extends Worker {
             latch.countDown();
             return Unit.INSTANCE;
         });
-        hcManager.readSleepAndCalories((calories, duration) -> {
+        hcManager.readSleep(duration -> {
             sleep.set(duration);
             latch.countDown();
             return Unit.INSTANCE;

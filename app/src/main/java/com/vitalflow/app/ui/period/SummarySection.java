@@ -20,7 +20,6 @@ import com.vitalflow.app.databinding.FragmentPeriodBinding;
 import com.vitalflow.app.utils.DateKeys;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -30,8 +29,6 @@ import java.util.Locale;
 /** The wheel, the next period, the three figures, flow history, past cycles and symptom trends. */
 final class SummarySection extends CycleSection {
 
-    /** Flow points on the chart. */
-    private static final int FLOW_POINTS = 12;
     private static final int TOP_SYMPTOMS = 8;
     /** Washes for the symptom trend chips, most frequent first. */
     private static final int[] SYMPTOM_WASHES = {R.color.lumen_wash_magenta, R.color.lumen_wash_violet,
@@ -47,9 +44,10 @@ final class SummarySection extends CycleSection {
         binding.recyclerHistory.setAdapter(history);
         binding.btnLogPeriod.setOnClickListener(v -> {
             String today = DateKeys.today();
-            host.openLogSheet(Collections.singletonList(today), prediction != null ? prediction.logsByDate.get(today) : null);
+            // "Log period": a flow is chosen already, so Save is one tap.
+            host.openLogSheet(Collections.singletonList(today), prediction != null ? prediction.logsByDate.get(today) : null,
+                    PeriodEntry.Flow.MEDIUM);
         });
-        binding.chartFlow.setColor(color(R.color.lumen_hue_magenta));
     }
 
     @Override
@@ -62,7 +60,7 @@ final class SummarySection extends CycleSection {
         history.setData(p.cycles);
         showWheel(p);
         showFigures(p);
-        showFlow(p.flowLogs);
+        showLengths(p);
         showSymptoms(p);
     }
 
@@ -139,13 +137,15 @@ final class SummarySection extends CycleSection {
             binding.tvStatPeriodDays.setText(R.string.cycle_stat_none);
             binding.tvStatAverage.setText(R.string.cycle_stat_none);
             binding.tvStatUntil.setText(R.string.cycle_stat_none);
+            binding.tvStatUntilLabel.setText(R.string.cycle_stat_until);
             return;
         }
         binding.tvStatPeriodDays.setText(String.valueOf(p.periodDays()));
         binding.tvStatAverage.setText(String.valueOf(p.averageLength));
+        // Counting down to the next period; once it's due, counting the days late ("0" on the day).
         int until = p.daysUntilNext();
-        if (until > 0) binding.tvStatUntil.setText(String.valueOf(until));
-        else binding.tvStatUntil.setText(R.string.cycle_stat_late);
+        binding.tvStatUntil.setText(String.valueOf(until > 0 ? until : p.daysLate()));
+        binding.tvStatUntilLabel.setText(until > 0 ? R.string.cycle_stat_until : R.string.cycle_stat_days_late);
     }
 
     /** "Nov 29" in the phone's current language. */
@@ -153,36 +153,42 @@ final class SummarySection extends CycleSection {
         return date.format(DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()));
     }
 
-    // --- Flow history: the latest flow days ---
+    // --- Cycle length: the latest cycles against the usual range ---
 
-    private void showFlow(List<PeriodLog> flowLogs) {
-        List<PeriodLog> shown = new ArrayList<>();
-        for (PeriodLog log : flowLogs) {
-            if (DateKeys.parseDay(log.date) != null) shown.add(log);
-        }
-        shown = shown.subList(Math.max(0, shown.size() - FLOW_POINTS), shown.size());
-        // A curve needs two points.
-        boolean enough = shown.size() >= 2;
-        binding.chartFlow.setVisibility(enough ? View.VISIBLE : View.GONE);
-        binding.tvFlowEmpty.setVisibility(enough ? View.GONE : View.VISIBLE);
-        if (!enough) return;
-        long[] times = new long[shown.size()];
-        float[] values = new float[shown.size()];
-        for (int i = 0; i < shown.size(); i++) {
-            LocalDate day = DateKeys.parseDay(shown.get(i).date);
-            times[i] = day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
-            values[i] = Math.max(1, Math.min(3, shown.get(i).flowIntensity));
-        }
-        Context context = requireContext();
+    private void showLengths(CyclePrediction p) {
+        List<CycleLengths.Bar> bars = CycleLengths.of(p.cycles);
+        boolean any = !bars.isEmpty();
+        binding.chartCycleLength.setVisibility(any ? View.VISIBLE : View.GONE);
+        binding.tvCycleLengthDetail.setVisibility(any ? View.VISIBLE : View.GONE);
+        binding.keyCycleLength.setVisibility(any ? View.VISIBLE : View.GONE);
+        binding.tvCycleLengthEmpty.setVisibility(any ? View.GONE : View.VISIBLE);
+        if (!any) return;
         DateTimeFormatter dayMonth = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault());
-        List<PeriodLog> points = shown;
-        binding.chartFlow.setData(times, values, Float.NaN, Float.NaN, null, i -> context.getString(R.string.cycle_flow_point,
-                context.getString(flowName((int) values[i])), DateKeys.parseDay(points.get(i).date).format(dayMonth)));
+        String[] dates = new String[bars.size()];
+        List<String> spoken = new ArrayList<>();
+        for (int i = 0; i < bars.size(); i++) {
+            CycleLengths.Bar b = bars.get(i);
+            dates[i] = b.start().format(dayMonth);
+            spoken.add(detail(b));
+        }
+        binding.chartCycleLength.setData(bars, dates, p.ownAverage ? p.averageLength : Float.NaN);
+        binding.chartCycleLength.setContentDescription(getString(R.string.cycle_length_described, String.join("; ", spoken)));
+        binding.chartCycleLength.setOnBarSelected(i -> showLengthDetail(bars.get(i)));
+        showLengthDetail(bars.get(bars.size() - 1));
     }
 
-    @StringRes
-    private static int flowName(int level) {
-        return level <= 1 ? R.string.flow_light : level == 2 ? R.string.flow_medium : R.string.flow_heavy;
+    /** "Oct 14 – Nov 10 · 28 days · period 5 days", and a note when it is outside the usual range. */
+    private void showLengthDetail(CycleLengths.Bar b) {
+        if (binding == null) return;
+        String text = detail(b);
+        if (!CycleLengths.isUsual(b.lengthDays())) text += " · " + getString(R.string.cycle_length_outside);
+        binding.tvCycleLengthDetail.setText(text);
+    }
+
+    private String detail(CycleLengths.Bar b) {
+        DateTimeFormatter dayMonth = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault());
+        String period = requireContext().getResources().getQuantityString(R.plurals.cycle_length_period, b.periodDays(), b.periodDays());
+        return getString(R.string.cycle_length_detail, b.start().format(dayMonth), b.end().format(dayMonth), b.lengthDays(), period);
     }
 
     // --- Symptom trends: most logged first ---
