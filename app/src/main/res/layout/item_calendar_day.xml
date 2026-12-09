@@ -1,54 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One day of the Cycle calendar: a band joins period (or fertile) days along the week; a ring marks
+     today, ovulation (signal) or a predicted day (dashed); a dot under the number means symptoms. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="50dp"
-    android:layout_margin="2dp">
+    android:layout_height="42dp">
 
     <View
-        android:id="@+id/viewBackground"
+        android:id="@+id/viewBand"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/bg_heatmap_square"
-        android:backgroundTint="@color/chip_bg_unselected" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/tvDayNumber"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="1"
-            android:textColor="@color/text_primary"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <View
-            android:id="@+id/viewSymptomDot"
-            android:layout_width="5dp"
-            android:layout_height="5dp"
-            android:layout_marginTop="2dp"
-            android:background="@drawable/shape_circle_solid"
-            android:backgroundTint="@color/secondary"
-            android:visibility="gone" />
-    </LinearLayout>
+        android:layout_height="32dp"
+        android:layout_gravity="center_vertical"
+        android:visibility="invisible" />
 
     <View
-        android:id="@+id/viewSelectionBorder"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/bg_heatmap_border"
-        android:visibility="gone" />
+        android:id="@+id/viewRing"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="center"
+        android:visibility="invisible" />
+
+    <TextView
+        android:id="@+id/tvDayNumber"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:textColor="@color/lumen_ink"
+        android:textSize="14sp"
+        tools:text="24" />
 
     <View
-        android:id="@+id/viewTodayRing"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/bg_heatmap_border"
-        android:backgroundTint="@color/primary"
-        android:visibility="gone" />
-
+        android:id="@+id/viewSymptomDot"
+        android:layout_width="4dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal|bottom"
+        android:layout_marginBottom="7dp"
+        android:background="@drawable/bg_lumen_circle"
+        android:backgroundTint="@color/lumen_signal"
+        android:visibility="invisible" />
 </FrameLayout>

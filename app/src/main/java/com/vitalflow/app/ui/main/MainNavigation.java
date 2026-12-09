@@ -317,15 +317,15 @@ public final class MainNavigation implements DefaultLifecycleObserver {
 
     /**
      * The dock and bar float over the screen: scrolling down slides them off the bottom so the
-     * page has the whole height, scrolling up brings them back. They stay put for TalkBack users,
-     * who move by focus rather than by sight.
+     * page has the whole height; scrolling up, or reaching the end of the page, brings them back.
+     * They stay put for TalkBack users, who move by focus rather than by sight.
      */
-    private void onScreenScrolled(int dy) {
+    private void onScreenScrolled(int dy, boolean atEnd) {
         if (!isTab(currentDestinationId()) || binding.navCard.getVisibility() != View.VISIBLE) return;
         AccessibilityManager a11y = ContextCompat.getSystemService(activity, AccessibilityManager.class);
         if (a11y != null && a11y.isTouchExplorationEnabled()) return;
-        if (dy > 0) stepAside(true);
-        else if (dy < 0) stepAside(false);
+        if (atEnd || dy < 0) stepAside(false);
+        else if (dy > 0) stepAside(true);
     }
 
     /** The dock and bar back on screen at once, e.g. before an Undo message is shown. */

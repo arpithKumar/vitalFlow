@@ -164,6 +164,15 @@ public final class CyclePrediction {
         return isPlausibleLength(c.lengthDays());
     }
 
+    /**
+     * Days of bleeding in the current cycle: the last period's, or {@link #DEFAULT_PERIOD_DAYS} when
+     * only its first day is logged (or none). The wheel, phases and figure all use this.
+     */
+    int periodDays() {
+        int logged = cycles.isEmpty() ? 0 : cycles.get(0).durationDays();
+        return logged > 1 ? logged : DEFAULT_PERIOD_DAYS;
+    }
+
     /** Days until the next predicted period (0 or less when it is due or late). */
     int daysUntilNext() {
         return nextStart == null ? 0 : (int) ChronoUnit.DAYS.between(today, nextStart);
@@ -183,9 +192,7 @@ public final class CyclePrediction {
     @Nullable
     Phase phase(LocalDate day) {
         if (lastStart == null || day.isBefore(lastStart)) return null;
-        Cycle last = cycles.get(0);
-        int periodDays = last.durationDays() > 1 ? last.durationDays() : DEFAULT_PERIOD_DAYS;
-        if (ChronoUnit.DAYS.between(lastStart, day) < periodDays) return Phase.MENSTRUAL;
+        if (ChronoUnit.DAYS.between(lastStart, day) < periodDays()) return Phase.MENSTRUAL;
         if (day.equals(ovulation)) return Phase.OVULATION;
         if (fertile.contains(day)) return Phase.FERTILE;
         if (day.isBefore(ovulation.minusDays(5))) return Phase.FOLLICULAR;
@@ -197,6 +204,22 @@ public final class CyclePrediction {
     boolean showsPhase(LocalDate day) {
         return lastStart != null && !day.isBefore(lastStart)
                 && ChronoUnit.DAYS.between(lastStart, day) < PHASE_HORIZON_DAYS;
+    }
+
+    /**
+     * The days of the current cycle for the wheel, from the last period start, by phase ({@code
+     * FOLLICULAR} days are drawn plain). Empty without a period logged.
+     */
+    Phase[] wheel() {
+        if (lastStart == null) return new Phase[0];
+        Phase[] days = new Phase[averageLength];
+        for (int i = 0; i < days.length; i++) days[i] = phase(lastStart.plusDays(i));
+        return days;
+    }
+
+    /** Today's place on the {@link #wheel()} (0-based), or -1 when it is not on it (none logged, or late). */
+    int wheelToday() {
+        return cycleDay != null && cycleDay >= 1 && cycleDay <= averageLength ? cycleDay - 1 : -1;
     }
 
     /** The most logged symptoms, most frequent first. */

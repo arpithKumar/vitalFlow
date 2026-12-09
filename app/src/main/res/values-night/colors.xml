@@ -18,7 +18,6 @@
     <color name="warning_yellow">#FBBF24</color>
     <color name="bg_success">#064E3B</color>
     <color name="text_success">#34D399</color>
-    <color name="accent_purple">#A78BFA</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  CHARTS  (MPAndroidChart)                       -->
@@ -27,14 +26,6 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  PERIOD / CALENDAR                              -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="bg_day_period">#881337</color>
-    <color name="text_day_period">#FDA4AF</color>
-    <color name="bg_day_fertile">#14532D</color>
-    <color name="text_day_fertile">#86EFAC</color>
-    <color name="bg_day_ovulation">#4C1D95</color>
-    <color name="text_day_ovulation">#C4B5FD</color>
-    <color name="text_day_normal">#CBD5E1</color>
-    <color name="text_day_other_month">#334155</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  MEDS DATE CARDS                                -->
@@ -48,17 +39,12 @@
     <color name="bg_tip_card">#1C1810</color>
 
 
-    <color name="bg_ai_insight">#2D0B1E</color>
-    <color name="stroke_ai_insight">#831843</color>
-    <color name="text_ai_insight">#FDF2F8</color>
-    <color name="icon_ai_insight">#F9A8D4</color>
 
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  INSIGHT CARD STATES                            -->
     <!-- ═══════════════════════════════════════════════ -->
     <color name="bg_insight_info">#172554</color>
-    <color name="bg_insight_positive">#052E16</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  STREAK / HOME BANNER                           -->
@@ -99,12 +85,6 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  Health Plan chip category colors               -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="chip_bg_eat">#1B3320</color>
-    <color name="text_chip_eat">#66BB6A</color>
-    <color name="chip_bg_avoid">#3B1A1A</color>
-    <color name="text_chip_avoid">#EF5350</color>
-    <color name="chip_bg_tips">#16283A</color>
-    <color name="text_chip_tips">#7FA8CC</color>
 
     <!-- Lumen design tokens -->
     <color name="lumen_paper">#0A0911</color>
@@ -150,23 +130,5 @@
     <color name="notice_danger_stroke">#5C2526</color>
     <color name="notice_danger_fill">#E57373</color>
     <!-- Cycle: today card (normal / late) -->
-    <color name="cycle_card_bg">#0D2A27</color>
-    <color name="cycle_card_title">#C8F2E4</color>
-    <color name="cycle_card_text">#5DCAA5</color>
-    <color name="cycle_card_track">#164A40</color>
-    <color name="cycle_card_fill">#2DD4BF</color>
-    <color name="cycle_late_bg">#2A1610</color>
-    <color name="cycle_late_title">#F5C4B3</color>
-    <color name="cycle_late_text">#F0997B</color>
-    <color name="cycle_late_track">#4A1B0C</color>
-    <color name="cycle_late_fill">#E8714A</color>
     <!-- Cycle: calendar tooltip status pills -->
-    <color name="tooltip_period_bg">#4B1528</color>
-    <color name="tooltip_period_text">#F4C0D1</color>
-    <color name="tooltip_fertile_bg">#173404</color>
-    <color name="tooltip_fertile_text">#C0DD97</color>
-    <color name="tooltip_ovulation_bg">#26215C</color>
-    <color name="tooltip_ovulation_text">#CECBF6</color>
-    <color name="tooltip_symptom_bg">#412402</color>
-    <color name="tooltip_symptom_text">#FAC775</color>
 </resources>

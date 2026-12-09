@@ -15,6 +15,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 import android.widget.TextView;
 
@@ -28,9 +29,11 @@ import com.vitalflow.app.databinding.FragmentPeriodBinding;
 import com.vitalflow.app.databinding.LayoutCalendarTooltipBinding;
 import com.vitalflow.app.utils.DateKeys;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -64,9 +67,11 @@ final class CalendarSection extends CycleSection {
         super(host, binding);
         binding.recyclerCalendar.setLayoutManager(new GridLayoutManager(getContext(), 7));
         binding.recyclerCalendar.setAdapter(adapter);
+        adapter.setOnDayClick(this::showTooltip);
         binding.btnPrevMonth.setOnClickListener(v -> showMonth(adapter.month().minusMonths(1)));
         binding.btnNextMonth.setOnClickListener(v -> showMonth(adapter.month().plusMonths(1)));
         binding.btnJumpToday.setOnClickListener(v -> showMonth(YearMonth.now()));
+        showWeekdays();
         setupTouch();
         showMonth(YearMonth.now());
     }
@@ -89,9 +94,22 @@ final class CalendarSection extends CycleSection {
     private void showMonth(YearMonth month) {
         if (binding == null) return;
         adapter.showMonth(month);
-        if (month.equals(YearMonth.now())) binding.btnJumpToday.hide();
-        else binding.btnJumpToday.show();
+        binding.btnJumpToday.setVisibility(month.equals(YearMonth.now()) ? View.GONE : View.VISIBLE);
         binding.tvMonthName.setText(month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())));
+    }
+
+    /** S M T W T F S (in the phone's language), over the calendar's columns. */
+    private void showWeekdays() {
+        binding.weekdayRow.removeAllViews();
+        DayOfWeek day = DayOfWeek.SUNDAY;
+        for (int i = 0; i < 7; i++, day = day.plus(1)) {
+            TextView label = new TextView(requireContext());
+            label.setText(day.getDisplayName(TextStyle.NARROW, Locale.getDefault()));
+            label.setGravity(Gravity.CENTER);
+            label.setTextSize(12);
+            label.setTextColor(color(R.color.lumen_muted));
+            binding.weekdayRow.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
     }
 
     // --- Tap, hold and drag ---
@@ -177,6 +195,14 @@ final class CalendarSection extends CycleSection {
     private void select(Set<LocalDate> days) {
         selection = new HashSet<>(days);
         adapter.showSelection(selection);
+        // While dragging, the title counts the days; it goes back to the month afterwards.
+        if (binding == null) return;
+        if (selection.isEmpty()) {
+            binding.tvMonthName.setText(adapter.month().format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())));
+        } else {
+            binding.tvMonthName.setText(requireContext().getResources()
+                    .getQuantityString(R.plurals.cycle_days_selected, selection.size(), selection.size()));
+        }
     }
 
     private void openLogSheet(Set<LocalDate> days) {
@@ -209,7 +235,7 @@ final class CalendarSection extends CycleSection {
             t.tvTooltipStatus.setBackground(null);
             t.tvTooltipStatus.setPadding(0, 0, 0, 0);
             t.tvTooltipStatus.setTextSize(14);
-            t.tvTooltipStatus.setTextColor(color(R.color.text_primary));
+            t.tvTooltipStatus.setTextColor(color(R.color.lumen_ink));
         } else {
             t.tvTooltipStatus.setBackgroundTintList(ColorStateList.valueOf(color(info.pillBg())));
             t.tvTooltipStatus.setTextColor(color(info.pillText()));
@@ -221,14 +247,16 @@ final class CalendarSection extends CycleSection {
         t.tvTooltipDetails.setText(info.details());
         t.tvTooltipDetails.setVisibility(info.details().isEmpty() ? View.GONE : View.VISIBLE);
 
-        t.tvTooltipAction.setText(info.logged() ? "Edit this day" : "Log this day");
-        Drawable icon = ContextCompat.getDrawable(requireContext(), info.logged() ? R.drawable.ic_edit : R.drawable.ic_add_small);
+        t.tvTooltipAction.setText(info.logged() ? R.string.cycle_day_edit : R.string.cycle_day_log);
+        Drawable icon = ContextCompat.getDrawable(requireContext(), info.logged() ? R.drawable.ic_tb_pencil : R.drawable.ic_tb_plus);
         if (icon != null) {
             icon = icon.mutate();
             icon.setBounds(0, 0, dp(16), dp(16));
-            icon.setTint(color(R.color.primary));
+            icon.setTint(color(R.color.lumen_action));
         }
         t.tvTooltipAction.setCompoundDrawablesRelative(icon, null, null, null);
+        // Days still to come can't be logged yet.
+        t.tvTooltipAction.setVisibility(day.isAfter(LocalDate.now()) ? View.GONE : View.VISIBLE);
         t.tvTooltipAction.setOnClickListener(v -> {
             dismissTooltip();
             host.openLogSheet(Collections.singletonList(key), existing(key));
@@ -264,11 +292,11 @@ final class CalendarSection extends CycleSection {
         tooltip.showAtLocation(anchor, Gravity.NO_GRAVITY, x, y);
     }
 
-    private TextView symptomChip(String name) {
+    private TextView symptomChip(String stored) {
         TextView chip = new TextView(requireContext());
-        chip.setText(name);
+        chip.setText(PeriodSymptom.label(requireContext(), stored));
         chip.setTextSize(12);
-        chip.setTextColor(color(R.color.text_secondary));
+        chip.setTextColor(color(R.color.lumen_muted));
         chip.setBackgroundResource(R.drawable.bg_tooltip_symptom);
         chip.setPadding(dp(8), dp(2), dp(8), dp(2));
         return chip;
@@ -298,44 +326,35 @@ final class CalendarSection extends CycleSection {
     private DayInfo describe(LocalDate day) {
         CyclePrediction p = prediction;
         PeriodLog log = p != null ? p.logsByDate.get(DateKeys.day(day)) : null;
-        List<String> symptoms = symptoms(log);
+        List<String> symptoms = PeriodEntry.symptomsOf(log != null ? log.symptoms : null);
         boolean logged = log != null && (log.isFlow || !symptoms.isEmpty());
         if (log != null && log.isFlow) {
-            String[] intensity = {"Light", "Medium", "Heavy"};
-            int level = Math.max(1, Math.min(3, log.flowIntensity));
-            int dot = level == 1 ? R.color.bg_day_period : level == 2 ? R.color.pink_500 : R.color.icon_ai_insight;
-            return new DayInfo("Period · " + intensity[level - 1], R.color.tooltip_period_bg, R.color.tooltip_period_text,
-                    dot, "", symptoms, true);
+            int[] levels = {R.string.flow_light, R.string.flow_medium, R.string.flow_heavy};
+            String level = requireContext().getString(levels[Math.max(1, Math.min(3, log.flowIntensity)) - 1]);
+            return new DayInfo(requireContext().getString(R.string.cycle_day_period, level), R.color.lumen_wash_magenta,
+                    R.color.lumen_hue_magenta, R.color.lumen_hue_magenta, "", symptoms, true);
         }
         if (p != null && day.equals(p.ovulation)) {
-            return new DayInfo("Ovulation · estimate", R.color.tooltip_ovulation_bg, R.color.tooltip_ovulation_text,
-                    R.color.accent_purple, ESTIMATE_NOTE, symptoms, logged);
+            return new DayInfo(requireContext().getString(R.string.cycle_day_ovulation), R.color.lumen_action_wash,
+                    R.color.lumen_action, R.color.lumen_signal, requireContext().getString(R.string.cycle_day_estimate_note),
+                    symptoms, logged);
         }
         if (p != null && p.fertile.contains(day)) {
-            return new DayInfo("Fertile window · estimate", R.color.tooltip_fertile_bg, R.color.tooltip_fertile_text,
-                    R.color.bg_day_fertile, ESTIMATE_NOTE, symptoms, logged);
+            return new DayInfo(requireContext().getString(R.string.cycle_day_fertile), R.color.lumen_wash_green,
+                    R.color.lumen_hue_green, R.color.lumen_hue_green, requireContext().getString(R.string.cycle_day_estimate_note),
+                    symptoms, logged);
         }
         if (p != null && p.predicted.contains(day)) {
-            return new DayInfo("Predicted period", R.color.tooltip_period_bg, R.color.tooltip_period_text,
-                    R.color.bg_day_period, "From your past cycles.", symptoms, logged);
+            return new DayInfo(requireContext().getString(R.string.cycle_day_predicted), R.color.lumen_wash_violet,
+                    R.color.lumen_hue_violet, R.color.lumen_hue_violet, requireContext().getString(R.string.cycle_day_from_past),
+                    symptoms, logged);
         }
         if (!symptoms.isEmpty()) {
-            return new DayInfo("Symptoms logged", R.color.tooltip_symptom_bg, R.color.tooltip_symptom_text,
-                    R.color.warning_yellow, "", symptoms, true);
+            return new DayInfo(requireContext().getString(R.string.cycle_day_symptoms), R.color.lumen_wash_amber,
+                    R.color.lumen_hue_amber, R.color.lumen_signal, "", symptoms, true);
         }
-        return new DayInfo("Nothing logged", 0, 0, 0, "", symptoms, false);
+        return new DayInfo(requireContext().getString(R.string.cycle_day_nothing), 0, 0, 0, "", symptoms, false);
     }
-
-    private static List<String> symptoms(@Nullable PeriodLog log) {
-        List<String> list = new ArrayList<>();
-        if (log == null || log.symptoms == null || log.symptoms.isEmpty() || log.symptoms.equalsIgnoreCase("None")) return list;
-        for (String s : log.symptoms.split(",")) {
-            if (!s.trim().isEmpty()) list.add(s.trim());
-        }
-        return list;
-    }
-
-    private static final String ESTIMATE_NOTE = "From your past cycles. Not a form of birth control.";
 
     private int dp(int value) {
         return Math.round(value * requireContext().getResources().getDisplayMetrics().density);

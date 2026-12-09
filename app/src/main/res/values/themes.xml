@@ -189,10 +189,9 @@
         <item name="cornerSize">50%</item>
     </style>
 
-    <!-- Capsule chips: paper-alt when off, action wash with action text when chosen -->
     <!-- Lumen action capsule: the screen's main action, labelled (no unlabelled "+") -->
     <style name="Widget.VitalFlow.ActionCapsule" parent="Widget.Material3.Button">
-        <item name="backgroundTint">@color/lumen_action</item>
+        <item name="backgroundTint">@color/action_capsule_bg</item>
         <item name="android:textColor">@color/lumen_on_action</item>
         <item name="iconTint">@color/lumen_on_action</item>
         <item name="iconSize">18dp</item>
@@ -206,6 +205,20 @@
         <item name="android:letterSpacing">0</item>
         <item name="android:stateListAnimator">@null</item>
         <item name="android:elevation">0dp</item>
+    </style>
+
+    <!-- A second action beside the main capsule (Clear day): outline, ink text -->
+    <style name="Widget.VitalFlow.ActionCapsule.Outline" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textColor">@color/lumen_ink</item>
+        <item name="iconTint">@color/lumen_muted</item>
+        <item name="strokeColor">@color/lumen_outline</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconPadding">6dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>
+        <item name="android:textAppearance">@style/TextAppearance.VitalFlow.M3.LabelLarge</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
     </style>
 
     <!-- The dock's capsule floats over the page, so it keeps a soft shadow -->
@@ -248,13 +261,6 @@
         <item name="android:elevation">4dp</item>
     </style>
 
-    <!-- Tappable capsules that run an action (not a selection) -->
-    <style name="Widget.VitalFlow.Chip.Action" parent="Widget.Material3.Chip.Assist">
-        <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>
-        <item name="chipBackgroundColor">@color/chip_bg_unselected</item>
-        <item name="android:textColor">@color/chip_text_unselected</item>
-        <item name="chipStrokeWidth">0dp</item>
-    </style>
 
     <!-- Outline capsule on the page (quick-add water, goal): hairline, ink text -->
     <style name="Widget.VitalFlow.Chip.Outline" parent="Widget.Material3.Chip.Assist">
@@ -568,6 +574,56 @@
         <item name="android:lineSpacingMultiplier">1.25</item>
     </style>
 
+    <!-- ═══════════════ Cycle (Lumen v5) ═══════════════ -->
+    <!-- One of the three figures under the wheel (period days, average cycle, days until next) -->
+    <style name="Widget.VitalFlow.CycleStat" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="Widget.VitalFlow.CycleStatValue" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/fraunces</item>
+        <item name="android:textColor">@color/lumen_ink</item>
+        <item name="android:textSize">26sp</item>
+    </style>
+
+    <style name="Widget.VitalFlow.CycleStatLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/lumen_muted</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- A calendar legend entry: coloured dot, then the label -->
+    <style name="Widget.VitalFlow.CycleLegend" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:drawablePadding">5dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textColor">@color/lumen_muted</item>
+        <item name="android:textSize">12sp</item>
+        <item name="drawableStartCompat">@drawable/dot_legend</item>
+    </style>
+
+    <!-- A section title with a note on the right (Symptoms, Move) in a sheet -->
+    <style name="Widget.VitalFlow.SheetSection" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/lumen_ink</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- A symptom in the Log symptoms sheet; the sheet tints its chosen colour by group -->
+    <style name="Widget.VitalFlow.Chip.Symptom" parent="Widget.VitalFlow.Chip.Choice">
+        <item name="chipIconVisible">false</item>
+    </style>
+
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
@@ -620,13 +676,6 @@
         <item name="android:textColor">@color/text_primary</item>
     </style>
 
-    <!-- 16sp — sub-headers, chip labels, button text -->
-    <style name="TextAppearance.VitalFlow.Subheading" parent="TextAppearance.Material3.TitleSmall">
-        <item name="android:fontFamily">@font/manrope</item>
-        <item name="android:textSize">16sp</item>
-        <item name="android:textStyle">normal</item>
-        <item name="android:textColor">@color/text_primary</item>
-    </style>
 
     <!-- 14sp — body text, card descriptions -->
     <style name="TextAppearance.VitalFlow.Body" parent="TextAppearance.Material3.BodyMedium">
@@ -645,13 +694,6 @@
         <item name="android:textColor">@color/text_tertiary</item>
     </style>
 
-    <!-- 11sp — nav bar labels, micro badges -->
-    <style name="TextAppearance.VitalFlow.Label" parent="TextAppearance.Material3.LabelSmall">
-        <item name="android:fontFamily">@font/manrope_medium</item>
-        <item name="android:textSize">11sp</item>
-        <item name="android:textStyle">normal</item>
-        <item name="android:textColor">@color/text_tertiary</item>
-    </style>
 
 
     <!-- A tappable row showing a date to change ("Start · Today, Dec 1"); used by the restart sheet. -->

@@ -50,27 +50,14 @@
     <color name="warning_yellow">#F59E0B</color>
     <color name="bg_success">#ECFDF5</color>
     <color name="text_success">#059669</color>
-    <color name="accent_purple">#8B5CF6</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  CHARTS (MPAndroidChart)                        -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="chart_axis_text">@color/lumen_muted_soft</color>
-    <color name="chart_circle_hole">@color/lumen_card</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  PERIOD / CALENDAR                              -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="pink_500">@color/lumen_hue_magenta</color>
-    <color name="pink_100">@color/lumen_wash_magenta</color>
-    <color name="bg_day_period">#FECDD3</color>
-    <color name="text_day_period">#BE123C</color>
-    <color name="bg_day_fertile">#BBF7D0</color>
-    <color name="text_day_fertile">#15803D</color>
-    <color name="bg_day_ovulation">#DDD6FE</color>
-    <color name="text_day_ovulation">#6D28D9</color>
-    <color name="text_day_normal">#334155</color>
-    <color name="text_day_other_month">#CBD5E1</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  MEDS DATE CARDS                                -->
@@ -84,17 +71,12 @@
     <color name="bg_tip_card">#FFFBEB</color>
 
 
-    <color name="bg_ai_insight">#FDF2F8</color>
-    <color name="stroke_ai_insight">#FBCFE8</color>
-    <color name="text_ai_insight">#831843</color>
-    <color name="icon_ai_insight">#DB2777</color>
 
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  INSIGHT CARD STATES                            -->
     <!-- ═══════════════════════════════════════════════ -->
     <color name="bg_insight_info">#EFF6FF</color>
-    <color name="bg_insight_positive">#F0FDF4</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  STREAK / HOME BANNER                           -->
@@ -111,7 +93,6 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  PROFILE / MISC TEXT                            -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="text_profile_tertiary">@color/lumen_muted</color>
     <color name="text_pro_badge">#D97706</color>
     <color name="text_skip">#F97316</color>
 
@@ -151,12 +132,6 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  Health Plan chip category colors               -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="chip_bg_eat">#E8F5E9</color>
-    <color name="text_chip_eat">#2E7D32</color>
-    <color name="chip_bg_avoid">#FFEBEE</color>
-    <color name="text_chip_avoid">#C62828</color>
-    <color name="chip_bg_tips">#DCE7EE</color>
-    <color name="text_chip_tips">#29506E</color>
 
     <!-- Brand mark (launcher icon). The same in light and dark. -->
     <color name="brand_paper">#F8F5EF</color>
@@ -213,23 +188,5 @@
     <color name="notice_danger_stroke">#F2B8B8</color>
     <color name="notice_danger_fill">#C62828</color>
     <!-- Cycle: today card (normal / late) -->
-    <color name="cycle_card_bg">#E1F5EE</color>
-    <color name="cycle_card_title">#085041</color>
-    <color name="cycle_card_text">#0F6E56</color>
-    <color name="cycle_card_track">#9FE1CB</color>
-    <color name="cycle_card_fill">#1D9E75</color>
-    <color name="cycle_late_bg">#FAECE7</color>
-    <color name="cycle_late_title">#712B13</color>
-    <color name="cycle_late_text">#993C1D</color>
-    <color name="cycle_late_track">#F5C4B3</color>
-    <color name="cycle_late_fill">#D85A30</color>
     <!-- Cycle: calendar tooltip status pills -->
-    <color name="tooltip_period_bg">#FBEAF0</color>
-    <color name="tooltip_period_text">#72243E</color>
-    <color name="tooltip_fertile_bg">#EAF3DE</color>
-    <color name="tooltip_fertile_text">#27500A</color>
-    <color name="tooltip_ovulation_bg">#EEEDFE</color>
-    <color name="tooltip_ovulation_text">#3C3489</color>
-    <color name="tooltip_symptom_bg">#FAEEDA</color>
-    <color name="tooltip_symptom_text">#633806</color>
 </resources>

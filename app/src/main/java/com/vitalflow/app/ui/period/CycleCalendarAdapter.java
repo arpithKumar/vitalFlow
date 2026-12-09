@@ -2,6 +2,15 @@ package com.vitalflow.app.ui.period;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.drawable.Drawable;
+import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,6 +18,9 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.vitalflow.app.R;
@@ -18,24 +30,37 @@ import com.vitalflow.app.utils.DateKeys;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 /**
- * The month grid: 6 weeks starting on Sunday. Logged flow is filled by intensity; ovulation and the
- * fertile window are estimates; a predicted period is a dashed outline (like the legend).
+ * The month grid: 6 weeks starting on Sunday. Logged period days and the (estimated) fertile window
+ * are bands joined along each week; ovulation and today get a ring, a predicted period a dashed ring,
+ * symptoms a dot.
  */
 final class CycleCalendarAdapter extends RecyclerView.Adapter<CycleCalendarAdapter.Holder> {
+
+    private enum Band { NONE, PERIOD, FERTILE }
 
     private YearMonth month = YearMonth.now();
     private final List<LocalDate> days = new ArrayList<>();
     @Nullable private CyclePrediction prediction;
     private Set<LocalDate> selected = Collections.emptySet();
+    /** A screen reader clicked a day of this month (touch goes through the calendar's gestures). */
+    @Nullable private BiConsumer<View, LocalDate> onDayClick;
 
     CycleCalendarAdapter() {
         showMonth(month);
+    }
+
+    void setOnDayClick(@Nullable BiConsumer<View, LocalDate> listener) {
+        onDayClick = listener;
     }
 
     YearMonth month() {
@@ -70,11 +95,16 @@ final class CycleCalendarAdapter extends RecyclerView.Adapter<CycleCalendarAdapt
         return position >= 0 && position < days.size() ? days.get(position) : null;
     }
 
-    /** Days of this month between two cells (either order); days of other months are left out. */
-    java.util.Set<LocalDate> range(int from, int to) {
-        java.util.Set<LocalDate> range = new java.util.HashSet<>();
+    /**
+     * Days of this month between two cells (either order), up to today: days of other months and
+     * days still to come can't be logged.
+     */
+    Set<LocalDate> range(int from, int to) {
+        Set<LocalDate> range = new HashSet<>();
+        LocalDate today = LocalDate.now();
         for (int i = Math.min(from, to); i <= Math.max(from, to) && i < days.size(); i++) {
-            if (YearMonth.from(days.get(i)).equals(month)) range.add(days.get(i));
+            LocalDate day = days.get(i);
+            if (YearMonth.from(day).equals(month) && !day.isAfter(today)) range.add(day);
         }
         return range;
     }
@@ -82,7 +112,28 @@ final class CycleCalendarAdapter extends RecyclerView.Adapter<CycleCalendarAdapt
     @NonNull
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new Holder(ItemCalendarDayBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        Holder holder = new Holder(ItemCalendarDayBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        // Clickable for screen readers only: a click listener would take the touches that the
+        // calendar's tap, hold and drag gestures need.
+        ViewCompat.setAccessibilityDelegate(holder.binding.getRoot(), new AccessibilityDelegateCompat() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(@NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClickable(true);
+                info.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK);
+            }
+
+            @Override
+            public boolean performAccessibilityAction(@NonNull View host, int action, @Nullable Bundle args) {
+                LocalDate clicked = dayAt(holder.getBindingAdapterPosition());
+                if (action == AccessibilityNodeInfoCompat.ACTION_CLICK && onDayClick != null && clicked != null) {
+                    onDayClick.accept(host, clicked);
+                    return true;
+                }
+                return super.performAccessibilityAction(host, action, args);
+            }
+        });
+        return holder;
     }
 
     @Override
@@ -93,59 +144,136 @@ final class CycleCalendarAdapter extends RecyclerView.Adapter<CycleCalendarAdapt
         b.tvDayNumber.setText(String.valueOf(day.getDayOfMonth()));
 
         // Reset (cells are reused)
-        b.viewBackground.setBackgroundResource(R.drawable.bg_heatmap_square);
-        b.viewBackground.setBackgroundTintList(tint(ctx, R.color.surface_variant));
-        b.tvDayNumber.setTextColor(ContextCompat.getColor(ctx, R.color.text_day_normal));
-        b.viewSymptomDot.setVisibility(View.GONE);
-        b.viewSelectionBorder.setVisibility(View.GONE);
-        b.viewTodayRing.setVisibility(View.GONE);
+        b.viewBand.setVisibility(View.INVISIBLE);
+        b.viewRing.setVisibility(View.INVISIBLE);
+        b.viewSymptomDot.setVisibility(View.INVISIBLE);
+        b.tvDayNumber.setTypeface(Typeface.DEFAULT);
+        b.tvDayNumber.setTextColor(color(ctx, R.color.lumen_ink));
 
         if (!YearMonth.from(day).equals(month)) {
-            b.tvDayNumber.setTextColor(ContextCompat.getColor(ctx, R.color.text_day_other_month));
-            b.viewBackground.setBackgroundTintList(tint(ctx, R.color.app_surface));
+            b.tvDayNumber.setTextColor(color(ctx, R.color.lumen_outline));
+            b.getRoot().setContentDescription(null);
+            b.getRoot().setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             return;
         }
+        b.getRoot().setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
 
         CyclePrediction p = prediction;
         PeriodLog log = p != null ? p.logsByDate.get(DateKeys.day(day)) : null;
-        boolean flow = log != null && log.isFlow;
-        boolean predicted = p != null && p.predicted.contains(day);
+        boolean hasSymptoms = log != null && !PeriodEntry.symptomsOf(log.symptoms).isEmpty();
+        boolean ovulation = p != null && day.equals(p.ovulation) && bandOf(day) == Band.FERTILE;
+        boolean predicted = p != null && p.predicted.contains(day) && !(log != null && log.isFlow);
+        boolean today = day.equals(LocalDate.now());
 
-        // Phase colours (estimates) on days that are not a period day
-        if (p != null && !flow && !predicted && p.showsPhase(day)) {
-            CyclePrediction.Phase phase = p.phase(day);
-            if (phase == CyclePrediction.Phase.FOLLICULAR) b.viewBackground.setBackgroundTintList(tint(ctx, R.color.bg_insight_info));
-            else if (phase == CyclePrediction.Phase.FERTILE || phase == CyclePrediction.Phase.OVULATION) b.viewBackground.setBackgroundTintList(tint(ctx, R.color.bg_insight_positive));
-            else if (phase == CyclePrediction.Phase.LUTEAL) b.viewBackground.setBackgroundTintList(tint(ctx, R.color.bg_streak_card));
+        Band band = bandOf(day);
+        if (band != Band.NONE) {
+            int col = position % 7;
+            boolean joinPrev = col > 0 && bandOf(days.get(position - 1)) == band;
+            boolean joinNext = col < 6 && bandOf(days.get(position + 1)) == band;
+            b.viewBand.setBackground(new BandDrawable(
+                    color(ctx, band == Band.PERIOD ? R.color.lumen_wash_magenta : R.color.lumen_wash_green), joinPrev, joinNext));
+            b.viewBand.setVisibility(View.VISIBLE);
+            b.tvDayNumber.setTextColor(color(ctx, band == Band.PERIOD ? R.color.lumen_hue_magenta : R.color.lumen_hue_green));
         }
 
-        if (flow) {
-            int color = log.flowIntensity == 1 ? R.color.bg_day_period
-                    : log.flowIntensity == 2 ? R.color.pink_500 : R.color.icon_ai_insight;
-            b.viewBackground.setBackgroundTintList(tint(ctx, color));
-            b.tvDayNumber.setTextColor(ContextCompat.getColor(ctx, R.color.text_on_primary));
-        } else if (p != null && day.equals(p.ovulation)) {
-            b.viewBackground.setBackgroundTintList(tint(ctx, R.color.accent_purple));
-            b.tvDayNumber.setTextColor(ContextCompat.getColor(ctx, R.color.text_on_primary));
-        } else if (p != null && p.fertile.contains(day)) {
-            b.viewBackground.setBackgroundTintList(tint(ctx, R.color.bg_day_fertile));
-            b.tvDayNumber.setTextColor(ContextCompat.getColor(ctx, R.color.text_day_fertile));
+        if (selected.contains(day)) {
+            ring(b, R.drawable.bg_lumen_circle, color(ctx, R.color.lumen_action_wash));
+            b.tvDayNumber.setTextColor(color(ctx, R.color.lumen_ink));
+        } else if (ovulation) {
+            ring(b, R.drawable.bg_day_ring, color(ctx, R.color.lumen_signal));
+        } else if (today) {
+            ring(b, R.drawable.bg_day_ring, color(ctx, R.color.lumen_ink));
         } else if (predicted) {
-            // Dashed outline, like the legend; a filled cell means a logged day.
-            b.viewBackground.setBackgroundResource(R.drawable.bg_heatmap_predicted);
-            b.viewBackground.setBackgroundTintList(null);
-            b.tvDayNumber.setTextColor(ContextCompat.getColor(ctx, R.color.text_day_period));
+            b.viewRing.setBackgroundResource(R.drawable.bg_day_ring_dashed);
+            b.viewRing.setBackgroundTintList(null);
+            b.viewRing.setVisibility(View.VISIBLE);
+            b.tvDayNumber.setTextColor(color(ctx, R.color.lumen_hue_violet));
         }
+        if (today) b.tvDayNumber.setTypeface(Typeface.DEFAULT_BOLD);
+        if (hasSymptoms) b.viewSymptomDot.setVisibility(View.VISIBLE);
 
-        if (log != null && log.symptoms != null && !log.symptoms.isEmpty() && !log.symptoms.equalsIgnoreCase("None")) {
-            b.viewSymptomDot.setVisibility(View.VISIBLE);
-        }
-        if (selected.contains(day)) b.viewSelectionBorder.setVisibility(View.VISIBLE);
-        if (day.equals(LocalDate.now())) b.viewTodayRing.setVisibility(View.VISIBLE);
+        b.getRoot().setContentDescription(describe(ctx, day, band, ovulation, predicted, hasSymptoms));
     }
 
-    private static ColorStateList tint(Context ctx, int color) {
-        return ColorStateList.valueOf(ContextCompat.getColor(ctx, color));
+    /** Logged period days, then the estimated fertile window (which includes ovulation). */
+    private Band bandOf(LocalDate day) {
+        CyclePrediction p = prediction;
+        if (p == null || !YearMonth.from(day).equals(month)) return Band.NONE;
+        PeriodLog log = p.logsByDate.get(DateKeys.day(day));
+        if (log != null && log.isFlow) return Band.PERIOD;
+        if (p.fertile.contains(day) && p.showsPhase(day)) return Band.FERTILE;
+        return Band.NONE;
+    }
+
+    /**
+     * A day's piece of a band. A side joined to the next day runs to the cell's edge; a free side
+     * ends in a half circle around the number, the size of the day rings, so a single day is a circle.
+     */
+    private static final class BandDrawable extends Drawable {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF rect = new RectF();
+        private final boolean joinPrev, joinNext;
+
+        BandDrawable(int color, boolean joinPrev, boolean joinNext) {
+            paint.setColor(color);
+            this.joinPrev = joinPrev;
+            this.joinNext = joinNext;
+        }
+
+        @Override
+        public void draw(@NonNull Canvas canvas) {
+            Rect bounds = getBounds();
+            float r = bounds.height() / 2f;
+            float cx = bounds.exactCenterX();
+            boolean rtl = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            boolean joinLeft = rtl ? joinNext : joinPrev, joinRight = rtl ? joinPrev : joinNext;
+            float left = joinLeft ? bounds.left : cx - r;
+            float right = joinRight ? bounds.right : cx + r;
+            // Rounded where free; square where it meets the neighbour (drawn past the edge, then clipped).
+            rect.set(joinLeft ? left - r : left, bounds.top, joinRight ? right + r : right, bounds.bottom);
+            canvas.save();
+            canvas.clipRect(left, bounds.top, right, bounds.bottom);
+            canvas.drawRoundRect(rect, r, r, paint);
+            canvas.restore();
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            paint.setAlpha(alpha);
+        }
+
+        @Override
+        public void setColorFilter(@Nullable ColorFilter filter) {
+            paint.setColorFilter(filter);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
+    }
+
+    private static void ring(ItemCalendarDayBinding b, int drawable, int tint) {
+        b.viewRing.setBackgroundResource(drawable);
+        b.viewRing.setBackgroundTintList(ColorStateList.valueOf(tint));
+        b.viewRing.setVisibility(View.VISIBLE);
+    }
+
+    /** "Monday, November 24, Period, Symptoms" for screen readers. */
+    private static String describe(Context ctx, LocalDate day, Band band, boolean ovulation, boolean predicted,
+                                   boolean symptoms) {
+        StringBuilder text = new StringBuilder(day.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault())));
+        if (band == Band.PERIOD) text.append(", ").append(ctx.getString(R.string.cycle_legend_period));
+        if (ovulation) text.append(", ").append(ctx.getString(R.string.cycle_legend_ovulation));
+        else if (band == Band.FERTILE) text.append(", ").append(ctx.getString(R.string.cycle_legend_fertile));
+        if (predicted) text.append(", ").append(ctx.getString(R.string.cycle_legend_predicted));
+        if (symptoms) text.append(", ").append(ctx.getString(R.string.cycle_legend_symptoms));
+        return text.toString();
+    }
+
+    private static int color(Context ctx, int res) {
+        return ContextCompat.getColor(ctx, res);
     }
 
     @Override

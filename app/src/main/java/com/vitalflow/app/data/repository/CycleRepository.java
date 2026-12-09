@@ -40,4 +40,9 @@ public class CycleRepository {
     public Completable save(PeriodLog log) {
         return dao.insertPeriodLog(log);
     }
+
+    /** Removes a day's log (also from the cloud backup at the next sync). */
+    public Completable delete(String date) {
+        return dao.deletePeriodLog(date);
+    }
 }

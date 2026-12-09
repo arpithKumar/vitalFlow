@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A symptom in the Log symptoms sheet; the sheet sets its text, tag (saved name) and chosen wash. -->
+<com.google.android.material.chip.Chip xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.VitalFlow.Chip.Symptom"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content" />

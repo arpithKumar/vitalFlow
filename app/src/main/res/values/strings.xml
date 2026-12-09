@@ -61,7 +61,6 @@
     <string name="ai_consent_not_now">Not now</string>
     <string name="ai_consent_footnote">Change this any time in Settings. Without AI, tips come from the app itself.</string>
     <string name="ai_off_message">AI features are off.</string>
-    <string name="ai_off_tap_to_turn_on">AI is off. Tap to turn it on ✨</string>
 
     <!-- Chat -->
     <string name="chat_title">VitalFlow Assistant</string>
@@ -597,4 +596,139 @@
     <string name="ai_report_other">Something else</string>
     <string name="ai_report_include">Include this reply so it can be checked</string>
     <string name="ai_report_send">Send report</string>
+
+    <!-- Cycle (Lumen v5) -->
+    <string name="cycle_title">Cycle tracking</string>
+    <string name="cycle_back">Back</string>
+    <string name="cycle_day">Day %1$d</string>
+    <string name="cycle_phase_menstrual">Menstrual phase</string>
+    <string name="cycle_phase_follicular">Follicular phase</string>
+    <string name="cycle_phase_fertile">Fertile window</string>
+    <string name="cycle_phase_ovulation">Ovulation phase</string>
+    <string name="cycle_phase_luteal">Luteal phase</string>
+    <string name="cycle_note_menstrual">Rest and recover</string>
+    <string name="cycle_note_follicular">Energy rising</string>
+    <string name="cycle_note_fertile">An estimate from past cycles</string>
+    <string name="cycle_note_ovulation">High energy, great to train</string>
+    <string name="cycle_note_luteal">Time to wind down</string>
+    <string name="cycle_due_today">Period due today</string>
+    <plurals name="cycle_days_late">
+        <item quantity="one">%d day late</item>
+        <item quantity="other">%d days late</item>
+    </plurals>
+    <string name="cycle_late_expected">Expected %1$s</string>
+    <string name="cycle_first_title">Start tracking</string>
+    <string name="cycle_first_note">Log your first period</string>
+    <string name="cycle_next_label">Next period:</string>
+    <plurals name="cycle_next_in">
+        <item quantity="one">%1$s, in %2$d day</item>
+        <item quantity="other">%1$s, in %2$d days</item>
+    </plurals>
+    <string name="cycle_next_tomorrow">%1$s, tomorrow</string>
+    <string name="cycle_next_around">around %1$s</string>
+    <string name="cycle_next_none">Log a period to see the next one.</string>
+    <string name="cycle_next_late">Did your period start? Logging it keeps predictions right.</string>
+    <string name="cycle_stat_period_days">Period days</string>
+    <string name="cycle_stat_average">Avg cycle</string>
+    <string name="cycle_stat_until">Days until next</string>
+    <string name="cycle_stat_none">–</string>
+    <string name="cycle_stat_late">Late</string>
+    <string name="cycle_coach_title">AI coach</string>
+    <string name="cycle_coach_prompt">Tap for today’s plan, or drag dates to log symptoms.</string>
+    <string name="cycle_coach_making">Making today’s plan…</string>
+    <string name="cycle_coach_key">Add your Gemini key to turn on the AI coach.</string>
+    <string name="cycle_coach_off">AI is off. Tap to turn it on.</string>
+    <string name="cycle_prev_month">Previous month</string>
+    <string name="cycle_next_month">Next month</string>
+    <string name="cycle_today">Today</string>
+    <string name="cycle_legend_period">Period</string>
+    <string name="cycle_legend_fertile">Fertile</string>
+    <string name="cycle_legend_ovulation">Ovulation</string>
+    <string name="cycle_legend_predicted">Predicted</string>
+    <string name="cycle_legend_symptoms">Symptoms</string>
+    <string name="cycle_flow_title">Flow intensity history</string>
+    <string name="cycle_flow_empty">Log flow to see it here.</string>
+    <string name="cycle_flow_point">%1$s · %2$s</string>
+    <string name="cycle_previous_title">Previous cycles</string>
+    <string name="cycle_previous_days">Days</string>
+    <string name="cycle_previous_length">Cycle</string>
+    <string name="cycle_previous_range">%1$s – %2$s</string>
+    <string name="cycle_previous_empty_title">No cycles yet</string>
+    <string name="cycle_previous_empty">Log your period days on the calendar to see them here.</string>
+    <string name="cycle_symptoms_title">Symptom trends</string>
+    <string name="cycle_symptoms_note">Most frequent</string>
+    <string name="cycle_symptom_count">%1$s · %2$d</string>
+    <string name="cycle_symptoms_empty">Symptoms you log show up here.</string>
+    <string name="cycle_day_period">Period · %1$s</string>
+    <string name="cycle_day_ovulation">Ovulation · estimate</string>
+    <string name="cycle_day_fertile">Fertile window · estimate</string>
+    <string name="cycle_day_predicted">Predicted period</string>
+    <string name="cycle_day_symptoms">Symptoms logged</string>
+    <string name="cycle_day_nothing">Nothing logged</string>
+    <string name="cycle_day_from_past">From your past cycles.</string>
+    <string name="cycle_day_estimate_note">From your past cycles. Not a form of birth control.</string>
+    <string name="cycle_day_edit">Edit this day</string>
+    <string name="cycle_day_log">Log this day</string>
+    <plurals name="cycle_days_selected">
+        <item quantity="one">%d day selected</item>
+        <item quantity="other">%d days selected</item>
+    </plurals>
+    <string name="cycle_log_cleared">Day cleared</string>
+
+    <!-- Log symptoms sheet -->
+    <string name="log_title_day">Log for %1$s</string>
+    <plurals name="log_title_days">
+        <item quantity="one">Log for %d day</item>
+        <item quantity="other">Log for %d days</item>
+    </plurals>
+    <string name="log_flow">Flow</string>
+    <string name="log_symptoms">Symptoms</string>
+    <plurals name="log_chosen">
+        <item quantity="one">%d chosen</item>
+        <item quantity="other">%d chosen</item>
+    </plurals>
+    <string name="log_clear_day">Clear day</string>
+    <string name="log_save">Save</string>
+    <string name="flow_none">None</string>
+    <string name="flow_light">Light</string>
+    <string name="flow_medium">Medium</string>
+    <string name="flow_heavy">Heavy</string>
+    <string name="symptom_group_body">Pain and body</string>
+    <string name="symptom_group_mood">Mood and sleep</string>
+    <string name="symptom_group_digestion">Digestion</string>
+    <string name="symptom_group_skin">Skin and hormones</string>
+    <string name="symptom_cramps">Cramps</string>
+    <string name="symptom_headache">Headache</string>
+    <string name="symptom_back_pain">Back pain</string>
+    <string name="symptom_breast_pain">Breast pain</string>
+    <string name="symptom_pelvic_pain">Pelvic pain</string>
+    <string name="symptom_fatigue">Fatigue</string>
+    <string name="symptom_mood_swings">Mood swings</string>
+    <string name="symptom_anxiety">Anxiety</string>
+    <string name="symptom_insomnia">Insomnia</string>
+    <string name="symptom_brain_fog">Brain fog</string>
+    <string name="symptom_cravings">Cravings</string>
+    <string name="symptom_bloating">Bloating</string>
+    <string name="symptom_nausea">Nausea</string>
+    <string name="symptom_constipation">Constipation</string>
+    <string name="symptom_diarrhoea">Diarrhoea</string>
+    <string name="symptom_acne">Acne</string>
+    <string name="symptom_oily_skin">Oily skin</string>
+    <string name="symptom_extra_hair">Extra hair growth</string>
+    <string name="symptom_hair_loss">Hair loss</string>
+    <string name="symptom_weight_gain">Quick weight gain</string>
+    <string name="symptom_spotting">Spotting</string>
+
+    <!-- Today’s plan sheet -->
+    <string name="plan_title">Today’s plan</string>
+    <string name="plan_subtitle">Day %1$d · %2$s</string>
+    <string name="plan_eat">Eat more</string>
+    <string name="plan_avoid">Go easy on</string>
+    <string name="plan_move">Move</string>
+    <string name="plan_move_note">Tap for steps</string>
+    <string name="plan_tips">Relief and habits</string>
+    <string name="plan_disclaimer">Made by AI. Not medical advice; ask your doctor about anything that worries you.</string>
+    <string name="plan_exercise_detail">%1$s · %2$s</string>
+    <string name="plan_show_steps">Show steps</string>
+    <string name="plan_hide_steps">Hide steps</string>
 </resources>

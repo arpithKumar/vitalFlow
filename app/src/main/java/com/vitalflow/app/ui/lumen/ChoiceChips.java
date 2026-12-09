@@ -1,4 +1,4 @@
-package com.vitalflow.app.ui.vitals;
+package com.vitalflow.app.ui.lumen;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -10,14 +10,14 @@ import com.google.android.material.chip.Chip;
 import com.vitalflow.app.R;
 
 /** Lumen choice chips: outlined when off, filled with a wash (and no outline) when chosen. */
-final class ChoiceChips {
+public final class ChoiceChips {
 
     private static final int[][] STATES = {{android.R.attr.state_checked}, {}};
 
     private ChoiceChips() {
     }
 
-    static void tint(Chip chip, @ColorRes int wash) {
+    public static void tint(Chip chip, @ColorRes int wash) {
         Context c = chip.getContext();
         chip.setChipBackgroundColor(new ColorStateList(STATES,
                 new int[]{ContextCompat.getColor(c, wash), android.graphics.Color.TRANSPARENT}));
