@@ -669,16 +669,14 @@
         <item name="android:paddingEnd">20dp</item>
     </style>
 
-    <!-- An open text field: no box, just a line underneath (ink while typing), an icon at the start -->
+    <!-- An open text field: no box, just a line underneath, an icon at the start -->
     <style name="Widget.VitalFlow.LineInputField" parent="Widget.Material3.TextInputLayout.FilledBox">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="boxBackgroundColor">@android:color/transparent</item>
-        <item name="boxStrokeColor">@color/line_field_stroke</item>
-        <item name="boxStrokeWidth">1dp</item>
-        <item name="boxStrokeWidthFocused">2dp</item>
-        <item name="boxCornerRadiusTopStart">0dp</item>
-        <item name="boxCornerRadiusTopEnd">0dp</item>
+        <!-- No box at all; the line is drawn underneath, the action colour while typing -->
+        <item name="boxBackgroundMode">none</item>
+        <item name="android:background">@drawable/bg_field_line</item>
+        <item name="android:addStatesFromChildren">true</item>
         <item name="startIconTint">@color/lumen_muted</item>
         <item name="endIconTint">@color/lumen_muted</item>
         <item name="hintTextColor">@color/lumen_muted</item>
@@ -705,6 +703,19 @@
         <item name="android:layout_marginBottom">6dp</item>
         <item name="android:textColor">@color/lumen_muted</item>
         <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- A step number in the Connect Gemini AI sheet (1, 2, 3) -->
+    <style name="Widget.VitalFlow.GeminiStep" parent="">
+        <item name="android:layout_width">22dp</item>
+        <item name="android:layout_height">22dp</item>
+        <item name="android:background">@drawable/bg_lumen_circle</item>
+        <item name="android:backgroundTint">@color/lumen_hue_blue</item>
+        <item name="android:gravity">center</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:textColor">@color/lumen_on_hue</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">

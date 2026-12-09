@@ -915,4 +915,32 @@
     <string name="auth_synced">Your data is up to date</string>
     <string name="auth_offline_welcome">Welcome back. You’re offline; your data syncs when you’re online.</string>
     <string name="auth_sync_failed">Sync didn’t work. Try again.</string>
+
+    <!-- Connect Gemini AI sheet (Lumen v5) -->
+    <string name="gemini_title">Connect Gemini AI</string>
+    <string name="gemini_body">The AI coach, chat and insights use your own free Gemini API key from Google.</string>
+    <string name="gemini_step_get">Get a free key from Google AI Studio</string>
+    <string name="gemini_step_paste">Paste your key</string>
+    <string name="gemini_step_model">Model</string>
+    <string name="gemini_key_hint">Gemini API key</string>
+    <string name="gemini_connected">Connected</string>
+    <string name="gemini_privacy">Stored encrypted on this phone. Nothing is sent to Google until you allow AI features.</string>
+    <string name="gemini_connect">Connect</string>
+    <string name="gemini_save">Save</string>
+    <string name="gemini_saved">Gemini is connected</string>
+    <string name="gemini_open_studio_failed">Open aistudio.google.com in your browser to get a key.</string>
+    <string-array name="gemini_model_names">
+        <item>Gemini 3 Flash</item>
+        <item>Gemini 3.5 Flash-Lite</item>
+        <item>Gemini 3.5 Flash</item>
+        <item>Gemini 3.8 Flash</item>
+        <item>Gemini 3.1 Pro</item>
+    </string-array>
+    <string-array name="gemini_model_notes">
+        <item>Fast, good for chat (recommended)</item>
+        <item>Lightest and quickest</item>
+        <item>Newer; often busy</item>
+        <item>Newest Flash</item>
+        <item>Most capable; needs a paid key</item>
+    </string-array>
 </resources>
