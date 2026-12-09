@@ -47,7 +47,7 @@ signed-in account can read or change them.
 
 ## Health Connect
 
-If you allow it, VitalFlow **reads** your steps, heart rate, sleep and active calories from Health
+If you allow it, VitalFlow **reads** your steps, heart rate and sleep from Health
 Connect, to show your day and keep your trends, and your blood pressure, blood oxygen (SpO2) and weight
 readings, which it adds to your Vitals (readings from the last 30 days, then new ones as they arrive). It never writes to Health Connect. You can allow or
 revoke each type at any time in Health Connect. Where your phone supports it, VitalFlow also asks to
