@@ -1,11 +1,8 @@
 package com.vitalflow.app.ui.auth;
 
-import static androidx.core.content.ContextCompat.getDrawable;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -17,10 +14,14 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.UserProfileChangeRequest;
+import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.drawable.DrawableCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -76,6 +77,15 @@ public class LoginFragment extends Fragment {
 
         mAuth = FirebaseAuth.getInstance();
 
+        // Content starts below the status bar (the waves run behind it).
+        int basePadding = binding.cardLogin.getPaddingTop();
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
+            int top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+            binding.cardLogin.setPadding(binding.cardLogin.getPaddingLeft(), basePadding + top,
+                    binding.cardLogin.getPaddingRight(), binding.cardLogin.getPaddingBottom());
+            return insets;
+        });
+
         // Click Listeners
         binding.btnAuthAction.setOnClickListener(v -> handleEmailAuth());
         binding.btnGoogle.setOnClickListener(v -> launchGoogleSignIn());
@@ -108,15 +118,9 @@ public class LoginFragment extends Fragment {
         // Animate UI Changes
         TransitionManager.beginDelayedTransition(binding.cardLogin);
 
-        if (isLogin) {
-            binding.tvHeader.setText("Welcome Back");
-            binding.tvSubHeader.setText("Please enter your details to sign in.");
-            binding.btnAuthAction.setText("Log In");
-        } else {
-            binding.tvHeader.setText("Create Account");
-            binding.tvSubHeader.setText("Join us to start your healthy journey.");
-            binding.btnAuthAction.setText("Sign Up");
-        }
+        binding.tvHeader.setText(isLogin ? R.string.auth_login_title : R.string.auth_signup_title);
+        binding.tvSubHeader.setText(isLogin ? R.string.auth_login_subtitle : R.string.auth_signup_subtitle);
+        binding.btnAuthAction.setText(isLogin ? R.string.auth_login_action : R.string.auth_signup_action);
         binding.tvForgotPassword.setVisibility(isLogin ? View.VISIBLE : View.GONE);
         binding.layoutPasswordRules.setVisibility(isLogin ? View.GONE : View.VISIBLE);
         clearError(binding.layoutEmail);
@@ -132,7 +136,7 @@ public class LoginFragment extends Fragment {
     }
 
     private void showRule(TextView rule, boolean met) {
-        int color = ContextCompat.getColor(requireContext(), met ? R.color.trend_up : R.color.text_secondary);
+        int color = ContextCompat.getColor(requireContext(), met ? R.color.lumen_hue_green : R.color.lumen_muted);
         rule.setCompoundDrawablesRelativeWithIntrinsicBounds(
                 met ? R.drawable.ic_rule_met : R.drawable.ic_rule_unmet, 0, 0, 0);
         androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(rule,
@@ -179,12 +183,23 @@ public class LoginFragment extends Fragment {
                 if (binding == null) return;
                 setLoading(false);
                 if (task.isSuccessful()) {
+                    saveOnboardingName();
                     navigateToHome();
                 } else {
                     showProblem(AuthProblem.from(task.getException()));
                 }
             });
         }
+    }
+
+    /** A new email account takes the name typed during onboarding, so it shows on every phone. */
+    private void saveOnboardingName() {
+        FirebaseUser user = mAuth.getCurrentUser();
+        String name = requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE)
+                .getString("onboard_name", "").trim();
+        if (user == null || name.isEmpty()) return;
+        user.updateProfile(new UserProfileChangeRequest.Builder().setDisplayName(name).build())
+                .addOnFailureListener(e -> AppLog.warn("Auth", "Name not saved to the new account", e));
     }
 
     /** Checks the fields before asking Firebase, and marks the field that needs fixing. */
@@ -251,78 +266,23 @@ public class LoginFragment extends Fragment {
                 if (binding == null) return;
                 setLoading(false);
                 AppLog.error("Auth", "Google sign-in failed", e);
-                Toast.makeText(requireContext(), "Sign In Failed", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), R.string.auth_google_failed, Toast.LENGTH_SHORT).show();
             }
         });
     }
 
+    /** No Google account on the phone: offer to add one in Android settings. */
     private void showAddAccountSnackbar() {
-        // 1. Create the Snackbar
-        Snackbar snackbar = Snackbar.make(binding.getRoot(), "No Google Account found", 5000);
-
-        // 2. Customize the Background (Dark Pill Shape)
-        View view = snackbar.getView();         // Remove default background
-        view.setBackgroundTintList(null);    // Remove default dark tint
+        Snackbar snackbar = Snackbar.make(binding.getRoot(), R.string.auth_no_google_account, 6000);
+        View view = snackbar.getView();
+        view.setBackgroundTintList(null);
         GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.RECTANGLE);
-        bg.setCornerRadius(28f * getResources().getDisplayMetrics().density); // Pill shape
-        bg.setColor(ContextCompat.getColor(requireContext(), R.color.primary)); // Dark Grey background
+        bg.setCornerRadius(28f * getResources().getDisplayMetrics().density);
+        bg.setColor(ContextCompat.getColor(requireContext(), R.color.lumen_ink));
         view.setBackground(bg);
-
-        // 3. Customize Margins (Floating effect)
-        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
-        float d = getResources().getDisplayMetrics().density;
-
-        TextView tv = view.findViewById(com.google.android.material.R.id.snackbar_text);
-        Drawable googleIcon = getDrawable(requireContext(), R.drawable.ic_google);
-
-        if (googleIcon != null) {
-            // Size the icon to be small and neat (24dp)
-            googleIcon.setBounds(0, 0, (int) (24 * d), (int) (24 * d));
-
-            // Tint the icon to match the text (Dark Teal)
-            DrawableCompat.setTintList(googleIcon, null);
-
-            // Set the icon to the LEFT of the text
-            // (left, top, right, bottom)
-            tv.setCompoundDrawables(googleIcon, null, null, null);
-
-            // Add space between Icon and Text (12dp)
-            tv.setCompoundDrawablePadding((int) (12 * d));
-        }
-
-        TextView btnAction = view.findViewById(com.google.android.material.R.id.snackbar_action);
-        Drawable arrowIcon = getDrawable(requireContext(), R.drawable.ic_arrow_right);
-
-        if (arrowIcon != null) {
-            // Size the arrow slightly smaller (e.g., 18dp) for a clean look
-            int arrowSize = (int) (18 * d);
-            arrowIcon.setBounds(0, 0, arrowSize, arrowSize);
-
-            // TINT the arrow to match the text color
-            androidx.core.graphics.drawable.DrawableCompat.setTint(arrowIcon, Color.WHITE);
-
-            // Set to RIGHT of text (left, top, right, bottom)
-            btnAction.setCompoundDrawables(null, null, arrowIcon, null);
-
-            // Padding between "ADD ACCOUNT" and ">"
-            btnAction.setCompoundDrawablePadding((int) (4 * d));
-        }
-
-        // Margins: Left=16dp, Top=0, Right=16dp, Bottom=24dp
-        // (Reduced bottom margin since Login screen has no bottom nav)
-        params.setMargins((int) (16 * d), 0, (int) (16 * d), (int) (24 * d));
-        view.setLayoutParams(params);
-
-        // 4. Customize Text Colors
-        snackbar.setTextColor(Color.WHITE);
-        snackbar.setActionTextColor(ContextCompat.getColor(requireContext(), R.color.text_on_primary_soft));
-
-        // 5. Set the Action
-        snackbar.setAction("ADD ACCOUNT", v -> {
-            openAddAccountSettings();
-        });
-
+        snackbar.setTextColor(ContextCompat.getColor(requireContext(), R.color.lumen_card));
+        snackbar.setActionTextColor(ContextCompat.getColor(requireContext(), R.color.lumen_signal));
+        snackbar.setAction(R.string.auth_add_account, v -> openAddAccountSettings());
         snackbar.show();
     }
 
@@ -332,7 +292,7 @@ public class LoginFragment extends Fragment {
             intent.putExtra(Settings.EXTRA_ACCOUNT_TYPES, new String[]{"com.google"});
             startActivity(intent);
         } catch (ActivityNotFoundException ex) {
-            Toast.makeText(requireContext(), "Please go to Settings -> Accounts", Toast.LENGTH_LONG).show();
+            Toast.makeText(requireContext(), R.string.auth_open_accounts, Toast.LENGTH_LONG).show();
         }
     }
 
@@ -353,7 +313,7 @@ public class LoginFragment extends Fragment {
 
     private void navigateToHome() {
         setLoading(true);
-        binding.btnAuthAction.setText("Restoring Data...");
+        binding.btnAuthAction.setText(R.string.auth_restoring);
         disposables.add(AccountRestore.thenOpenHome(this, syncRepository, localAccountData, R.id.action_login_to_home,
                 () -> {
                     if (binding == null) return;

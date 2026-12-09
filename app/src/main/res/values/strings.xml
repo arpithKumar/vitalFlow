@@ -26,14 +26,14 @@
     <string name="app_lock_title">VitalFlow is locked</string>
     <string name="app_lock_subtitle">Your health data stays hidden until you unlock.</string>
     <string name="app_lock_unlock">Unlock</string>
-    <string name="app_lock_prompt_title">VitalFlow Locked</string>
+    <string name="app_lock_prompt_title">VitalFlow is locked</string>
     <string name="app_lock_prompt_subtitle">Verify your identity to continue</string>
     <string name="app_lock_confirm_title">Confirm it is you</string>
-    <string name="app_lock_confirm_on">To switch App Lock on</string>
-    <string name="app_lock_confirm_off">To switch App Lock off</string>
+    <string name="app_lock_confirm_on">To turn on app lock</string>
+    <string name="app_lock_confirm_off">To turn off app lock</string>
     <string name="app_lock_needs_screen_lock">Set a screen lock (PIN, pattern or fingerprint) on your phone first.</string>
-    <string name="app_lock_enabled">App Lock Enabled 🔒</string>
-    <string name="app_lock_disabled">App Lock Disabled 🔓</string>
+    <string name="app_lock_enabled">App lock is on</string>
+    <string name="app_lock_disabled">App lock is off</string>
 
     <!-- How health data is used (opened from Health Connect and Android's permission settings) -->
     <string name="health_data_title">Your health data in VitalFlow</string>
@@ -128,7 +128,7 @@
     <string name="logout_failed">Couldn\'t log out. Try again.</string>
 
     <!-- Sign-in and sign-up -->
-    <string name="auth_email_hint">Email Address</string>
+    <string name="auth_email_hint">Email address</string>
     <string name="auth_forgot_password">Forgot password?</string>
     <string name="auth_rule_length">At least 8 characters</string>
     <string name="auth_rule_common">Not a common password</string>
@@ -857,4 +857,62 @@
     <string name="persona_drill">Drill sergeant</string>
     <string name="persona_drill_desc">Firm and direct, no excuses.</string>
     <string name="persona_drill_example">“You’re 500 ml short on water. Drink up.”</string>
+
+    <!-- Sign in (Lumen v5) -->
+    <string name="auth_brand">VitalFlow</string>
+    <string name="auth_tagline">Your health, simplified.</string>
+    <string name="auth_tab_login">Log in</string>
+    <string name="auth_tab_signup">Sign up</string>
+    <string name="auth_login_title">Welcome back</string>
+    <string name="auth_login_subtitle">Please enter your details to sign in.</string>
+    <string name="auth_signup_title">Create account</string>
+    <string name="auth_signup_subtitle">Join us to start your healthy journey.</string>
+    <string name="auth_password_hint">Password</string>
+    <string name="auth_login_action">Log in</string>
+    <string name="auth_signup_action">Sign up</string>
+    <string name="auth_or_continue">Or continue with</string>
+    <string name="auth_google">Continue with Google</string>
+    <string name="auth_restoring">Restoring your data…</string>
+    <string name="auth_google_failed">Google sign-in didn’t work. Try again.</string>
+    <string name="auth_no_google_account">No Google account on this phone</string>
+    <string name="auth_add_account">Add account</string>
+    <string name="auth_open_accounts">Add a Google account in Settings, then Accounts.</string>
+
+    <!-- Onboarding (Lumen v5) -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Get started</string>
+    <string name="onboarding_meds_title">Never miss a dose</string>
+    <string name="onboarding_meds_body">Each dose at its own time, refill warnings, and reminders that arrive on time.</string>
+    <string name="onboarding_vitals_title">Know your vitals</string>
+    <string name="onboarding_vitals_body">Log heart rate, blood pressure, SpO2 and weight, or bring them in from your watch, cuff or scale through Health Connect.</string>
+    <string name="onboarding_cycle_title">Understand your cycle</string>
+    <string name="onboarding_cycle_body">Log periods and symptoms; see where you are in your cycle and when the next one is due.</string>
+    <string name="onboarding_ai_title">Meet your AI coach</string>
+    <string name="onboarding_ai_body">Personal tips, a daily plan and a 24/7 assistant, using your own Gemini key.</string>
+    <string name="onboarding_ai_connect">Connect Gemini AI</string>
+    <string name="onboarding_ai_connected">Gemini connected</string>
+    <string name="onboarding_ai_note">Optional. Nothing is sent until you allow AI features.</string>
+    <string name="onboarding_goals_title">Set your goals</string>
+    <string name="onboarding_goals_body">You can change these any time.</string>
+    <string name="onboarding_name">Your name</string>
+    <string name="onboarding_name_hint">First name</string>
+    <string name="onboarding_water">Daily water</string>
+    <string name="onboarding_water_litres">%1$s L</string>
+    <string name="onboarding_water_other">Other</string>
+    <string name="onboarding_water_other_hint">Millilitres, 500 to 6000</string>
+    <string name="onboarding_water_other_invalid">Enter 500 to 6000 ml</string>
+    <string name="onboarding_sleep">Sleep each night</string>
+    <string name="onboarding_sleep_hours">%1$d h</string>
+    <string name="onboarding_page">Page %1$d of %2$d</string>
+
+    <!-- App lock offer after sign-in -->
+    <string name="app_lock_offer_title">Lock VitalFlow?</string>
+    <string name="app_lock_offer_body">Ask for your fingerprint, face or screen lock each time VitalFlow opens, so your health data stays private.</string>
+    <string name="app_lock_offer_turn_on">Turn on app lock</string>
+    <string name="app_lock_offer_not_now">Not now</string>
+    <string name="app_lock_offer_later">You can change this any time in Settings, App lock.</string>
+    <string name="auth_synced">Your data is up to date</string>
+    <string name="auth_offline_welcome">Welcome back. You’re offline; your data syncs when you’re online.</string>
+    <string name="auth_sync_failed">Sync didn’t work. Try again.</string>
 </resources>

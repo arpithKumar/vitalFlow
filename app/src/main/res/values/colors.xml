@@ -110,7 +110,6 @@
     <!-- Icon container background on stat cards -->
     <color name="stat_icon_bg">@color/lumen_paper_alt</color>
     <!-- Trend arrows -->
-    <color name="trend_up">#2E7D32</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  MEDICATION STATUS STRIPS                       -->

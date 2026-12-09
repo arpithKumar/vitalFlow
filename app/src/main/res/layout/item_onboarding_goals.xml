@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The last onboarding slide: your name and daily goals, as quick choices (Other lets you type a
+     water amount, 500 to 6000 ml). The chips are made in code. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:overScrollMode="never">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="300dp"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            android:src="@drawable/bg_hero_waves_green" />
+
+        <LinearLayout
+            android:id="@+id/slideContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="28dp"
+            android:paddingTop="56dp"
+            android:paddingBottom="120dp">
+
+            <ImageView
+                android:id="@+id/imgSlide"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:background="@drawable/bg_lumen_circle"
+                android:backgroundTint="@color/lumen_card"
+                android:importantForAccessibility="no"
+                android:padding="14dp"
+                android:src="@drawable/ic_tb_target"
+                app:tint="@color/lumen_hue_green" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:accessibilityHeading="true"
+                android:fontFamily="@font/fraunces"
+                android:text="@string/onboarding_goals_title"
+                android:textColor="@color/lumen_ink"
+                android:textSize="32sp"
+                tools:targetApi="p" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/onboarding_goals_body"
+                android:textColor="@color/lumen_muted"
+                android:textSize="15sp" />
+
+            <TextView
+                style="@style/Widget.VitalFlow.OnboardingLabel"
+                android:labelFor="@+id/etOnboardName"
+                android:text="@string/onboarding_name" />
+
+            <!-- Labelled by "Your name" above; the hint is an example -->
+            <EditText
+                android:id="@+id/etOnboardName"
+                style="@style/Widget.VitalFlow.LineField"
+                android:autofillHints="givenName"
+                android:fontFamily="@font/fraunces"
+                android:hint="@string/onboarding_name_hint"
+                android:imeOptions="actionDone"
+                android:inputType="textPersonName|textCapWords"
+                tools:ignore="LabelFor"
+                android:textSize="20sp" />
+
+            <TextView
+                style="@style/Widget.VitalFlow.OnboardingLabel"
+                android:text="@string/onboarding_water" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/groupWater"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:chipSpacingHorizontal="8dp"
+                app:selectionRequired="true"
+                app:singleSelection="true" />
+
+            <EditText
+                android:id="@+id/etOnboardWater"
+                style="@style/Widget.VitalFlow.LineField"
+                android:autofillHints=""
+                android:hint="@string/onboarding_water_other_hint"
+                android:imeOptions="actionDone"
+                android:inputType="number"
+                android:maxLength="4"
+                android:visibility="gone"
+                tools:ignore="LabelFor" />
+
+            <TextView
+                android:id="@+id/tvWaterError"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/onboarding_water_other_invalid"
+                android:textColor="@color/lumen_hue_rose"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <TextView
+                style="@style/Widget.VitalFlow.OnboardingLabel"
+                android:text="@string/onboarding_sleep" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/groupSleep"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:chipSpacingHorizontal="8dp"
+                app:selectionRequired="true"
+                app:singleSelection="true" />
+        </LinearLayout>
+    </FrameLayout>
+</androidx.core.widget.NestedScrollView>

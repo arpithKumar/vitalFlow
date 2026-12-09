@@ -54,8 +54,10 @@ final class AccountSection extends ProfileSection {
     private void showUser() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null || binding == null) return;
+        // The account's name, else the one typed during onboarding, else a friendly default.
         String name = user.getDisplayName() != null && !user.getDisplayName().trim().isEmpty()
-                ? user.getDisplayName().trim() : getString(R.string.settings_name_unknown);
+                ? user.getDisplayName().trim() : prefs.getString("onboard_name", "").trim();
+        if (name.isEmpty()) name = getString(R.string.settings_name_unknown);
         binding.tvName.setText(name);
         binding.tvEmail.setText(user.getEmail());
         showInitial(name);

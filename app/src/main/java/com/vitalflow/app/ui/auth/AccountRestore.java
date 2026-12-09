@@ -8,6 +8,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.vitalflow.app.R;
+import com.vitalflow.app.security.AppLockOffer;
 import com.vitalflow.app.data.account.LocalAccountData;
 import com.vitalflow.app.data.repository.SyncRepository;
 import com.google.firebase.auth.FirebaseAuth;
@@ -42,6 +43,8 @@ final class AccountRestore {
                 .subscribe(
                         success -> {
                             if (!fragment.isAdded()) return;
+                            // Home offers to turn on the app lock once after a sign-in.
+                            AppLockOffer.markPending(fragment.requireContext());
                             NavController nav = NavHostFragment.findNavController(fragment);
                             try {
                                 nav.navigate(actionToHome);
@@ -49,13 +52,13 @@ final class AccountRestore {
                                 nav.navigate(R.id.homeFragment);
                             }
                             Toast.makeText(fragment.requireContext(),
-                                    success ? "Account Synced Successfully ✅" : "Welcome Back! (Offline Mode)",
+                                    success ? R.string.auth_synced : R.string.auth_offline_welcome,
                                     Toast.LENGTH_SHORT).show();
                         },
                         error -> {
                             if (!fragment.isAdded()) return;
                             onFailure.run();
-                            Toast.makeText(fragment.requireContext(), "Sync failed. Try again.",
+                            Toast.makeText(fragment.requireContext(), R.string.auth_sync_failed,
                                     Toast.LENGTH_SHORT).show();
                         });
     }
