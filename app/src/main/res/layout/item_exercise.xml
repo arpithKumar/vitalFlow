@@ -1,105 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- An exercise in Today's plan: category icon, name, category and duration; tap to show the steps. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/cardExercise"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="@color/glass_card_bg_elevated"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/glass_card_stroke"
-    app:strokeWidth="1dp">
+    android:orientation="vertical">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/lumen_hairline" />
 
     <LinearLayout
+        android:id="@+id/rowExercise"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingVertical="8dp">
+
+        <ImageView
+            android:id="@+id/imgCategory"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_lumen_circle"
+            android:importantForAccessibility="no"
+            android:padding="9dp"
+            tools:backgroundTint="@color/lumen_wash_violet"
+            tools:src="@drawable/ic_tb_yoga" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvExName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/fraunces"
+                android:textColor="@color/lumen_ink"
+                android:textSize="17sp"
+                tools:text="Sun salutation" />
+
+            <TextView
+                android:id="@+id/tvExDetail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/lumen_muted"
+                android:textSize="12sp"
+                tools:text="Yoga · 10 min" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/imgExpand"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_tb_chevron_down"
+            app:tint="@color/lumen_muted" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/containerSteps"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tvExName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Loading..."
-                    android:textColor="@color/text_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvExDuration"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="-- mins"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipCategory"
-                style="@style/Widget.VitalFlow.Chip.Action"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:text="Yoga"
-                android:textColor="@color/primary"
-                android:textSize="12sp"
-                app:chipBackgroundColor="@color/bg_chip_selector"
-                app:chipCornerRadius="8dp"
-                app:chipMinHeight="32dp"
-                tools:ignore="TouchTargetSizeCheck" />
-
-            <ImageView
-                android:id="@+id/imgExpand"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginStart="12dp"
-                android:src="@drawable/ic_arrow_down"
-                app:tint="@color/text_secondary" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/layoutSteps"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginBottom="12dp"
-                android:background="@color/divider_color" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:letterSpacing="0.1"
-                android:text="INSTRUCTIONS"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:id="@+id/containerSteps"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="vertical" />
-        </LinearLayout>
-    </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+        android:paddingStart="50dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone"
+        tools:ignore="RtlSymmetry" />
+</LinearLayout>

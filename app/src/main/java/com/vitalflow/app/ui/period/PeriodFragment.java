@@ -1,5 +1,6 @@
 package com.vitalflow.app.ui.period;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -21,6 +22,8 @@ import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.PeriodLog;
 import com.vitalflow.app.databinding.FragmentPeriodBinding;
 import com.vitalflow.app.utils.ConnectionNotice;
+import com.vitalflow.app.utils.UiUtils;
+import com.vitalflow.app.ui.lumen.StatusBarFit;
 import com.vitalflow.app.workers.SyncWorker;
 
 import java.util.Collections;
@@ -68,6 +71,7 @@ public class PeriodFragment extends Fragment implements DockActions {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(this).get(PeriodViewModel.class);
 
+        StatusBarFit.apply(binding.getRoot(), binding.cycleContent, binding.statusScrim, binding.cycleScroll, binding.swipeRefresh);
         binding.btnBack.setOnClickListener(v -> Navigation.findNavController(view).navigateUp());
         setupPullToRefresh();
 
@@ -111,15 +115,27 @@ public class PeriodFragment extends Fragment implements DockActions {
                 .show(getChildFragmentManager(), LOG_SHEET);
     }
 
-    /** Saves the same entry for each selected day; the live query then refreshes the screen. */
-    void saveLogs(List<String> keys, boolean isFlow, int intensity, String symptoms) {
+    /** Saves the sheet's entries (one per selected day); the live query then refreshes the screen. */
+    void saveLogs(List<PeriodLog> logs) {
         List<Completable> saves = new ArrayList<>();
-        for (String key : keys) {
-            saves.add(viewModel.insertPeriodLogCompletable(new PeriodLog(key, isFlow, intensity, symptoms)));
-        }
+        for (PeriodLog log : logs) saves.add(viewModel.insertPeriodLogCompletable(log));
         disposables.add(Completable.merge(saves)
                 .subscribeOn(Schedulers.io())
                 .subscribe(() -> { }, e -> AppLog.error(TAG, "Period logs not saved", e)));
+    }
+
+    /** "Clear day" in the sheet: removes the day's log, with Undo. */
+    void clearDay(PeriodLog log) {
+        disposables.add(viewModel.deletePeriodLog(log.date)
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(() -> {
+                    if (binding == null) return;
+                    Context c = requireContext();
+                    UiUtils.showCustomSnackbar(binding.getRoot(), c, getString(R.string.cycle_log_cleared),
+                            ContextCompat.getColor(c, R.color.lumen_ink), ContextCompat.getColor(c, R.color.lumen_signal),
+                            R.drawable.ic_tb_trash, null, v -> saveLogs(Collections.singletonList(log)));
+                }, e -> AppLog.error(TAG, "Period log not cleared", e)));
     }
 
     private void showLogs(@Nullable List<PeriodLog> logs) {
@@ -135,7 +151,7 @@ public class PeriodFragment extends Fragment implements DockActions {
     }
 
     private void setupPullToRefresh() {
-        binding.swipeRefresh.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.primary));
+        binding.swipeRefresh.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.lumen_hue_magenta));
         binding.swipeRefresh.setOnRefreshListener(() -> {
             ConnectionNotice.internetNeeded();
             WorkManager.getInstance(requireContext()).enqueue(new OneTimeWorkRequest.Builder(SyncWorker.class).build());

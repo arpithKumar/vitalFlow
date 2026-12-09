@@ -54,6 +54,10 @@ public class PeriodViewModel extends ViewModel {
         return cycle.save(log);
     }
 
+    public Completable deletePeriodLog(String date) {
+        return cycle.delete(date);
+    }
+
     @Override
     protected void onCleared() {
         disposables.clear();

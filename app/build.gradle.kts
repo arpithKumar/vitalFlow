@@ -34,6 +34,12 @@ android {
         }
     }
 
+    packaging {
+        jniLibs {
+            keepDebugSymbols.add("**/libdatastore_shared_counter.so")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true

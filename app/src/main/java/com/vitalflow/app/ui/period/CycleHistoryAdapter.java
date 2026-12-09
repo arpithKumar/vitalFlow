@@ -1,5 +1,6 @@
 package com.vitalflow.app.ui.period;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.vitalflow.app.R;
 import com.vitalflow.app.databinding.ItemCycleHistoryBinding;
 
 import java.time.format.DateTimeFormatter;
@@ -57,12 +59,18 @@ final class CycleHistoryAdapter extends RecyclerView.Adapter<CycleHistoryAdapter
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         CyclePrediction.Cycle c = data.get(position);
-        DateTimeFormatter day = DateTimeFormatter.ofPattern("MMM dd", Locale.getDefault());
-        holder.binding.tvDateRange.setText(c.start().format(day) + " - " + c.end().format(day));
+        Context ctx = holder.itemView.getContext();
+        DateTimeFormatter day = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault());
+        String range = ctx.getString(R.string.cycle_previous_range, c.start().format(day), c.end().format(day));
+        String length = c.lengthDays() > 0 ? String.valueOf(c.lengthDays()) : ctx.getString(R.string.cycle_stat_none);
+        holder.binding.tvDateRange.setText(range);
         holder.binding.tvYear.setText(String.valueOf(c.start().getYear()));
         holder.binding.tvDuration.setText(String.valueOf(c.durationDays()));
-        holder.binding.tvCycleLength.setText(c.lengthDays() > 0 ? String.valueOf(c.lengthDays()) : "-");
-        holder.binding.tvCycleLength.setVisibility(View.VISIBLE);
+        holder.binding.tvCycleLength.setText(length);
+        // Read as one row: "Oct 14 – Oct 18 2026, 5 Days, 28 Cycle"
+        holder.binding.rowCycle.setContentDescription(range + " " + c.start().getYear() + ", "
+                + c.durationDays() + " " + ctx.getString(R.string.cycle_previous_days) + ", "
+                + length + " " + ctx.getString(R.string.cycle_previous_length));
     }
 
     @Override

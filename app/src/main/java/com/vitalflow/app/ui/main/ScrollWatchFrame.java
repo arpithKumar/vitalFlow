@@ -17,9 +17,12 @@ import androidx.core.view.ViewCompat;
  */
 public class ScrollWatchFrame extends FrameLayout implements NestedScrollingParent3 {
 
-    /** Told the vertical distance of each scroll step: positive is down the page. */
+    /**
+     * Told the vertical distance of each scroll step (positive is down the page), and whether the
+     * page has reached its end.
+     */
     public interface Listener {
-        void onScrolled(int dy);
+        void onScrolled(int dy, boolean atEnd);
     }
 
     private final NestedScrollingParentHelper helper = new NestedScrollingParentHelper(this);
@@ -55,13 +58,13 @@ public class ScrollWatchFrame extends FrameLayout implements NestedScrollingPare
     @Override
     public void onNestedScroll(@NonNull android.view.View target, int dxConsumed, int dyConsumed,
                                int dxUnconsumed, int dyUnconsumed, int type, @NonNull int[] consumed) {
-        report(dyConsumed);
+        report(target, dyConsumed, dyUnconsumed);
     }
 
     @Override
     public void onNestedScroll(@NonNull android.view.View target, int dxConsumed, int dyConsumed,
                                int dxUnconsumed, int dyUnconsumed, int type) {
-        report(dyConsumed);
+        report(target, dyConsumed, dyUnconsumed);
     }
 
     @Override
@@ -74,7 +77,9 @@ public class ScrollWatchFrame extends FrameLayout implements NestedScrollingPare
         return helper.getNestedScrollAxes();
     }
 
-    private void report(int dy) {
-        if (dy != 0 && listener != null) listener.onScrolled(dy);
+    /** A push down at the very end (nothing left to scroll) counts too, so the end is always noticed. */
+    private void report(android.view.View target, int dyConsumed, int dyUnconsumed) {
+        int dy = dyConsumed != 0 ? dyConsumed : dyUnconsumed;
+        if (dy != 0 && listener != null) listener.onScrolled(dy, !target.canScrollVertically(1));
     }
 }

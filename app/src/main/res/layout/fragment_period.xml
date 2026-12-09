@@ -1,736 +1,489 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Cycle in Lumen v5 (docs/design/lumen-v5-mockups.html, plan §9.7): the cycle wheel, the next
+     period, the AI coach, the month calendar, flow history, past cycles and symptom trends. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/swipeRefresh"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?attr/vfPaper"
+    tools:ignore="Overdraw">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefresh"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/bg_page">
+        android:layout_height="match_parent">
 
-    <LinearLayout
-        android:id="@+id/headerContent"
-        tools:ignore="UseCompoundDrawables"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <ImageView
-            android:id="@+id/btnBack"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="back button"
-            android:padding="12dp"
-            android:src="@drawable/ic_arrow_back"
-            app:tint="@color/text_primary" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:text="Cycle Tracking"
-            android:textAppearance="@style/TextAppearance.VitalFlow.Headline"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-    </LinearLayout>
-
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="16dp"
-        android:fillViewport="true"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/headerContent">
-
-        <LinearLayout
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/cycleScroll"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingBottom="@dimen/tab_content_end_space">
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never">
 
-            <!-- TODAY IN CYCLE: where you are in your cycle, and what comes next -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardTodayInCycle"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="4dp"
-                app:cardBackgroundColor="@color/cycle_card_bg"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp">
+                android:layout_height="wrap_content">
 
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="300dp"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/bg_hero_waves_magenta" />
+
+                <!-- paddingTop gets the status bar's height added in PeriodFragment -->
                 <LinearLayout
+                    android:id="@+id/cycleContent"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/tvTodayCycleDay"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/cycle_card_text"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:id="@+id/tvTodayCyclePhase"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:textAppearance="@style/TextAppearance.VitalFlow.Headline"
-                        android:textColor="@color/cycle_card_title"
-                        android:textSize="22sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvTodayCycleDesc"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:textColor="@color/cycle_card_text"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.progressindicator.LinearProgressIndicator
-                        android:id="@+id/progressTodayCycle"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:importantForAccessibility="no"
-                        app:indicatorColor="@color/cycle_card_fill"
-                        app:trackColor="@color/cycle_card_track"
-                        app:trackCornerRadius="3dp"
-                        app:trackThickness="6dp" />
-
-                    <TextView
-                        android:id="@+id/tvTodayCycleNext"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:textAppearance="@style/TextAppearance.VitalFlow.Body"
-                        android:textColor="@color/cycle_card_title"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:id="@+id/tvTodayCycleNote"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:drawablePadding="6dp"
-                        android:text="@string/cycle_default_average_note"
-                        android:textColor="@color/cycle_card_text"
-                        android:textSize="12sp"
-                        android:visibility="gone"
-                        app:drawableStartCompat="@drawable/ic_info"
-                        app:drawableTint="@color/cycle_card_text" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnLogPeriod"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/cycle_log_period"
-                        android:textAllCaps="false"
-                        android:textColor="@color/text_on_primary"
-                        android:visibility="gone"
-                        app:backgroundTint="@color/cycle_card_fill"
-                        app:cornerRadius="20dp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- MONTH SUMMARY card -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="4dp"
-                app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/glass_card_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="12dp"
-                    android:weightSum="3">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/tvSummaryFlowDays"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="--"
-                            android:textColor="@color/pink_500"
-                            android:textSize="18sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Period days"
-                            android:textAppearance="@style/TextAppearance.VitalFlow.Label"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="32dp"
-                        android:background="@color/divider_color" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/tvSummaryAvgCycle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="--"
-                            android:textColor="@color/primary"
-                            android:textSize="18sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Avg cycle"
-                            android:textAppearance="@style/TextAppearance.VitalFlow.Label"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="32dp"
-                        android:background="@color/divider_color" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/tvSummaryNextIn"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="--"
-                            android:textColor="@color/secondary"
-                            android:textSize="18sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Days until next"
-                            android:textAppearance="@style/TextAppearance.VitalFlow.Label"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardAiInsight"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginBottom="16dp"
-                android:layout_marginTop="16dp"
-                app:cardBackgroundColor="@color/bg_ai_insight"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/stroke_ai_insight"
-                app:strokeWidth="1dp">
-
-                <TextView
-                    android:id="@+id/tvAiText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:padding="16dp"
-                    android:text="Tap or drag dates to log symptoms..."
-                    android:textAppearance="@style/TextAppearance.VitalFlow.Body"
-                    android:textColor="@color/text_ai_insight"
-                    android:textSize="14sp"
-                    android:lineSpacingExtra="2dp"
-                    app:drawableStartCompat="@drawable/ic_period"
-                    app:drawableTint="@color/icon_ai_insight"
-                    android:drawablePadding="12dp" />
-            </com.google.android.material.card.MaterialCardView>
-
-            <TextView
-                android:id="@+id/tvPrediction"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="24dp"
-                android:layout_marginBottom="8dp"
-                android:text="Next Period: Calculating..."
-                android:textAppearance="@style/TextAppearance.VitalFlow.Subheading"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/glass_card_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:paddingHorizontal="20dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="@dimen/tab_content_end_space">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <ImageButton
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnBack"
+                            style="@style/Widget.VitalFlow.RoundButton"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:contentDescription="@string/cycle_back"
+                            app:icon="@drawable/ic_tb_arrow_left" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/fraunces"
+                            android:text="@string/cycle_title"
+                            android:textColor="@color/lumen_ink"
+                            android:textSize="30sp" />
+                    </LinearLayout>
+
+                    <!-- Today in the cycle: one dot per day, the day and phase in the middle -->
+                    <FrameLayout
+                        android:id="@+id/wheelFrame"
+                        android:layout_width="220dp"
+                        android:layout_height="220dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="12dp"
+                        android:focusable="true"
+                        android:screenReaderFocusable="true"
+                        tools:targetApi="p">
+
+                        <com.vitalflow.app.ui.period.CycleWheelView
+                            android:id="@+id/wheelCycle"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+
+                        <LinearLayout
+                            android:layout_width="150dp"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:gravity="center_horizontal"
+                            android:importantForAccessibility="noHideDescendants"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvWheelDay"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/fraunces"
+                                android:textColor="@color/lumen_ink"
+                                android:textSize="32sp"
+                                tools:text="Day 14" />
+
+                            <TextView
+                                android:id="@+id/tvWheelPhase"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:textColor="@color/lumen_ink"
+                                android:textSize="14sp"
+                                tools:text="Ovulation phase" />
+
+                            <TextView
+                                android:id="@+id/tvWheelNote"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:textColor="@color/lumen_muted"
+                                android:textSize="12sp"
+                                tools:text="High energy, great to train" />
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <!-- Shown before the first period and when one is late -->
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/btnLogPeriod"
+                        style="@style/Widget.VitalFlow.Chip.Filled"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:text="@string/cycle_log_period"
+                        android:visibility="gone"
+                        app:chipIcon="@drawable/ic_tb_plus"
+                        app:chipIconVisible="true" />
+
+                    <TextView
+                        android:id="@+id/tvPrediction"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:textColor="@color/lumen_muted"
+                        android:textSize="14sp"
+                        tools:text="Next period: Dec 9, in 14 days" />
+
+                    <TextView
+                        android:id="@+id/tvAverageNote"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center"
+                        android:text="@string/cycle_default_average_note"
+                        android:textColor="@color/lumen_muted"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+
+                    <!-- Period days · average cycle · days until next -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="16dp"
+                        android:background="@color/lumen_hairline" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingVertical="10dp">
+
+                        <LinearLayout style="@style/Widget.VitalFlow.CycleStat">
+
+                            <TextView
+                                android:id="@+id/tvStatPeriodDays"
+                                style="@style/Widget.VitalFlow.CycleStatValue"
+                                android:text="@string/cycle_stat_none" />
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.CycleStatLabel"
+                                android:text="@string/cycle_stat_period_days" />
+                        </LinearLayout>
+
+                        <LinearLayout style="@style/Widget.VitalFlow.CycleStat">
+
+                            <TextView
+                                android:id="@+id/tvStatAverage"
+                                style="@style/Widget.VitalFlow.CycleStatValue"
+                                android:text="@string/cycle_stat_none" />
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.CycleStatLabel"
+                                android:text="@string/cycle_stat_average" />
+                        </LinearLayout>
+
+                        <LinearLayout style="@style/Widget.VitalFlow.CycleStat">
+
+                            <TextView
+                                android:id="@+id/tvStatUntil"
+                                style="@style/Widget.VitalFlow.CycleStatValue"
+                                android:text="@string/cycle_stat_none" />
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.CycleStatLabel"
+                                android:text="@string/cycle_stat_until" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/lumen_hairline" />
+
+                    <!-- AI coach: opens today's plan -->
+                    <LinearLayout
+                        android:id="@+id/cardCoach"
+                        style="@style/Widget.VitalFlow.Bubble"
+                        android:layout_marginTop="20dp"
+                        android:backgroundTint="@color/lumen_wash_magenta"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground">
+
+                        <ImageView
+                            style="@style/Widget.VitalFlow.BubbleIcon"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_tb_sparkles"
+                            app:tint="@color/lumen_hue_magenta" />
+
+                        <LinearLayout style="@style/Widget.VitalFlow.BubbleText">
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.BubbleTitle"
+                                android:text="@string/cycle_coach_title" />
+
+                            <TextView
+                                android:id="@+id/tvAiText"
+                                style="@style/Widget.VitalFlow.BubbleBody"
+                                android:text="@string/cycle_coach_prompt" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center_vertical"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_tb_chevron_right"
+                            app:tint="@color/lumen_muted" />
+                    </LinearLayout>
+
+                    <!-- Month calendar: tap a day for details; press, hold and drag to log several -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="24dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnPrevMonth"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="previous month"
-                            android:src="@drawable/ic_arrow_back"
-                            app:tint="@color/text_secondary"
-                            tools:ignore="TouchTargetSizeCheck" />
+                            style="@style/Widget.VitalFlow.RoundButton"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:contentDescription="@string/cycle_prev_month"
+                            app:icon="@drawable/ic_tb_chevron_left" />
 
                         <TextView
                             android:id="@+id/tvMonthName"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
+                            android:accessibilityLiveRegion="polite"
+                            android:fontFamily="@font/fraunces"
                             android:gravity="center"
-                            android:text="Month Year"
-                            android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                            android:textColor="@color/text_primary"
-                            android:textSize="18sp"
-                            android:textStyle="bold" />
+                            android:textColor="@color/lumen_ink"
+                            android:textSize="21sp"
+                            tools:text="November 2026" />
 
-                        <ImageButton
+                        <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnNextMonth"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="next month"
-                            android:src="@drawable/ic_arrow_forward"
-                            app:tint="@color/text_secondary"
-                            tools:ignore="TouchTargetSizeCheck" />
+                            style="@style/Widget.VitalFlow.RoundButton"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:contentDescription="@string/cycle_next_month"
+                            app:icon="@drawable/ic_tb_chevron_right" />
                     </LinearLayout>
 
+                    <!-- Weekday initials, filled in for the phone's language -->
                     <LinearLayout
+                        android:id="@+id/weekdayRow"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
-                        android:orientation="horizontal"
-                        android:weightSum="7">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:text="S"
-                            app:tint="@color/text_secondary" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:text="M"
-                            app:tint="@color/text_secondary" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:text="T"
-                            app:tint="@color/text_secondary" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:text="W"
-                            app:tint="@color/text_secondary" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:text="T"
-                            app:tint="@color/text_secondary" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:text="F"
-                            app:tint="@color/text_secondary" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:text="S"
-                            app:tint="@color/text_secondary" />
-                    </LinearLayout>
+                        android:layout_marginTop="12dp"
+                        android:importantForAccessibility="noHideDescendants"
+                        android:orientation="horizontal" />
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/recyclerCalendar"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:clipToPadding="false"
-                        android:overScrollMode="never"
-                        android:paddingBottom="8dp" />
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginVertical="8dp"
-                        android:background="@color/divider_color" />
+                        android:layout_marginTop="4dp"
+                        android:nestedScrollingEnabled="false"
+                        android:overScrollMode="never" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:paddingBottom="4dp"
-                        android:baselineAligned="false"
-                        android:weightSum="5">
+                        android:layout_marginTop="10dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                        <FrameLayout
+                        <com.google.android.material.chip.ChipGroup
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1">
+                            android:layout_weight="1"
+                            app:chipSpacingHorizontal="12dp"
+                            app:chipSpacingVertical="4dp">
 
-                            <com.google.android.material.chip.Chip
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="center"
-                                android:clickable="false"
-                                android:focusable="false"
-                                android:text="Period"
-                                app:tint="@color/text_secondary"
-                                android:textSize="11sp"
-                                app:chipBackgroundColor="@color/chip_bg_unselected"
-                                app:chipIcon="@drawable/ic_drop"
-                                app:chipIconSize="10dp"
-                                app:chipIconTint="@color/icon_ai_insight"
-                                app:chipMinHeight="24dp"
-                                app:chipStrokeColor="@color/divider_color"
-                                app:chipStrokeWidth="1dp"
-                                app:ensureMinTouchTargetSize="false"
-                                app:iconEndPadding="0dp"
-                                app:iconStartPadding="2dp"
-                                app:textEndPadding="2dp"
-                                app:textStartPadding="2dp" />
-                        </FrameLayout>
+                            <TextView
+                                style="@style/Widget.VitalFlow.CycleLegend"
+                                android:text="@string/cycle_legend_period"
+                                app:drawableTint="@color/lumen_hue_magenta" />
 
-                        <FrameLayout
-                            android:layout_width="0dp"
+                            <TextView
+                                style="@style/Widget.VitalFlow.CycleLegend"
+                                android:text="@string/cycle_legend_fertile"
+                                app:drawableTint="@color/lumen_hue_green" />
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.CycleLegend"
+                                android:text="@string/cycle_legend_ovulation"
+                                app:drawableTint="@color/lumen_signal" />
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.CycleLegend"
+                                android:text="@string/cycle_legend_predicted"
+                                app:drawableStartCompat="@drawable/dot_legend_dashed" />
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.CycleLegend"
+                                android:text="@string/cycle_legend_symptoms"
+                                app:drawableTint="@color/lumen_signal" />
+                        </com.google.android.material.chip.ChipGroup>
+
+                        <!-- Back to this month; shown only on another month -->
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/btnJumpToday"
+                            style="@style/Widget.VitalFlow.Chip.Filled"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1">
-
-                            <com.google.android.material.chip.Chip
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="center"
-                                android:clickable="false"
-                                android:focusable="false"
-                                android:text="Fertile"
-                                app:tint="@color/text_secondary"
-                                android:textSize="11sp"
-                                app:chipBackgroundColor="@color/chip_bg_unselected"
-                                app:chipIcon="@drawable/ic_leaf"
-                                app:chipIconSize="10dp"
-                                app:chipIconTint="@color/text_success"
-                                app:chipMinHeight="24dp"
-                                app:chipStrokeColor="@color/divider_color"
-                                app:chipStrokeWidth="1dp"
-                                app:ensureMinTouchTargetSize="false"
-                                app:iconEndPadding="0dp"
-                                app:iconStartPadding="2dp"
-                                app:textEndPadding="2dp"
-                                app:textStartPadding="2dp" />
-                        </FrameLayout>
-
-                        <FrameLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1">
-
-                            <com.google.android.material.chip.Chip
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="center"
-                                android:clickable="false"
-                                android:focusable="false"
-                                android:text="Ovul."
-                                app:tint="@color/text_secondary"
-                                android:textSize="11sp"
-                                app:chipBackgroundColor="@color/chip_bg_unselected"
-                                app:chipIcon="@drawable/ic_egg"
-                                app:chipIconSize="10dp"
-                                app:chipIconTint="@color/accent_purple"
-                                app:chipMinHeight="24dp"
-                                app:chipStrokeColor="@color/divider_color"
-                                app:chipStrokeWidth="1dp"
-                                app:ensureMinTouchTargetSize="false"
-                                app:iconEndPadding="0dp"
-                                app:iconStartPadding="2dp"
-                                app:textEndPadding="2dp"
-                                app:textStartPadding="2dp" />
-                        </FrameLayout>
-
-                        <FrameLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1">
-
-                            <com.google.android.material.chip.Chip
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="center"
-                                android:clickable="false"
-                                android:focusable="false"
-                                android:text="Pred."
-                                app:tint="@color/text_secondary"
-                                android:textSize="11sp"
-                                app:chipBackgroundColor="@color/chip_bg_unselected"
-                                app:chipIcon="@drawable/ic_ring"
-                                app:chipIconSize="10dp"
-                                app:chipIconTint="@color/warning_red"
-                                app:chipMinHeight="24dp"
-                                app:chipStrokeColor="@color/divider_color"
-                                app:chipStrokeWidth="1dp"
-                                app:ensureMinTouchTargetSize="false"
-                                app:iconEndPadding="0dp"
-                                app:iconStartPadding="2dp"
-                                app:textEndPadding="2dp"
-                                app:textStartPadding="2dp" />
-                        </FrameLayout>
-
-                        <FrameLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1">
-
-                            <com.google.android.material.chip.Chip
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="center"
-                                android:clickable="false"
-                                android:focusable="false"
-                                android:text="Symp."
-                                app:tint="@color/text_secondary"
-                                android:textSize="11sp"
-                                app:chipBackgroundColor="@color/chip_bg_unselected"
-                                app:chipIcon="@drawable/shape_circle_solid"
-                                app:chipIconSize="10dp"
-                                app:chipIconTint="@color/secondary"
-                                app:chipMinHeight="24dp"
-                                app:chipStrokeColor="@color/divider_color"
-                                app:chipStrokeWidth="1dp"
-                                app:ensureMinTouchTargetSize="false"
-                                app:iconEndPadding="0dp"
-                                app:iconStartPadding="2dp"
-                                app:textEndPadding="2dp"
-                                app:textStartPadding="2dp" />
-                        </FrameLayout>
-
+                            android:layout_marginStart="8dp"
+                            android:text="@string/cycle_today"
+                            android:textColor="?attr/vfPaper"
+                            android:visibility="gone"
+                            app:chipBackgroundColor="@color/lumen_ink"
+                            app:chipIcon="@drawable/ic_tb_arrow_back_up"
+                            app:chipIconTint="?attr/vfPaper"
+                            app:chipIconVisible="true" />
                     </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginTop="24dp"
-                android:text="Flow Intensity History"
-                android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                android:textColor="@color/text_primary"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                    <!-- Flow intensity of the latest flow days -->
+                    <TextView
+                        style="@style/Widget.VitalFlow.HomeSectionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_marginTop="28dp"
+                        android:text="@string/cycle_flow_title" />
 
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="12dp"
-                app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/glass_card_stroke"
-                app:strokeWidth="1dp">
-
-                <com.github.mikephil.charting.charts.LineChart
-                    android:id="@+id/chartCycle"
-                    android:layout_width="match_parent"
-                    android:layout_height="200dp"
-                    android:padding="16dp" />
-            </com.google.android.material.card.MaterialCardView>
-
-            <TextView
-                android:id="@+id/tvHistoryTitleCycle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginTop="24dp"
-                android:text="Previous Cycles"
-                android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                android:textColor="@color/text_primary"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerHistory"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="12dp"
-                android:layout_marginTop="8dp"
-                android:nestedScrollingEnabled="false" />
-
-            <LinearLayout
-                android:id="@+id/layoutEmptyPeriod"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingVertical="24dp"
-                android:visibility="gone">
-
-                <com.airbnb.lottie.LottieAnimationView
-                    android:layout_width="180dp"
-                    android:layout_height="180dp"
-                    app:lottie_rawRes="@raw/anim_empty_period"
-                    app:lottie_autoPlay="true"
-                    app:lottie_loop="true" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="No cycle history yet"
-                    android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                    android:textColor="@color/text_secondary"
-                    android:layout_marginTop="8dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Log your first period to start tracking"
-                    android:textAppearance="@style/TextAppearance.VitalFlow.Caption"
-                    android:textColor="@color/text_tertiary"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginTop="24dp"
-                android:text="Symptom Trends"
-                android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                android:textColor="@color/text_primary"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="32dp"
-                app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/glass_card_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    <com.vitalflow.app.ui.lumen.AreaChartView
+                        android:id="@+id/chartFlow"
+                        android:layout_width="match_parent"
+                        android:layout_height="130dp"
+                        android:layout_marginTop="8dp" />
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:id="@+id/tvFlowEmpty"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Most Frequent Symptoms"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
-                        android:layout_marginBottom="12dp" />
+                        android:layout_marginTop="8dp"
+                        android:text="@string/cycle_flow_empty"
+                        android:textColor="@color/lumen_muted"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
+
+                    <!-- Past periods: dates, days of bleeding, cycle length -->
+                    <TextView
+                        style="@style/Widget.VitalFlow.HomeSectionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_marginTop="28dp"
+                        android:text="@string/cycle_previous_title" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/recyclerHistory"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:nestedScrollingEnabled="false" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutEmptyPeriod"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_lumen_circle"
+                            android:backgroundTint="@color/lumen_wash_magenta"
+                            android:importantForAccessibility="no"
+                            android:padding="11dp"
+                            android:src="@drawable/ic_tb_calendar"
+                            app:tint="@color/lumen_hue_magenta" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/fraunces"
+                                android:text="@string/cycle_previous_empty_title"
+                                android:textColor="@color/lumen_ink"
+                                android:textSize="16sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/cycle_previous_empty"
+                                android:textColor="@color/lumen_muted"
+                                android:textSize="13sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Most logged symptoms -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="28dp"
+                        android:baselineAligned="true"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.HomeSectionTitle"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/cycle_symptoms_title" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/cycle_symptoms_note"
+                            android:textColor="@color/lumen_muted"
+                            android:textSize="12sp" />
+                    </LinearLayout>
 
                     <com.google.android.material.chip.ChipGroup
                         android:id="@+id/chipGroupSymptoms"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:chipSpacing="8dp" />
+                        android:layout_marginTop="8dp"
+                        app:chipSpacingHorizontal="8dp" />
+
+                    <TextView
+                        android:id="@+id/tvSymptomsEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/cycle_symptoms_empty"
+                        android:textColor="@color/lumen_muted"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+            </FrameLayout>
+        </androidx.core.widget.NestedScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/btnJumpToday"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_margin="16dp"
-        android:text="Today"
-        android:textColor="@color/primary"
-        android:textStyle="bold"
-        app:backgroundTint="@color/chip_bg_selected"
-        app:icon="@drawable/ic_calendar_today"
-        app:iconTint="@color/primary"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:visibility="gone" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    <!-- Fades in behind the status bar once the page scrolls under it -->
+    <View
+        android:id="@+id/statusScrim"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:alpha="0"
+        android:background="?attr/vfPaper"
+        android:importantForAccessibility="no" />
+</FrameLayout>

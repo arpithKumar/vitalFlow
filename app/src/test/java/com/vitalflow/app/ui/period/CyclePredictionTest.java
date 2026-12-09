@@ -195,4 +195,41 @@ public class CyclePredictionTest {
         assertEquals(6, CyclePrediction.of(logs, d("2026-12-05")).daysLate());
         assertEquals(0, CyclePrediction.of(new ArrayList<>(), d("2026-12-05")).daysLate());
     }
+
+    // --- Wheel ---
+
+    @Test
+    public void wheel_showsEachDayOfTheCycleByPhase() {
+        CyclePrediction p = CyclePrediction.of(
+                flowDays("2026-01-01", "2026-01-02", "2026-01-03", "2026-01-04", "2026-01-05"), d("2026-01-14"));
+        CyclePrediction.Phase[] wheel = p.wheel();
+        assertEquals(28, wheel.length);
+        for (int i = 0; i < 5; i++) assertEquals(CyclePrediction.Phase.MENSTRUAL, wheel[i]);
+        assertEquals(CyclePrediction.Phase.FOLLICULAR, wheel[8]);
+        for (int i = 9; i < 14; i++) assertEquals(CyclePrediction.Phase.FERTILE, wheel[i]);
+        assertEquals("ovulation 14 days before the next start (Jan 29)", CyclePrediction.Phase.OVULATION, wheel[14]);
+        assertEquals(CyclePrediction.Phase.LUTEAL, wheel[27]);
+        assertEquals(13, p.wheelToday());
+    }
+
+    @Test
+    public void wheel_hasNoTodayWhenLate() {
+        CyclePrediction p = CyclePrediction.of(flowDays("2026-01-01", "2026-01-02"), d("2026-02-03"));
+        assertEquals(28, p.wheel().length);
+        assertEquals(-1, p.wheelToday());
+    }
+
+    @Test
+    public void wheel_isEmptyWithoutAPeriod() {
+        CyclePrediction p = CyclePrediction.of(Collections.emptyList(), d("2026-02-03"));
+        assertEquals(0, p.wheel().length);
+        assertEquals(-1, p.wheelToday());
+    }
+
+    @Test
+    public void periodDays_usesTheLoggedDaysOrFiveForOneDay() {
+        assertEquals(5, CyclePrediction.of(flowDays("2026-01-01"), d("2026-01-10")).periodDays());
+        assertEquals(3, CyclePrediction.of(flowDays("2026-01-01", "2026-01-02", "2026-01-03"), d("2026-01-10")).periodDays());
+        assertEquals(5, CyclePrediction.of(Collections.emptyList(), d("2026-01-10")).periodDays());
+    }
 }
