@@ -4,7 +4,6 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.core.content.ContextCompat;
 import androidx.navigation.Navigation;
 
 import com.bumptech.glide.Glide;
@@ -54,11 +53,22 @@ final class AccountSection extends ProfileSection {
     private void showUser() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null || binding == null) return;
-        binding.tvName.setText(user.getDisplayName() != null ? user.getDisplayName() : "Healthy User");
+        String name = user.getDisplayName() != null && !user.getDisplayName().trim().isEmpty()
+                ? user.getDisplayName().trim() : getString(R.string.settings_name_unknown);
+        binding.tvName.setText(name);
         binding.tvEmail.setText(user.getEmail());
+        showInitial(name);
         if (user.getPhotoUrl() != null) {
-            Glide.with(host).load(user.getPhotoUrl()).placeholder(R.drawable.ic_user_dummy).into(binding.imgProfile);
+            binding.imgProfile.setVisibility(View.VISIBLE);
+            Glide.with(host).load(user.getPhotoUrl()).into(binding.imgProfile);
         }
+    }
+
+    /** The first letter of the name, shown until (or instead of) a photo. */
+    private void showInitial(String name) {
+        if (binding == null) return;
+        int first = name.codePointAt(0);
+        binding.tvInitial.setText(new String(Character.toChars(Character.toUpperCase(first))));
     }
 
     private void editName() {
@@ -66,15 +76,15 @@ final class AccountSection extends ProfileSection {
         if (user == null) return;
         EditText field = new EditText(requireContext());
         field.setText(user.getDisplayName());
-        field.setHint("Enter your name");
+        field.setHint(R.string.settings_edit_hint);
         field.setPadding(50, 40, 50, 40);
         field.setBackgroundResource(android.R.color.transparent);
 
         new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Update Profile")
-                .setMessage("Change your display name visible in the app.")
+                .setTitle(R.string.settings_edit_title)
+                .setMessage(R.string.settings_edit_message)
                 .setView(field)
-                .setPositiveButton("Save", (dialog, which) -> {
+                .setPositiveButton(R.string.settings_edit_save, (dialog, which) -> {
                     String name = field.getText().toString().trim();
                     if (name.isEmpty()) {
                         Toast.makeText(getContext(), R.string.profile_name_empty, Toast.LENGTH_SHORT).show();
@@ -85,13 +95,14 @@ final class AccountSection extends ProfileSection {
                                 if (binding == null) return; // left the screen meanwhile
                                 if (task.isSuccessful()) {
                                     binding.tvName.setText(name);
-                                    Toast.makeText(getContext(), "Profile updated!", Toast.LENGTH_SHORT).show();
+                                    showInitial(name);
+                                    Toast.makeText(getContext(), R.string.settings_name_saved, Toast.LENGTH_SHORT).show();
                                 } else {
                                     Toast.makeText(getContext(), R.string.profile_name_not_saved, Toast.LENGTH_LONG).show();
                                 }
                             });
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
 
@@ -104,23 +115,16 @@ final class AccountSection extends ProfileSection {
     private void showPro() {
         if (binding == null) return;
         boolean pro = isPro();
-        if (pro) {
-            binding.bgPro.setBackgroundResource(R.drawable.bg_pro_gradient);
-            binding.tvProTitle.setText("Gold Member");
-            binding.tvProSubtitle.setText("Premium features active");
-            binding.btnProAction.setText("ACTIVE");
-        } else {
-            binding.bgPro.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.app_surface));
-            binding.tvProTitle.setText("Upgrade to Pro");
-            binding.tvProSubtitle.setText("Unlock advanced insights");
-            binding.btnProAction.setText("UPGRADE");
-        }
-        binding.btnProAction.setEnabled(!pro);
+        binding.tvProTitle.setText(pro ? R.string.settings_pro_active_title : R.string.settings_pro_title);
+        binding.tvProSubtitle.setText(pro ? R.string.settings_pro_active_subtitle : R.string.settings_pro_subtitle);
+        binding.btnProAction.setText(pro ? R.string.settings_pro_active : R.string.settings_pro_action);
+        // Stays tappable when active: it then says you are already a member.
+        binding.btnProAction.setEnabled(true);
 
-        // Excel export is a Pro feature.
-        binding.cardExport.setVisibility(View.VISIBLE);
+        // Excel export is a Pro feature: a lock until then.
         binding.cardExport.setAlpha(pro ? 1f : 0.6f);
-        binding.imgExportArrow.setImageResource(pro ? R.drawable.ic_chevron_right : R.drawable.ic_lock);
+        binding.imgExportArrow.setImageResource(pro ? R.drawable.ic_tb_chevron_right : R.drawable.ic_lock);
+        binding.cardExport.setContentDescription(pro ? null : getString(R.string.settings_export_locked));
         binding.cardExport.setOnClickListener(v -> {
             if (isPro()) dataTransfer.export(requireContext());
             else showUpgrade();
@@ -128,33 +132,29 @@ final class AccountSection extends ProfileSection {
     }
 
     private void onProTapped() {
-        if (isPro()) Toast.makeText(getContext(), "You are already a Premium Member!", Toast.LENGTH_SHORT).show();
+        if (isPro()) Toast.makeText(getContext(), R.string.settings_pro_already, Toast.LENGTH_SHORT).show();
         else showUpgrade();
     }
 
     private void showUpgrade() {
         String[] features = {
-                "📊  Export Data to Excel (Doctor Ready)",
-                "☁️  Secure Cloud Backup & Sync",
-                "🤖  Advanced AI Health Insights",
-                "📈  Unlimited History Trends",
-                "🚫  Ad-Free Experience"
+                getString(R.string.settings_pro_feature_excel),
+                getString(R.string.settings_pro_feature_backup),
+                getString(R.string.settings_pro_feature_ai),
+                getString(R.string.settings_pro_feature_history),
+                getString(R.string.settings_pro_feature_ads)
         };
         new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Unlock VitalFlow Premium 👑")
+                .setTitle(R.string.settings_pro_sheet_title)
                 .setItems(features, null)
-                .setPositiveButton("Subscribe - $4.99/mo", (dialog, which) -> {
+                .setPositiveButton(R.string.settings_pro_subscribe, (dialog, which) -> {
                     // Mock purchase: no payment is taken.
                     prefs.edit().putBoolean(KEY_PRO, true).apply();
                     if (binding == null) return;
                     showPro();
-                    binding.lottieSync.playAnimation();
-                    Toast.makeText(getContext(), "Welcome to Pro Club!", Toast.LENGTH_LONG).show();
-                    binding.lottieSync.postDelayed(() -> {
-                        if (binding != null) binding.lottieSync.cancelAnimation();
-                    }, 2000);
+                    Toast.makeText(getContext(), R.string.settings_pro_welcome, Toast.LENGTH_LONG).show();
                 })
-                .setNegativeButton("Maybe Later", (dialog, which) -> dialog.dismiss())
+                .setNegativeButton(R.string.settings_pro_later, (dialog, which) -> dialog.dismiss())
                 .show();
     }
 

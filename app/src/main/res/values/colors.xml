@@ -9,8 +9,6 @@
     <!-- ═══════════════════════════════════════════════ -->
     <color name="primary">@color/lumen_action</color>
     <color name="primary_dark">@color/lumen_action_deep</color>
-    <color name="primary_light">@color/lumen_action_wash</color>
-    <color name="secondary">@color/lumen_signal</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  SURFACES                                       -->
@@ -46,10 +44,7 @@
     <!--  SEMANTIC STATUS                                -->
     <!-- ═══════════════════════════════════════════════ -->
     <color name="warning_red">#EF4444</color>
-    <color name="info_blue">#3B82F6</color>
     <color name="warning_yellow">#F59E0B</color>
-    <color name="bg_success">#ECFDF5</color>
-    <color name="text_success">#059669</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  CHARTS (MPAndroidChart)                        -->
@@ -68,7 +63,6 @@
     <!--  THEMED CARDS                                   -->
     <!-- ═══════════════════════════════════════════════ -->
 
-    <color name="bg_tip_card">#FFFBEB</color>
 
 
 
@@ -76,13 +70,10 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  INSIGHT CARD STATES                            -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="bg_insight_info">#EFF6FF</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  STREAK / HOME BANNER                           -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="bg_streak_card">#FFF8E7</color>
-    <color name="text_streak_label">#D97706</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  SWIPE TO DELETE                                -->
@@ -93,7 +84,6 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  PROFILE / MISC TEXT                            -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="text_pro_badge">#D97706</color>
     <color name="text_skip">#F97316</color>
 
     <!-- ═══════════════════════════════════════════════ -->
@@ -126,7 +116,6 @@
     <!--  MEDICATION STATUS STRIPS                       -->
     <!-- ═══════════════════════════════════════════════ -->
     <color name="med_status_taken">#2E7D32</color>
-    <color name="med_status_pending">#F57F17</color>
     <color name="med_status_skipped">#757575</color>
 
     <!-- ═══════════════════════════════════════════════ -->

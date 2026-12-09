@@ -1,5 +1,10 @@
 package com.vitalflow.app.ui.report;
 
+import android.content.Context;
+import com.vitalflow.app.R;
+import com.vitalflow.app.utils.AppLog;
+import dagger.hilt.android.qualifiers.ApplicationContext;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -50,12 +55,17 @@ public class ReportViewModel extends ViewModel {
     private final MutableLiveData<Report> reportState = new MutableLiveData<>();
     private final MutableLiveData<Boolean> isLoading = new MutableLiveData<>(false);
     private final MutableLiveData<String> errorState = new MutableLiveData<>();
+    private final Context app;
+    /** How regular the cycle is, from all period logs (the report itself lists the latest three). */
+    private final MutableLiveData<CycleRegularity.Level> regularity = new MutableLiveData<>(CycleRegularity.Level.UNKNOWN);
     private final OnlyOnce<Report> exported = new OnlyOnce<>();
     private final OnlyOnce<String> reportedErrors = new OnlyOnce<>();
 
     @Inject
-    public ReportViewModel(DailyHealthRepository days, CycleRepository cycle, MedicationRepository medications,
-                           VitalsRepository vitals, DataTransfer dataTransfer, GeminiRepository geminiRepository) {
+    public ReportViewModel(@ApplicationContext Context app, DailyHealthRepository days, CycleRepository cycle,
+                           MedicationRepository medications, VitalsRepository vitals, DataTransfer dataTransfer,
+                           GeminiRepository geminiRepository) {
+        this.app = app;
         this.days = days;
         this.cycle = cycle;
         this.medications = medications;
@@ -81,6 +91,10 @@ public class ReportViewModel extends ViewModel {
         return errorState;
     }
 
+    public LiveData<CycleRegularity.Level> getRegularity() {
+        return regularity;
+    }
+
     /** @return true if this report still has to be saved as a file; later deliveries return false */
     public boolean claimForExport(Report report) {
         return exported.claim(report);
@@ -91,6 +105,16 @@ public class ReportViewModel extends ViewModel {
         return reportedErrors.claim(message);
     }
 
+    /**
+     * The Report screen's report, made once: turning the phone or coming back from a share doesn't
+     * make it again (or ask the AI again).
+     */
+    public void ensureReport() {
+        if (reportState.getValue() != null || Boolean.TRUE.equals(isLoading.getValue())) return;
+        generateFullReport();
+    }
+
+    /** A new report every time (Home's PDF button). */
     public void generateFullReport() {
         isLoading.setValue(true);
         String userName = FirebaseAuth.getInstance().getCurrentUser() != null
@@ -102,20 +126,21 @@ public class ReportViewModel extends ViewModel {
         Single<List<PeriodLog>> cycleSource = cycle.lastThreeCycles().subscribeOn(Schedulers.io());
         Single<List<Medication>> medSource = medications.allOnce().subscribeOn(Schedulers.io());
 
-        // Fetch Vitals & Sort/Limit in background
+        // Every reading, newest first (the report and the AI get the latest ten).
         Single<List<Vital>> vitalSource = vitals.allOnce()
                 .subscribeOn(Schedulers.io())
                 .map(list -> list.stream()
                         .sorted((v1, v2) -> Long.compare(v2.getTimestamp(), v1.getTimestamp()))
-                        .limit(10)
                         .collect(Collectors.toList()));
+        disposables.add(cycle.allOnce().subscribeOn(Schedulers.io())
+                .map(CycleRegularity::level)
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(regularity::setValue, e -> AppLog.warn("ReportViewModel", "Cycle regularity not worked out", e)));
 
         disposables.add(
                 Single.zip(healthSource, cycleSource, medSource, vitalSource,
-                                (health, cycles, meds, vitals) -> {
-                                    // Create container object to pass to next step
-                                    return new RawData(health, cycles, meds, vitals);
-                                })
+                                (health, cycles, meds, all) -> new RawData(health, cycles, meds,
+                                        all.subList(0, Math.min(10, all.size())), LatestVitals.of(all)))
                         .flatMap(data -> {
                             // The AI gets the logged numbers only: no name or account details.
                             LocalDate today = LocalDate.now();
@@ -130,6 +155,7 @@ public class ReportViewModel extends ViewModel {
                                             Report report = new Report(userName, data.cycles, data.health, data.vitals, data.meds, aiSummary);
                                             report.aiNotice = AiNotice.report(start, today, Locale.getDefault());
                                             report.regularityScore = CycleRegularity.of(data.cycles);
+                                            report.latestVitals = data.latest;
                                             emitter.onSuccess(report);
                                         }
 
@@ -137,10 +163,11 @@ public class ReportViewModel extends ViewModel {
                                         public void onError(Throwable t) {
                                             // The report still works without the AI summary.
                                             String summary = t instanceof AiNotAllowedException
-                                                    ? "AI summary is off. Turn on AI features in Settings to include one."
-                                                    : "No AI summary this time. " + AiException.messageFor(t);
+                                                    ? app.getString(R.string.report_summary_off)
+                                                    : app.getString(R.string.report_summary_failed, AiException.messageFor(t));
                                             Report report = new Report(userName, data.cycles, data.health, data.vitals, data.meds, summary);
                                             report.regularityScore = CycleRegularity.of(data.cycles);
+                                            report.latestVitals = data.latest;
                                             emitter.onSuccess(report);
                                         }
                                     }));
@@ -152,7 +179,8 @@ public class ReportViewModel extends ViewModel {
                                     isLoading.setValue(false);
                                 },
                                 throwable -> {
-                                    errorState.setValue("Failed to generate report: " + throwable.getMessage());
+                                    AppLog.error("ReportViewModel", "Report not made", throwable);
+                                    errorState.setValue(app.getString(R.string.report_failed));
                                     isLoading.setValue(false);
                                 }
                         )
@@ -164,12 +192,14 @@ public class ReportViewModel extends ViewModel {
         List<PeriodLog> cycles;
         List<Medication> meds;
         List<Vital> vitals;
+        List<Vital> latest;
 
-        RawData(List<DailyHealth> h, List<PeriodLog> c, List<Medication> m, List<Vital> v) {
+        RawData(List<DailyHealth> h, List<PeriodLog> c, List<Medication> m, List<Vital> v, List<Vital> latest) {
             this.health = h;
             this.cycles = c;
             this.meds = m;
             this.vitals = v;
+            this.latest = latest;
         }
     }
 

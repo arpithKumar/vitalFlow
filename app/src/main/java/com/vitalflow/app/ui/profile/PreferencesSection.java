@@ -39,22 +39,17 @@ final class PreferencesSection extends ProfileSection {
 
     private static final String KEY_LOCK = "biometric_enabled";
 
-    private record Persona(String name, String description, String example) {
-    }
-
-    private static final Persona[] PERSONAS = {
-            new Persona("Standard Coach", "A friendly, balanced health assistant.", "\"Great job hitting your step goal today! Keep it up.\""),
-            new Persona("Zen Master 🧘‍♀️", "Highly spiritual, calming and mindful.", "\"Breathe deeply. Your body needs rest today to find harmony.\""),
-            new Persona("Cheerleader 📣", "Overly enthusiastic, high-energy hype.", "\"OMG you absolutely crushed your water goal! You're a Rockstar!\""),
-            new Persona("Drill Sergeant 🪖", "Tough, loud, no-excuses military style.", "\"You are 500ml short on water. Drink up, soldier! No excuses.\"")
-    };
-
     private final CrashReporting crashReporting;
 
     PreferencesSection(ProfileFragment host, FragmentProfileBinding binding, CrashReporting crashReporting) {
         super(host, binding);
         this.crashReporting = crashReporting;
         setupAppearance(binding);
+        SwitchRow.bind(binding.rowOled, binding.switchOled);
+        SwitchRow.bind(binding.rowNotifications, binding.switchNotifications);
+        SwitchRow.bind(binding.rowBiometric, binding.switchBiometric);
+        SwitchRow.bind(binding.rowCrashReports, binding.switchCrashReports);
+        SwitchRow.bind(binding.rowAiFeatures, binding.switchAiFeatures);
 
         binding.switchNotifications.setChecked(prefs.getBoolean("notifications", true));
         binding.switchNotifications.setOnCheckedChangeListener((button, on) -> {
@@ -105,7 +100,8 @@ final class PreferencesSection extends ProfileSection {
         boolean dark = ThemeMode.isDark(requireContext());
         binding.switchOled.setChecked(ThemeMode.isOledOn(requireContext()));
         binding.switchOled.setEnabled(dark);
-        if (!dark) binding.switchOled.setContentDescription(getString(R.string.settings_oled_needs_dark));
+        binding.rowOled.setAlpha(dark ? 1f : 0.5f);
+        if (!dark) binding.rowOled.setContentDescription(getString(R.string.settings_oled_needs_dark));
         binding.switchOled.setOnCheckedChangeListener((button, on) -> {
             ThemeMode.setOled(requireContext(), on);
             // The OLED theme is applied when the screen is created; redraw it now.
@@ -177,35 +173,38 @@ final class PreferencesSection extends ProfileSection {
         if (binding == null) return;
         String key = SecurePrefsHelper.getGeminiKey(requireContext());
         boolean connected = key != null && !key.isEmpty();
-        binding.tvGeminiStatus.setText(connected ? "Connected" : "Tap to Connect");
+        binding.tvGeminiStatus.setText(connected ? R.string.settings_gemini_connected : R.string.settings_gemini_connect);
         binding.tvGeminiStatus.setTextColor(ContextCompat.getColor(requireContext(),
-                connected ? R.color.primary : R.color.text_secondary));
+                connected ? R.color.lumen_hue_green : R.color.lumen_muted));
         binding.cardAiPersona.setVisibility(connected ? View.VISIBLE : View.GONE);
     }
 
     private void setupPersona(FragmentProfileBinding binding) {
-        binding.tvCurrentPersona.setText(prefs.getString("ai_persona", "Standard Coach"));
-        ArrayAdapter<Persona> adapter = new ArrayAdapter<>(requireContext(), 0, PERSONAS) {
+        binding.tvCurrentPersona.setText(CoachPersona.of(prefs.getString("ai_persona", null)).label);
+        CoachPersona[] personas = CoachPersona.values();
+        ArrayAdapter<CoachPersona> adapter = new ArrayAdapter<>(requireContext(), 0, personas) {
             @NonNull
             @Override
             public View getView(int position, @Nullable View row, @NonNull ViewGroup parent) {
                 if (row == null) row = LayoutInflater.from(getContext()).inflate(R.layout.item_persona, parent, false);
-                Persona p = getItem(position);
+                CoachPersona p = getItem(position);
                 if (p != null) {
-                    ((TextView) row.findViewById(R.id.tvPersonaName)).setText(p.name());
-                    ((TextView) row.findViewById(R.id.tvPersonaDesc)).setText(p.description());
-                    ((TextView) row.findViewById(R.id.tvPersonaExample)).setText(p.example());
+                    ((TextView) row.findViewById(R.id.tvPersonaName)).setText(p.label);
+                    ((TextView) row.findViewById(R.id.tvPersonaDesc)).setText(p.description);
+                    ((TextView) row.findViewById(R.id.tvPersonaExample)).setText(p.example);
                 }
                 return row;
             }
         };
         binding.cardAiPersona.setOnClickListener(v -> new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Select Coach Personality")
+                .setTitle(R.string.settings_persona_title)
                 .setAdapter(adapter, (dialog, which) -> {
-                    String name = PERSONAS[which].name();
-                    prefs.edit().putString("ai_persona", name).apply();
-                    if (this.binding != null) this.binding.tvCurrentPersona.setText(name);
-                    Toast.makeText(getContext(), "Coach set to: " + name, Toast.LENGTH_SHORT).show();
+                    CoachPersona chosen = personas[which];
+                    // The saved name stays the original one: the AI's tone reads it.
+                    prefs.edit().putString("ai_persona", chosen.stored).apply();
+                    if (this.binding != null) this.binding.tvCurrentPersona.setText(chosen.label);
+                    Toast.makeText(getContext(), getString(R.string.settings_persona_set, getString(chosen.label)),
+                            Toast.LENGTH_SHORT).show();
                 })
                 .show());
     }
@@ -217,12 +216,11 @@ final class PreferencesSection extends ProfileSection {
         if (binding == null) return;
         boolean applies = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
         binding.rowExactAlarm.setVisibility(applies ? View.VISIBLE : View.GONE);
-        binding.dividerExactAlarm.setVisibility(applies ? View.VISIBLE : View.GONE);
         if (!applies) return;
         boolean onTime = MedReminderScheduler.canRingOnTime(requireContext());
         binding.tvExactAlarmState.setText(onTime ? R.string.settings_exact_alarm_on : R.string.settings_exact_alarm_off);
         binding.tvExactAlarmState.setTextColor(ContextCompat.getColor(requireContext(),
-                onTime ? R.color.med_status_taken : R.color.med_status_pending));
+                onTime ? R.color.lumen_hue_green : R.color.lumen_hue_amber));
         binding.btnAllowExactAlarm.setVisibility(onTime ? View.GONE : View.VISIBLE);
         binding.btnAllowExactAlarm.setOnClickListener(v -> ExactAlarmSheet.openSystemSetting(requireContext()));
     }

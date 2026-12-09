@@ -14,6 +14,8 @@ public class Report {
     public List<DailyHealth> last30DaysStats;
     public List<Vital> recentVitals;
     public List<Medication> activeMedications;
+    /** The newest reading of each type, for the Report screen. */
+    public List<Vital> latestVitals;
 
     /** Summary of the logs: written by the AI, or a message saying why there is none. */
     public String aiSummary;

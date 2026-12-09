@@ -14,10 +14,7 @@
     <!--  SEMANTIC STATUS                                -->
     <!-- ═══════════════════════════════════════════════ -->
     <color name="warning_red">#F87171</color>
-    <color name="info_blue">#60A5FA</color>
     <color name="warning_yellow">#FBBF24</color>
-    <color name="bg_success">#064E3B</color>
-    <color name="text_success">#34D399</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  CHARTS  (MPAndroidChart)                       -->
@@ -36,7 +33,6 @@
     <!--  THEMED CARDS                                   -->
     <!-- ═══════════════════════════════════════════════ -->
 
-    <color name="bg_tip_card">#1C1810</color>
 
 
 
@@ -44,13 +40,10 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  INSIGHT CARD STATES                            -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="bg_insight_info">#172554</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  STREAK / HOME BANNER                           -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="bg_streak_card">#1C1810</color>
-    <color name="text_streak_label">#FBBF24</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  SWIPE TO DELETE                                -->
@@ -61,7 +54,6 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  PROFILE / MISC TEXT                            -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="text_pro_badge">#FBBF24</color>
     <color name="text_skip">#FB923C</color>
 
     <!-- ═══════════════════════════════════════════════ -->
@@ -79,7 +71,6 @@
     <!--  MEDICATION STATUS STRIPS                       -->
     <!-- ═══════════════════════════════════════════════ -->
     <color name="med_status_taken">#388E3C</color>
-    <color name="med_status_pending">#F9A825</color>
     <color name="med_status_skipped">#9E9E9E</color>
 
     <!-- ═══════════════════════════════════════════════ -->

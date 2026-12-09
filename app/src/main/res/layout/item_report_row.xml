@@ -1,66 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A row of the Report (a reading or a medicine): icon disc, name and detail, value; it opens the
+     screen it comes from. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical">
+    style="@style/Widget.VitalFlow.GlanceRow"
+    android:clickable="true"
+    android:focusable="true"
+    android:minHeight="60dp">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingVertical="10dp">
+    <ImageView
+        android:id="@+id/imgRowIcon"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:background="@drawable/bg_lumen_circle"
+        android:importantForAccessibility="no"
+        android:padding="9dp"
+        tools:src="@drawable/ic_tb_heartbeat" />
 
-        <!-- Left accent dot -->
-        <View
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:layout_marginEnd="12dp"
-            android:background="@drawable/shape_circle_solid"
-            android:backgroundTint="@color/primary" />
+    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
 
-        <!-- Label + sub -->
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvRowLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                tools:text="Heart Rate" />
-
-            <TextView
-                android:id="@+id/tvRowSub"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp"
-                tools:text="2026-05-21 10:30" />
-        </LinearLayout>
-
-        <!-- Value -->
         <TextView
-            android:id="@+id/tvRowValue"
+            android:id="@+id/tvRowLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/primary"
+            android:textColor="@color/lumen_ink"
             android:textSize="15sp"
-            android:textStyle="bold"
-            tools:text="72 bpm" />
+            tools:text="Heart rate" />
+
+        <TextView
+            android:id="@+id/tvRowSub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/lumen_muted"
+            android:textSize="12sp"
+            android:visibility="gone"
+            tools:text="1000 IU · 8:00 AM" />
     </LinearLayout>
 
-    <!-- Divider -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginStart="20dp"
-        android:background="@color/glass_card_stroke" />
+    <TextView
+        android:id="@+id/tvRowValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/fraunces"
+        android:textColor="@color/lumen_ink"
+        android:textSize="18sp"
+        tools:text="72" />
 
+    <TextView
+        android:id="@+id/tvRowUnit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:textColor="@color/lumen_muted"
+        android:textSize="12sp"
+        tools:text="bpm" />
 </LinearLayout>

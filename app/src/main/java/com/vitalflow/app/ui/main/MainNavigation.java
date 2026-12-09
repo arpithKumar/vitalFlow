@@ -194,7 +194,14 @@ public final class MainNavigation implements DefaultLifecycleObserver {
 
     /** Opens a main tab as a tap on the bar would (used by shortcuts on the screens). */
     public void openTab(int tabId) {
-        if (isTab(tabId)) binding.bottomNav.setSelectedItemId(tabId);
+        if (!isTab(tabId)) return;
+        // Already that tab, but a screen opened from it is showing (Settings → Report from Home):
+        // go back to the tab itself. Selecting the selected tab would do nothing.
+        if (tabId == currentTab && navController != null && currentDestinationId() != tabId) {
+            navController.popBackStack(tabId, false);
+            return;
+        }
+        binding.bottomNav.setSelectedItemId(tabId);
     }
 
     private void open(String destination) {

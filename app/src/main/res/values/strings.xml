@@ -20,7 +20,7 @@
     <string name="settings_oled_needs_dark">Turn on Dark theme to use true black.</string>
     <string name="settings_crash_reports_title">Share crash reports</string>
     <string name="settings_crash_reports_summary">Anonymous. Sends details of crashes and errors (never your health data), device model and Android version to help fix bugs. Off by default.</string>
-    <string name="daily_reminders">Daily Reminders</string>
+    <string name="daily_reminders">Daily reminders</string>
 
     <!-- App lock -->
     <string name="app_lock_title">VitalFlow is locked</string>
@@ -86,7 +86,7 @@
     <string name="chat_powered_by">Powered by Google Gemini</string>
 
     <!-- Settings: privacy and account -->
-    <string name="settings_privacy_section">Privacy &amp; account</string>
+    <string name="settings_privacy_section">Privacy and account</string>
     <string name="settings_ai_title">AI features</string>
     <string name="settings_ai_summary">Send data to Google Gemini</string>
     <string name="settings_privacy_policy">Privacy policy</string>
@@ -114,7 +114,7 @@
     <string name="delete_failed_signin">Your backup was deleted, but the account couldn\'t be. Try again; your data is still on this phone.</string>
 
     <!-- Log out -->
-    <string name="logout_button">Log Out</string>
+    <string name="logout_button">Log out</string>
     <string name="profile_name_empty">Enter a name first</string>
     <string name="profile_name_not_saved">Your name wasn\'t saved. Check your connection and try again.</string>
     <string name="logout_title">Log out?</string>
@@ -731,4 +731,118 @@
     <string name="plan_exercise_detail">%1$s · %2$s</string>
     <string name="plan_show_steps">Show steps</string>
     <string name="plan_hide_steps">Hide steps</string>
+
+    <!-- Health report (Lumen v5) -->
+    <string name="report_title">Health report</string>
+    <string name="report_back">Back</string>
+    <string name="report_generated">Generated %1$s · last 30 days</string>
+    <string name="report_generating">Making your report…</string>
+    <string name="report_summary_off">AI summary is off. Turn on AI features in Settings to include one.</string>
+    <string name="report_summary_failed">No AI summary this time. %1$s</string>
+    <string name="report_share_subject">My VitalFlow health report</string>
+    <string name="report_share_heading">VitalFlow health report, %1$s</string>
+    <string name="report_share_via">Share report via…</string>
+    <string name="report_averages">30-day averages</string>
+    <string name="report_avg_water">Avg water</string>
+    <string name="report_avg_sleep">Avg sleep</string>
+    <string name="report_cycle">Cycle</string>
+    <string name="report_water_value">%1$s L</string>
+    <string name="report_sleep_value">%1$s h</string>
+    <string name="report_none">–</string>
+    <string name="report_cycle_regular">Regular</string>
+    <string name="report_cycle_mild">Mostly regular</string>
+    <string name="report_cycle_irregular">Irregular</string>
+    <string name="report_adherence">Medication adherence</string>
+    <string name="report_adherence_note">Today</string>
+    <string name="report_adherence_percent">%1$d%%</string>
+    <string name="report_adherence_great">Great consistency</string>
+    <string name="report_adherence_good">Mostly on track</string>
+    <string name="report_adherence_low">Some doses still to take</string>
+    <string name="report_adherence_none">No doses due today</string>
+    <plurals name="report_doses_taken">
+        <item quantity="one">%1$d of %2$d dose taken</item>
+        <item quantity="other">%1$d of %2$d doses taken</item>
+    </plurals>
+    <string name="report_recent_vitals">Recent vitals</string>
+    <string name="report_no_vitals">No readings yet</string>
+    <string name="report_active_meds">Active medications</string>
+    <string name="report_no_meds">No active medications</string>
+    <string name="report_med_detail">%1$s · %2$s</string>
+    <string name="report_export_pdf">Export PDF</string>
+    <string name="report_export_excel">Excel</string>
+    <string name="report_pdf_saved">PDF saved to Downloads</string>
+    <string name="report_failed">The report couldn’t be made. Try again.</string>
+
+    <!-- Profile and settings (Lumen v5) -->
+    <string name="settings_title">Profile and settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_name_unknown">Healthy user</string>
+    <string name="settings_edit_profile">Edit profile</string>
+    <string name="settings_edit_title">Your name</string>
+    <string name="settings_edit_message">Shown in the app.</string>
+    <string name="settings_edit_hint">Your name</string>
+    <string name="settings_edit_save">Save</string>
+    <string name="settings_name_saved">Name saved</string>
+    <string name="settings_pro_title">Upgrade to Pro</string>
+    <string name="settings_pro_subtitle">Unlock charts and cloud backup</string>
+    <string name="settings_pro_action">Upgrade</string>
+    <string name="settings_pro_active_title">Pro member</string>
+    <string name="settings_pro_active_subtitle">Premium features are on</string>
+    <string name="settings_pro_active">Active</string>
+    <string name="settings_pro_already">You’re already a Pro member.</string>
+    <string name="settings_pro_sheet_title">VitalFlow Pro</string>
+    <string name="settings_pro_feature_excel">Export your data to Excel, ready for your doctor</string>
+    <string name="settings_pro_feature_backup">Secure cloud backup and sync</string>
+    <string name="settings_pro_feature_ai">More AI health insights</string>
+    <string name="settings_pro_feature_history">Unlimited history and trends</string>
+    <string name="settings_pro_feature_ads">No ads</string>
+    <string name="settings_pro_subscribe">Subscribe, $4.99 a month</string>
+    <string name="settings_pro_later">Maybe later</string>
+    <string name="settings_pro_welcome">Welcome to Pro!</string>
+    <string name="settings_group_cloud">Cloud and backup</string>
+    <string name="settings_group_ai">AI and intelligence</string>
+    <string name="settings_group_preferences">Preferences</string>
+    <string name="settings_sync_preparing">Preparing…</string>
+    <string name="settings_sync_progress">Backing up: %1$d of %2$d</string>
+    <string name="settings_sync_done">Backup complete</string>
+    <string name="settings_sync_failed">Backup failed: %1$s</string>
+    <string name="settings_backup_schedule_summary">How often your data is backed up</string>
+    <string name="settings_view_report">View health report</string>
+    <string name="settings_view_report_summary">AI summary and PDF export</string>
+    <string name="settings_export">Export my data</string>
+    <string name="settings_export_summary">Download an Excel file</string>
+    <string name="settings_export_locked">Export my data, Pro feature</string>
+    <string name="settings_restore">Restore from Excel</string>
+    <string name="settings_restore_summary">Import a VitalFlow Excel backup</string>
+    <string name="settings_restore_working">Importing…</string>
+    <plurals name="settings_restore_done">
+        <item quantity="one">Restored %d record</item>
+        <item quantity="other">Restored %d records</item>
+    </plurals>
+    <string name="settings_restore_failed">Restore failed: %1$s</string>
+    <string name="settings_gemini">Gemini AI connection</string>
+    <string name="settings_gemini_connected">Connected</string>
+    <string name="settings_gemini_connect">Tap to connect</string>
+    <string name="settings_persona">Coach personality</string>
+    <string name="settings_persona_title">Coach personality</string>
+    <string name="settings_persona_set">Coach: %1$s</string>
+    <string name="settings_oled">OLED true black</string>
+    <string name="settings_oled_summary">Pure black background for OLED screens</string>
+    <string name="settings_reminders_summary">A daily nudge to log water and meds</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_app_lock_summary">Fingerprint, face or screen lock to open</string>
+    <string name="settings_health_data_row">Your health data</string>
+    <string name="settings_delete_summary">Erase your account and cloud data</string>
+    <string name="persona_standard">Standard coach</string>
+    <string name="persona_standard_desc">A friendly, balanced health assistant.</string>
+    <string name="persona_standard_example">“Great job hitting your step goal today! Keep it up.”</string>
+    <string name="persona_zen">Zen master</string>
+    <string name="persona_zen_desc">Calm, gentle and mindful.</string>
+    <string name="persona_zen_example">“Breathe deeply. Your body needs rest today.”</string>
+    <string name="persona_cheerleader">Cheerleader</string>
+    <string name="persona_cheerleader_desc">Upbeat, warm and full of energy.</string>
+    <string name="persona_cheerleader_example">“You smashed your water goal today, amazing!”</string>
+    <string name="persona_drill">Drill sergeant</string>
+    <string name="persona_drill_desc">Firm and direct, no excuses.</string>
+    <string name="persona_drill_example">“You’re 500 ml short on water. Drink up.”</string>
 </resources>

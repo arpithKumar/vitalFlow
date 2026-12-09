@@ -1,505 +1,446 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Health report in Lumen v5 (docs/design/lumen-v5-mockups.html, plan §9.7): summary from the
+     logs, 30-day averages, today's adherence, latest readings, active medicines and export. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/scrollReport"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_page"
-    android:fillViewport="true">
+    android:background="?attr/vfPaper"
+    tools:ignore="Overdraw">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollReport"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingBottom="40dp">
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:overScrollMode="never">
 
-        <!-- Header -->
-        <LinearLayout
-            android:id="@+id/headerReport"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="48dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            app:layout_constraintTop_toTopOf="parent">
+            android:layout_height="wrap_content">
 
             <ImageView
-                android:id="@+id/btnBack"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="16dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
-                android:contentDescription="back button"
-                android:focusable="true"
-                android:padding="12dp"
-                android:src="@drawable/ic_arrow_back"
-                app:tint="@color/text_primary" />
+                android:layout_width="match_parent"
+                android:layout_height="300dp"
+                android:importantForAccessibility="no"
+                android:scaleType="fitXY"
+                android:src="@drawable/bg_hero_waves_amber" />
 
+            <!-- paddingTop gets the status bar's height added in ReportFragment -->
             <LinearLayout
-                android:layout_width="0dp"
+                android:id="@+id/reportContent"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="32dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Health Report"
-                    android:textAppearance="@style/TextAppearance.VitalFlow.Headline"
-                    android:textColor="@color/text_primary"
-                    android:textSize="24sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnBack"
+                        style="@style/Widget.VitalFlow.RoundButton"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:contentDescription="@string/report_back"
+                        app:icon="@drawable/ic_tb_arrow_left" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/fraunces"
+                        android:text="@string/report_title"
+                        android:textColor="@color/lumen_ink"
+                        android:textSize="30sp" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvReportDate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.VitalFlow.Caption"
-                    android:textColor="@color/text_secondary"
-                    tools:text="Generated 21 May 2026" />
-            </LinearLayout>
-        </LinearLayout>
+                    android:layout_marginStart="60dp"
+                    android:textColor="@color/lumen_muted"
+                    android:textSize="13sp"
+                    tools:text="Generated 9 Dec 2026 · last 30 days" />
 
-        <!-- Loading overlay -->
-        <LinearLayout
-            android:id="@+id/layoutReportLoading"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="48dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:visibility="visible"
-            app:layout_constraintTop_toBottomOf="@id/headerReport">
-
-            <com.airbnb.lottie.LottieAnimationView
-                android:layout_width="100dp"
-                android:layout_height="100dp"
-                app:lottie_autoPlay="true"
-                app:lottie_loop="true"
-                app:lottie_rawRes="@raw/loader_dots" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Generating your report…"
-                android:textAppearance="@style/TextAppearance.VitalFlow.Body"
-                android:textColor="@color/text_secondary" />
-        </LinearLayout>
-
-        <!-- Report content (hidden while loading) -->
-        <LinearLayout
-            android:id="@+id/layoutReportContent"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="vertical"
-            android:paddingHorizontal="24dp"
-            android:visibility="gone"
-            app:layout_constraintTop_toBottomOf="@id/headerReport">
-
-            <!-- Summary from the logs (AI-written) -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardAiSummary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/glass_card_stroke"
-                app:strokeWidth="1dp">
-
+                <!-- While the report is made (the AI summary can take a few seconds) -->
                 <LinearLayout
+                    android:id="@+id/layoutReportLoading"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="80dp"
+                    android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:visibility="gone">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <com.google.android.material.progressindicator.CircularProgressIndicator
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_ai_stars"
-                            app:tint="@color/primary" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
-                            android:text="@string/report_summary_title"
-                            android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                            android:textColor="@color/text_primary"
-                            android:textStyle="bold" />
-
-                        <ImageButton
-                            android:id="@+id/btnShareSummary"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/report_summary_share"
-                            android:padding="6dp"
-                            android:src="@drawable/ic_share"
-                            app:tint="@color/primary" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginVertical="12dp"
-                        android:background="@color/glass_card_stroke" />
+                        android:indeterminate="true"
+                        app:indicatorColor="@color/lumen_hue_amber"
+                        app:trackColor="@color/lumen_wash_amber" />
 
                     <TextView
-                        android:id="@+id/tvAiSummary"
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:lineSpacingMultiplier="1.5"
-                        android:textAppearance="@style/TextAppearance.VitalFlow.Body"
-                        android:textColor="@color/text_secondary"
-                        tools:text="Over the last 30 days you averaged 6.8 hours of sleep and 1.9 L of water." />
+                        android:layout_marginTop="12dp"
+                        android:text="@string/report_generating"
+                        android:textColor="@color/lumen_muted"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/layoutReportContent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- Summary from the logs, with its AI notice (docs/AI_SAFETY.md §4) -->
+                    <LinearLayout
+                        style="@style/Widget.VitalFlow.Bubble"
+                        android:layout_marginTop="20dp"
+                        android:backgroundTint="@color/lumen_wash_amber">
+
+                        <ImageView
+                            style="@style/Widget.VitalFlow.BubbleIcon"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_tb_sparkles"
+                            app:tint="@color/lumen_hue_amber" />
+
+                        <LinearLayout style="@style/Widget.VitalFlow.BubbleText">
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.BubbleTitle"
+                                android:text="@string/report_summary_title" />
+
+                            <TextView
+                                android:id="@+id/tvAiSummary"
+                                style="@style/Widget.VitalFlow.BubbleBody"
+                                android:textIsSelectable="true"
+                                tools:text="Over 30 days your hydration averaged 1.9 L and sleep 7.1 h." />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnShareSummary"
+                            style="@style/Widget.VitalFlow.RoundButton"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="8dp"
+                            android:contentDescription="@string/report_summary_share"
+                            app:icon="@drawable/ic_tb_share" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tvAiNotice"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:textAppearance="@style/TextAppearance.VitalFlow.Caption"
-                        android:visibility="gone"
-                        tools:text="AI-generated from your own logs, 4 Nov 2026 – 3 Dec 2026. Not medical advice."
-                        tools:visibility="visible" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Stats Summary -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardStatsSummary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/glass_card_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
+                        android:layout_marginTop="6dp"
+                        android:textColor="@color/lumen_muted"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
 
                     <TextView
+                        style="@style/Widget.VitalFlow.HomeSectionTitle"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
-                        android:text="30-Day Averages"
-                        android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                        android:textColor="@color/text_primary"
-                        android:textStyle="bold" />
+                        android:layout_marginTop="28dp"
+                        android:text="@string/report_averages" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:baselineAligned="false"
                         android:orientation="horizontal">
 
-                        <!-- Water -->
                         <LinearLayout
+                            android:id="@+id/avgWater"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:gravity="center"
-                            android:orientation="vertical">
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical"
+                            android:paddingVertical="6dp">
 
-                            <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_water_drop"
-                                app:tint="@color/primary" />
+                            <com.vitalflow.app.ui.lumen.RingView
+                                android:id="@+id/ringWater"
+                                android:layout_width="56dp"
+                                android:layout_height="56dp"
+                                app:ringColor="@color/lumen_hue_blue"
+                                app:ringFill="@color/lumen_wash_blue">
+
+                                <ImageView
+                                    style="@style/Widget.VitalFlow.GlanceIcon"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_tb_droplet"
+                                    app:tint="@color/lumen_hue_blue" />
+                            </com.vitalflow.app.ui.lumen.RingView>
 
                             <TextView
                                 android:id="@+id/tvAvgWater"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                                android:textColor="@color/text_primary"
-                                android:textStyle="bold"
-                                tools:text="1800 ml" />
+                                android:layout_marginTop="6dp"
+                                android:fontFamily="@font/fraunces"
+                                android:text="@string/report_none"
+                                android:textColor="@color/lumen_ink"
+                                android:textSize="20sp" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Avg Water"
-                                android:textAppearance="@style/TextAppearance.VitalFlow.Caption"
-                                android:textColor="@color/text_secondary" />
+                                android:text="@string/report_avg_water"
+                                android:textColor="@color/lumen_muted"
+                                android:textSize="12sp" />
                         </LinearLayout>
 
-                        <!-- Divider -->
-                        <View
-                            android:layout_width="1dp"
-                            android:layout_height="48dp"
-                            android:layout_gravity="center"
-                            android:background="@color/glass_card_stroke" />
-
-                        <!-- Sleep -->
                         <LinearLayout
+                            android:id="@+id/avgSleep"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:gravity="center"
-                            android:orientation="vertical">
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical"
+                            android:paddingVertical="6dp">
 
-                            <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_moon"
-                                app:tint="@color/primary" />
+                            <com.vitalflow.app.ui.lumen.RingView
+                                android:id="@+id/ringSleep"
+                                android:layout_width="56dp"
+                                android:layout_height="56dp"
+                                app:ringColor="@color/lumen_hue_amber"
+                                app:ringFill="@color/lumen_wash_amber">
+
+                                <ImageView
+                                    style="@style/Widget.VitalFlow.GlanceIcon"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_tb_moon"
+                                    app:tint="@color/lumen_hue_amber" />
+                            </com.vitalflow.app.ui.lumen.RingView>
 
                             <TextView
                                 android:id="@+id/tvAvgSleep"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                                android:textColor="@color/text_primary"
-                                android:textStyle="bold"
-                                tools:text="7.2 hrs" />
+                                android:layout_marginTop="6dp"
+                                android:fontFamily="@font/fraunces"
+                                android:text="@string/report_none"
+                                android:textColor="@color/lumen_ink"
+                                android:textSize="20sp" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Avg Sleep"
-                                android:textAppearance="@style/TextAppearance.VitalFlow.Caption"
-                                android:textColor="@color/text_secondary" />
+                                android:text="@string/report_avg_sleep"
+                                android:textColor="@color/lumen_muted"
+                                android:textSize="12sp" />
                         </LinearLayout>
 
-                        <!-- Divider -->
-                        <View
-                            android:layout_width="1dp"
-                            android:layout_height="48dp"
-                            android:layout_gravity="center"
-                            android:background="@color/glass_card_stroke" />
-
-                        <!-- Cycle Regularity -->
                         <LinearLayout
+                            android:id="@+id/avgCycle"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:gravity="center"
-                            android:orientation="vertical">
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical"
+                            android:paddingVertical="6dp">
 
-                            <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_period"
-                                app:tint="@color/primary" />
+                            <com.vitalflow.app.ui.lumen.RingView
+                                android:id="@+id/ringCycle"
+                                android:layout_width="56dp"
+                                android:layout_height="56dp"
+                                app:ringColor="@color/lumen_hue_magenta"
+                                app:ringFill="@color/lumen_wash_magenta">
+
+                                <ImageView
+                                    style="@style/Widget.VitalFlow.GlanceIcon"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_tb_calendar"
+                                    app:tint="@color/lumen_hue_magenta" />
+                            </com.vitalflow.app.ui.lumen.RingView>
 
                             <TextView
                                 android:id="@+id/tvCycleRegularity"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                                android:textColor="@color/text_primary"
-                                android:textStyle="bold"
-                                tools:text="Regular" />
+                                android:layout_marginTop="6dp"
+                                android:fontFamily="@font/fraunces"
+                                android:text="@string/report_none"
+                                android:textColor="@color/lumen_ink"
+                                android:textSize="20sp" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Cycle"
-                                android:textAppearance="@style/TextAppearance.VitalFlow.Caption"
-                                android:textColor="@color/text_secondary" />
+                                android:text="@string/report_cycle"
+                                android:textColor="@color/lumen_muted"
+                                android:textSize="12sp" />
                         </LinearLayout>
+
                     </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
-            <!-- Medication Adherence -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardMedAdherence"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/glass_card_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
-                        android:text="Medication Adherence"
-                        android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                        android:textColor="@color/text_primary"
-                        android:textStyle="bold" />
-
+                    <!-- Today's doses: opens Meds -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="28dp"
+                        android:baselineAligned="true"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.HomeSectionTitle"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/report_adherence" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/report_adherence_note"
+                            android:textColor="@color/lumen_muted"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/rowAdherence"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <ProgressBar
-                            android:id="@+id/progressMedAdherence"
-                            style="@android:style/Widget.ProgressBar.Horizontal"
-                            android:layout_width="0dp"
-                            android:layout_height="8dp"
-                            android:layout_weight="1"
-                            android:max="100"
-                            android:progress="0"
-                            android:progressTint="@color/primary"
-                            android:progressBackgroundTint="@color/glass_card_stroke" />
+                        <com.vitalflow.app.ui.lumen.RingView
+                            android:id="@+id/ringAdherence"
+                            android:layout_width="64dp"
+                            android:layout_height="64dp"
+                            app:ringColor="@color/lumen_hue_green"
+                            app:ringFill="@color/lumen_wash_green">
 
-                        <TextView
-                            android:id="@+id/tvMedAdherencePercent"
-                            android:layout_width="wrap_content"
+                            <TextView
+                                android:id="@+id/tvMedAdherencePercent"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center"
+                                android:fontFamily="@font/fraunces"
+                                android:textColor="@color/lumen_ink"
+                                android:textSize="17sp"
+                                tools:text="86%" />
+                        </com.vitalflow.app.ui.lumen.RingView>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                            android:textColor="@color/primary"
-                            android:textStyle="bold"
-                            tools:text="84%" />
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvAdherenceLevel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/lumen_ink"
+                                android:textSize="15sp"
+                                tools:text="Great consistency" />
+
+                            <TextView
+                                android:id="@+id/tvMedAdherenceLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/lumen_muted"
+                                android:textSize="13sp"
+                                tools:text="24 of 28 doses taken" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_tb_chevron_right"
+                            app:tint="@color/lumen_muted" />
                     </LinearLayout>
 
                     <TextView
-                        android:id="@+id/tvMedAdherenceLabel"
+                        style="@style/Widget.VitalFlow.HomeSectionTitle"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:textAppearance="@style/TextAppearance.VitalFlow.Caption"
-                        android:textColor="@color/text_secondary"
-                        tools:text="3 of 4 medications taken today" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Recent Vitals -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardRecentVitals"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/glass_card_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:text="Recent Vitals"
-                        android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                        android:textColor="@color/text_primary"
-                        android:textStyle="bold" />
+                        android:layout_marginTop="28dp"
+                        android:text="@string/report_recent_vitals" />
 
                     <LinearLayout
                         android:id="@+id/containerVitals"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
                         android:orientation="vertical" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Active Medications -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardActiveMeds"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="20dp"
-                app:cardBackgroundColor="@color/glass_card_bg_elevated"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/glass_card_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
 
                     <TextView
+                        style="@style/Widget.VitalFlow.HomeSectionTitle"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:text="Active Medications"
-                        android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-                        android:textColor="@color/text_primary"
-                        android:textStyle="bold" />
+                        android:layout_marginTop="28dp"
+                        android:text="@string/report_active_meds" />
 
                     <LinearLayout
                         android:id="@+id/containerMeds"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
                         android:orientation="vertical" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="28dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnExportPdf"
+                            style="@style/Widget.VitalFlow.ActionCapsule"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="52dp"
+                            android:text="@string/report_export_pdf"
+                            app:icon="@drawable/ic_tb_file_type_pdf"
+                            app:iconGravity="textStart" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnExportExcel"
+                            style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:minHeight="52dp"
+                            android:text="@string/report_export_excel"
+                            app:icon="@drawable/ic_tb_file_spreadsheet" />
+                    </LinearLayout>
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Export Buttons -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnExportPdf"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:layout_weight="1"
-                    android:text="Export PDF"
-                    android:textColor="@color/text_on_primary"
-                    app:backgroundTint="@color/primary"
-                    app:cornerRadius="16dp"
-                    app:icon="@drawable/ic_download"
-                    app:iconGravity="textStart"
-                    app:iconTint="@color/text_on_primary" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnExportExcel"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:text="Export Excel"
-                    android:textColor="@color/primary"
-                    app:backgroundTint="@color/glass_card_bg_elevated"
-                    app:cornerRadius="16dp"
-                    app:icon="@drawable/ic_download"
-                    app:iconGravity="textStart"
-                    app:iconTint="@color/primary"
-                    app:strokeColor="@color/primary"
-                    app:strokeWidth="1dp" />
             </LinearLayout>
-        </LinearLayout>
+        </FrameLayout>
+    </androidx.core.widget.NestedScrollView>
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
-</androidx.core.widget.NestedScrollView>
+    <!-- Fades in behind the status bar once the page scrolls under it -->
+    <View
+        android:id="@+id/statusScrim"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:alpha="0"
+        android:background="?attr/vfPaper"
+        android:importantForAccessibility="no" />
+</FrameLayout>
