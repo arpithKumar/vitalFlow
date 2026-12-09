@@ -12,7 +12,6 @@ import androidx.core.content.edit
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.permission.HealthPermission
-import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
@@ -196,29 +195,18 @@ class HealthConnectManager(
         }
     }
 
-    // --- 3. READ SLEEP & CALORIES ---
-    fun readSleepAndCalories(callback: (Long, String) -> Unit) {
+    // --- 3. READ SLEEP ---
+    /** Sleep in the last 24 hours as "7h 30m" ("0h 0m" when none or not allowed). */
+    fun readSleep(callback: (String) -> Unit) {
         scope.launch {
             if (client == null) {
-                withContext(Dispatchers.Main) { callback(0, "0h 0m") }
+                withContext(Dispatchers.Main) { callback("0h 0m") }
                 return@launch
             }
             try {
                 val start = Instant.now().minus(java.time.Duration.ofDays(1))
                 val end = Instant.now()
                 val range = TimeRangeFilter.between(start, end)
-
-                // Calories
-                val calResponse =
-                    client!!.aggregate(
-                        AggregateRequest(
-                            metrics = setOf(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL),
-                            timeRangeFilter = range,
-                        ),
-                    )
-                val calories =
-                    calResponse[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories?.toLong()
-                        ?: 0L
 
                 // Sleep (Raw Read)
                 val sleepResponse =
@@ -240,9 +228,9 @@ class HealthConnectManager(
 
                 val sleepStr = "${totalMins / 60}h ${totalMins % 60}m"
 
-                withContext(Dispatchers.Main) { callback(calories, sleepStr) }
+                withContext(Dispatchers.Main) { callback(sleepStr) }
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) { callback(0, "0h 0m") }
+                withContext(Dispatchers.Main) { callback("0h 0m") }
             }
         }
     }

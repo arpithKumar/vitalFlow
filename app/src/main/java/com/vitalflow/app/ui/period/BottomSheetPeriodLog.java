@@ -47,6 +47,7 @@ public class BottomSheetPeriodLog extends BottomSheetDialogFragment {
     private static final String ARG_IS_FLOW = "is_flow";
     private static final String ARG_INTENSITY = "intensity";
     private static final String ARG_SYMPTOMS = "symptoms";
+    private static final String ARG_PRESET_FLOW = "preset_flow";
     private static final String STATE_FLOW = "flow";
     private static final String STATE_SYMPTOMS = "chosen_symptoms";
 
@@ -70,7 +71,16 @@ public class BottomSheetPeriodLog extends BottomSheetDialogFragment {
 
     /** @param existing what is already logged, to show and edit (one day only); null for a new entry */
     static BottomSheetPeriodLog newInstance(List<String> keys, @Nullable PeriodLog existing) {
+        return newInstance(keys, existing, PeriodEntry.Flow.NOT_CHOSEN);
+    }
+
+    /**
+     * @param preset the flow chosen when the sheet opens on a new entry ("Log period" opens with a
+     *               flow chosen, "Log symptoms" with none); ignored when editing a saved day
+     */
+    static BottomSheetPeriodLog newInstance(List<String> keys, @Nullable PeriodLog existing, PeriodEntry.Flow preset) {
         Bundle args = new Bundle();
+        args.putString(ARG_PRESET_FLOW, preset.name());
         args.putStringArrayList(ARG_KEYS, new ArrayList<>(keys));
         if (existing != null) {
             args.putBoolean(ARG_HAS_EXISTING, true);
@@ -99,8 +109,9 @@ public class BottomSheetPeriodLog extends BottomSheetDialogFragment {
             List<String> saved = savedInstanceState.getStringArrayList(STATE_SYMPTOMS);
             if (saved != null) chosen.addAll(saved);
         } else {
-            // Editing a day starts from what is saved.
-            flow = PeriodEntry.flowOf(existing);
+            // Editing a day starts from what is saved; a new entry from the preset.
+            flow = existing != null ? PeriodEntry.flowOf(existing)
+                    : PeriodEntry.Flow.valueOf(args.getString(ARG_PRESET_FLOW, PeriodEntry.Flow.NOT_CHOSEN.name()));
             if (existing != null) chosen.addAll(PeriodEntry.symptomsOf(existing.symptoms));
         }
     }

@@ -3,6 +3,7 @@ package com.vitalflow.app.ui.lumen;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.annotation.Nullable;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.widget.NestedScrollView;
@@ -33,9 +34,10 @@ public final class StatusBarFit {
         });
     }
 
-    public static void apply(View root, View content, View scrim, NestedScrollView scroll, SwipeRefreshLayout refresh) {
+    /** {@code refresh} is null on pages without pull to refresh (Report, Settings). */
+    public static void apply(View root, View content, View scrim, NestedScrollView scroll, @Nullable SwipeRefreshLayout refresh) {
         int basePadding = content.getPaddingTop();
-        int spinnerEnd = refresh.getProgressViewEndOffset();
+        int spinnerEnd = refresh != null ? refresh.getProgressViewEndOffset() : 0;
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             int top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
             content.setPadding(content.getPaddingLeft(), basePadding + top, content.getPaddingRight(), content.getPaddingBottom());
@@ -44,7 +46,7 @@ public final class StatusBarFit {
                 lp.height = top;
                 scrim.setLayoutParams(lp);
             }
-            refresh.setProgressViewOffset(false, top, top + spinnerEnd);
+            if (refresh != null) refresh.setProgressViewOffset(false, top, top + spinnerEnd);
             return insets;
         });
         float fadeOver = 24 * root.getResources().getDisplayMetrics().density;

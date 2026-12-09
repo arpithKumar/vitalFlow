@@ -624,6 +624,42 @@
         <item name="chipIconVisible">false</item>
     </style>
 
+    <!-- ═══════════════ Settings (Lumen v5) ═══════════════ -->
+    <!-- A group label above settings rows -->
+    <style name="Widget.VitalFlow.SettingsGroup" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:textColor">@color/lumen_muted</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- A settings row: icon disc, title and summary, something on the right -->
+    <style name="Widget.VitalFlow.SettingsRow" parent="Widget.VitalFlow.GlanceRow">
+        <item name="android:minHeight">64dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="Widget.VitalFlow.SettingsTitle" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="Widget.VitalFlow.SettingsSummary" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/lumen_muted</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="ShapeAppearance.VitalFlow.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>

@@ -44,4 +44,12 @@ public class CycleRegularityTest {
         // 70 days apart is not a cycle length anyone has; it is ignored, like on the Cycle screen.
         assertEquals("Insufficient Data", CycleRegularity.of(periods(5, "2026-06-01", "2026-08-10")));
     }
+
+    @Test
+    public void level_matchesTheWording() {
+        assertEquals(CycleRegularity.Level.REGULAR, CycleRegularity.level(periods(3, "2026-06-01", "2026-06-29", "2026-07-27")));
+        assertEquals(CycleRegularity.Level.MILD, CycleRegularity.level(periods(3, "2026-06-01", "2026-06-26", "2026-07-30")));
+        assertEquals(CycleRegularity.Level.IRREGULAR, CycleRegularity.level(periods(3, "2026-06-01", "2026-06-23", "2026-07-29")));
+        assertEquals(CycleRegularity.Level.UNKNOWN, CycleRegularity.level(null));
+    }
 }

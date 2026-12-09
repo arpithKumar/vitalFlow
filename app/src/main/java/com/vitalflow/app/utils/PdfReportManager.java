@@ -17,7 +17,6 @@ import android.provider.MediaStore;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
-import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 
@@ -408,6 +407,7 @@ public class PdfReportManager {
         canvas.drawText(value, x + 10, y + 45, textPaint);
     }
 
+    /** Saves to Downloads; null when it couldn't. Callers tell the person (this can run off the main thread). */
     private static Uri savePdf(Context context, PdfDocument doc) {
         String fileName = "VitalFlow_Report_" + System.currentTimeMillis() + ".pdf";
         try {
@@ -421,7 +421,6 @@ public class PdfReportManager {
                     try (OutputStream fos = context.getContentResolver().openOutputStream(uri)) {
                         doc.writeTo(fos);
                     }
-                    Toast.makeText(context, "Full Report Saved to Downloads!", Toast.LENGTH_LONG).show();
                     return uri; // Return MediaStore URI
                 }
             } else {
@@ -433,13 +432,11 @@ public class PdfReportManager {
                     doc.writeTo(fos);
                 }
 
-                Toast.makeText(context, "Full Report Saved to Downloads!", Toast.LENGTH_LONG).show();
                 // Return URI via FileProvider
                 return FileShareUtils.uriFor(context, file);
             }
         } catch (IOException | RuntimeException e) {
             AppLog.error("PdfReport", "Report not saved", e);
-            Toast.makeText(context, "The report couldn't be saved. Check free space and try again.", Toast.LENGTH_LONG).show();
         }
         return null;
     }

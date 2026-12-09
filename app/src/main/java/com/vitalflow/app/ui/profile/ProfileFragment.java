@@ -7,13 +7,13 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
@@ -23,6 +23,7 @@ import com.vitalflow.app.data.account.LocalAccountData;
 import com.vitalflow.app.data.repository.DataTransfer;
 import com.vitalflow.app.data.repository.SyncRepository;
 import com.vitalflow.app.databinding.FragmentProfileBinding;
+import com.vitalflow.app.ui.lumen.StatusBarFit;
 import com.vitalflow.app.diagnostics.CrashReporting;
 import com.vitalflow.app.utils.DataImportHelper;
 
@@ -82,17 +83,10 @@ public class ProfileFragment extends Fragment {
         prefs = requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
         prefs.registerOnSharedPreferenceChangeListener(lockSettingListener);
 
-        // Cards come in one after another.
-        animateEntry(binding.cardProfile, 0);
-        animateEntry(binding.lblCloud, 50);
-        animateEntry(binding.cardSync, 100);
-        animateEntry(binding.cardViewReport, 130);
-        animateEntry(binding.cardImport, 145);
-        animateEntry(binding.lblAi, 150);
-        animateEntry(binding.cardGeminiConfig, 200);
-        animateEntry(binding.lblPref, 250);
-        animateEntry(binding.cardPrefs, 300);
-        animateEntry(binding.btnLogout, 350);
+        StatusBarFit.apply(binding.getRoot(), binding.settingsContent, binding.statusScrim, binding.scrollSettings, null);
+        for (View heading : new View[]{binding.lblCloud, binding.lblAi, binding.lblPref, binding.lblPrivacy}) {
+            ViewCompat.setAccessibilityHeading(heading, true);
+        }
 
         binding.btnBack.setOnClickListener(v -> {
             NavController nav = Navigation.findNavController(v);
@@ -145,28 +139,21 @@ public class ProfileFragment extends Fragment {
     /** Restores the data in a chosen Excel export. */
     private void restore(@Nullable Uri file) {
         if (file == null || !isAdded()) return;
-        Toast.makeText(requireContext(), "Importing…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(requireContext(), R.string.settings_restore_working, Toast.LENGTH_SHORT).show();
         dataTransfer.restore(requireContext(), file, new DataImportHelper.ImportCallback() {
             @Override
             public void onSuccess(int itemsRestored) {
                 if (!isAdded()) return;
-                requireActivity().runOnUiThread(() -> Toast.makeText(requireContext(),
-                        "✅ Restored " + itemsRestored + " records", Toast.LENGTH_LONG).show());
+                requireActivity().runOnUiThread(() -> Toast.makeText(requireContext(), getResources()
+                        .getQuantityString(R.plurals.settings_restore_done, itemsRestored, itemsRestored), Toast.LENGTH_LONG).show());
             }
 
             @Override
             public void onError(String error) {
                 if (!isAdded()) return;
                 requireActivity().runOnUiThread(() -> Toast.makeText(requireContext(),
-                        "❌ " + error, Toast.LENGTH_LONG).show());
+                        getString(R.string.settings_restore_failed, error), Toast.LENGTH_LONG).show());
             }
         });
-    }
-
-    private static void animateEntry(View view, int delay) {
-        view.setAlpha(0f);
-        view.setTranslationY(50f);
-        view.animate().alpha(1f).translationY(0f).setStartDelay(delay).setDuration(400)
-                .setInterpolator(new DecelerateInterpolator()).start();
     }
 }

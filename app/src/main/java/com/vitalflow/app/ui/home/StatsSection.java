@@ -279,7 +279,7 @@ final class StatsSection extends HomeSection {
             }
             return null;
         });
-        healthConnect.readSleepAndCalories((calories, sleep) -> {
+        healthConnect.readSleep(sleep -> {
             if (getActivity() != null) getActivity().runOnUiThread(() -> {
                 DailyHealth day = host.today();
                 if (day == null) return;

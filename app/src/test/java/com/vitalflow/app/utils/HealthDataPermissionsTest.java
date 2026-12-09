@@ -19,7 +19,6 @@ public class HealthDataPermissionsTest {
                 "android.permission.health.READ_STEPS",
                 "android.permission.health.READ_HEART_RATE",
                 "android.permission.health.READ_SLEEP",
-                "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
                 "android.permission.health.READ_BLOOD_PRESSURE",
                 "android.permission.health.READ_OXYGEN_SATURATION",
                 "android.permission.health.READ_WEIGHT"), HealthDataPermissions.READ);

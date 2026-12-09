@@ -110,8 +110,13 @@ public class PeriodFragment extends Fragment implements DockActions {
      * an entry, the sheet starts from it.
      */
     void openLogSheet(List<String> keys, @Nullable PeriodLog existing) {
+        openLogSheet(keys, existing, PeriodEntry.Flow.NOT_CHOSEN);
+    }
+
+    /** As above; a new entry opens with {@code preset} flow chosen ("Log period": Medium). */
+    void openLogSheet(List<String> keys, @Nullable PeriodLog existing, PeriodEntry.Flow preset) {
         if (getChildFragmentManager().findFragmentByTag(LOG_SHEET) != null) return;
-        BottomSheetPeriodLog.newInstance(keys, keys.size() == 1 ? existing : null)
+        BottomSheetPeriodLog.newInstance(keys, keys.size() == 1 ? existing : null, preset)
                 .show(getChildFragmentManager(), LOG_SHEET);
     }
 

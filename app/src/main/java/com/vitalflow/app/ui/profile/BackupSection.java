@@ -6,8 +6,10 @@ import android.os.Looper;
 import android.text.format.DateFormat;
 import android.text.format.DateUtils;
 import android.view.View;
+
 import android.widget.Toast;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.vitalflow.app.R;
 import com.vitalflow.app.ui.lumen.LumenPickers;
 import com.vitalflow.app.backup.BackupSchedule;
@@ -16,7 +18,6 @@ import com.vitalflow.app.data.repository.SyncRepository;
 import com.vitalflow.app.databinding.FragmentProfileBinding;
 import com.vitalflow.app.utils.ConnectionNotice;
 
-import java.text.MessageFormat;
 import java.time.LocalTime;
 import java.util.Calendar;
 
@@ -41,14 +42,8 @@ final class BackupSection extends ProfileSection {
         this.sync = sync;
         Context context = requireContext();
         showChoice(BackupScheduler.frequency(context), BackupScheduler.time(context));
-        binding.chipGroupBackup.setOnCheckedStateChangeListener((group, ids) -> {
-            if (ids.isEmpty()) return;
-            BackupSchedule.Frequency chosen = frequencyFor(ids.get(0));
-            if (chosen == BackupScheduler.frequency(context)) return; // restoring the shown state
-            BackupScheduler.set(context, chosen, BackupScheduler.time(context));
-            showChoice(chosen, BackupScheduler.time(context));
-            Toast.makeText(context, getString(R.string.backup_set, labelFor(chosen)), Toast.LENGTH_SHORT).show();
-        });
+        binding.btnBackupFrequency.setOnClickListener(v -> chooseFrequency());
+        binding.rowBackupSchedule.setOnClickListener(v -> chooseFrequency());
         binding.rowBackupTime.setOnClickListener(v -> pickTime());
         binding.cardSync.setOnClickListener(v -> backUpNow());
     }
@@ -68,6 +63,27 @@ final class BackupSection extends ProfileSection {
         super.release();
     }
 
+    /** Off / Daily / Weekly / Monthly, chosen like the theme. */
+    private void chooseFrequency() {
+        if (binding == null) return;
+        Context context = requireContext();
+        BackupSchedule.Frequency[] all = BackupSchedule.Frequency.values();
+        String[] labels = new String[all.length];
+        for (int i = 0; i < all.length; i++) labels[i] = labelFor(all[i]);
+        int current = BackupScheduler.frequency(context).ordinal();
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.backup_automatic)
+                .setSingleChoiceItems(labels, current, (dialog, which) -> {
+                    dialog.dismiss();
+                    if (which == current) return;
+                    BackupSchedule.Frequency chosen = all[which];
+                    BackupScheduler.set(context, chosen, BackupScheduler.time(context));
+                    showChoice(chosen, BackupScheduler.time(context));
+                    Toast.makeText(context, getString(R.string.backup_set, labelFor(chosen)), Toast.LENGTH_SHORT).show();
+                })
+                .show();
+    }
+
     private void pickTime() {
         Context context = requireContext();
         LumenPickers.time(context, getParentFragmentManager(), "backup_time", R.string.backup_time,
@@ -79,10 +95,11 @@ final class BackupSection extends ProfileSection {
 
     private void showChoice(BackupSchedule.Frequency frequency, LocalTime time) {
         if (binding == null) return;
-        binding.chipGroupBackup.check(chipFor(frequency));
+        binding.btnBackupFrequency.setText(labelFor(frequency));
+        binding.rowBackupSchedule.setContentDescription(getString(R.string.backup_set, labelFor(frequency)));
         boolean on = frequency.isOn();
         binding.rowBackupTime.setVisibility(on ? View.VISIBLE : View.GONE);
-        binding.tvBackupHint.setVisibility(on ? View.VISIBLE : View.GONE);
+        binding.tvBackupHint.setText(R.string.backup_time_hint);
         // In the phone's own style (12- or 24-hour).
         Calendar c = Calendar.getInstance();
         c.set(Calendar.HOUR_OF_DAY, time.getHour());
@@ -93,28 +110,26 @@ final class BackupSection extends ProfileSection {
     private void backUpNow() {
         if (binding == null) return;
         ConnectionNotice.internetNeeded();
-        binding.lottieSync.playAnimation();
-        binding.tvSyncStatus.setText("Preparing...");
+        binding.progressSync.setVisibility(View.VISIBLE);
+        binding.tvSyncStatus.setText(R.string.settings_sync_preparing);
         binding.cardSync.setClickable(false);
         sync.syncDataToCloud(new SyncRepository.OnSyncListener() {
             @Override
             public void onProgress(int current, int total) {
                 if (binding == null) return;
-                binding.tvSyncStatus.setText(MessageFormat.format("Syncing: {0} / {1}", current, total));
+                binding.tvSyncStatus.setText(getString(R.string.settings_sync_progress, current, total));
             }
 
             @Override
             public void onComplete(boolean success, String message) {
                 if (binding == null) return;
-                binding.lottieSync.cancelAnimation();
-                binding.lottieSync.setProgress(0f);
+                binding.progressSync.setVisibility(View.GONE);
                 binding.cardSync.setClickable(true);
                 if (success) {
                     showLastBackup(); // SyncRepository saved the time of this backup
-                    Toast.makeText(getContext(), "Backup Complete!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), R.string.settings_sync_done, Toast.LENGTH_SHORT).show();
                 } else {
-                    binding.tvSyncStatus.setText("Failed: " + message);
-                    Toast.makeText(getContext(), "Error: " + message, Toast.LENGTH_SHORT).show();
+                    binding.tvSyncStatus.setText(getString(R.string.settings_sync_failed, message));
                 }
             }
         });
@@ -129,22 +144,6 @@ final class BackupSection extends ProfileSection {
             CharSequence ago = DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), DateUtils.SECOND_IN_MILLIS);
             binding.tvSyncStatus.setText(getString(R.string.backup_last, ago));
         }
-    }
-
-    private static int chipFor(BackupSchedule.Frequency f) {
-        return switch (f) {
-            case DAILY -> R.id.chipBackupDaily;
-            case WEEKLY -> R.id.chipBackupWeekly;
-            case MONTHLY -> R.id.chipBackupMonthly;
-            default -> R.id.chipBackupOff;
-        };
-    }
-
-    private static BackupSchedule.Frequency frequencyFor(int chipId) {
-        if (chipId == R.id.chipBackupDaily) return BackupSchedule.Frequency.DAILY;
-        if (chipId == R.id.chipBackupWeekly) return BackupSchedule.Frequency.WEEKLY;
-        if (chipId == R.id.chipBackupMonthly) return BackupSchedule.Frequency.MONTHLY;
-        return BackupSchedule.Frequency.OFF;
     }
 
     private String labelFor(BackupSchedule.Frequency f) {

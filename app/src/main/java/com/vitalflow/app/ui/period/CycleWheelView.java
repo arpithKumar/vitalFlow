@@ -5,7 +5,9 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.util.AttributeSet;
+import android.graphics.Rect;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.view.animation.AccelerateDecelerateInterpolator;
 
 import androidx.annotation.NonNull;
@@ -18,7 +20,7 @@ import com.vitalflow.app.R;
 /**
  * The cycle as a ring of dots, one per day, starting at the top and going clockwise: period, fertile
  * window, ovulation and luteal days in their colours (follicular days plain). Today is a larger dot with a soft pulse, still
- * when the system's "remove animations" is on and paused while off screen. The text in the middle
+ * when the system's "remove animations" is on and paused while off screen (or scrolled out of view). The text in the middle
  * is laid over it by the layout.
  */
 public class CycleWheelView extends View {
@@ -108,14 +110,20 @@ public class CycleWheelView extends View {
 
     // --- Today's pulse ---
 
+    /** Scrolling the wheel out of view pauses the pulse; scrolling back resumes it. */
+    private final ViewTreeObserver.OnScrollChangedListener onScroll = this::updatePulse;
+    private final Rect visible = new Rect();
+
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        getViewTreeObserver().addOnScrollChangedListener(onScroll);
         updatePulse();
     }
 
     @Override
     protected void onDetachedFromWindow() {
+        getViewTreeObserver().removeOnScrollChangedListener(onScroll);
         stopPulse();
         super.onDetachedFromWindow();
     }
@@ -127,7 +135,8 @@ public class CycleWheelView extends View {
     }
 
     private void updatePulse() {
-        boolean wanted = today >= 0 && isAttachedToWindow() && isShown() && ValueAnimator.areAnimatorsEnabled();
+        boolean wanted = today >= 0 && isAttachedToWindow() && isShown() && ValueAnimator.areAnimatorsEnabled()
+                && getLocalVisibleRect(visible);
         if (!wanted) {
             stopPulse();
             return;

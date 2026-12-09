@@ -198,6 +198,7 @@
                                 android:text="@string/cycle_stat_none" />
 
                             <TextView
+                                android:id="@+id/tvStatUntilLabel"
                                 style="@style/Widget.VitalFlow.CycleStatLabel"
                                 android:text="@string/cycle_stat_until" />
                         </LinearLayout>
@@ -355,25 +356,76 @@
                             app:chipIconVisible="true" />
                     </LinearLayout>
 
-                    <!-- Flow intensity of the latest flow days -->
-                    <TextView
-                        style="@style/Widget.VitalFlow.HomeSectionTitle"
-                        android:layout_width="wrap_content"
-                        android:layout_marginTop="28dp"
-                        android:text="@string/cycle_flow_title" />
-
-                    <com.vitalflow.app.ui.lumen.AreaChartView
-                        android:id="@+id/chartFlow"
+                    <!-- How long each recent cycle was, against the usual 21–35 days -->
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="130dp"
-                        android:layout_marginTop="8dp" />
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="28dp"
+                        android:baselineAligned="true"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.HomeSectionTitle"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/cycle_length_title" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/cycle_length_note"
+                            android:textColor="@color/lumen_muted"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <com.vitalflow.app.ui.period.CycleLengthChartView
+                        android:id="@+id/chartCycleLength"
+                        android:layout_width="match_parent"
+                        android:layout_height="150dp"
+                        android:layout_marginTop="10dp"
+                        android:focusable="true" />
+
+                    <!-- Key: what the bars, the dashed line and the green band mean -->
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/keyCycleLength"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        app:chipSpacingHorizontal="14dp"
+                        app:chipSpacingVertical="4dp">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.CycleLegend"
+                            android:text="@string/cycle_length_key_bar"
+                            app:drawableTint="@color/lumen_hue_magenta" />
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.CycleLegend"
+                            android:text="@string/cycle_length_key_average"
+                            app:drawableStartCompat="@drawable/key_dashed_line" />
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.CycleLegend"
+                            android:text="@string/cycle_length_usual"
+                            app:drawableTint="@color/lumen_hue_green" />
+                    </com.google.android.material.chip.ChipGroup>
 
                     <TextView
-                        android:id="@+id/tvFlowEmpty"
+                        android:id="@+id/tvCycleLengthDetail"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="@string/cycle_flow_empty"
+                        android:accessibilityLiveRegion="polite"
+                        android:textColor="@color/lumen_ink"
+                        android:textSize="13sp"
+                        tools:text="Oct 14 – Nov 10 · 28 days · period 5 days" />
+
+                    <TextView
+                        android:id="@+id/tvCycleLengthEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/cycle_length_empty"
                         android:textColor="@color/lumen_muted"
                         android:textSize="14sp"
                         android:visibility="gone" />

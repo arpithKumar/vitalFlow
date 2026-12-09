@@ -50,8 +50,6 @@ public final class CyclePrediction {
     final LocalDate today;
     /** Every log by its date key. */
     final Map<String, PeriodLog> logsByDate;
-    /** Logs with flow, oldest first. */
-    final List<PeriodLog> flowLogs;
     /** Newest first. */
     final List<Cycle> cycles;
     final int averageLength;
@@ -65,11 +63,10 @@ public final class CyclePrediction {
     /** Today's day of the cycle (1 = the day the last period started), or null without a period logged. */
     @Nullable final Integer cycleDay;
 
-    private CyclePrediction(LocalDate today, Map<String, PeriodLog> logsByDate, List<PeriodLog> flowLogs,
+    private CyclePrediction(LocalDate today, Map<String, PeriodLog> logsByDate,
                             List<Cycle> cycles) {
         this.today = today;
         this.logsByDate = Collections.unmodifiableMap(logsByDate);
-        this.flowLogs = Collections.unmodifiableList(flowLogs);
         this.cycles = Collections.unmodifiableList(cycles);
         this.averageLength = averageLength(cycles);
         this.ownAverage = plausibleLengths(cycles) > 0;
@@ -94,15 +91,10 @@ public final class CyclePrediction {
 
     static CyclePrediction of(@Nullable List<PeriodLog> logs, LocalDate today) {
         Map<String, PeriodLog> byDate = new HashMap<>();
-        List<PeriodLog> flow = new ArrayList<>();
         if (logs != null) {
-            for (PeriodLog log : logs) {
-                byDate.put(log.date, log);
-                if (log.isFlow && DateKeys.parseDay(log.date) != null) flow.add(log);
-            }
+            for (PeriodLog log : logs) byDate.put(log.date, log);
         }
-        flow.sort((a, b) -> a.date.compareTo(b.date));
-        return new CyclePrediction(today, byDate, flow, cycles(logs));
+        return new CyclePrediction(today, byDate, cycles(logs));
     }
 
     /** Periods found in the logs (flow days grouped while gaps are at most {@link #GAP_DAYS}), newest first. */

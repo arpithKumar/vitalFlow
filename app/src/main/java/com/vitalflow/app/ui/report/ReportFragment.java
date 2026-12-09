@@ -1,7 +1,8 @@
 package com.vitalflow.app.ui.report;
 
-import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,9 +10,10 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -21,26 +23,52 @@ import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.entity.Report;
 import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.databinding.FragmentReportBinding;
-import com.vitalflow.app.utils.PdfReportManager;
+import com.vitalflow.app.databinding.ItemReportRowBinding;
+import com.vitalflow.app.ui.lumen.StatusBarFit;
+import com.vitalflow.app.ui.main.TabSwitcher;
+import com.vitalflow.app.ui.vitals.VitalType;
+import com.vitalflow.app.utils.AppLog;
+import com.vitalflow.app.utils.DoseSchedule;
 import com.vitalflow.app.utils.LoggedAverage;
+import com.vitalflow.app.utils.MedSchedule;
+import com.vitalflow.app.utils.NotificationHelper;
+import com.vitalflow.app.utils.PdfReportManager;
 import com.vitalflow.app.utils.UiUtils;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.OptionalDouble;
 
 import dagger.hilt.android.AndroidEntryPoint;
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.core.Maybe;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import io.reactivex.rxjava3.schedulers.Schedulers;
 
+/**
+ * The health report (Lumen v5): summary from the logs (AI, with its notice), 30-day averages,
+ * today's adherence, the latest reading of each type, active medicines, and PDF / Excel export.
+ * Every figure opens the screen it comes from.
+ */
 @AndroidEntryPoint
 public class ReportFragment extends Fragment {
 
+    private static final String TAG = "ReportFragment";
+    private static final int DEFAULT_WATER_GOAL_ML = 2000;
+    private static final float DEFAULT_SLEEP_GOAL = 8f;
+    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT);
+
     private FragmentReportBinding binding;
     private ReportViewModel viewModel;
+    private final CompositeDisposable disposables = new CompositeDisposable();
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater,
-                             @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = FragmentReportBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
@@ -49,212 +77,236 @@ public class ReportFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(this).get(ReportViewModel.class);
+        StatusBarFit.apply(binding.getRoot(), binding.reportContent, binding.statusScrim, binding.scrollReport, null);
+        binding.btnBack.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
 
-        binding.btnBack.setOnClickListener(v ->
-                requireActivity().getOnBackPressedDispatcher().onBackPressed());
+        binding.avgWater.setOnClickListener(v -> openTab(R.id.homeFragment));
+        binding.avgSleep.setOnClickListener(v -> openTab(R.id.homeFragment));
+        binding.avgCycle.setOnClickListener(v -> openTab(R.id.periodFragment));
+        binding.rowAdherence.setOnClickListener(v -> openTab(R.id.medsFragment));
 
-        observeViewModel();
-        viewModel.generateFullReport();
-    }
-
-    private void observeViewModel() {
         viewModel.getIsLoading().observe(getViewLifecycleOwner(), loading -> {
-            if (Boolean.TRUE.equals(loading)) {
-                binding.layoutReportLoading.setVisibility(View.VISIBLE);
-                binding.layoutReportContent.setVisibility(View.GONE);
-            } else {
-                binding.layoutReportLoading.setVisibility(View.GONE);
-                binding.layoutReportContent.setVisibility(View.VISIBLE);
-            }
+            boolean busy = Boolean.TRUE.equals(loading);
+            binding.layoutReportLoading.setVisibility(busy ? View.VISIBLE : View.GONE);
+            binding.layoutReportContent.setVisibility(busy ? View.GONE : View.VISIBLE);
         });
-
-        viewModel.getReportData().observe(getViewLifecycleOwner(), this::populateReport);
-
+        viewModel.getReportData().observe(getViewLifecycleOwner(), this::showReport);
+        viewModel.getRegularity().observe(getViewLifecycleOwner(), this::showRegularity);
         viewModel.getErrorState().observe(getViewLifecycleOwner(), error -> {
-            if (error != null && !error.isEmpty()) {
-                UiUtils.showCustomSnackbar(
-                        binding.getRoot(), requireContext(), error,
-                        ContextCompat.getColor(requireContext(), R.color.secondary), ContextCompat.getColor(requireContext(), R.color.text_on_primary),
-                        R.drawable.ic_arrow_right, null, null);
-            }
+            if (error != null && !error.isEmpty() && viewModel.claimError(error)) message(error, R.drawable.ic_tb_alert_circle);
         });
-    }
-
-    @SuppressLint("SetTextI18n")
-    private void populateReport(Report report) {
-        if (report == null) return;
-
-        // Header date
-        binding.tvReportDate.setText("Generated " + report.reportDate);
-
-        // Summary from the logs, with its notice when the AI wrote it (docs/AI_SAFETY.md §4)
-        binding.tvAiSummary.setText(report.aiSummary);
-        binding.tvAiNotice.setVisibility(report.aiNotice != null ? View.VISIBLE : View.GONE);
-        binding.tvAiNotice.setText(report.aiNotice);
-
-        // Share button — sends the summary, with its notice, via any installed app
-        binding.btnShareSummary.setOnClickListener(v -> {
-            CharSequence summaryText = binding.tvAiSummary.getText();
-            if (summaryText == null || summaryText.length() == 0) return;
-            Intent shareIntent = new Intent(Intent.ACTION_SEND);
-            shareIntent.setType("text/plain");
-            shareIntent.putExtra(Intent.EXTRA_SUBJECT, "My VitalFlow Health Report");
-            shareIntent.putExtra(Intent.EXTRA_TEXT,
-                    "VitalFlow Health Report — " + report.reportDate + "\n\n" + summaryText
-                            + (report.aiNotice != null ? "\n\n" + report.aiNotice : ""));
-            startActivity(Intent.createChooser(shareIntent, "Share report via…"));
-        });
-
-        // 30-day stats averages
-        populateStats(report.last30DaysStats, report.regularityScore);
-
-        // Medication adherence
-        populateMedAdherence(report.activeMedications);
-
-        // Recent vitals rows
-        populateVitalsRows(report.recentVitals);
-
-        // Active meds rows
-        populateMedRows(report.activeMedications);
-
-        // Export buttons
-        binding.btnExportPdf.setOnClickListener(v -> {
-            PdfReportManager.createReport(requireContext(), report);
-            UiUtils.showCustomSnackbar(
-                    binding.getRoot(), requireContext(), "PDF saved to Downloads",
-                    ContextCompat.getColor(requireContext(), R.color.primary), ContextCompat.getColor(requireContext(), R.color.text_on_primary),
-                    R.drawable.ic_download, null, null);
-        });
-
-        binding.btnExportExcel.setOnClickListener(v -> {
-            viewModel.getDataTransfer().export(requireContext());
-            UiUtils.showCustomSnackbar(
-                    binding.getRoot(), requireContext(), "Excel saved to Downloads",
-                    ContextCompat.getColor(requireContext(), R.color.primary), ContextCompat.getColor(requireContext(), R.color.text_on_primary),
-                    R.drawable.ic_download, null, null);
-        });
-    }
-
-    @SuppressLint("SetTextI18n")
-    private void populateStats(List<DailyHealth> stats, String regularity) {
-        if (stats == null || stats.isEmpty()) {
-            binding.tvAvgWater.setText("— ml");
-            binding.tvAvgSleep.setText("— hrs");
-            binding.tvCycleRegularity.setText(regularity != null ? shortenRegularity(regularity) : "—");
-            return;
-        }
-
-        // Averages count only days with a log, so a day without one doesn't read as zero.
-        java.util.OptionalDouble avgWater = LoggedAverage.of(
-                stats.stream().mapToDouble(DailyHealth::getWaterIntakeMl).toArray());
-        java.util.OptionalDouble avgSleep = LoggedAverage.of(
-                stats.stream().mapToDouble(d -> parseSleep(d.getSleepDuration())).toArray());
-
-        binding.tvAvgWater.setText(avgWater.isPresent() ? Math.round(avgWater.getAsDouble()) + " ml" : "— ml");
-        binding.tvAvgSleep.setText(avgSleep.isPresent()
-                ? String.format(Locale.getDefault(), "%.1f hrs", avgSleep.getAsDouble()) : "— hrs");
-        binding.tvCycleRegularity.setText(regularity != null ? shortenRegularity(regularity) : "—");
-    }
-
-    private String shortenRegularity(String full) {
-        // Fewer than two periods: a dash, like the other cells without data (it was cut to "Insufficie…").
-        if (full.toLowerCase(Locale.ROOT).contains("insufficient")) return "—";
-        if (full.toLowerCase(Locale.ROOT).contains("regular") && !full.toLowerCase(Locale.ROOT).contains("irregular"))
-            return "Regular";
-        if (full.toLowerCase(Locale.ROOT).contains("mild")) return "Mild";
-        if (full.toLowerCase(Locale.ROOT).contains("irregular")) return "Irregular";
-        return full.length() > 10 ? full.substring(0, 10) + "…" : full;
-    }
-
-    @SuppressLint("SetTextI18n")
-    private void populateMedAdherence(List<Medication> meds) {
-        if (meds == null || meds.isEmpty()) {
-            binding.progressMedAdherence.setProgress(0);
-            binding.tvMedAdherencePercent.setText("0%");
-            binding.tvMedAdherenceLabel.setText("No active medications");
-            return;
-        }
-
-        int totalExpected = 0;
-        int totalTaken = 0;
-        for (Medication m : meds) {
-            totalExpected += m.getFrequencyPerDay();
-            totalTaken += m.getTimesTakenToday();
-        }
-
-        int percent = totalExpected > 0 ? (int) ((totalTaken * 100f) / totalExpected) : 0;
-        binding.progressMedAdherence.setProgress(percent);
-        binding.tvMedAdherencePercent.setText(percent + "%");
-        binding.tvMedAdherenceLabel.setText(totalTaken + " of " + totalExpected + " doses taken today");
-    }
-
-    private void populateVitalsRows(List<Vital> vitals) {
-        binding.containerVitals.removeAllViews();
-        if (vitals == null || vitals.isEmpty()) {
-            addInfoRow(binding.containerVitals, "No vitals recorded yet");
-            return;
-        }
-        for (Vital v : vitals) {
-            String value = v.getValue1();
-            if (v.getValue2() != null && !v.getValue2().isEmpty())
-                value += "/" + v.getValue2();
-            addVitalRow(binding.containerVitals, v.getType(), value + " " + v.getUnit(), v.getDate());
-        }
-    }
-
-    private void populateMedRows(List<Medication> meds) {
-        binding.containerMeds.removeAllViews();
-        if (meds == null || meds.isEmpty()) {
-            addInfoRow(binding.containerMeds, "No active medications");
-            return;
-        }
-        for (Medication m : meds) {
-            addMedRow(binding.containerMeds, m.getName(), m.getDosage() + " · " + m.getTime());
-        }
-    }
-
-    @SuppressLint("SetTextI18n")
-    private void addVitalRow(LinearLayout container, String type, String value, String date) {
-        View row = LayoutInflater.from(requireContext())
-                .inflate(R.layout.item_report_row, container, false);
-        ((TextView) row.findViewById(R.id.tvRowLabel)).setText(type);
-        ((TextView) row.findViewById(R.id.tvRowValue)).setText(value);
-        ((TextView) row.findViewById(R.id.tvRowSub)).setText(date != null ? date : "");
-        container.addView(row);
-    }
-
-    @SuppressLint("SetTextI18n")
-    private void addMedRow(LinearLayout container, String name, String detail) {
-        View row = LayoutInflater.from(requireContext())
-                .inflate(R.layout.item_report_row, container, false);
-        ((TextView) row.findViewById(R.id.tvRowLabel)).setText(name);
-        ((TextView) row.findViewById(R.id.tvRowValue)).setText("");
-        ((TextView) row.findViewById(R.id.tvRowSub)).setText(detail);
-        container.addView(row);
-    }
-
-    private void addInfoRow(LinearLayout container, String text) {
-        TextView tv = new TextView(requireContext());
-        tv.setText(text);
-        tv.setTextColor(requireContext().getColor(R.color.text_secondary));
-        container.addView(tv);
-    }
-
-    private double parseSleep(String sleepStr) {
-        try {
-            String[] parts = sleepStr.split("h");
-            double hours = Double.parseDouble(parts[0].trim());
-            double minutes = parts.length > 1
-                    ? Double.parseDouble(parts[1].replace("m", "").trim()) : 0;
-            return hours + (minutes / 60.0);
-        } catch (NumberFormatException | NullPointerException e) { // not "7h 30m"
-            return 0;
-        }
+        viewModel.ensureReport();
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        disposables.clear();
         binding = null;
+    }
+
+    private void openTab(@IdRes int tab) {
+        TabSwitcher.open(this, tab);
+    }
+
+    private void showReport(@Nullable Report report) {
+        if (report == null || binding == null) return;
+        binding.tvReportDate.setText(getString(R.string.report_generated, report.reportDate));
+        binding.tvAiSummary.setText(report.aiSummary);
+        binding.tvAiNotice.setText(report.aiNotice);
+        binding.tvAiNotice.setVisibility(report.aiNotice != null ? View.VISIBLE : View.GONE);
+        binding.btnShareSummary.setOnClickListener(v -> share(report));
+
+        showAverages(report.last30DaysStats);
+        showAdherence(report.activeMedications);
+        showVitals(report.latestVitals);
+        showMedicines(report.activeMedications);
+
+        binding.btnExportPdf.setOnClickListener(v -> exportPdf(report));
+        // The export shows its own progress and result.
+        binding.btnExportExcel.setOnClickListener(v -> viewModel.getDataTransfer().export(requireContext()));
+    }
+
+    /** Sends the summary, with its notice, through any app. */
+    private void share(Report report) {
+        CharSequence summary = binding.tvAiSummary.getText();
+        if (summary == null || summary.length() == 0) return;
+        String text = getString(R.string.report_share_heading, report.reportDate) + "\n\n" + summary
+                + (report.aiNotice != null ? "\n\n" + report.aiNotice : "");
+        Intent send = new Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.report_share_subject))
+                .putExtra(Intent.EXTRA_TEXT, text);
+        startActivity(Intent.createChooser(send, getString(R.string.report_share_via)));
+    }
+
+    /** Makes the PDF off the main thread and says where it went (or that it failed). */
+    private void exportPdf(Report report) {
+        Context app = requireContext().getApplicationContext();
+        binding.btnExportPdf.setEnabled(false);
+        disposables.add(Maybe.fromCallable(() -> PdfReportManager.createReport(app, report))
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .doFinally(() -> {
+                    if (binding != null) binding.btnExportPdf.setEnabled(true);
+                })
+                .subscribe(uri -> {
+                            // Tapping the notification opens the PDF.
+                            NotificationHelper.showDownloadComplete(app, uri);
+                            message(getString(R.string.report_pdf_saved), R.drawable.ic_tb_download);
+                        },
+                        e -> {
+                            AppLog.error(TAG, "PDF not made", e);
+                            message(getString(R.string.report_failed), R.drawable.ic_tb_alert_circle);
+                        },
+                        () -> message(getString(R.string.report_failed), R.drawable.ic_tb_alert_circle)));
+    }
+
+    private void message(String text, int icon) {
+        if (binding == null) return;
+        Context c = requireContext();
+        UiUtils.showCustomSnackbar(binding.getRoot(), c, text, ContextCompat.getColor(c, R.color.lumen_ink),
+                ContextCompat.getColor(c, R.color.lumen_signal), icon, null, null);
+    }
+
+    // --- 30-day averages: rings measure against the person's goals ---
+
+    private void showAverages(@Nullable List<DailyHealth> days) {
+        List<DailyHealth> list = days != null ? days : new ArrayList<>();
+        OptionalDouble water = LoggedAverage.of(list.stream().mapToDouble(DailyHealth::getWaterIntakeMl).toArray());
+        OptionalDouble sleep = LoggedAverage.of(list.stream().mapToDouble(d -> parseSleep(d.getSleepDuration())).toArray());
+        var prefs = requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
+        int waterGoal = Math.max(1, prefs.getInt("daily_water_goal_ml", DEFAULT_WATER_GOAL_ML));
+        float sleepGoal = Math.max(1f, prefs.getFloat("sleep_goal_hours", DEFAULT_SLEEP_GOAL));
+
+        if (water.isPresent()) {
+            binding.tvAvgWater.setText(getString(R.string.report_water_value,
+                    String.format(Locale.getDefault(), "%.1f", water.getAsDouble() / 1000)));
+            binding.ringWater.setProgress((float) Math.min(1, water.getAsDouble() / waterGoal));
+        } else {
+            binding.tvAvgWater.setText(R.string.report_none);
+            binding.ringWater.setProgress(0);
+        }
+        if (sleep.isPresent()) {
+            binding.tvAvgSleep.setText(getString(R.string.report_sleep_value,
+                    String.format(Locale.getDefault(), "%.1f", sleep.getAsDouble())));
+            binding.ringSleep.setProgress((float) Math.min(1, sleep.getAsDouble() / sleepGoal));
+        } else {
+            binding.tvAvgSleep.setText(R.string.report_none);
+            binding.ringSleep.setProgress(0);
+        }
+    }
+
+    private void showRegularity(@Nullable CycleRegularity.Level level) {
+        if (binding == null) return;
+        CycleRegularity.Level l = level != null ? level : CycleRegularity.Level.UNKNOWN;
+        switch (l) {
+            case REGULAR -> binding.tvCycleRegularity.setText(R.string.report_cycle_regular);
+            case MILD -> binding.tvCycleRegularity.setText(R.string.report_cycle_mild);
+            case IRREGULAR -> binding.tvCycleRegularity.setText(R.string.report_cycle_irregular);
+            default -> binding.tvCycleRegularity.setText(R.string.report_none);
+        }
+        binding.ringCycle.setProgress(l == CycleRegularity.Level.UNKNOWN ? 0 : 1);
+    }
+
+    // --- Today's adherence ---
+
+    private void showAdherence(@Nullable List<Medication> meds) {
+        TodayAdherence a = TodayAdherence.of(meds, LocalDate.now());
+        binding.ringAdherence.setProgress(a.percent() / 100f);
+        // Nothing due: a dash, not "0%", which would read as missed doses.
+        if (a.level() == TodayAdherence.Level.NONE) binding.tvMedAdherencePercent.setText(R.string.report_none);
+        else binding.tvMedAdherencePercent.setText(getString(R.string.report_adherence_percent, a.percent()));
+        binding.tvAdherenceLevel.setText(switch (a.level()) {
+            case GREAT -> R.string.report_adherence_great;
+            case GOOD -> R.string.report_adherence_good;
+            case LOW -> R.string.report_adherence_low;
+            default -> R.string.report_adherence_none;
+        });
+        boolean any = a.level() != TodayAdherence.Level.NONE;
+        binding.tvMedAdherenceLabel.setVisibility(any ? View.VISIBLE : View.GONE);
+        if (any) {
+            binding.tvMedAdherenceLabel.setText(getResources().getQuantityString(R.plurals.report_doses_taken,
+                    a.expected(), a.taken(), a.expected()));
+        }
+    }
+
+    // --- Rows: latest readings and active medicines ---
+
+    private void showVitals(@Nullable List<Vital> latest) {
+        binding.containerVitals.removeAllViews();
+        if (latest == null || latest.isEmpty()) {
+            note(binding.containerVitals, R.string.report_no_vitals);
+            return;
+        }
+        for (Vital v : latest) {
+            VitalType type = VitalType.of(v.getType());
+            if (type == null) continue;
+            String value = v.getValue1();
+            if (v.getValue2() != null && !v.getValue2().isEmpty()) value += "/" + v.getValue2();
+            row(binding.containerVitals, type.icon, type.hue, type.wash, getString(type.label), null, value, type.unit,
+                    R.id.vitalsFragment);
+        }
+    }
+
+    private void showMedicines(@Nullable List<Medication> meds) {
+        binding.containerMeds.removeAllViews();
+        LocalDate today = LocalDate.now();
+        int shown = 0;
+        if (meds != null) {
+            for (Medication m : meds) {
+                if (MedSchedule.isEnded(m, today) || MedSchedule.isUpcoming(m, today)) continue;
+                List<String> times = new ArrayList<>();
+                for (int minutes : DoseSchedule.forMedication(m.getDoseTimes(), m.getTime(), m.getFrequencyPerDay())) {
+                    times.add(DoseSchedule.time(minutes).format(CLOCK));
+                }
+                String dose = m.getDosage() != null ? m.getDosage().trim() : "";
+                String when = String.join(", ", times);
+                String detail = dose.isEmpty() ? when : when.isEmpty() ? dose : getString(R.string.report_med_detail, dose, when);
+                row(binding.containerMeds, R.drawable.ic_tb_pill, R.color.lumen_hue_violet, R.color.lumen_wash_violet,
+                        m.getName(), detail, null, null, R.id.medsFragment);
+                shown++;
+            }
+        }
+        if (shown == 0) note(binding.containerMeds, R.string.report_no_meds);
+    }
+
+    private void row(LinearLayout container, int icon, int hue, int wash, String label, @Nullable String sub,
+                     @Nullable String value, @Nullable String unit, @IdRes int opens) {
+        ItemReportRowBinding r = ItemReportRowBinding.inflate(LayoutInflater.from(requireContext()), container, false);
+        Context c = requireContext();
+        r.imgRowIcon.setImageResource(icon);
+        r.imgRowIcon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, hue)));
+        r.imgRowIcon.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(c, wash)));
+        r.tvRowLabel.setText(label);
+        r.tvRowSub.setText(sub);
+        r.tvRowSub.setVisibility(sub != null && !sub.isEmpty() ? View.VISIBLE : View.GONE);
+        r.tvRowValue.setText(value);
+        r.tvRowValue.setVisibility(value != null ? View.VISIBLE : View.GONE);
+        r.tvRowUnit.setText(unit);
+        r.tvRowUnit.setVisibility(unit != null && !unit.isEmpty() ? View.VISIBLE : View.GONE);
+        r.getRoot().setOnClickListener(v -> openTab(opens));
+        container.addView(r.getRoot());
+    }
+
+    private void note(LinearLayout container, int text) {
+        TextView tv = new TextView(requireContext());
+        tv.setText(text);
+        tv.setTextSize(14);
+        tv.setTextColor(ContextCompat.getColor(requireContext(), R.color.lumen_muted));
+        container.addView(tv);
+    }
+
+    /** "7h 30m" → 7.5; anything else → 0 (not logged). */
+    private static double parseSleep(@Nullable String sleep) {
+        if (sleep == null) return 0;
+        try {
+            String[] parts = sleep.split("h");
+            double hours = Double.parseDouble(parts[0].trim());
+            double minutes = parts.length > 1 ? Double.parseDouble(parts[1].replace("m", "").trim()) : 0;
+            return hours + minutes / 60.0;
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 }
