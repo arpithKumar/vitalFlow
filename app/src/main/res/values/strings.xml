@@ -799,6 +799,8 @@
     <string name="settings_pro_active_title">Pro member</string>
     <string name="settings_pro_active_subtitle">Premium features are on</string>
     <string name="settings_pro_active">Active</string>
+    <string name="settings_pro_badge">Pro</string>
+    <string name="settings_pro_badge_described">Pro member</string>
     <string name="settings_pro_already">You’re already a Pro member.</string>
     <string name="settings_pro_sheet_title">VitalFlow Pro</string>
     <string name="settings_pro_feature_excel">Export your data to Excel, ready for your doctor</string>

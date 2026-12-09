@@ -45,6 +45,7 @@ final class AccountSection extends ProfileSection {
         showPro();
         binding.cardPro.setOnClickListener(v -> onProTapped());
         binding.btnProAction.setOnClickListener(v -> onProTapped());
+        binding.tvProBadge.setOnClickListener(v -> onProTapped());
         binding.btnLogout.setOnClickListener(v -> confirmLogOut());
     }
 
@@ -115,6 +116,10 @@ final class AccountSection extends ProfileSection {
     private void showPro() {
         if (binding == null) return;
         boolean pro = isPro();
+        // Pro members get a badge beside their name; the bubble is only there to upgrade.
+        binding.cardPro.setVisibility(pro ? View.GONE : View.VISIBLE);
+        binding.tvProBadge.setVisibility(pro ? View.VISIBLE : View.GONE);
+        binding.tvProBadge.setContentDescription(getString(R.string.settings_pro_badge_described));
         binding.tvProTitle.setText(pro ? R.string.settings_pro_active_title : R.string.settings_pro_title);
         binding.tvProSubtitle.setText(pro ? R.string.settings_pro_active_subtitle : R.string.settings_pro_subtitle);
         binding.btnProAction.setText(pro ? R.string.settings_pro_active : R.string.settings_pro_action);
