@@ -41,6 +41,7 @@ import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repository.DataTransfer;
 import com.vitalflow.app.databinding.FragmentHomeBinding;
 import com.vitalflow.app.ui.lumen.StatusBarFit;
+import com.vitalflow.app.security.AppLockOfferSheet;
 import com.vitalflow.app.ui.report.ReportViewModel;
 import com.vitalflow.app.utils.DataImportHelper;
 import com.vitalflow.app.utils.DateKeys;
@@ -325,6 +326,8 @@ public class HomeFragment extends Fragment implements SensorEventListener {
     @Override
     public void onResume() {
         super.onResume();
+        // Just signed in: offer the app lock once (Settings → App lock changes it later).
+        AppLockOfferSheet.showIfDue(requireActivity().getSupportFragmentManager(), requireContext());
         if (stepSensor != null) sensorManager.registerListener(this, stepSensor, SensorManager.SENSOR_DELAY_UI);
     }
 

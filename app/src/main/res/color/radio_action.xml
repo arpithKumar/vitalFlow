@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A radio button: the action colour when chosen, the outline colour otherwise -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/lumen_action" android:state_checked="true" />
+    <item android:color="@color/lumen_outline" />
+</selector>

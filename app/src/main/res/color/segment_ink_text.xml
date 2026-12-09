@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two-way toggle text: the card colour on the ink fill when chosen, muted otherwise -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/lumen_card" android:state_checked="true" />
+    <item android:color="@color/lumen_muted" />
+</selector>

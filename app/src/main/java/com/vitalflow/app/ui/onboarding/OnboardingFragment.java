@@ -1,34 +1,94 @@
 package com.vitalflow.app.ui.onboarding;
 
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.view.animation.AccelerateDecelerateInterpolator;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.ColorRes;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.viewpager2.widget.CompositePageTransformer;
-import androidx.viewpager2.widget.MarginPageTransformer;
 import androidx.viewpager2.widget.ViewPager2;
 
-import com.google.android.material.button.MaterialButton;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.vitalflow.app.R;
 import com.vitalflow.app.databinding.FragmentOnboardingBinding;
+import com.vitalflow.app.databinding.ItemOnboardingGoalsBinding;
+import com.vitalflow.app.databinding.ItemOnboardingSlideBinding;
 import com.vitalflow.app.ui.chatbot.GeminiKeyBottomSheet;
+import com.vitalflow.app.ui.lumen.ChoiceChips;
 import com.vitalflow.app.utils.SecurePrefsHelper;
 
+import java.util.Locale;
+
+/**
+ * Onboarding (Lumen v5): four feature slides in their colours with a living icon, then the goals
+ * slide (name, daily water, sleep). Skip goes to the goals; Back goes to the previous slide; Get
+ * started saves the goals and opens sign-in. Choices survive rotation.
+ */
 public class OnboardingFragment extends Fragment {
 
+    private static final String STATE_NAME = "name";
+    private static final String STATE_WATER = "water";
+    private static final String STATE_WATER_OTHER = "water_other";
+    private static final String STATE_SLEEP = "sleep";
+    /** Water chip index meaning "Other" (after the quick choices). */
+    private static final int OTHER = OnboardingGoals.WATER_CHOICES_ML.length;
+
+    /** One feature slide: its colours, icon, words and motion. */
+    private enum Slide {
+        MEDS(R.drawable.bg_hero_waves_violet, R.color.lumen_wash_violet, R.color.lumen_hue_violet, R.drawable.ic_tb_pill,
+                R.string.onboarding_meds_title, R.string.onboarding_meds_body),
+        VITALS(R.drawable.bg_hero_waves_rose, R.color.lumen_wash_rose, R.color.lumen_hue_rose, R.drawable.ic_tb_heartbeat,
+                R.string.onboarding_vitals_title, R.string.onboarding_vitals_body),
+        CYCLE(R.drawable.bg_hero_waves_magenta, R.color.lumen_wash_magenta, R.color.lumen_hue_magenta, R.drawable.ic_tb_calendar,
+                R.string.onboarding_cycle_title, R.string.onboarding_cycle_body),
+        AI(R.drawable.bg_hero_waves_blue, R.color.lumen_wash_blue, R.color.lumen_hue_blue, R.drawable.ic_tb_sparkles,
+                R.string.onboarding_ai_title, R.string.onboarding_ai_body);
+
+        @DrawableRes final int waves, icon;
+        @ColorRes final int wash, hue;
+        @StringRes final int title, body;
+
+        Slide(int waves, int wash, int hue, int icon, int title, int body) {
+            this.waves = waves;
+            this.wash = wash;
+            this.hue = hue;
+            this.icon = icon;
+            this.title = title;
+            this.body = body;
+        }
+    }
+
+    private static final int PAGES = Slide.values().length + 1;
+
     private FragmentOnboardingBinding binding;
-    private OnboardingAdapter adapter;
+    /** The goals as chosen so far (kept here, not read back from the page). */
+    @Nullable private String name;
+    private int waterChoice = indexOf(OnboardingGoals.WATER_CHOICES_ML, OnboardingGoals.DEFAULT_WATER_ML);
+    private String waterOther = "";
+    private int sleepChoice = indexOf(OnboardingGoals.SLEEP_CHOICES_H, OnboardingGoals.DEFAULT_SLEEP_H);
+    /** The icon moving on the page in view; stopped when the page changes or the view goes. */
+    @Nullable private ObjectAnimator motion;
+    private int statusBarTop;
 
     @Nullable
     @Override
@@ -40,63 +100,51 @@ public class OnboardingFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        if (savedInstanceState != null) {
+            name = savedInstanceState.getString(STATE_NAME);
+            waterChoice = savedInstanceState.getInt(STATE_WATER, waterChoice);
+            waterOther = savedInstanceState.getString(STATE_WATER_OTHER, "");
+            sleepChoice = savedInstanceState.getInt(STATE_SLEEP, sleepChoice);
+        }
 
-        // 1. Setup Adapter
-        adapter = new OnboardingAdapter(this);
-        binding.viewPager.setAdapter(adapter);
+        // Pages start below the status bar; Skip sits under it; the bottom bar clears the navigation bar.
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
+            statusBarTop = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+            int bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            ((ViewGroup.MarginLayoutParams) binding.btnSkip.getLayoutParams()).topMargin =
+                    statusBarTop + Math.round(8 * getResources().getDisplayMetrics().density);
+            binding.btnSkip.requestLayout();
+            binding.layoutBottom.setPadding(binding.layoutBottom.getPaddingLeft(), 0,
+                    binding.layoutBottom.getPaddingRight(), Math.round(24 * getResources().getDisplayMetrics().density) + bottom);
+            return insets;
+        });
 
-        // 2. Setup Beautiful Animations
-        setupSmoothTransitions();
-
-        // 3. Connect Dots
+        binding.viewPager.setAdapter(new Pages());
         binding.pageIndicator.attachToPager(binding.viewPager);
-
-        // 4. Handle Page Changes (Update Button Text)
         binding.viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
-                super.onPageSelected(position);
-                boolean isLastSlide = position == adapter.getItemCount() - 1;
-                if (isLastSlide) {
-                    binding.btnNext.setText("Get Started");
-                    binding.btnNext.setIcon(null);
-                    binding.btnSkip.setVisibility(View.GONE);
-                    // Disable ViewPager2 swipe so it doesn't intercept touches
-                    // on the TextInputEditText fields on the form slide.
-                    binding.viewPager.setUserInputEnabled(false);
-                } else {
-                    binding.btnNext.setText("Next");
-                    binding.btnNext.setIconResource(R.drawable.ic_arrow_forward);
-                    binding.btnSkip.setVisibility(View.VISIBLE);
-                    binding.viewPager.setUserInputEnabled(true);
-                }
+                showControls(position);
+                // Only the page in view moves.
+                binding.viewPager.post(() -> animateIcon(position));
             }
         });
 
-        // 5. Button Actions
         binding.btnNext.setOnClickListener(v -> {
             int current = binding.viewPager.getCurrentItem();
-            if (current < adapter.getItemCount() - 1) {
-                binding.viewPager.setCurrentItem(current + 1);
-            } else {
-                finishOnboarding();
-            }
+            if (current < PAGES - 1) binding.viewPager.setCurrentItem(current + 1);
+            else finish();
         });
-
-        binding.btnSkip.setOnClickListener(v -> {
-            // Jump straight to the last slide (health goals form) rather than skipping it entirely
-            int lastIndex = adapter.getItemCount() - 1;
-            binding.viewPager.setCurrentItem(lastIndex, true);
-        });
+        binding.btnSkip.setOnClickListener(v -> binding.viewPager.setCurrentItem(PAGES - 1, true));
 
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                // If we are NOT on the first page, go back one page
-                if (binding.viewPager.getCurrentItem() > 0) {
-                    binding.viewPager.setCurrentItem(binding.viewPager.getCurrentItem() - 1);
+                int current = binding.viewPager.getCurrentItem();
+                if (current > 0) {
+                    binding.viewPager.setCurrentItem(current - 1);
                 } else {
-                    // If on the first page, disable this callback and let the system handle it (Close App)
+                    // First slide: Back leaves the app as usual.
                     setEnabled(false);
                     requireActivity().getOnBackPressedDispatcher().onBackPressed();
                 }
@@ -104,167 +152,249 @@ public class OnboardingFragment extends Fragment {
         });
     }
 
-    private void setupSmoothTransitions() {
-        CompositePageTransformer transformer = new CompositePageTransformer();
-        transformer.addTransformer(new MarginPageTransformer(60));
-        transformer.addTransformer((page, position) -> {
-            float r = 1 - Math.abs(position);
-            page.setScaleY(0.85f + r * 0.15f);
-            page.setAlpha(0.5f + r * 0.5f);
-        });
-        binding.viewPager.setPageTransformer(transformer);
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_NAME, name);
+        outState.putInt(STATE_WATER, waterChoice);
+        outState.putString(STATE_WATER_OTHER, waterOther);
+        outState.putInt(STATE_SLEEP, sleepChoice);
     }
 
-    private void finishOnboarding() {
-        SharedPreferences prefs = requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
-        SharedPreferences.Editor editor = prefs.edit();
-        editor.putBoolean("IS_FIRST_RUN", false);
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        stopMotion();
+        binding = null;
+    }
 
-        // Save profile form values from last slide — use findViewHolderForAdapterPosition
-        // because findViewWithTag("page_4") never works (no tag is set on the inflated views).
-        {
-            RecyclerView rv =
-                    (RecyclerView) binding.viewPager.getChildAt(0);
-            if (rv != null) {
-                RecyclerView.ViewHolder vh =
-                        rv.findViewHolderForAdapterPosition(adapter.getItemCount() - 1);
-                if (vh instanceof OnboardingAdapter.SlideHolder) {
-                    OnboardingAdapter.SlideHolder lastHolder = (OnboardingAdapter.SlideHolder) vh;
-                    if (lastHolder.etName != null
-                            && lastHolder.etName.getText() != null
-                            && lastHolder.etName.getText().length() > 0)
-                        editor.putString("onboard_name",
-                                lastHolder.etName.getText().toString().trim());
-                    if (lastHolder.etWater != null
-                            && lastHolder.etWater.getText() != null
-                            && lastHolder.etWater.getText().length() > 0) {
-                        try {
-                            editor.putInt("daily_water_goal_ml",
-                                    Integer.parseInt(lastHolder.etWater.getText().toString().trim()));
-                        } catch (NumberFormatException e) {
-                            // Too long a number: the default goal stays.
-                        }
-                    }
-                    if (lastHolder.etSleep != null
-                            && lastHolder.etSleep.getText() != null
-                            && lastHolder.etSleep.getText().length() > 0) {
-                        try {
-                            editor.putFloat("sleep_goal_hours",
-                                    Float.parseFloat(lastHolder.etSleep.getText().toString().trim()));
-                        } catch (NumberFormatException e) {
-                            // Only "." typed: the default goal stays.
-                        }
-                    }
-                }
-            }
+    private void showControls(int position) {
+        boolean last = position == PAGES - 1;
+        binding.btnSkip.setVisibility(last ? View.INVISIBLE : View.VISIBLE);
+        binding.btnNext.setText(last ? R.string.onboarding_start : R.string.onboarding_next);
+        if (last) binding.btnNext.setIcon(null);
+        else binding.btnNext.setIconResource(R.drawable.ic_tb_arrow_right);
+        binding.pageIndicator.setContentDescription(getString(R.string.onboarding_page, position + 1, PAGES));
+    }
+
+    // --- Living icons: a gentle, looping motion on the page in view ---
+
+    private void animateIcon(int position) {
+        stopMotion();
+        if (binding == null || position >= Slide.values().length || !ValueAnimator.areAnimatorsEnabled()) return;
+        RecyclerView pages = (RecyclerView) binding.viewPager.getChildAt(0);
+        RecyclerView.ViewHolder holder = pages.findViewHolderForAdapterPosition(position);
+        if (!(holder instanceof SlideHolder)) return;
+        View icon = ((SlideHolder) holder).b.imgSlide;
+        motion = switch (Slide.values()[position]) {
+            case MEDS -> ObjectAnimator.ofFloat(icon, View.ROTATION, -10f, 10f);       // the pill sways
+            case VITALS -> ObjectAnimator.ofFloat(icon, View.SCALE_X, 1f, 1.12f);      // a heartbeat
+            case CYCLE -> ObjectAnimator.ofFloat(icon, View.TRANSLATION_Y, 0f, -8f);   // the calendar bobs
+            case AI -> ObjectAnimator.ofFloat(icon, View.ALPHA, 1f, 0.45f);            // sparkles twinkle
+        };
+        if (Slide.values()[position] == Slide.VITALS) {
+            motion.addUpdateListener(a -> icon.setScaleY((float) a.getAnimatedValue()));
         }
+        motion.setDuration(Slide.values()[position] == Slide.VITALS ? 700 : 1400);
+        motion.setRepeatCount(ValueAnimator.INFINITE);
+        motion.setRepeatMode(ValueAnimator.REVERSE);
+        motion.setInterpolator(new AccelerateDecelerateInterpolator());
+        motion.start();
+    }
 
+    private void stopMotion() {
+        if (motion == null) return;
+        motion.cancel();
+        if (motion.getTarget() instanceof View target) {
+            target.setRotation(0);
+            target.setScaleX(1);
+            target.setScaleY(1);
+            target.setTranslationY(0);
+            target.setAlpha(1);
+        }
+        motion = null;
+    }
+
+    // --- Finish: save the goals, then sign in ---
+
+    private void finish() {
+        Integer water = waterChoice == OTHER ? OnboardingGoals.parseWater(waterOther)
+                : Integer.valueOf(OnboardingGoals.WATER_CHOICES_ML[waterChoice]);
+        if (water == null) {
+            // "Other" with an amount out of range: show why on the goals slide.
+            showWaterError(true);
+            return;
+        }
+        SharedPreferences.Editor editor = requireContext()
+                .getSharedPreferences(OnboardingGoals.PREFS, Context.MODE_PRIVATE).edit()
+                .putBoolean("IS_FIRST_RUN", false)
+                .putInt(OnboardingGoals.KEY_WATER, water)
+                .putFloat(OnboardingGoals.KEY_SLEEP, OnboardingGoals.SLEEP_CHOICES_H[sleepChoice]);
+        String cleaned = OnboardingGoals.cleanName(name);
+        if (cleaned != null) editor.putString(OnboardingGoals.KEY_NAME, cleaned);
         editor.apply();
         Navigation.findNavController(requireView()).navigate(R.id.action_onboarding_to_login);
     }
 
-    static class OnboardingAdapter extends RecyclerView.Adapter<OnboardingAdapter.SlideHolder> {
+    private void showWaterError(boolean show) {
+        if (binding == null) return;
+        RecyclerView pages = (RecyclerView) binding.viewPager.getChildAt(0);
+        RecyclerView.ViewHolder holder = pages.findViewHolderForAdapterPosition(PAGES - 1);
+        if (holder instanceof GoalsHolder) {
+            ((GoalsHolder) holder).b.tvWaterError.setVisibility(show ? View.VISIBLE : View.GONE);
+            if (show) ((GoalsHolder) holder).b.etOnboardWater.requestFocus();
+        }
+    }
 
-        private final Fragment fragment;
+    private static int indexOf(int[] values, int value) {
+        for (int i = 0; i < values.length; i++) if (values[i] == value) return i;
+        return 0;
+    }
 
-        // Using your existing icons
-        private final int[] images = {
-                R.drawable.ic_medicine_pro,
-                R.drawable.ic_heart,
-                R.drawable.ic_period,
-                R.drawable.ic_robot_face,
-                R.drawable.ic_ai_stars
-        };
+    // --- Pages ---
 
-        private final String[] titles = {
-                "Smart Medication Tracking",
-                "Monitor Critical Vitals",
-                "Cycle & Health Predictions",
-                "Meet Your AI Coach",
-                "Set Your Health Goals"
-        };
+    private static final class SlideHolder extends RecyclerView.ViewHolder {
+        final ItemOnboardingSlideBinding b;
 
-        private final String[] descriptionPerPage = {
-                "Never miss a dose again. Set schedules, track inventory, and get timely reminders.",
-                "Log readings yourself, or bring them in from your watch, cuff or scale through Health Connect: Heart Rate, BP, SpO2 and Weight.",
-                "AI-powered insights for your cycle and hydration to keep your health in perfect flow.",
-                "Connect your Gemini API key now to unlock personalized health tips and a 24/7 chat assistant.",
-                "Personalise VitalFlow with your name and daily targets."
-        };
+        SlideHolder(ItemOnboardingSlideBinding b) {
+            super(b.getRoot());
+            this.b = b;
+        }
+    }
 
-        public OnboardingAdapter(Fragment fragment) {
-            this.fragment = fragment;
+    private static final class GoalsHolder extends RecyclerView.ViewHolder {
+        final ItemOnboardingGoalsBinding b;
+
+        GoalsHolder(ItemOnboardingGoalsBinding b) {
+            super(b.getRoot());
+            this.b = b;
+        }
+    }
+
+    private final class Pages extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+
+        @Override
+        public int getItemViewType(int position) {
+            return position < Slide.values().length ? 0 : 1;
         }
 
         @NonNull
         @Override
-        public SlideHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new SlideHolder(LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.item_onboarding_slide, parent, false));
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+            return viewType == 0 ? new SlideHolder(ItemOnboardingSlideBinding.inflate(inflater, parent, false))
+                    : new GoalsHolder(ItemOnboardingGoalsBinding.inflate(inflater, parent, false));
         }
 
         @Override
-        public void onBindViewHolder(@NonNull SlideHolder holder, int position) {
-            holder.img.setImageResource(images[position]);
-            holder.title.setText(titles[position]);
-            holder.desc.setText(descriptionPerPage[position]);
-
-            if (position == 3) {
-                holder.btnConnect.setVisibility(View.VISIBLE);
-                holder.btnConnect.setOnClickListener(v -> {
-                    GeminiKeyBottomSheet sheet = new GeminiKeyBottomSheet();
-                    sheet.setListener(() -> {
-                        holder.btnConnect.setText("Connected ✅");
-                        holder.btnConnect.setEnabled(false);
-                        holder.btnConnect.setIconTint(null);
-                    });
-                    sheet.show(fragment.getChildFragmentManager(), "GeminiSetup");
-                });
-                if (SecurePrefsHelper.getGeminiKey(fragment.requireContext()) != null) {
-                    holder.btnConnect.setText("Connected ✅");
-                    holder.btnConnect.setEnabled(false);
-                }
-            } else {
-                holder.btnConnect.setVisibility(View.GONE);
-            }
-
-            // Slide 4: profile form — hide the icon card to give the fields room above keyboard
-            if (position == 4) {
-                holder.layoutProfileForm.setVisibility(View.VISIBLE);
-                if (holder.cardSlideIcon != null)
-                    holder.cardSlideIcon.setVisibility(View.GONE);
-            } else {
-                holder.layoutProfileForm.setVisibility(View.GONE);
-                if (holder.cardSlideIcon != null)
-                    holder.cardSlideIcon.setVisibility(View.VISIBLE);
-            }
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+            if (holder instanceof SlideHolder s) bindSlide(s.b, Slide.values()[position]);
+            else bindGoals(((GoalsHolder) holder).b);
         }
 
         @Override
         public int getItemCount() {
-            return titles.length;
+            return PAGES;
         }
+    }
 
-        static class SlideHolder extends RecyclerView.ViewHolder {
-            ImageView img;
-            TextView title, desc;
-            MaterialButton btnConnect;
-            android.view.View layoutProfileForm;
-            com.google.android.material.card.MaterialCardView cardSlideIcon;
-            com.google.android.material.textfield.TextInputEditText etName, etWater, etSleep;
+    private void addStatusBar(View content) {
+        content.setPadding(content.getPaddingLeft(), content.getPaddingTop() + statusBarTop,
+                content.getPaddingRight(), content.getPaddingBottom());
+    }
 
-            SlideHolder(View v) {
-                super(v);
-                img = v.findViewById(R.id.imgSlide);
-                title = v.findViewById(R.id.tvTitle);
-                desc = v.findViewById(R.id.tvDesc);
-                btnConnect = v.findViewById(R.id.btnAction);
-                layoutProfileForm = v.findViewById(R.id.layoutProfileForm);
-                cardSlideIcon = v.findViewById(R.id.cardSlideIcon);
-                etName = v.findViewById(R.id.etOnboardName);
-                etWater = v.findViewById(R.id.etOnboardWater);
-                etSleep = v.findViewById(R.id.etOnboardSleep);
-            }
+    private void bindSlide(ItemOnboardingSlideBinding b, Slide slide) {
+        Context c = b.getRoot().getContext();
+        if (b.slideContent.getTag() == null) {
+            addStatusBar(b.slideContent);
+            b.slideContent.setTag(Boolean.TRUE);
         }
+        b.imgWaves.setImageResource(slide.waves);
+        b.viewHalo.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(c, slide.wash)));
+        b.imgSlide.setImageResource(slide.icon);
+        b.imgSlide.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, slide.hue)));
+        b.tvTitle.setText(slide.title);
+        b.tvDesc.setText(slide.body);
+        boolean ai = slide == Slide.AI;
+        b.layoutConnect.setVisibility(ai ? View.VISIBLE : View.GONE);
+        if (ai) {
+            showConnected(b, SecurePrefsHelper.getGeminiKey(c) != null);
+            b.btnAction.setOnClickListener(v -> {
+                GeminiKeyBottomSheet sheet = new GeminiKeyBottomSheet();
+                sheet.setListener(() -> showConnected(b, true));
+                sheet.show(getChildFragmentManager(), "GeminiSetup");
+            });
+        }
+    }
+
+    private static void showConnected(ItemOnboardingSlideBinding b, boolean connected) {
+        b.btnAction.setText(connected ? R.string.onboarding_ai_connected : R.string.onboarding_ai_connect);
+        b.btnAction.setIconResource(connected ? R.drawable.ic_tb_check : R.drawable.ic_tb_sparkles);
+        b.btnAction.setEnabled(!connected);
+    }
+
+    private void bindGoals(ItemOnboardingGoalsBinding b) {
+        Context c = b.getRoot().getContext();
+        if (b.slideContent.getTag() == null) {
+            addStatusBar(b.slideContent);
+            b.slideContent.setTag(Boolean.TRUE);
+        }
+        b.etOnboardName.setText(name);
+        b.etOnboardName.addTextChangedListener(afterChange(text -> name = text));
+
+        // Water: 1.5 / 2 / 2.5 / 3 L, or Other (typed, 500 to 6000 ml).
+        b.groupWater.removeAllViews();
+        for (int i = 0; i <= OTHER; i++) {
+            String label = i < OTHER
+                    ? getString(R.string.onboarding_water_litres, OnboardingGoals.litres(OnboardingGoals.WATER_CHOICES_ML[i], Locale.getDefault()))
+                    : getString(R.string.onboarding_water_other);
+            b.groupWater.addView(chip(c, b.groupWater, i, label, R.color.lumen_wash_blue));
+        }
+        b.groupWater.check(waterChoice);
+        b.etOnboardWater.setText(waterOther);
+        b.etOnboardWater.setVisibility(waterChoice == OTHER ? View.VISIBLE : View.GONE);
+        b.groupWater.setOnCheckedStateChangeListener((group, ids) -> {
+            if (ids.isEmpty()) return;
+            waterChoice = ids.get(0);
+            b.etOnboardWater.setVisibility(waterChoice == OTHER ? View.VISIBLE : View.GONE);
+            b.tvWaterError.setVisibility(View.GONE);
+            if (waterChoice == OTHER) b.etOnboardWater.requestFocus();
+        });
+        b.etOnboardWater.addTextChangedListener(afterChange(text -> {
+            waterOther = text;
+            b.tvWaterError.setVisibility(View.GONE);
+        }));
+
+        // Sleep: 6 / 7 / 8 / 9 hours.
+        b.groupSleep.removeAllViews();
+        for (int i = 0; i < OnboardingGoals.SLEEP_CHOICES_H.length; i++) {
+            b.groupSleep.addView(chip(c, b.groupSleep, i,
+                    getString(R.string.onboarding_sleep_hours, OnboardingGoals.SLEEP_CHOICES_H[i]), R.color.lumen_wash_amber));
+        }
+        b.groupSleep.check(sleepChoice);
+        b.groupSleep.setOnCheckedStateChangeListener((group, ids) -> {
+            if (!ids.isEmpty()) sleepChoice = ids.get(0);
+        });
+    }
+
+    /** A choice chip whose id is its index in the group. */
+    private static Chip chip(Context c, ChipGroup group, int index, String label, @ColorRes int wash) {
+        Chip chip = (Chip) LayoutInflater.from(c).inflate(R.layout.item_symptom_chip, group, false);
+        chip.setId(index);
+        chip.setText(label);
+        ChoiceChips.tint(chip, wash);
+        return chip;
+    }
+
+    private interface OnText {
+        void changed(String text);
+    }
+
+    private static TextWatcher afterChange(OnText listener) {
+        return new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+            @Override public void afterTextChanged(Editable s) { listener.changed(s.toString()); }
+        };
     }
 }

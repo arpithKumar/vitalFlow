@@ -1,134 +1,115 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One feature slide of onboarding: waves and a large icon in the feature's colour, title, text,
+     and (AI coach slide) Connect Gemini AI. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:overScrollMode="never">
 
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:minHeight="400dp"
-        android:orientation="vertical"
-        android:padding="32dp">
+        android:layout_height="wrap_content">
 
-        <!-- Icon in glass card — hidden on the form slide (position 4) via Java -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardSlideIcon"
-            android:layout_width="160dp"
-            android:layout_height="160dp"
-            app:cardBackgroundColor="@color/glass_card_bg_elevated"
-            app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeColor="@color/glass_card_stroke"
-            app:strokeWidth="1dp">
+        <ImageView
+            android:id="@+id/imgWaves"
+            android:layout_width="match_parent"
+            android:layout_height="340dp"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            tools:src="@drawable/bg_hero_waves_violet" />
 
-            <ImageView
-                android:id="@+id/imgSlide"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:padding="36dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_heart"
-                app:tint="@color/primary" />
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <TextView
-            android:id="@+id/tvTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:layout_marginBottom="12dp"
-            android:gravity="center"
-            android:text="Title Here"
-            android:textAppearance="@style/TextAppearance.VitalFlow.Headline"
-            android:textColor="@color/primary" />
-
-        <TextView
-            android:id="@+id/tvDesc"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:lineSpacingMultiplier="1.4"
-            android:text="Description goes here"
-            android:textAppearance="@style/TextAppearance.VitalFlow.Body"
-            android:textColor="@color/text_secondary" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAction"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Connect Gemini AI"
-            android:textColor="@color/text_on_primary"
-            android:visibility="gone"
-            app:backgroundTint="@color/primary"
-            app:cornerRadius="20dp"
-            app:icon="@drawable/ic_robot_face"
-            app:iconGravity="textStart"
-            app:iconTint="@color/text_on_primary" />
-
-        <!-- Profile form — shown only on slide 4 (position == 4) -->
+        <!-- paddingTop gets the status bar's height added in OnboardingFragment -->
         <LinearLayout
-            android:id="@+id/layoutProfileForm"
+            android:id="@+id/slideContent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
             android:orientation="vertical"
-            android:visibility="gone">
+            android:paddingHorizontal="28dp"
+            android:paddingTop="88dp"
+            android:paddingBottom="120dp">
 
-            <com.google.android.material.textfield.TextInputLayout
+            <FrameLayout
+                android:layout_width="176dp"
+                android:layout_height="176dp"
+                android:layout_gravity="center_horizontal">
+
+                <View
+                    android:id="@+id/viewHalo"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_lumen_circle"
+                    android:importantForAccessibility="no"
+                    tools:backgroundTint="@color/lumen_wash_violet" />
+
+                <View
+                    android:layout_width="152dp"
+                    android:layout_height="152dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_lumen_circle"
+                    android:backgroundTint="@color/lumen_card"
+                    android:importantForAccessibility="no" />
+
+                <ImageView
+                    android:id="@+id/imgSlide"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    tools:src="@drawable/ic_tb_pill" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tvTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="56dp"
+                android:accessibilityHeading="true"
+                android:fontFamily="@font/fraunces"
+                android:textColor="@color/lumen_ink"
+                android:textSize="32sp"
+                tools:targetApi="p"
+                tools:text="Never miss a dose" />
+
+            <TextView
+                android:id="@+id/tvDesc"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:hint="Your name"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                app:boxStrokeColor="@color/primary"
-                app:hintTextColor="@color/primary">
+                android:layout_marginTop="10dp"
+                android:lineSpacingMultiplier="1.25"
+                android:textColor="@color/lumen_muted"
+                android:textSize="16sp"
+                tools:text="Each dose at its own time, refill warnings, and reminders that arrive on time." />
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etOnboardName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textPersonName"
-                    android:textColor="@color/text_primary" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
+            <!-- AI coach slide only -->
+            <LinearLayout
+                android:id="@+id/layoutConnect"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:hint="Daily water goal (ml)"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                app:boxStrokeColor="@color/primary"
-                app:hintTextColor="@color/primary">
+                android:layout_marginTop="18dp"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etOnboardWater"
-                    android:layout_width="match_parent"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAction"
+                    style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:inputType="number"
-                    android:textColor="@color/text_primary" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:text="@string/onboarding_ai_connect"
+                    app:icon="@drawable/ic_tb_sparkles"
+                    app:iconTint="@color/lumen_hue_violet" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Sleep goal (hours)"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                app:boxStrokeColor="@color/primary"
-                app:hintTextColor="@color/primary">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etOnboardSleep"
-                    android:layout_width="match_parent"
+                <TextView
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
-                    android:textColor="@color/text_primary" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_marginTop="6dp"
+                    android:text="@string/onboarding_ai_note"
+                    android:textColor="@color/lumen_muted"
+                    android:textSize="13sp" />
+            </LinearLayout>
         </LinearLayout>
-
-    </LinearLayout>
+    </FrameLayout>
 </androidx.core.widget.NestedScrollView>

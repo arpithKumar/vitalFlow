@@ -660,6 +660,64 @@
         <item name="cornerSize">50%</item>
     </style>
 
+    <!-- ═══════════════ Sign in and onboarding (Lumen v5) ═══════════════ -->
+    <!-- Two-way toggle (Log in / Sign up): ink pill on the chosen side -->
+    <style name="Widget.VitalFlow.Segment.Ink">
+        <item name="backgroundTint">@color/segment_ink_bg</item>
+        <item name="android:textColor">@color/segment_ink_text</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+    </style>
+
+    <!-- An open text field: no box, just a line underneath, an icon at the start -->
+    <style name="Widget.VitalFlow.LineInputField" parent="Widget.Material3.TextInputLayout.FilledBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <!-- No box at all; the line is drawn underneath, the action colour while typing -->
+        <item name="boxBackgroundMode">none</item>
+        <item name="android:background">@drawable/bg_field_line</item>
+        <item name="android:addStatesFromChildren">true</item>
+        <item name="startIconTint">@color/lumen_muted</item>
+        <item name="endIconTint">@color/lumen_muted</item>
+        <item name="hintTextColor">@color/lumen_muted</item>
+        <item name="android:textColorHint">@color/lumen_muted</item>
+    </style>
+
+    <!-- A password rule under the Sign up field, ticked when met -->
+    <style name="Widget.VitalFlow.PasswordRule" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingVertical">2dp</item>
+        <item name="android:textColor">@color/lumen_muted</item>
+        <item name="android:textSize">13sp</item>
+        <item name="drawableStartCompat">@drawable/ic_rule_unmet</item>
+    </style>
+
+    <!-- A field label on the onboarding goals slide -->
+    <style name="Widget.VitalFlow.OnboardingLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">20dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:textColor">@color/lumen_muted</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- A step number in the Connect Gemini AI sheet (1, 2, 3) -->
+    <style name="Widget.VitalFlow.GeminiStep" parent="">
+        <item name="android:layout_width">22dp</item>
+        <item name="android:layout_height">22dp</item>
+        <item name="android:background">@drawable/bg_lumen_circle</item>
+        <item name="android:backgroundTint">@color/lumen_hue_blue</item>
+        <item name="android:gravity">center</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:textColor">@color/lumen_on_hue</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
