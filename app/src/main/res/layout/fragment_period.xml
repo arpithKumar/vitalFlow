@@ -257,8 +257,8 @@
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnPrevMonth"
                             style="@style/Widget.VitalFlow.RoundButton"
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:contentDescription="@string/cycle_prev_month"
                             app:icon="@drawable/ic_tb_chevron_left" />
 
@@ -277,8 +277,8 @@
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnNextMonth"
                             style="@style/Widget.VitalFlow.RoundButton"
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:contentDescription="@string/cycle_next_month"
                             app:icon="@drawable/ic_tb_chevron_right" />
                     </LinearLayout>
@@ -361,18 +361,22 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="28dp"
-                        android:baselineAligned="true"
+                        android:baselineAligned="false"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal">
 
+                        <!-- The title keeps its width; the note wraps beside it (large text) -->
                         <TextView
                             style="@style/Widget.VitalFlow.HomeSectionTitle"
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
+                            android:layout_width="wrap_content"
                             android:text="@string/cycle_length_title" />
 
                         <TextView
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:gravity="end"
                             android:text="@string/cycle_length_note"
                             android:textColor="@color/lumen_muted"
                             android:textSize="12sp" />

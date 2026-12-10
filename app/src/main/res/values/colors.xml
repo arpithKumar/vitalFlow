@@ -124,8 +124,10 @@
     <!-- Outline of secondary buttons: must stay visible on paper and on cards. -->
     <color name="lumen_outline">#CFC6B6</color>
     <color name="lumen_ink">#211E32</color>
-    <color name="lumen_muted">#6B6680</color>
+    <color name="lumen_muted">#67627C</color>
     <color name="lumen_signal">#E5502F</color>
+    <!-- The signal colour for text (overdue times, out-of-range readings): 4.5:1 on every Lumen background -->
+    <color name="lumen_signal_text">#B93C1E</color>
     <color name="lumen_action">#C93C1E</color>
     <color name="lumen_on_action">#FFFFFF</color>
     <color name="lumen_wash_violet">#E9E3FB</color>

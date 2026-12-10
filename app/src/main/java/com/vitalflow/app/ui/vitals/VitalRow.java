@@ -41,7 +41,7 @@ final class VitalRow {
                 ? item.getValue1() + "/" + item.getValue2() : item.getValue1();
         b.tvValue.setText(value);
         b.tvValue.setTextColor(ContextCompat.getColor(c,
-                ReportFlags.outOfRange(item.getType(), item.getValue1()) ? R.color.lumen_signal : R.color.lumen_ink));
+                ReportFlags.outOfRange(item.getType(), item.getValue1()) ? R.color.lumen_signal_text : R.color.lumen_ink));
         b.tvUnit.setText(item.getUnit());
 
         String tags = VitalTags.label(c, item.getContextTags(), item.getSymptoms());

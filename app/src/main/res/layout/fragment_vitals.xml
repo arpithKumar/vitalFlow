@@ -314,13 +314,14 @@
                         android:layout_marginTop="8dp" />
 
                     <!-- The chart's key: the line (daily average or each reading), the day bars, the usual range -->
-                    <LinearLayout
+                    <com.google.android.material.chip.ChipGroup
                         android:id="@+id/rowChartKey"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:orientation="horizontal"
-                        android:importantForAccessibility="no">
+                        android:importantForAccessibility="no"
+                        app:chipSpacingHorizontal="0dp"
+                        app:chipSpacingVertical="4dp">
 
                         <TextView
                             android:id="@+id/keyPoint"
@@ -339,7 +340,7 @@
                             style="@style/Widget.VitalFlow.ChartKey"
                             app:drawableStartCompat="@drawable/key_band"
                             tools:text="Usual 60–100 bpm" />
-                    </LinearLayout>
+                    </com.google.android.material.chip.ChipGroup>
 
                     <TextView
                         android:id="@+id/tvChartEmpty"

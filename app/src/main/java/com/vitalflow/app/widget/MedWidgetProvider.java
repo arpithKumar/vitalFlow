@@ -64,7 +64,7 @@ public class MedWidgetProvider extends AppWidgetProvider {
         rv.setTextViewText(R.id.tvWidgetMedName, name);
         rv.setTextViewText(R.id.tvWidgetMedTime, line);
         rv.setViewVisibility(R.id.tvWidgetMedTime, line.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
-        rv.setTextColor(R.id.tvWidgetMedTime, ContextCompat.getColor(context, overdue ? R.color.lumen_signal : R.color.lumen_muted));
+        rv.setTextColor(R.id.tvWidgetMedTime, ContextCompat.getColor(context, overdue ? R.color.lumen_signal_text : R.color.lumen_muted));
         return rv;
     }
 }

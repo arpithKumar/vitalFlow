@@ -16,6 +16,7 @@ import com.vitalflow.app.data.account.LocalAccountData;
 import com.vitalflow.app.data.repository.DataTransfer;
 import com.vitalflow.app.data.repository.SyncRepository;
 import com.vitalflow.app.databinding.FragmentProfileBinding;
+import com.vitalflow.app.ui.lumen.TouchTargets;
 
 import java.util.concurrent.TimeUnit;
 
@@ -24,7 +25,9 @@ import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
-/** Name and photo, the (mock) Pro membership with Excel export, and logging out. */
+/**
+ * Name and photo, the (mock) Pro membership with Excel export, and logging out.
+ */
 final class AccountSection extends ProfileSection {
 
     private static final long LOGOUT_BACKUP_TIMEOUT_S = 30;
@@ -42,6 +45,7 @@ final class AccountSection extends ProfileSection {
         this.dataTransfer = dataTransfer;
         showUser();
         binding.btnEditProfile.setOnClickListener(v -> editName());
+        TouchTargets.atLeast48dp(binding.btnEditProfile); // a small badge, a 48 dp touch
         showPro();
         binding.cardPro.setOnClickListener(v -> onProTapped());
         binding.btnProAction.setOnClickListener(v -> onProTapped());
@@ -67,7 +71,9 @@ final class AccountSection extends ProfileSection {
         }
     }
 
-    /** The first letter of the name, shown until (or instead of) a photo. */
+    /**
+     * The first letter of the name, shown until (or instead of) a photo.
+     */
     private void showInitial(String name) {
         if (binding == null) return;
         int first = name.codePointAt(0);
@@ -128,8 +134,7 @@ final class AccountSection extends ProfileSection {
         // Stays tappable when active: it then says you are already a member.
         binding.btnProAction.setEnabled(true);
 
-        // Excel export is a Pro feature: a lock until then.
-        binding.cardExport.setAlpha(pro ? 1f : 0.6f);
+        // Excel export is a Pro feature: a lock until then (the row stays readable; the lock says it).
         binding.imgExportArrow.setImageResource(pro ? R.drawable.ic_tb_chevron_right : R.drawable.ic_lock);
         binding.cardExport.setContentDescription(pro ? null : getString(R.string.settings_export_locked));
         binding.cardExport.setOnClickListener(v -> {
@@ -139,7 +144,8 @@ final class AccountSection extends ProfileSection {
     }
 
     private void onProTapped() {
-        if (isPro()) Toast.makeText(getContext(), R.string.settings_pro_already, Toast.LENGTH_SHORT).show();
+        if (isPro())
+            Toast.makeText(getContext(), R.string.settings_pro_already, Toast.LENGTH_SHORT).show();
         else showUpgrade();
     }
 

@@ -61,7 +61,7 @@
                                 android:layout_height="wrap_content"
                                 android:drawablePadding="6dp"
                                 android:gravity="center_vertical"
-                                android:textColor="@color/lumen_muted"
+                                android:textColor="@color/lumen_ink"
                                 android:textSize="14sp"
                                 app:drawableTint="@color/lumen_hue_amber"
                                 tools:drawableStartCompat="@drawable/ic_tb_moon_stars"

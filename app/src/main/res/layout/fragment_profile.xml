@@ -286,7 +286,9 @@
                         style="@style/Widget.VitalFlow.ActionCapsule.Outline"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:minHeight="40dp"
+                        android:minHeight="48dp"
+                        android:insetTop="4dp"
+                        android:insetBottom="4dp"
                         app:icon="@drawable/ic_tb_chevron_down"
                         app:iconGravity="end"
                         tools:text="Off" />
@@ -675,7 +677,9 @@
                         style="@style/Widget.VitalFlow.ActionCapsule.Outline"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:minHeight="40dp"
+                        android:minHeight="48dp"
+                        android:insetTop="4dp"
+                        android:insetBottom="4dp"
                         app:icon="@drawable/ic_tb_chevron_down"
                         app:iconGravity="end"
                         tools:text="Weekly" />
@@ -712,7 +716,9 @@
                         style="@style/Widget.VitalFlow.ActionCapsule.Outline"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:minHeight="40dp"
+                        android:minHeight="48dp"
+                        android:insetTop="4dp"
+                        android:insetBottom="4dp"
                         android:text="@string/settings_exact_alarm_allow" />
                 </LinearLayout>
 
