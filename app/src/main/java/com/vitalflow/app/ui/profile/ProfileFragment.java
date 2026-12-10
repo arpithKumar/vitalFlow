@@ -19,6 +19,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 
 import com.vitalflow.app.R;
+import com.vitalflow.app.ui.lumen.Motion;
 import com.vitalflow.app.data.account.LocalAccountData;
 import com.vitalflow.app.data.repository.DataTransfer;
 import com.vitalflow.app.data.repository.SyncRepository;
@@ -67,6 +68,7 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Motion.drillDown(this);
         restoreLauncher = registerForActivityResult(new ActivityResultContracts.GetContent(), this::restore);
     }
 

@@ -20,6 +20,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.vitalflow.app.R;
+import com.vitalflow.app.ui.lumen.Motion;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.entity.Report;
@@ -89,6 +90,12 @@ public class ReportFragment extends Fragment {
                 content.setPadding(content.getPaddingLeft(), content.getPaddingTop(), content.getPaddingRight(), room);
             }
         });
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Motion.drillDown(this);
     }
 
     @Override

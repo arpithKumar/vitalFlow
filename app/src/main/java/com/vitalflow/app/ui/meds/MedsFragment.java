@@ -26,6 +26,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.chip.Chip;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ui.lumen.Motion;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repository.DoseTaking;
 import com.vitalflow.app.data.repository.GeminiRepository;
@@ -65,6 +66,7 @@ public class MedsFragment extends Fragment implements DockActions {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Motion.tab(this);
         scan = new PrescriptionScan(this, () -> geminiRepository, savedInstanceState);
     }
 
@@ -377,7 +379,15 @@ public class MedsFragment extends Fragment implements DockActions {
             View child = binding.shimmerMedsContainer.getChildAt(i);
             if (child instanceof ShimmerFrameLayout) ((ShimmerFrameLayout) child).stopShimmer();
         }
-        binding.shimmerMedsContainer.setVisibility(View.GONE);
+        // Fades out to show the content (no blink); instant with animations off.
+        View skeleton = binding.shimmerMedsContainer;
+        if (skeleton.getVisibility() == View.VISIBLE) {
+            skeleton.animate().alpha(0f).setDuration(com.vitalflow.app.ui.lumen.Motion.MICRO)
+                    .withEndAction(() -> {
+                        skeleton.setVisibility(View.GONE);
+                        skeleton.setAlpha(1f);
+                    }).start();
+        }
     }
 
     // --- The empty state's pill sways a little while the screen is shown (not when animations are off) ---
@@ -393,7 +403,7 @@ public class MedsFragment extends Fragment implements DockActions {
                 android.animation.Keyframe.ofFloat(0.38f, -4f), android.animation.Keyframe.ofFloat(0.48f, 0f),
                 android.animation.Keyframe.ofFloat(1f, 0f)};
         emptySway = android.animation.ObjectAnimator.ofPropertyValuesHolder(binding.imgEmptyPill,
-                android.animation.PropertyValuesHolder.ofKeyframe(View.ROTATION, tip));
+                android.animation.PropertyValuesHolder.ofKeyframe(com.vitalflow.app.ui.lumen.MotionImageView.ROTATION, tip));
         emptySway.setDuration(2600);
         emptySway.setRepeatCount(android.animation.ValueAnimator.INFINITE);
         emptySway.start();
@@ -403,7 +413,7 @@ public class MedsFragment extends Fragment implements DockActions {
     public void onPause() {
         if (emptySway != null) emptySway.cancel();
         emptySway = null;
-        if (binding != null) binding.imgEmptyPill.setRotation(0f);
+        if (binding != null) binding.imgEmptyPill.rest();
         super.onPause();
     }
 

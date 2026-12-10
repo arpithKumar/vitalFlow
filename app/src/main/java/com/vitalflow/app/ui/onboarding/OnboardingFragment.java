@@ -6,6 +6,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+
+import com.vitalflow.app.ui.lumen.MotionImageView;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
@@ -30,6 +32,7 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ui.lumen.Motion;
 import com.vitalflow.app.databinding.FragmentOnboardingBinding;
 import com.vitalflow.app.databinding.ItemOnboardingGoalsBinding;
 import com.vitalflow.app.databinding.ItemOnboardingSlideBinding;
@@ -91,6 +94,12 @@ public class OnboardingFragment extends Fragment {
     private int statusBarTop;
 
     @Nullable
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Motion.fade(this);
+    }
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = FragmentOnboardingBinding.inflate(inflater, container, false);
@@ -185,16 +194,13 @@ public class OnboardingFragment extends Fragment {
         RecyclerView pages = (RecyclerView) binding.viewPager.getChildAt(0);
         RecyclerView.ViewHolder holder = pages.findViewHolderForAdapterPosition(position);
         if (!(holder instanceof SlideHolder)) return;
-        View icon = ((SlideHolder) holder).b.imgSlide;
+        MotionImageView icon = ((SlideHolder) holder).b.imgSlide;
         motion = switch (Slide.values()[position]) {
-            case MEDS -> ObjectAnimator.ofFloat(icon, View.ROTATION, -10f, 10f);       // the pill sways
-            case VITALS -> ObjectAnimator.ofFloat(icon, View.SCALE_X, 1f, 1.12f);      // a heartbeat
-            case CYCLE -> ObjectAnimator.ofFloat(icon, View.TRANSLATION_Y, 0f, -8f);   // the calendar bobs
-            case AI -> ObjectAnimator.ofFloat(icon, View.ALPHA, 1f, 0.45f);            // sparkles twinkle
+            case MEDS -> ObjectAnimator.ofFloat(icon, MotionImageView.ROTATION, -10f, 10f);       // the pill sways
+            case VITALS -> ObjectAnimator.ofFloat(icon, MotionImageView.SCALE, 1f, 1.12f);      // a heartbeat
+            case CYCLE -> ObjectAnimator.ofFloat(icon, MotionImageView.SHIFT_Y, 0f, -8f);   // the calendar bobs
+            case AI -> ObjectAnimator.ofFloat(icon, MotionImageView.FADE, 1f, 0.45f);            // sparkles twinkle
         };
-        if (Slide.values()[position] == Slide.VITALS) {
-            motion.addUpdateListener(a -> icon.setScaleY((float) a.getAnimatedValue()));
-        }
         motion.setDuration(Slide.values()[position] == Slide.VITALS ? 700 : 1400);
         motion.setRepeatCount(ValueAnimator.INFINITE);
         motion.setRepeatMode(ValueAnimator.REVERSE);
@@ -205,13 +211,7 @@ public class OnboardingFragment extends Fragment {
     private void stopMotion() {
         if (motion == null) return;
         motion.cancel();
-        if (motion.getTarget() instanceof View target) {
-            target.setRotation(0);
-            target.setScaleX(1);
-            target.setScaleY(1);
-            target.setTranslationY(0);
-            target.setAlpha(1);
-        }
+        if (motion.getTarget() instanceof MotionImageView target) target.rest();
         motion = null;
     }
 

@@ -19,6 +19,7 @@ import com.vitalflow.app.utils.DateKeys;
 import com.vitalflow.app.ui.main.DockActions;
 import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ui.lumen.Motion;
 import com.vitalflow.app.data.entity.PeriodLog;
 import com.vitalflow.app.databinding.FragmentPeriodBinding;
 import com.vitalflow.app.utils.ConnectionNotice;
@@ -60,6 +61,12 @@ public class PeriodFragment extends Fragment implements DockActions {
     @Nullable private CyclePrediction latest;
 
     @Nullable
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Motion.tab(this);
+    }
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = FragmentPeriodBinding.inflate(inflater, container, false);

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chart key: the usual-range band. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <size android:width="14dp" android:height="8dp" />
+    <corners android:radius="2dp" />
+    <solid android:color="@color/lumen_wash_green" />
+</shape>

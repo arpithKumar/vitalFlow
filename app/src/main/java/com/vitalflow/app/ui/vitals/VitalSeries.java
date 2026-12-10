@@ -4,6 +4,9 @@ import androidx.annotation.Nullable;
 
 import com.vitalflow.app.data.entity.Vital;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -41,6 +44,52 @@ final class VitalSeries {
 
     List<Point> points() {
         return points;
+    }
+
+    /** One day of readings: its average, lowest and highest value, and how many. */
+    record Day(LocalDate date, long time, float average, float min, float max, int count, List<Vital> sources) {
+    }
+
+    /** The readings by day, oldest first; each day is placed at its midday. */
+    List<Day> days(ZoneId zone) {
+        List<Day> days = new ArrayList<>();
+        int i = 0;
+        while (i < points.size()) {
+            LocalDate date = dayOf(points.get(i), zone);
+            float sum = 0, min = Float.MAX_VALUE, max = -Float.MAX_VALUE;
+            List<Vital> sources = new ArrayList<>();
+            int start = i;
+            while (i < points.size() && dayOf(points.get(i), zone).equals(date)) {
+                float v = points.get(i).value();
+                sum += v;
+                min = Math.min(min, v);
+                max = Math.max(max, v);
+                sources.add(points.get(i).source());
+                i++;
+            }
+            int count = i - start;
+            long noon = date.atTime(12, 0).atZone(zone).toInstant().toEpochMilli();
+            days.add(new Day(date, noon, sum / count, min, max, count, sources));
+        }
+        return days;
+    }
+
+    /** One mark per day when there are two or more readings a day on average (else every reading). */
+    boolean perDay(ZoneId zone) {
+        if (points.isEmpty()) return false;
+        return points.size() >= 2 * days(zone).size();
+    }
+
+    /** The index of the day holding this reading, or -1. */
+    static int dayOf(List<Day> days, Vital reading) {
+        for (int i = 0; i < days.size(); i++) {
+            for (Vital v : days.get(i).sources()) if (v == reading) return i;
+        }
+        return -1;
+    }
+
+    private static LocalDate dayOf(Point p, ZoneId zone) {
+        return Instant.ofEpochMilli(p.time()).atZone(zone).toLocalDate();
     }
 
     float average() {

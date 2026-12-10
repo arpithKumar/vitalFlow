@@ -90,7 +90,7 @@
                                 app:ringFill="@color/lumen_wash_rose"
                                 app:ringProgress="1">
 
-                                <ImageView
+                                <com.vitalflow.app.ui.lumen.MotionImageView
                                     android:id="@+id/imgLatestHR"
                                     style="@style/Widget.VitalFlow.LatestIcon"
                                     android:importantForAccessibility="no"
@@ -118,7 +118,7 @@
                                 app:ringFill="@color/lumen_wash_violet"
                                 app:ringProgress="1">
 
-                                <ImageView
+                                <com.vitalflow.app.ui.lumen.MotionImageView
                                     android:id="@+id/imgLatestBP"
                                     style="@style/Widget.VitalFlow.LatestIcon"
                                     android:importantForAccessibility="no"
@@ -146,7 +146,7 @@
                                 app:ringFill="@color/lumen_wash_blue"
                                 app:ringProgress="1">
 
-                                <ImageView
+                                <com.vitalflow.app.ui.lumen.MotionImageView
                                     android:id="@+id/imgLatestSpO2"
                                     style="@style/Widget.VitalFlow.LatestIcon"
                                     android:importantForAccessibility="no"
@@ -174,7 +174,7 @@
                                 app:ringFill="@color/lumen_wash_amber"
                                 app:ringProgress="1">
 
-                                <ImageView
+                                <com.vitalflow.app.ui.lumen.MotionImageView
                                     android:id="@+id/imgLatestWeight"
                                     style="@style/Widget.VitalFlow.LatestIcon"
                                     android:importantForAccessibility="no"
@@ -313,6 +313,34 @@
                         android:layout_marginHorizontal="-20dp"
                         android:layout_marginTop="8dp" />
 
+                    <!-- The chart's key: the line (daily average or each reading), the day bars, the usual range -->
+                    <LinearLayout
+                        android:id="@+id/rowChartKey"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal"
+                        android:importantForAccessibility="no">
+
+                        <TextView
+                            android:id="@+id/keyPoint"
+                            style="@style/Widget.VitalFlow.ChartKey"
+                            app:drawableStartCompat="@drawable/key_dot"
+                            android:text="@string/vitals_key_reading" />
+
+                        <TextView
+                            android:id="@+id/keyRange"
+                            style="@style/Widget.VitalFlow.ChartKey"
+                            app:drawableStartCompat="@drawable/key_bar"
+                            android:text="@string/vitals_key_range" />
+
+                        <TextView
+                            android:id="@+id/keyBand"
+                            style="@style/Widget.VitalFlow.ChartKey"
+                            app:drawableStartCompat="@drawable/key_band"
+                            tools:text="Usual 60–100 bpm" />
+                    </LinearLayout>
+
                     <TextView
                         android:id="@+id/tvChartEmpty"
                         android:layout_width="match_parent"
@@ -408,10 +436,11 @@
                             app:ringColor="@color/lumen_hue_rose"
                             app:ringFill="@color/lumen_wash_rose">
 
-                            <ImageView
+                            <com.vitalflow.app.ui.lumen.MotionImageView
                                 android:id="@+id/imgEmptyHeart"
-                                android:layout_width="30dp"
-                                android:layout_height="30dp"
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:padding="3dp"
                                 android:layout_gravity="center"
                                 android:importantForAccessibility="no"
                                 android:src="@drawable/ic_tb_heartbeat"

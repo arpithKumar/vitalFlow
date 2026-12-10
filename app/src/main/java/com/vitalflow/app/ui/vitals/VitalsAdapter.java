@@ -1,12 +1,10 @@
 package com.vitalflow.app.ui.vitals;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -93,39 +91,8 @@ public class VitalsAdapter extends RecyclerView.Adapter<VitalsAdapter.VitalViewH
     @Override
     public void onBindViewHolder(@NonNull VitalViewHolder holder, int position) {
         Vital item = list.get(position);
-        ItemVitalBinding b = holder.binding;
-        Context c = b.getRoot().getContext();
-        VitalType type = VitalType.of(item.getType());
-
-        String name = type != null ? c.getString(type.label == R.string.vitals_type_spo2
-                ? R.string.vitals_type_spo2_long : type.label) : item.getType();
-        b.tvTitle.setText(name);
-        int hue = type != null ? type.hue : R.color.lumen_muted;
-        int wash = type != null ? type.wash : R.color.lumen_paper_alt;
-        b.imgIcon.setImageResource(type != null ? type.icon : R.drawable.ic_tb_activity);
-        b.imgIcon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, hue)));
-        b.imgIcon.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(c, wash)));
-
-        String value = item.getValue2() != null && !item.getValue2().isEmpty()
-                ? item.getValue1() + "/" + item.getValue2() : item.getValue1();
-        b.tvValue.setText(value);
-        b.tvUnit.setText(item.getUnit());
-
-        String when = when(c, item.getTimestamp());
-        String tags = VitalTags.label(c, item.getContextTags(), item.getSymptoms());
-        b.tvDate.setText(tags.isEmpty() ? when : when + " · " + tags);
-        b.getRoot().setContentDescription(c.getString(R.string.vitals_reading_desc, name, value, item.getUnit(),
-                b.tvDate.getText()));
-        b.getRoot().setOnClickListener(v -> onTapped.onTapped(item));
-        // Swiping is not available to everyone: the same delete as a screen reader action.
-        androidx.core.view.ViewCompat.removeAccessibilityAction(b.getRoot(), R.id.action_delete_reading);
-        androidx.core.view.ViewCompat.replaceAccessibilityAction(b.getRoot(),
-                new androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat(
-                        R.id.action_delete_reading, c.getString(R.string.vitals_delete)),
-                null, (v, args) -> {
-                    onDelete.onDelete(item);
-                    return true;
-                });
+        Context c = holder.binding.getRoot().getContext();
+        VitalRow.bind(holder.binding, item, when(c, item.getTimestamp()), onTapped::onTapped, onDelete::onDelete);
     }
 
     /** "Today, 10:00 AM", "Yesterday, 9:40 PM", "Mon, 7:30 AM" or "3 Dec, 7:30 AM". */

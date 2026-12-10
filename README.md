@@ -49,7 +49,7 @@ an AI health coach into a single glassmorphism-designed Android app.
 | Auth             | Firebase Auth (Google Sign-In via Credential Manager)            |
 | Cloud sync       | Firebase Firestore (two-way via `SyncRepository`)                |
 | AI               | Gemini REST API via Retrofit (`gemini-3-flash-preview`)          |
-| Charts           | MPAndroidChart                                                   |
+| Charts           | Own Canvas views (`ui/lumen`, Cycle, Report)                     |
 | Workers          | WorkManager (`MedicationWorker`, `ReminderWorker`, `SyncWorker`) |
 | Animations       | Lottie + ObjectAnimator                                          |
 | Image loading    | Glide                                                            |

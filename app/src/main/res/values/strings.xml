@@ -358,13 +358,21 @@
     <string name="vitals_range_1m">1M</string>
     <string name="vitals_range_3m">3M</string>
     <string name="vitals_range_all">All</string>
-    <string name="vitals_normal_range">Normal range</string>
     <string name="vitals_chart_empty">No %s readings in this time range.</string>
     <plurals name="vitals_chart_desc">
         <item quantity="one">%1$s chart, %2$d reading. Average %3$s %4$s, lowest %5$s, highest %6$s.</item>
         <item quantity="other">%1$s chart, %2$d readings. Average %3$s %4$s, lowest %5$s, highest %6$s.</item>
     </plurals>
-    <string name="vitals_point">%1$s · %2$s</string>
+    <string name="vitals_point">%1$s %2$s · %3$s, %4$s</string>
+    <string name="vitals_day_point">%1$s · avg %2$s · %3$s–%4$s · %5$s</string>
+    <plurals name="vitals_readings">
+        <item quantity="one">%d reading</item>
+        <item quantity="other">%d readings</item>
+    </plurals>
+    <string name="vitals_key_reading">Reading</string>
+    <string name="vitals_key_average">Daily average</string>
+    <string name="vitals_key_range">Lowest to highest</string>
+    <string name="vitals_key_band">Usual %1$s–%2$s %3$s</string>
     <string name="vitals_did_you_know">Did you know?</string>
     <string name="vitals_about_reading">About your last reading</string>
     <string name="vitals_insight_hr_sleep">Regular sleep can lower your resting heart rate.</string>
@@ -373,8 +381,10 @@
     <string name="vitals_insight_spo2_low">Your last oxygen reading, %d%%, is below the usual 95–100%%. Measure again at rest. If it stays low, talk to your doctor.</string>
     <string name="vitals_insight_spo2_very_low">Your last oxygen reading, %d%%, is low. If you feel short of breath, confused or unwell, get medical help now.</string>
     <string name="vitals_recent">Recent logs</string>
-    <string name="vitals_show_all">Show all %d</string>
-    <string name="vitals_show_fewer">Show fewer</string>
+    <plurals name="vitals_show_all">
+        <item quantity="one">Show all %d reading</item>
+        <item quantity="other">Show all %d readings</item>
+    </plurals>
     <string name="vitals_today_at">Today, %s</string>
     <string name="vitals_yesterday_at">Yesterday, %s</string>
     <string name="vitals_day_at">%1$s, %2$s</string>
@@ -1167,4 +1177,21 @@
     <string name="notif_report_month_title">Your month in review</string>
     <string name="notif_report_month_body">Your monthly report is ready, and so is your recap on Home.</string>
     <string name="notif_report_open_report">Open report</string>
+
+    <!-- All readings -->
+    <string name="all_readings_title">All readings</string>
+    <string name="all_readings_back">Back to Vitals</string>
+    <string name="all_readings_all">All</string>
+    <string name="all_readings_today">Today</string>
+    <string name="all_readings_yesterday">Yesterday</string>
+    <string name="all_readings_none">No readings of this type yet</string>
+    <string name="all_readings_count_none">No readings</string>
+    <plurals name="all_readings_count">
+        <item quantity="one">%d reading · newest first</item>
+        <item quantity="other">%d readings · newest first</item>
+    </plurals>
+    <plurals name="all_readings_day_count">
+        <item quantity="one">%d reading</item>
+        <item quantity="other">%d readings</item>
+    </plurals>
 </resources>

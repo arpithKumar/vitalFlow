@@ -17,7 +17,7 @@ constraintlayout = "2.2.2"
 hilt = "2.61"
 room = "2.8.5"
 navigation = "2.10.2"
-firebaseBom = "35.2.0"
+firebaseBom = "35.3.0"
 googleServices = "4.6.0"
 firebaseCrashlyticsPlugin = "3.0.8"
 lottie = "6.7.1"
@@ -25,15 +25,18 @@ coreSplashscreen = "1.2.0"
 credentials = "1.6.0"
 credentialsPlayServicesAuth = "1.6.0"
 googleid = "1.2.1"
-mpAndroidChart = "v3.1.0"
 glide = "5.0.10"
-firebaseFirestore = "27.2.0"
+firebaseFirestore = "27.3.0"
 rxandroid = "3.0.2"
 rxjava = "3.1.12"
 work = "2.12.0"
 healthConnect = "1.1.0"
 guava = "33.8.0-android"
 kotlin = "2.4.20"
+benchmark = "1.5.0"
+profileinstaller = "1.4.1"
+transition = "1.7.2"
+uiautomator = "2.4.1"
 kotlinCoroutines = "1.11.0"
 retrofit = "3.0.0"
 okhttp = "5.5.1"
@@ -50,6 +53,10 @@ androidx-room-rxjava3 = { module = "androidx.room:room-rxjava3", version.ref = "
 commons-io = { module = "commons-io:commons-io", version.ref = "commonsIo" }
 desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar_jdk_libs" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro-junit4", version.ref = "benchmark" }
+transition = { group = "androidx.transition", name = "transition", version.ref = "transition" }
+profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileinstaller" }
+uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
 ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
@@ -105,13 +112,14 @@ androidx-credentials = { group = "androidx.credentials", name = "credentials", v
 androidx-credentials-play-services-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentialsPlayServicesAuth" }
 googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleid" }
 
-mpAndroidChart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mpAndroidChart" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore", version.ref = "firebaseFirestore" }
 rxandroid = { module = "io.reactivex.rxjava3:rxandroid", version.ref = "rxandroid" }
 rxjava = { module = "io.reactivex.rxjava3:rxjava", version.ref = "rxjava" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+android-test = { id = "com.android.test", version.ref = "agp" }
+baselineprofile = { id = "androidx.baselineprofile", version.ref = "benchmark" }
 hiltAndroid = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 googleServices = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 firebaseCrashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebaseCrashlyticsPlugin" }

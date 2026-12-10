@@ -13,9 +13,7 @@
             android:id="@+id/action_onboarding_to_login"
             app:destination="@id/loginFragment"
             app:popUpTo="@id/onboardingFragment"
-            app:popUpToInclusive="true"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left" />
+            app:popUpToInclusive="true" />
     </fragment>
 
 
@@ -29,17 +27,11 @@
             android:id="@+id/action_profile_to_login"
             app:destination="@id/loginFragment"
             app:popUpTo="@id/nav_graph"
-            app:popUpToInclusive="true"
-            app:enterAnim="@android:anim/fade_in"
-            app:exitAnim="@android:anim/fade_out" />
+            app:popUpToInclusive="true" />
 
         <action
             android:id="@+id/action_profile_to_report"
-            app:destination="@id/reportFragment"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right" />
+            app:destination="@id/reportFragment" />
     </fragment>
 
     <fragment
@@ -57,10 +49,6 @@
         <action
             android:id="@+id/action_login_to_home"
             app:destination="@id/homeFragment"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right"
             app:popUpTo="@id/loginFragment"
             app:popUpToInclusive="true" />
     </fragment>
@@ -72,11 +60,7 @@
         tools:layout="@layout/fragment_home">
         <action
             android:id="@+id/action_home_to_profile"
-            app:destination="@id/profileFragment"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right" />
+            app:destination="@id/profileFragment" />
     </fragment>
 
     <fragment
@@ -89,7 +73,18 @@
         android:id="@+id/vitalsFragment"
         android:name="com.vitalflow.app.ui.vitals.VitalsFragment"
         android:label="Vitals"
-        tools:layout="@layout/fragment_vitals" />
+        tools:layout="@layout/fragment_vitals">
+
+        <action
+            android:id="@+id/action_vitals_to_allReadings"
+            app:destination="@id/allReadingsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/allReadingsFragment"
+        android:name="com.vitalflow.app.ui.vitals.AllReadingsFragment"
+        android:label="All readings"
+        tools:layout="@layout/fragment_all_readings" />
 
 
     <fragment

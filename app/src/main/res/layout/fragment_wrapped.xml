@@ -95,10 +95,11 @@
                 android:backgroundTint="@color/lumen_card"
                 android:importantForAccessibility="no" />
 
-            <ImageView
+            <com.vitalflow.app.ui.lumen.MotionImageView
                 android:id="@+id/imgStory"
-                android:layout_width="64dp"
-                android:layout_height="64dp"
+                android:layout_width="84dp"
+                android:layout_height="84dp"
+                android:padding="10dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
                 tools:src="@drawable/ic_tb_droplet" />

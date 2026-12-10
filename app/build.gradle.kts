@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.hiltAndroid)
     alias(libs.plugins.googleServices)
     alias(libs.plugins.firebaseCrashlytics)
+    alias(libs.plugins.baselineprofile)
 }
 
 android {
@@ -22,8 +23,7 @@ android {
     defaultConfig {
         applicationId = "com.vitalflow.app"
         minSdk = 26
-        //noinspection OldTargetApi
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -41,6 +41,13 @@ android {
     }
 
     buildTypes {
+        // The build types the baseline profile plugin adds (benchmarkRelease, nonMinifiedRelease)
+        // are signed with the debug key so they install over a debug build and keep its data.
+        configureEach {
+            if (name == "benchmarkRelease" || name == "nonMinifiedRelease") {
+                signingConfig = signingConfigs.getByName("debug")
+            }
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -75,6 +82,11 @@ android {
 }
 
 dependencies {
+    // Installs the startup profile (made by :baselineprofile) so the release build starts faster.
+    implementation(libs.profileinstaller)
+    // Seekable fragment transitions, so the back gesture previews the screen below (predictive back).
+    implementation(libs.transition)
+    "baselineProfile"(project(":baselineprofile"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.appcompat)
     implementation(libs.material)
@@ -90,7 +102,6 @@ dependencies {
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.androidx.room.testing)
 
-    implementation(libs.mpAndroidChart)
 
     implementation(libs.androidx.core.splashscreen)
 
