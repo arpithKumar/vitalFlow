@@ -1,5 +1,10 @@
 package com.vitalflow.app.ui.profile;
 
+import android.content.Context;
+
+import com.vitalflow.app.reminders.ReportReminderWorker;
+import com.vitalflow.app.reminders.ReportReminders;
+
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
@@ -58,6 +63,11 @@ final class PreferencesSection extends ProfileSection {
             else NotificationHelper.cancelReminders(requireContext());
         });
 
+        // Reminders to look at the report: one popup, as the backup schedule.
+        showReportReminders();
+        binding.btnReportReminders.setOnClickListener(v -> chooseReportReminders());
+        binding.rowReportReminders.setOnClickListener(v -> chooseReportReminders());
+
         // Switching the app lock on or off needs a fingerprint or the screen lock (the activity asks).
         showLockSwitch();
 
@@ -83,6 +93,44 @@ final class PreferencesSection extends ProfileSection {
                     if (this.binding == null) return;
                     Navigation.findNavController(this.binding.getRoot()).navigate(R.id.action_profile_to_login);
                 }));
+    }
+
+    // --- Report reminders ---
+
+    private static final int[] REPORT_CHOICES = {
+            R.string.report_reminders_off, R.string.report_reminders_weekly,
+            R.string.report_reminders_monthly, R.string.report_reminders_both};
+
+    private ReportReminders.Choice reportChoice() {
+        return ReportReminders.Choice.of(prefs.getBoolean(ReportReminderWorker.KEY_WEEKLY, true),
+                prefs.getBoolean(ReportReminderWorker.KEY_MONTHLY, true));
+    }
+
+    private void showReportReminders() {
+        if (binding == null) return;
+        ReportReminders.Choice choice = reportChoice();
+        // The button is short: "Both" there, the full wording in the popup.
+        binding.btnReportReminders.setText(choice == ReportReminders.Choice.BOTH
+                ? R.string.report_reminders_both_short : REPORT_CHOICES[choice.ordinal()]);
+    }
+
+    /** Off / Weekly / Monthly / Weekly and monthly, chosen like the backup schedule. */
+    private void chooseReportReminders() {
+        Context context = requireContext();
+        String[] labels = new String[REPORT_CHOICES.length];
+        for (int i = 0; i < labels.length; i++) labels[i] = context.getString(REPORT_CHOICES[i]);
+        int current = reportChoice().ordinal();
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.settings_report_reminders)
+                .setSingleChoiceItems(labels, current, (dialog, which) -> {
+                    dialog.dismiss();
+                    if (which == current) return;
+                    ReportReminders.Choice chosen = ReportReminders.Choice.values()[which];
+                    prefs.edit().putBoolean(ReportReminderWorker.KEY_WEEKLY, chosen.weekly)
+                            .putBoolean(ReportReminderWorker.KEY_MONTHLY, chosen.monthly).apply();
+                    showReportReminders();
+                })
+                .show();
     }
 
     /** Coming back to the screen: the user may have changed "Alarms & reminders" in Android settings. */

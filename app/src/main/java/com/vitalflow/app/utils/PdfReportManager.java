@@ -47,6 +47,7 @@ import java.time.format.FormatStyle;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 /**
@@ -80,7 +81,9 @@ public class PdfReportManager {
         }
     }
 
-    /** Writes the document page by page; y is where the next line goes. */
+    /**
+     * Writes the document page by page; y is where the next line goes.
+     */
     private static final class Pdf {
         final Context c;
         final PdfDocument doc = new PdfDocument();
@@ -124,7 +127,9 @@ public class PdfReportManager {
             y = M;
         }
 
-        /** Starts a new page when the next block (height h) wouldn't fit. */
+        /**
+         * Starts a new page when the next block (height h) wouldn't fit.
+         */
         void room(float h) {
             if (y + h > H - M - FOOTER) newPage();
         }
@@ -149,7 +154,9 @@ public class PdfReportManager {
             doc.finishPage(page);
         }
 
-        /** Wrapped text at x with the given width; moves y below it. */
+        /**
+         * Wrapped text at x with the given width; moves y below it.
+         */
         void paragraph(CharSequence s, TextPaint p, float x, float width) {
             StaticLayout l = StaticLayout.Builder.obtain(s, 0, s.length(), p, (int) width)
                     .setAlignment(Layout.Alignment.ALIGN_NORMAL)
@@ -164,7 +171,9 @@ public class PdfReportManager {
             y += l.getHeight();
         }
 
-        /** A section title with a dot in the area's colour. */
+        /**
+         * A section title with a dot in the area's colour.
+         */
         void section(int title, @ColorRes int hue, float firstBlock) {
             room(44 + firstBlock);
             y += 30;
@@ -195,7 +204,9 @@ public class PdfReportManager {
             y += 6;
         }
 
-        /** The account's name, else the onboarding name; nothing when neither is set. */
+        /**
+         * The account's name, else the onboarding name; nothing when neither is set.
+         */
         String displayName(@Nullable String account) {
             if (account != null && !account.trim().isEmpty()) return account.trim();
             String onboarding = c.getSharedPreferences("vital_prefs", Context.MODE_PRIVATE).getString("onboard_name", "");
@@ -277,7 +288,8 @@ public class PdfReportManager {
             band.setColor(color(R.color.lumen_wash_rose));
             float bTop = top + h - (Math.min(100, max) - min) / (max - min) * h;
             float bBottom = top + h - (Math.max(60, min) - min) / (max - min) * h;
-            if (bBottom > bTop) canvas.drawRect(x, Math.max(top, bTop), x + w, Math.min(top + h, bBottom), band);
+            if (bBottom > bTop)
+                canvas.drawRect(x, Math.max(top, bTop), x + w, Math.min(top + h, bBottom), band);
 
             Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
             stroke.setColor(color(R.color.lumen_hue_rose));
@@ -289,7 +301,8 @@ public class PdfReportManager {
             float step = w / (values.size() - 1);
             for (int i = 0; i < values.size(); i++) {
                 float px = x + i * step, py = top + h - (values.get(i) - min) / (max - min) * h;
-                if (i == 0) path.moveTo(px, py); else path.lineTo(px, py);
+                if (i == 0) path.moveTo(px, py);
+                else path.lineTo(px, py);
                 canvas.drawCircle(px, py, 2.4f, dot);
             }
             canvas.drawPath(path, stroke);
@@ -301,18 +314,22 @@ public class PdfReportManager {
 
         // --- Tables ---
 
-        /** Column starts as fractions of the width. */
+        /**
+         * Column starts as fractions of the width.
+         */
         void tableHead(float[] cols, int... titles) {
             room(40);
             TextPaint p = text(sansBold, 8.5f, R.color.lumen_muted);
             for (int i = 0; i < titles.length; i++) {
-                canvas.drawText(c.getString(titles[i]).toUpperCase(), M + cols[i] * (W - 2 * M), y + 8, p);
+                canvas.drawText(c.getString(titles[i]).toUpperCase(Locale.getDefault()), M + cols[i] * (W - 2 * M), y + 8, p);
             }
             y += 14;
             canvas.drawLine(M, y, W - M, y, line());
         }
 
-        /** One row: each cell wraps within its column; returns after the row's line. */
+        /**
+         * One row: each cell wraps within its column; returns after the row's line.
+         */
         void row(float[] cols, String[] cells, int[] colours) {
             float width = W - 2 * M;
             List<StaticLayout> layouts = new ArrayList<>();
@@ -430,7 +447,9 @@ public class PdfReportManager {
             }
         }
 
-        /** Space for the doctor, at the end. */
+        /**
+         * Space for the doctor, at the end.
+         */
         void notes() {
             section(R.string.pdf_notes, R.color.lumen_hue_amber, 120);
             for (int i = 0; i < 4; i++) {
@@ -448,7 +467,9 @@ public class PdfReportManager {
         }
     }
 
-    /** Saves to Downloads; null when it couldn't. Callers tell the person (this can run off the main thread). */
+    /**
+     * Saves to Downloads; null when it couldn't. Callers tell the person (this can run off the main thread).
+     */
     private static Uri savePdf(Context context, PdfDocument doc) {
         String fileName = "VitalFlow_Report_" + System.currentTimeMillis() + ".pdf";
         try {

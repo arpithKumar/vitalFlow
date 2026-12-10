@@ -645,6 +645,43 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/rowReportReminders"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_violet"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_file_text"
+                        app:tint="@color/lumen_hue_violet" />
+
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/settings_report_reminders"
+                            android:textColor="@color/lumen_ink" />
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsSummary"
+                            android:text="@string/settings_report_reminders_summary" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnReportReminders"
+                        style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        app:icon="@drawable/ic_tb_chevron_down"
+                        app:iconGravity="end"
+                        tools:text="Weekly" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/rowExactAlarm"
                     style="@style/Widget.VitalFlow.SettingsRow">
 

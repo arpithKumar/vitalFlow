@@ -59,6 +59,8 @@ public class NotificationHelper {
     public static final String DEST_MEDS    = "meds";
     public static final String DEST_VITALS  = "vitals";
     public static final String DEST_PERIOD  = "period";
+    /** The Report screen (over Home). */
+    public static final String DEST_REPORT  = "report";
 
     private static PendingIntent getOpenAppIntent(Context context) {
         Intent intent = new Intent(context, MainActivity.class);
@@ -83,7 +85,7 @@ public class NotificationHelper {
                 .setColor(ContextCompat.getColor(context, hue));
     }
 
-    private static void post(Context context, int id, NotificationCompat.Builder builder) {
+    public static void post(Context context, int id, NotificationCompat.Builder builder) {
         try {
             NotificationManagerCompat.from(context).notify(id, builder.build());
         } catch (SecurityException e) {

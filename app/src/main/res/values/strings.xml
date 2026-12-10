@@ -1153,4 +1153,18 @@
     <string name="export_subject">My health data (VitalFlow)</string>
     <string name="export_share">Share your data</string>
     <string name="export_mood">%1$s (%2$d)</string>
+
+    <!-- Report reminders -->
+    <string name="settings_report_reminders">Report reminders</string>
+    <string name="settings_report_reminders_summary">Sunday evening for the week, the 1st for the month</string>
+    <string name="report_reminders_off">Off</string>
+    <string name="report_reminders_weekly">Weekly</string>
+    <string name="report_reminders_monthly">Monthly</string>
+    <string name="report_reminders_both">Weekly and monthly</string>
+    <string name="report_reminders_both_short">Both</string>
+    <string name="notif_report_week_title">Your week in review</string>
+    <string name="notif_report_week_body">See how your water, steps, sleep and medicines went this week.</string>
+    <string name="notif_report_month_title">Your month in review</string>
+    <string name="notif_report_month_body">Your monthly report is ready, and so is your recap on Home.</string>
+    <string name="notif_report_open_report">Open report</string>
 </resources>

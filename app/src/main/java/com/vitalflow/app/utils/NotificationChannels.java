@@ -54,7 +54,10 @@ public final class NotificationChannels {
             "Scheduled backups that are waiting for internet or did not finish",
             NotificationManager.IMPORTANCE_DEFAULT, false);
 
-    public static final List<Spec> ALL = List.of(MEDS, DOWNLOADS, WATER, BACKUP);
+    public static final Spec REPORTS = new Spec("report_reminders", "Report reminders",
+            "Weekly and monthly reminders to look at your health report", NotificationManager.IMPORTANCE_DEFAULT, false);
+
+    public static final List<Spec> ALL = List.of(MEDS, DOWNLOADS, WATER, BACKUP, REPORTS);
 
     /** Earlier ids of MEDS and WATER, created without vibration. */
     public static final List<String> RETIRED_IDS = List.of("med_inventory_channel", "health_reminders");
