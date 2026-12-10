@@ -16,6 +16,9 @@ __pycache__/
 local.properties
 .env
 .env.*
+keystore.properties
+*.jks
+*.keystore
 
 # Android Studio / IntelliJ (IDE state is personal, not source)
 *.iml

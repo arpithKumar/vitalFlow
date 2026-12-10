@@ -1,9 +1,17 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.hiltAndroid)
     alias(libs.plugins.googleServices)
     alias(libs.plugins.firebaseCrashlytics)
     alias(libs.plugins.baselineprofile)
+}
+
+// The upload key for Play lives outside git: keystore.properties in the project root
+// (storeFile, storePassword, keyAlias, keyPassword). Without it the release build is unsigned.
+val uploadKey = rootProject.file("keystore.properties").takeIf { it.isFile }?.let { file ->
+    Properties().apply { file.inputStream().use { load(it) } }
 }
 
 android {
@@ -40,6 +48,17 @@ android {
         }
     }
 
+    signingConfigs {
+        if (uploadKey != null) {
+            create("upload") {
+                storeFile = rootProject.file(uploadKey.getProperty("storeFile"))
+                storePassword = uploadKey.getProperty("storePassword")
+                keyAlias = uploadKey.getProperty("keyAlias")
+                keyPassword = uploadKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         // The build types the baseline profile plugin adds (benchmarkRelease, nonMinifiedRelease)
         // are signed with the debug key so they install over a debug build and keep its data.
@@ -55,11 +74,13 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // Uploading the R8 mapping needs Firebase credentials and network access, so it is
-            // off for local and CI builds. Enable it in the real release pipeline so crash
-            // traces are de-obfuscated.
+            if (uploadKey != null) {
+                signingConfig = signingConfigs.getByName("upload")
+            }
+            // The R8 mapping goes to Crashlytics only from a signed Play build (it needs Firebase
+            // access), so crash traces from the store are readable. Local and CI builds skip it.
             configure<com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension> {
-                mappingFileUploadEnabled = false
+                mappingFileUploadEnabled = uploadKey != null
             }
         }
     }
