@@ -1,5 +1,7 @@
 package com.vitalflow.app.ui.meds;
 
+import com.vitalflow.app.utils.Bidi;
+
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -70,11 +72,11 @@ public class InactiveMedsAdapter extends ListAdapter<Medication, InactiveMedsAda
             b.tvStartsBadge.setVisibility(next == null ? View.GONE : View.VISIBLE);
             if (next != null) {
                 b.tvStartsBadge.setText(b.getRoot().getContext().getString(R.string.meds_next_on,
-                        next.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))));
+                        Bidi.wrap(next.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)))));
             }
         } else if (mode == Mode.ENDED) {
             b.tvInactiveDetail.setText(b.getRoot().getContext().getString(
-                    R.string.meds_ended_on, dosage, display(med.getEndDate())));
+                    R.string.meds_ended_on, dosage, Bidi.wrap(display(med.getEndDate()))));
             b.btnRestart.setVisibility(View.VISIBLE);
             b.tvStartsBadge.setVisibility(View.GONE);
             b.btnRestart.setOnClickListener(v -> listener.onRestart(med));
@@ -84,7 +86,7 @@ public class InactiveMedsAdapter extends ListAdapter<Medication, InactiveMedsAda
             b.btnRestart.setVisibility(View.GONE);
             b.tvStartsBadge.setVisibility(View.VISIBLE);
             b.tvStartsBadge.setText(b.getRoot().getContext().getString(
-                    R.string.meds_starts_on, display(med.getStartDate())));
+                    R.string.meds_starts_on, Bidi.wrap(display(med.getStartDate()))));
         }
         b.cardInactive.setOnClickListener(v -> listener.onEdit(med));
     }

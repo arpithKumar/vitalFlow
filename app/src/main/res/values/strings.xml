@@ -455,9 +455,10 @@
     <string name="home_water_reminders">Water reminders</string>
     <string name="home_reset_water">Reset today\'s water</string>
     <string name="home_unit_ml">ml</string>
-    <string name="home_add_250">+250</string>
-    <string name="home_add_500">+500</string>
-    <string name="home_add_750">+750</string>
+    <!-- \u200E (left-to-right mark) keeps the plus sign before the number in right-to-left layouts -->
+    <string name="home_add_250">\u200E+250</string>
+    <string name="home_add_500">\u200E+500</string>
+    <string name="home_add_750">\u200E+750</string>
     <string name="home_add_custom">Custom</string>
     <string name="home_goal">Goal %s ml</string>
     <string name="home_goal_reached">Goal reached</string>
@@ -1066,7 +1067,7 @@
     <string name="widget_of_goal">of %1$s ml</string>
     <string name="widget_goal_reached">Goal reached</string>
     <string name="widget_next_period">Next period %1$s</string>
-    <string name="widget_add">+250 ml</string>
+    <string name="widget_add">\u200E+250 ml</string>
     <string name="widget_add_described">Add 250 ml of water</string>
     <string name="widget_reset">Reset today’s water</string>
     <string name="widget_water_added">250 ml added</string>
@@ -1108,7 +1109,7 @@
     <string name="notif_streak_100_body">100 days. That\'s real commitment.</string>
     <string name="notif_water_title">Time for some water</string>
     <string name="notif_water_body">You haven\'t logged any in a while</string>
-    <string name="notif_water_add">+250 ml</string>
+    <string name="notif_water_add">\u200E+250 ml</string>
     <string name="notif_water_added">%1$d ml added</string>
     <string name="notif_backup_waiting_title">Backup waiting for internet</string>
     <string name="notif_backup_waiting_body">Your scheduled backup didn\'t run because there was no connection. We\'ll let you know when you\'re back online.</string>
@@ -1194,4 +1195,12 @@
         <item quantity="one">%d reading</item>
         <item quantity="other">%d readings</item>
     </plurals>
+
+    <!-- Drug interaction warning (New medication) -->
+    <string name="interaction_title">Possible interaction</string>
+    <string name="interaction_advice">Check with your pharmacist before taking these together. AI can be wrong.</string>
+    <string name="interaction_add_anyway">Add anyway</string>
+    <string name="emergency_call_from_phone">Call %1$s from your phone.</string>
+    <string name="scan_camera_error">The camera couldn\'t start. Try again.</string>
+    <string name="scan_processing_error">The photo couldn\'t be read. Try again.</string>
 </resources>

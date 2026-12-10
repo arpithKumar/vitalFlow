@@ -26,23 +26,23 @@ public class CycleRegularityTest {
     @Test
     public void measuredFromPeriodStarts_notBetweenLoggedDays() {
         // Starts 28 days apart, 5-day periods: the old way measured 24-day gaps from each period's end.
-        assertEquals("Regular (Avg 28 days)",
-                CycleRegularity.of(periods(5, "2026-08-01", "2026-08-29", "2026-09-26", "2026-10-24")));
+        assertEquals(CycleRegularity.Level.REGULAR,
+                CycleRegularity.level(periods(5, "2026-08-01", "2026-08-29", "2026-09-26", "2026-10-24")));
     }
 
     @Test
     public void variation_decidesTheLabel() {
-        assertEquals("Mildly Irregular", CycleRegularity.of(periods(3, "2026-06-01", "2026-06-26", "2026-07-30")));
-        assertEquals("Irregular (Var 14 days)", CycleRegularity.of(periods(3, "2026-06-01", "2026-06-23", "2026-07-29")));
+        assertEquals(CycleRegularity.Level.MILD, CycleRegularity.level(periods(3, "2026-06-01", "2026-06-26", "2026-07-30")));
+        assertEquals(CycleRegularity.Level.IRREGULAR, CycleRegularity.level(periods(3, "2026-06-01", "2026-06-23", "2026-07-29")));
     }
 
     @Test
     public void tooFewPeriods_orUnusableGaps() {
-        assertEquals("Insufficient Data", CycleRegularity.of(periods(5, "2026-08-01")));
-        assertEquals("Insufficient Data", CycleRegularity.of(new ArrayList<>()));
-        assertEquals("Insufficient Data", CycleRegularity.of(null));
+        assertEquals(CycleRegularity.Level.UNKNOWN, CycleRegularity.level(periods(5, "2026-08-01")));
+        assertEquals(CycleRegularity.Level.UNKNOWN, CycleRegularity.level(new ArrayList<>()));
+        assertEquals(CycleRegularity.Level.UNKNOWN, CycleRegularity.level(null));
         // 70 days apart is not a cycle length anyone has; it is ignored, like on the Cycle screen.
-        assertEquals("Insufficient Data", CycleRegularity.of(periods(5, "2026-06-01", "2026-08-10")));
+        assertEquals(CycleRegularity.Level.UNKNOWN, CycleRegularity.level(periods(5, "2026-06-01", "2026-08-10")));
     }
 
     @Test

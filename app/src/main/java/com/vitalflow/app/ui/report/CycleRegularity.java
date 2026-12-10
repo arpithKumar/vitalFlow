@@ -28,19 +28,6 @@ public final class CycleRegularity {
         return variation <= 7 ? Level.REGULAR : variation <= 10 ? Level.MILD : Level.IRREGULAR;
     }
 
-    /** In English with the figures, for the PDF. */
-    static String of(@Nullable List<PeriodLog> logs) {
-        List<Integer> lengths = lengths(logs);
-        if (lengths.isEmpty()) return "Insufficient Data";
-        int variation = Collections.max(lengths) - Collections.min(lengths);
-        int average = (int) lengths.stream().mapToInt(Integer::intValue).average().orElse(CyclePrediction.DEFAULT_LENGTH);
-        return switch (level(logs)) {
-            case REGULAR -> "Regular (Avg " + average + " days)";
-            case MILD -> "Mildly Irregular";
-            default -> "Irregular (Var " + variation + " days)";
-        };
-    }
-
     private static List<Integer> lengths(@Nullable List<PeriodLog> logs) {
         return CyclePrediction.cycles(logs).stream()
                 .map(CyclePrediction.Cycle::lengthDays)

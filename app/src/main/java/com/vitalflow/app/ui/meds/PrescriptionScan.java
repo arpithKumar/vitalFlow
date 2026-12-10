@@ -73,7 +73,7 @@ final class PrescriptionScan {
             camera.launch(photo);
         } catch (IOException | IllegalArgumentException e) {
             AppLog.error(TAG, "Camera not started", e);
-            Toast.makeText(fragment.getContext(), "Camera error", Toast.LENGTH_SHORT).show();
+            Toast.makeText(fragment.getContext(), R.string.scan_camera_error, Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -97,7 +97,7 @@ final class PrescriptionScan {
                 .subscribe(pair -> read(pair.first, pair.second), error -> {
                     AppLog.error(TAG, "Prescription photo not processed", error);
                     dismissLoading();
-                    Toast.makeText(fragment.getContext(), "Processing error", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(fragment.getContext(), R.string.scan_processing_error, Toast.LENGTH_SHORT).show();
                 }));
     }
 

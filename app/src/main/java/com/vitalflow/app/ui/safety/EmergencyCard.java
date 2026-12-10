@@ -68,7 +68,9 @@ public final class EmergencyCard {
         try {
             v.getContext().startActivity(intent);
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(v.getContext(), uri.startsWith("tel:") ? "Call " + uri.substring(4) + " from your phone."
+            // No phone app or browser (a tablet, a work profile): say what to do instead.
+            Toast.makeText(v.getContext(), uri.startsWith("tel:")
+                    ? v.getContext().getString(R.string.emergency_call_from_phone, uri.substring(4))
                     : uri, Toast.LENGTH_LONG).show();
         }
     }

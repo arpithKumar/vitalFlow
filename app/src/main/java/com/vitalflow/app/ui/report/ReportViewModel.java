@@ -154,7 +154,6 @@ public class ReportViewModel extends ViewModel {
                                         public void onSuccess(String aiSummary) {
                                             Report report = new Report(userName, data.cycles, data.health, data.vitals, data.meds, aiSummary);
                                             report.aiNotice = AiNotice.report(start, today, Locale.getDefault());
-                                            report.regularityScore = CycleRegularity.of(data.cycles);
                                             report.latestVitals = data.latest;
                                             emitter.onSuccess(report);
                                         }
@@ -166,7 +165,6 @@ public class ReportViewModel extends ViewModel {
                                                     ? app.getString(R.string.report_summary_off)
                                                     : app.getString(R.string.report_summary_failed, AiException.messageFor(t));
                                             Report report = new Report(userName, data.cycles, data.health, data.vitals, data.meds, summary);
-                                            report.regularityScore = CycleRegularity.of(data.cycles);
                                             report.latestVitals = data.latest;
                                             emitter.onSuccess(report);
                                         }
