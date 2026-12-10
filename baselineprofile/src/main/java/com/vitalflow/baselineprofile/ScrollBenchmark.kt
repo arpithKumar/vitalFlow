@@ -29,7 +29,11 @@ class ScrollBenchmark {
     @Test
     fun cycle() = scrollTab("periodFragment", "cycleScroll")
 
-    private fun scrollTab(tabId: String?, scrollId: String) = rule.measureRepeated(
+    /** Every reading listed ("Show all"); the long-list case. */
+    @Test
+    fun vitalsShowAll() = scrollTab("vitalsFragment", "vitalsScroll", showAll = true)
+
+    private fun scrollTab(tabId: String?, scrollId: String, showAll: Boolean = false) = rule.measureRepeated(
         packageName = PACKAGE,
         metrics = listOf(FrameTimingMetric()),
         compilationMode = CompilationMode.Partial(BaselineProfileMode.Require),
@@ -40,6 +44,7 @@ class ScrollBenchmark {
             startActivityAndWait()
             waitForHome()
             if (tabId != null) openTab(tabId)
+            if (showAll) showAllReadings()
         },
     ) {
         scroll(scrollId)

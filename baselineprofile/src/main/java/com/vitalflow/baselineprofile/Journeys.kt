@@ -48,3 +48,17 @@ fun MacrobenchmarkScope.everyTab() {
     scroll("cycleScroll")
     openTab("homeFragment")
 }
+
+/** Vitals: scrolls to "Show all" and taps it, so every reading is listed. */
+fun MacrobenchmarkScope.showAllReadings() {
+    val page = device.findObject(By.res(PACKAGE, "vitalsScroll")) ?: return
+    page.setGestureMargin(device.displayWidth / 6)
+    repeat(4) {
+        device.findObject(By.res(PACKAGE, "btnShowAll"))?.let {
+            it.click()
+            device.waitForIdle(IDLE_MS)
+            return
+        }
+        page.scroll(Direction.DOWN, 1f)
+    }
+}
