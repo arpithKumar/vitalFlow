@@ -7,4 +7,9 @@
         <ignore path="**/res/mipmap-anydpi-v26" />
         <ignore path="**/res/mipmap-anydpi-v26/**" />
     </issue>
+    <!-- Right-to-left languages (Arabic, Hebrew…): left/right instead of start/end breaks the
+         mirrored layout. These checks are off by default; on here so they keep guarding. -->
+    <issue id="RtlHardcoded" severity="warning" />
+    <issue id="RtlSymmetry" severity="warning" />
+    <issue id="RtlCompat" severity="error" />
 </lint>

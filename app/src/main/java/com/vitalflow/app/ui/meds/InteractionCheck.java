@@ -73,14 +73,15 @@ final class InteractionCheck {
             host.proceed();
             return;
         }
-        String message = (note != null ? note + "\n\n" : "")
-                + "Check with your pharmacist before taking these together. AI can be wrong.";
-        new MaterialAlertDialogBuilder(host.context())
-                .setTitle("Possible interaction")
+        android.content.Context c = host.context();
+        String advice = c.getString(R.string.interaction_advice);
+        String message = note != null ? note + "\n\n" + advice : advice;
+        new MaterialAlertDialogBuilder(c)
+                .setTitle(R.string.interaction_title)
                 .setMessage(message)
-                .setIcon(R.drawable.ic_warning)
-                .setPositiveButton("Add anyway", (dialog, which) -> host.proceed())
-                .setNegativeButton("Cancel", null)
+                .setIcon(R.drawable.ic_tb_alert_circle)
+                .setPositiveButton(R.string.interaction_add_anyway, (dialog, which) -> host.proceed())
+                .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
 }

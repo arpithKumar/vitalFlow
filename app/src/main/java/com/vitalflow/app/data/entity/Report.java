@@ -8,7 +8,6 @@ public class Report {
 
     // Cycle Data
     public List<PeriodLog> recentCycles;
-    public String regularityScore; // e.g., "High", "Irregular"
 
     // Health Stats
     public List<DailyHealth> last30DaysStats;
