@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A day's heading in All readings: "Today", "Yesterday" or a date, and how many readings. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:accessibilityHeading="true"
+    android:baselineAligned="true"
+    android:orientation="horizontal"
+    android:paddingTop="18dp"
+    android:paddingBottom="4dp"
+    tools:targetApi="p">
+
+    <TextView
+        android:id="@+id/tvDay"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:fontFamily="@font/fraunces"
+        android:textColor="@color/lumen_ink"
+        android:textSize="17sp"
+        tools:text="Today" />
+
+    <TextView
+        android:id="@+id/tvDayCount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/lumen_muted"
+        android:textSize="12sp"
+        tools:text="2 readings" />
+</LinearLayout>

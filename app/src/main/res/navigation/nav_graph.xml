@@ -89,7 +89,22 @@
         android:id="@+id/vitalsFragment"
         android:name="com.vitalflow.app.ui.vitals.VitalsFragment"
         android:label="Vitals"
-        tools:layout="@layout/fragment_vitals" />
+        tools:layout="@layout/fragment_vitals">
+
+        <action
+            android:id="@+id/action_vitals_to_allReadings"
+            app:destination="@id/allReadingsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/allReadingsFragment"
+        android:name="com.vitalflow.app.ui.vitals.AllReadingsFragment"
+        android:label="All readings"
+        tools:layout="@layout/fragment_all_readings" />
 
 
     <fragment

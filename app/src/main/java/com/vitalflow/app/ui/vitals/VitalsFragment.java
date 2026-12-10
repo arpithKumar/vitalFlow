@@ -18,6 +18,8 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
+import androidx.navigation.NavBackStackEntry;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -62,7 +64,6 @@ public class VitalsFragment extends Fragment implements DockActions {
     private VitalsViewModel viewModel;
     private VitalsAdapter adapter;
     private List<Vital> vitals = new ArrayList<>();
-    private boolean showAll;
     @Nullable private LatestIconMotion iconMotion;
     /** The reading to point at after the chart is redrawn (a tapped log), or null. */
     @Nullable private Vital pending;
@@ -86,11 +87,11 @@ public class VitalsFragment extends Fragment implements DockActions {
         adapter = new VitalsAdapter(this::showInChart, this::delete);
         binding.rvVitals.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.rvVitals.setAdapter(adapter);
-        new ItemTouchHelper(new SwipeToDelete()).attachToRecyclerView(binding.rvVitals);
-        binding.btnShowAll.setOnClickListener(v -> {
-            showAll = !showAll;
-            showRecent();
-        });
+        new ItemTouchHelper(new ReadingSwipe(requireContext(),
+                p -> p < adapter.getItemCount() ? adapter.item(p) : null, this::delete)).attachToRecyclerView(binding.rvVitals);
+        // Every reading opens on its own screen (one recycling list), so hundreds open at once.
+        binding.btnShowAll.setOnClickListener(v -> NavHostFragment.findNavController(this)
+                .navigate(R.id.action_vitals_to_allReadings));
 
         for (VitalType t : VitalType.values()) ChoiceChips.tint(chip(t), t.wash);
         binding.chipGroupVitalType.setOnCheckedStateChangeListener((group, ids) -> showChart());
@@ -114,7 +115,14 @@ public class VitalsFragment extends Fragment implements DockActions {
             showChart();
             showInsight();
             showRecent();
+            showChosenReading();
         });
+        // A reading tapped in All readings: show it on the chart.
+        NavBackStackEntry here = NavHostFragment.findNavController(this).getCurrentBackStackEntry();
+        if (here != null) {
+            here.getSavedStateHandle().<String>getLiveData(AllReadingsFragment.RESULT_SHOW)
+                    .observe(getViewLifecycleOwner(), id -> showChosenReading());
+        }
         setupPullToRefresh();
     }
 
@@ -272,6 +280,35 @@ public class VitalsFragment extends Fragment implements DockActions {
         });
     }
 
+    /** The reading handed back by All readings, once the readings have loaded; shown once. */
+    private void showChosenReading() {
+        NavBackStackEntry here = NavHostFragment.findNavController(this).getCurrentBackStackEntry();
+        if (here == null || vitals.isEmpty()) return;
+        String id = here.getSavedStateHandle().get(AllReadingsFragment.RESULT_SHOW);
+        if (id == null) return;
+        here.getSavedStateHandle().remove(AllReadingsFragment.RESULT_SHOW);
+        for (Vital v : vitals) {
+            if (id.equals(v.getId())) {
+                showInChart(v);
+                binding.vitalsScroll.post(this::scrollToChart);
+                return;
+            }
+        }
+    }
+
+    /** Scrolls the page so the chart's section is in view (its title just under the status bar). */
+    private void scrollToChart() {
+        if (binding == null) return;
+        int y = 0;
+        View v = binding.chipGroupVitalType;
+        while (v != null && v != binding.vitalsScroll) {
+            y += v.getTop();
+            v = v.getParent() instanceof View p ? p : null;
+        }
+        float dp = getResources().getDisplayMetrics().density;
+        binding.vitalsScroll.smoothScrollTo(0, Math.max(0, y - Math.round(96 * dp)));
+    }
+
     // --- Recent logs ---
 
     private void showRecent() {
@@ -280,66 +317,16 @@ public class VitalsFragment extends Fragment implements DockActions {
         binding.rvVitals.setVisibility(empty ? View.GONE : View.VISIBLE);
         boolean more = vitals.size() > RECENT_SHOWN;
         binding.btnShowAll.setVisibility(more ? View.VISIBLE : View.GONE);
-        binding.btnShowAll.setText(showAll ? getString(R.string.vitals_show_fewer)
-                : getString(R.string.vitals_show_all, vitals.size()));
-        adapter.updateData(showAll || !more ? vitals : vitals.subList(0, RECENT_SHOWN));
+        binding.btnShowAll.setText(getResources().getQuantityString(R.plurals.vitals_show_all, vitals.size(), vitals.size()));
+        adapter.updateData(more ? vitals.subList(0, RECENT_SHOWN) : vitals);
     }
 
     /** Deletes a reading (here, the backup and other phones), with Undo. */
     private void delete(Vital vital) {
-        viewModel.deleteVital(vital, () -> {
-            if (binding == null) return;
-            Context c = requireContext();
-            UiUtils.showCustomSnackbar(binding.getRoot(), c, getString(R.string.vitals_deleted),
-                    ContextCompat.getColor(c, R.color.lumen_ink), ContextCompat.getColor(c, R.color.lumen_signal),
-                    R.drawable.ic_tb_trash, null, v -> viewModel.insertVital(vital));
-        });
+        ReadingDelete.run(viewModel, binding.getRoot(), vital);
     }
 
     /** Swipe a reading left to delete it: a rose wash with a bin shows behind it. */
-    private final class SwipeToDelete extends ItemTouchHelper.SimpleCallback {
-        private final Paint wash = new Paint();
-        @Nullable private final Drawable bin;
-
-        SwipeToDelete() {
-            super(0, ItemTouchHelper.LEFT);
-            Context c = requireContext();
-            wash.setColor(ContextCompat.getColor(c, R.color.lumen_wash_rose));
-            bin = ContextCompat.getDrawable(c, R.drawable.ic_tb_trash);
-            if (bin != null) bin.setTint(ContextCompat.getColor(c, R.color.lumen_hue_rose));
-        }
-
-        @Override
-        public boolean onMove(@NonNull RecyclerView r, @NonNull RecyclerView.ViewHolder v, @NonNull RecyclerView.ViewHolder t) {
-            return false;
-        }
-
-        @Override
-        public void onSwiped(@NonNull RecyclerView.ViewHolder holder, int direction) {
-            int position = holder.getBindingAdapterPosition();
-            if (position == RecyclerView.NO_POSITION || position >= adapter.getItemCount()) return;
-            delete(adapter.item(position));
-        }
-
-        @Override
-        public void onChildDraw(@NonNull Canvas c, @NonNull RecyclerView r, @NonNull RecyclerView.ViewHolder holder,
-                                float dX, float dY, int state, boolean active) {
-            if (state == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0) {
-                View item = holder.itemView;
-                c.drawRect(item.getRight() + dX, item.getTop(), item.getRight(), item.getBottom(), wash);
-                if (bin != null) {
-                    int size = Math.round(22 * item.getResources().getDisplayMetrics().density);
-                    int top = item.getTop() + (item.getHeight() - size) / 2;
-                    int right = item.getRight() - size;
-                    if (right - size > item.getRight() + dX) {
-                        bin.setBounds(right - size, top, right, top + size);
-                        bin.draw(c);
-                    }
-                }
-            }
-            super.onChildDraw(c, r, holder, dX, dY, state, active);
-        }
-    }
 
     // --- Refresh, dock, loading ---
 

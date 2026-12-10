@@ -373,8 +373,10 @@
     <string name="vitals_insight_spo2_low">Your last oxygen reading, %d%%, is below the usual 95–100%%. Measure again at rest. If it stays low, talk to your doctor.</string>
     <string name="vitals_insight_spo2_very_low">Your last oxygen reading, %d%%, is low. If you feel short of breath, confused or unwell, get medical help now.</string>
     <string name="vitals_recent">Recent logs</string>
-    <string name="vitals_show_all">Show all %d</string>
-    <string name="vitals_show_fewer">Show fewer</string>
+    <plurals name="vitals_show_all">
+        <item quantity="one">Show all %d reading</item>
+        <item quantity="other">Show all %d readings</item>
+    </plurals>
     <string name="vitals_today_at">Today, %s</string>
     <string name="vitals_yesterday_at">Yesterday, %s</string>
     <string name="vitals_day_at">%1$s, %2$s</string>
@@ -1167,4 +1169,21 @@
     <string name="notif_report_month_title">Your month in review</string>
     <string name="notif_report_month_body">Your monthly report is ready, and so is your recap on Home.</string>
     <string name="notif_report_open_report">Open report</string>
+
+    <!-- All readings -->
+    <string name="all_readings_title">All readings</string>
+    <string name="all_readings_back">Back to Vitals</string>
+    <string name="all_readings_all">All</string>
+    <string name="all_readings_today">Today</string>
+    <string name="all_readings_yesterday">Yesterday</string>
+    <string name="all_readings_none">No readings of this type yet</string>
+    <string name="all_readings_count_none">No readings</string>
+    <plurals name="all_readings_count">
+        <item quantity="one">%d reading · newest first</item>
+        <item quantity="other">%d readings · newest first</item>
+    </plurals>
+    <plurals name="all_readings_day_count">
+        <item quantity="one">%d reading</item>
+        <item quantity="other">%d readings</item>
+    </plurals>
 </resources>
