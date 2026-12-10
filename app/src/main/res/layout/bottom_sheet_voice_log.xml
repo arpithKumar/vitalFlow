@@ -1,88 +1,85 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Log these?": what the AI understood from a voice log, saved only after the person confirms
-     (ui/home/VoiceLogConfirmSheet, docs/AI_SAFETY.md §4). -->
+<!-- What was heard, the items found, and the AI notice; Log or Cancel. Lumen v5 sheet (docs/design/lumen-v5-sheets-dialogs.html): closes by ✕, Back, a
+     swipe down or a tap outside. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_bottom_sheet_solid">
+    android:background="@drawable/bg_sheet_top">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="24dp"
+        android:paddingHorizontal="20dp"
         android:paddingTop="12dp"
-        android:paddingEnd="24dp"
-        android:paddingBottom="24dp">
+        android:paddingBottom="20dp">
 
         <View
-            android:layout_width="40dp"
+            android:layout_width="38dp"
             android:layout_height="4dp"
             android:layout_gravity="center_horizontal"
             android:background="@drawable/shape_drag_handle" />
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:accessibilityHeading="true"
-            android:text="@string/voice_log_title"
-            android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-            tools:targetApi="p" />
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                style="@style/Widget.VitalFlow.SheetIcon"
+                android:backgroundTint="@color/lumen_wash_blue"
+                android:src="@drawable/ic_tb_microphone"
+                app:tint="@color/lumen_hue_blue" />
+
+            <TextView
+                style="@style/Widget.VitalFlow.SheetTitle"
+            android:text="@string/voice_log_title" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCloseSheet"
+                style="@style/Widget.VitalFlow.RoundButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/sheet_close"
+                app:icon="@drawable/ic_tb_x" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tvVoiceSaid"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:textAppearance="@style/TextAppearance.VitalFlow.Caption"
-            tools:text="“Had 500 ml water, a banana and my metformin”" />
+            style="@style/Widget.VitalFlow.SheetNote"
+            android:layout_marginTop="12dp" />
 
         <LinearLayout
             android:id="@+id/listVoiceItems"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="8dp"
             android:orientation="vertical" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/voice_log_notice"
-            android:textAppearance="@style/TextAppearance.VitalFlow.Caption" />
+            style="@style/Widget.VitalFlow.SheetNote"
+            android:layout_marginTop="10dp"
+            android:text="@string/voice_log_notice" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnVoiceLog"
+            style="@style/Widget.VitalFlow.ActionCapsule"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:letterSpacing="0"
             android:minHeight="52dp"
-            android:stateListAnimator="@null"
-            android:text="@string/voice_log_confirm"
-            android:textAllCaps="false"
-            android:textColor="@color/text_on_primary"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:backgroundTint="@color/primary"
-            app:cornerRadius="16dp" />
+            android:text="@string/voice_log_confirm" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnVoiceCancel"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/Widget.VitalFlow.ActionCapsule.Outline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:letterSpacing="0"
             android:minHeight="52dp"
-            android:text="@android:string/cancel"
-            android:textAllCaps="false"
-            android:textColor="@color/primary"
-            android:textSize="15sp"
-            app:cornerRadius="16dp"
-            app:strokeColor="@color/text_tertiary" />
+            android:text="@android:string/cancel" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

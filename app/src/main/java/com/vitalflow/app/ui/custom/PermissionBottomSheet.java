@@ -33,6 +33,8 @@ public class PermissionBottomSheet extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        // ✕ closes it, like Back, a swipe down or a tap outside.
+        binding.btnCloseSheet.setOnClickListener(v -> dismiss());
 
         // Make background transparent so rounded corners show
         ((View) view.getParent()).setBackgroundColor(android.graphics.Color.TRANSPARENT);

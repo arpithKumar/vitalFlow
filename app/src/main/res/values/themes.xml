@@ -78,9 +78,43 @@
         <!-- Components default to the Lumen versions -->
         <item name="chipStyle">@style/Widget.VitalFlow.Chip</item>
         <item name="bottomSheetDialogTheme">@style/CustomBottomSheetDialogTheme</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.VitalFlow.Dialog</item>
     </style>
 
     <style name="Theme.VitalFlow" parent="Base.Theme.VitalFlow" />
+
+    <!-- Every alert dialog in Lumen: the card colour, a Fraunces title, the main action in the
+         action colour and the others in ink (corners come from the theme's 28dp shape) -->
+    <style name="ThemeOverlay.VitalFlow.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurfaceContainerHigh">@color/lumen_card</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/VitalFlow.DialogTitle</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/VitalFlow.DialogBody</item>
+        <item name="buttonBarPositiveButtonStyle">@style/VitalFlow.DialogButton.Main</item>
+        <item name="buttonBarNegativeButtonStyle">@style/VitalFlow.DialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/VitalFlow.DialogButton</item>
+    </style>
+
+    <style name="VitalFlow.DialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:fontFamily">@font/fraunces</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textColor">@color/lumen_ink</item>
+    </style>
+
+    <style name="VitalFlow.DialogBody" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textColor">@color/lumen_ink</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+    </style>
+
+    <style name="VitalFlow.DialogButton" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/lumen_ink</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="VitalFlow.DialogButton.Main">
+        <item name="android:textColor">@color/lumen_action</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 
     <!-- True black for OLED screens: the dark version is in values-night. In light mode it is the
          normal theme, so switching to light never shows black pages. -->
@@ -718,6 +752,84 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <!-- ═══════════════ Sheets and dialogs (Lumen v5) ═══════════════ -->
+    <!-- The icon disc beside a sheet's or dialog's title; the layout sets its colours and icon -->
+    <style name="Widget.VitalFlow.SheetIcon" parent="">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:background">@drawable/bg_lumen_circle</item>
+        <item name="android:padding">11dp</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="Widget.VitalFlow.SheetTitle" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">12dp</item>
+        <item name="android:fontFamily">@font/fraunces</item>
+        <item name="android:textColor">@color/lumen_ink</item>
+        <item name="android:textSize">24sp</item>
+    </style>
+
+    <style name="Widget.VitalFlow.SheetBody" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+        <item name="android:textColor">@color/lumen_ink</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="Widget.VitalFlow.SheetNote" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+        <item name="android:textColor">@color/lumen_muted</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- A point in a sheet's list: a tick (the layout sets its colour), then the text -->
+    <style name="Widget.VitalFlow.SheetPoint" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:drawablePadding">10dp</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+        <item name="android:textColor">@color/lumen_ink</item>
+        <item name="android:textSize">14sp</item>
+        <item name="drawableStartCompat">@drawable/ic_tb_check</item>
+    </style>
+
+    <!-- The main action when it destroys something (Delete everything, Reset) -->
+    <style name="Widget.VitalFlow.ActionCapsule.Danger">
+        <item name="backgroundTint">@color/lumen_hue_rose</item>
+        <item name="android:textColor">@color/lumen_on_hue</item>
+        <item name="iconTint">@color/lumen_on_hue</item>
+    </style>
+
+    <!-- A dialog's card (its window is see-through): card colour, 28dp corners -->
+    <style name="Widget.VitalFlow.DialogCard" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_dialog_card</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">22dp</item>
+    </style>
+
+    <!-- One page's bar at the top of the monthly recap -->
+    <style name="Widget.VitalFlow.RecapProgress" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:max">1000</item>
+        <item name="indicatorColor">@color/lumen_ink</item>
+        <item name="trackColor">@color/lumen_outline</item>
+        <item name="trackCornerRadius">2dp</item>
+        <item name="trackThickness">4dp</item>
+        <item name="trackStopIndicatorSize">0dp</item>
+        <item name="indicatorTrackGapSize">0dp</item>
+    </style>
+
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
@@ -792,16 +904,16 @@
 
     <!-- A tappable row showing a date to change ("Start · Today, Dec 1"); used by the restart sheet. -->
     <style name="Widget.VitalFlow.DateRow" parent="">
+        <!-- A date to tap (restart sheet): calendar icon, the date, a line underneath -->
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:minHeight">52dp</item>
-        <item name="android:background">@drawable/bg_time_badge</item>
+        <item name="android:background">@drawable/bg_field_line</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
         <item name="android:gravity">center_vertical</item>
-        <item name="android:paddingStart">14dp</item>
-        <item name="android:paddingEnd">14dp</item>
         <item name="android:drawablePadding">12dp</item>
-        <item name="drawableTint">@color/primary</item>
-        <item name="android:textColor">@color/text_primary</item>
-        <item name="android:textSize">15sp</item>
+        <item name="drawableTint">@color/lumen_muted</item>
+        <item name="android:textColor">@color/lumen_ink</item>
+        <item name="android:textSize">16sp</item>
     </style>
 </resources>

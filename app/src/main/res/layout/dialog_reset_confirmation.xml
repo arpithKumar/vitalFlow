@@ -1,97 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Reset today's water to 0 ml. Lumen v5 dialog card (docs/design/lumen-v5-sheets-dialogs.html). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="24dp"
-    app:cardBackgroundColor="@color/glass_card_bg_elevated"
-    app:cardCornerRadius="28dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/glass_card_stroke"
-    app:strokeWidth="1dp">
+    android:paddingHorizontal="8dp">
 
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
+        style="@style/Widget.VitalFlow.DialogCard">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:layout_marginBottom="16dp">
+            android:orientation="horizontal">
 
             <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/circle_shape"
-                android:backgroundTint="@color/bg_date_end"
-                android:padding="8dp"
-                android:src="@drawable/ic_refresh"
-                app:tint="@color/warning_red" />
+                style="@style/Widget.VitalFlow.SheetIcon"
+                android:backgroundTint="@color/lumen_wash_rose"
+                android:src="@drawable/ic_tb_refresh"
+                app:tint="@color/lumen_hue_rose" />
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Reset Hydration?"
-                    android:textColor="@color/text_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Start fresh for today"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-            </LinearLayout>
+            <TextView
+                style="@style/Widget.VitalFlow.SheetTitle"
+                android:textSize="22sp"
+                android:text="@string/water_reset_title" />
         </LinearLayout>
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="This will set your current intake back to 0ml. This action cannot be undone."
-            android:textColor="@color/text_primary"
-            android:lineSpacingExtra="4dp"
-            android:layout_marginBottom="24dp" />
+            style="@style/Widget.VitalFlow.SheetBody"
+            android:layout_marginTop="14dp"
+            android:text="@string/water_reset_body" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:weightSum="2">
+            android:layout_marginTop="20dp"
+            android:gravity="end|center_vertical"
+            android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancelReset"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                android:text="Cancel"
-                android:textColor="@color/text_secondary"
-                app:cornerRadius="12dp" />
+                style="@style/VitalFlow.DialogButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@android:string/cancel" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnConfirmReset"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
+                style="@style/Widget.VitalFlow.ActionCapsule.Danger"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="Reset"
-                android:textColor="@color/text_on_primary"
-                android:textStyle="bold"
-                app:backgroundTint="@color/warning_red"
-                app:cornerRadius="12dp"
-                app:elevation="0dp" />
+                android:text="@string/water_reset_confirm" />
         </LinearLayout>
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</FrameLayout>

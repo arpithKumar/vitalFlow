@@ -61,6 +61,8 @@ public class HomeMenuBottomSheet extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        // ✕ closes it, like Back, a swipe down or a tap outside.
+        binding.btnCloseSheet.setOnClickListener(v -> dismiss());
 
         binding.btnMenuExportPdf.setOnClickListener(v -> {
             if (listener != null) listener.onExportPdfClicked();

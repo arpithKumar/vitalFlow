@@ -12,6 +12,7 @@ import androidx.annotation.Nullable;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.data.entity.FoodLog;
+import com.vitalflow.app.R;
 import com.vitalflow.app.databinding.BottomSheetManualFoodBinding;
 
 import java.text.SimpleDateFormat;
@@ -56,6 +57,8 @@ public class ManualFoodBottomSheet extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        // ✕ closes it, like Back, a swipe down or a tap outside.
+        binding.btnCloseSheet.setOnClickListener(v -> dismiss());
 
         binding.btnSaveFood.setOnClickListener(v -> {
             String name = binding.etFoodName.getText() != null
@@ -67,13 +70,13 @@ public class ManualFoodBottomSheet extends BottomSheetDialogFragment {
 
             // Validate
             if (TextUtils.isEmpty(name)) {
-                binding.tilFoodName.setError("Please enter a food name");
+                binding.tilFoodName.setError(getString(R.string.food_name_required));
                 return;
             }
             binding.tilFoodName.setError(null);
 
             if (TextUtils.isEmpty(calStr)) {
-                binding.tilCalories.setError("Please enter calories");
+                binding.tilCalories.setError(getString(R.string.food_calories_required));
                 return;
             }
             int calories;
@@ -81,7 +84,7 @@ public class ManualFoodBottomSheet extends BottomSheetDialogFragment {
                 calories = Integer.parseInt(calStr);
                 if (calories < 0) throw new NumberFormatException();
             } catch (NumberFormatException e) {
-                binding.tilCalories.setError("Enter a valid number");
+                binding.tilCalories.setError(getString(R.string.food_calories_invalid));
                 return;
             }
             binding.tilCalories.setError(null);

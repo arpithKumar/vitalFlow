@@ -1,140 +1,131 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Scrolls when the screen is short (landscape). -->
+<!-- First launch: why VitalFlow asks for steps and notifications. Lumen v5 sheet (docs/design/lumen-v5-sheets-dialogs.html): closes by ✕, Back, a
+     swipe down or a tap outside. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet_top">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="24dp"
-        android:background="@drawable/bg_bottom_sheet">
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="20dp">
 
-        <ImageView
-            android:id="@+id/imgIcon"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:src="@drawable/ic_heart"
-            app:tint="@color/primary"
-            android:background="@drawable/circle_shape"
-            android:backgroundTint="@color/chip_bg_selected"
-            android:padding="16dp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+        <View
+            android:layout_width="38dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/shape_drag_handle" />
 
-        <TextView
-            android:id="@+id/tvTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="Unlock Full Health Tracking"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/imgIcon"
-            app:layout_constraintTop_toTopOf="@id/imgIcon"
-            app:layout_constraintBottom_toBottomOf="@id/imgIcon" />
-
-        <TextView
-            android:id="@+id/tvDesc"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="VitalFlow needs access to your sensors to provide accurate health insights."
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp"
-            android:lineSpacingExtra="4dp"
-            app:layout_constraintTop_toBottomOf="@id/imgIcon" />
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                style="@style/Widget.VitalFlow.SheetIcon"
+                android:backgroundTint="@color/lumen_wash_blue"
+                android:src="@drawable/ic_tb_bell"
+                app:tint="@color/lumen_hue_blue" />
+
+            <TextView
+                style="@style/Widget.VitalFlow.SheetTitle"
+            android:text="@string/permission_title" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCloseSheet"
+                style="@style/Widget.VitalFlow.RoundButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/sheet_close"
+                app:icon="@drawable/ic_tb_x" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/Widget.VitalFlow.SheetBody"
+            android:layout_marginTop="12dp"
+            android:text="@string/permission_body" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="6dp" />
 
         <LinearLayout
             android:id="@+id/row1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            app:layout_constraintTop_toBottomOf="@id/tvDesc">
+            style="@style/Widget.VitalFlow.SettingsRow">
 
             <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/ic_steps"
-                app:tint="@color/primary" />
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_lumen_circle"
+                android:backgroundTint="@color/lumen_wash_green"
+                android:importantForAccessibility="no"
+                android:padding="9dp"
+                android:src="@drawable/ic_tb_walk"
+                app:tint="@color/lumen_hue_green" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:text="Physical Activity"
-                android:textStyle="bold"
-                android:textColor="@color/text_primary" />
+            <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="for step counting"
-                android:textColor="@color/text_secondary" />
+                <TextView
+                    style="@style/Widget.VitalFlow.SettingsTitle"
+                    android:text="@string/permission_activity"
+                    android:textColor="@color/lumen_ink" />
+
+                <TextView
+                    style="@style/Widget.VitalFlow.SettingsSummary"
+                    android:text="@string/permission_activity_why" />
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/row2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            app:layout_constraintTop_toBottomOf="@id/row1">
+            style="@style/Widget.VitalFlow.SettingsRow">
 
             <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/ic_medicine_pro"
-                app:tint="@color/primary" />
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_lumen_circle"
+                android:backgroundTint="@color/lumen_wash_blue"
+                android:importantForAccessibility="no"
+                android:padding="9dp"
+                android:src="@drawable/ic_tb_bell"
+                app:tint="@color/lumen_hue_blue" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:text="Notifications"
-                android:textStyle="bold"
-                android:textColor="@color/text_primary" />
+            <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="for med reminders"
-                android:textColor="@color/text_secondary" />
+                <TextView
+                    style="@style/Widget.VitalFlow.SettingsTitle"
+                    android:text="@string/permission_notifications"
+                    android:textColor="@color/lumen_ink" />
+
+                <TextView
+                    style="@style/Widget.VitalFlow.SettingsSummary"
+                    android:text="@string/permission_notifications_why" />
+            </LinearLayout>
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAllow"
+            style="@style/Widget.VitalFlow.ActionCapsule"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="32dp"
-            android:text="Allow Access"
-            android:textColor="@color/white"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:backgroundTint="@color/primary"
-            app:cornerRadius="12dp"
-            app:layout_constraintTop_toBottomOf="@id/row2" />
-
-        <TextView
-            android:id="@+id/btnSkip"
-            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Maybe Later"
-            android:textColor="@color/text_secondary"
-            android:textStyle="bold"
-            android:padding="8dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/btnAllow" />
+            android:layout_marginTop="18dp"
+            android:minHeight="52dp"
+            android:text="@string/permission_allow" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSkip"
+            style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="52dp"
+            android:text="@string/permission_not_now" />
+    </LinearLayout>
 </androidx.core.widget.NestedScrollView>

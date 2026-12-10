@@ -6,6 +6,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
 
+import javax.inject.Inject;
+import com.vitalflow.app.data.repository.DataTransfer;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -39,6 +41,9 @@ public class DeleteAccountSheet extends BottomSheetDialogFragment {
 
     private static final String TAG = "DeleteAccount";
     private static final String REQUEST = "delete_account_result";
+
+    /** "Export my data first": the same Excel export as Settings, here without Pro. */
+    @Inject DataTransfer dataTransfer;
 
     private BottomSheetDeleteAccountBinding binding;
     private DeleteAccountViewModel viewModel;
@@ -75,6 +80,14 @@ public class DeleteAccountSheet extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        // ✕ closes it, like Back, a swipe down or a tap outside.
+        binding.btnCloseSheet.setOnClickListener(v -> dismiss());
+        binding.btnDeleteExport.setOnClickListener(v -> dataTransfer.export(requireContext()));
+        // Which account this deletes.
+        FirebaseUser account = FirebaseAuth.getInstance().getCurrentUser();
+        String email = account != null ? account.getEmail() : null;
+        binding.tvDeleteEmail.setVisibility(email != null && !email.isEmpty() ? View.VISIBLE : View.GONE);
+        if (email != null) binding.tvDeleteEmail.setText(getString(R.string.delete_account_email, email));
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user != null) {
             List<String> providers = new ArrayList<>();
@@ -139,6 +152,7 @@ public class DeleteAccountSheet extends BottomSheetDialogFragment {
         binding.btnDeleteEverything.setEnabled(!working && method != ReauthMethod.UNSUPPORTED);
         binding.btnDeleteEverything.setText(working ? R.string.delete_in_progress : R.string.delete_confirm_button);
         binding.btnDeleteCancel.setEnabled(!working);
+        binding.btnDeleteExport.setEnabled(!working);
         binding.etDeletePassword.setEnabled(!working);
         binding.deleteProgress.setVisibility(working ? View.VISIBLE : View.GONE);
 

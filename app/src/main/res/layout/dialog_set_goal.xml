@@ -1,103 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Set a daily goal (water, sleep or steps); GoalDialog fills in the title, icon and hints. -->
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- A daily goal (water, steps, sleep): the screen fills in the title, hint and icon. Lumen v5 dialog card (docs/design/lumen-v5-sheets-dialogs.html). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="24dp"
-    app:cardBackgroundColor="@color/lumen_card"
-    app:cardCornerRadius="28dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/lumen_hairline"
-    app:strokeWidth="1dp">
+    android:paddingHorizontal="8dp">
 
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
+        style="@style/Widget.VitalFlow.DialogCard">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="20dp"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <ImageView
                 android:id="@+id/imgGoalIcon"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="@drawable/bg_circle_card"
-                android:importantForAccessibility="no"
-                android:padding="10dp"
-                tools:backgroundTint="@color/lumen_wash_blue"
-                tools:src="@drawable/ic_tb_pencil" />
+                style="@style/Widget.VitalFlow.SheetIcon"
+                android:backgroundTint="@color/lumen_wash_blue"
+                android:src="@drawable/ic_tb_pencil"
+                app:tint="@color/lumen_hue_blue" />
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tvGoalTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/fraunces"
-                    android:textColor="@color/lumen_ink"
-                    android:textSize="21sp"
-                    tools:text="Daily water goal" />
-
-                <TextView
-                    android:id="@+id/tvGoalHint"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/lumen_muted"
-                    android:textSize="13sp"
-                    tools:text="Recommended: 2,000–3,000 ml" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/tvGoalTitle"
+                style="@style/Widget.VitalFlow.SheetTitle"
+                android:textSize="22sp" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvGoalHint"
+            style="@style/Widget.VitalFlow.SheetNote"
+            android:layout_marginTop="12dp" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/goalInputLayout"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="20dp"
-            app:boxCornerRadiusBottomEnd="16dp"
-            app:boxCornerRadiusBottomStart="16dp"
-            app:boxCornerRadiusTopEnd="16dp"
-            app:boxCornerRadiusTopStart="16dp">
+            style="@style/Widget.VitalFlow.LineInputField"
+            android:layout_marginTop="4dp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etGoalAmount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/fraunces"
-                android:gravity="center"
                 android:inputType="number"
-                android:padding="16dp"
-                android:textColor="@color/lumen_ink"
-                android:textSize="26sp"
-                tools:hint="2500" />
+                android:maxLength="6"
+                android:textSize="24sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
             android:gravity="end|center_vertical"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancel"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/VitalFlow.DialogButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="@android:string/cancel"
-                android:textColor="@color/lumen_muted" />
+                android:text="@android:string/cancel" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSaveGoal"
@@ -108,4 +72,4 @@
                 android:text="@string/goal_save" />
         </LinearLayout>
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</FrameLayout>
