@@ -393,7 +393,7 @@ public class MedsFragment extends Fragment implements DockActions {
                 android.animation.Keyframe.ofFloat(0.38f, -4f), android.animation.Keyframe.ofFloat(0.48f, 0f),
                 android.animation.Keyframe.ofFloat(1f, 0f)};
         emptySway = android.animation.ObjectAnimator.ofPropertyValuesHolder(binding.imgEmptyPill,
-                android.animation.PropertyValuesHolder.ofKeyframe(View.ROTATION, tip));
+                android.animation.PropertyValuesHolder.ofKeyframe(com.vitalflow.app.ui.lumen.MotionImageView.ROTATION, tip));
         emptySway.setDuration(2600);
         emptySway.setRepeatCount(android.animation.ValueAnimator.INFINITE);
         emptySway.start();
@@ -403,7 +403,7 @@ public class MedsFragment extends Fragment implements DockActions {
     public void onPause() {
         if (emptySway != null) emptySway.cancel();
         emptySway = null;
-        if (binding != null) binding.imgEmptyPill.setRotation(0f);
+        if (binding != null) binding.imgEmptyPill.rest();
         super.onPause();
     }
 

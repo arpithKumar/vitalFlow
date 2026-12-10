@@ -7,9 +7,10 @@ import android.animation.ValueAnimator;
 import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.View;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.ImageView;
+
+import com.vitalflow.app.ui.lumen.MotionImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -28,13 +29,15 @@ final class LatestIconMotion {
 
     private static final long TRACE_REST_MS = 900;
 
-    private final ImageView heart, trace, wind, scale, emptyHeart;
+    private final MotionImageView heart, wind, scale, emptyHeart;
+    private final ImageView trace;
     private final Handler handler = new Handler(Looper.getMainLooper());
     @Nullable private ObjectAnimator beat, emptyBeat, drift, settle;
     @Nullable private AnimatedVectorDrawableCompat sweep;
     private boolean running;
 
-    LatestIconMotion(ImageView heart, ImageView trace, ImageView wind, ImageView scale, ImageView emptyHeart) {
+    LatestIconMotion(MotionImageView heart, ImageView trace, MotionImageView wind, MotionImageView scale,
+                     MotionImageView emptyHeart) {
         this.emptyHeart = emptyHeart;
         this.heart = heart;
         this.trace = trace;
@@ -53,7 +56,7 @@ final class LatestIconMotion {
         beat = heartbeat(heart, k);
         emptyBeat = heartbeat(emptyHeart, k);
 
-        drift = ObjectAnimator.ofFloat(wind, View.TRANSLATION_X, -1.5f * dp, 2.5f * dp);
+        drift = ObjectAnimator.ofFloat(wind, MotionImageView.SHIFT_X, -1.5f * dp, 2.5f * dp);
         drift.setDuration(1600);
         drift.setInterpolator(new AccelerateDecelerateInterpolator());
         drift.setRepeatMode(ValueAnimator.REVERSE);
@@ -63,7 +66,7 @@ final class LatestIconMotion {
         // A small tip left and right that settles, then a rest.
         Keyframe[] tip = {Keyframe.ofFloat(0f, 0f), Keyframe.ofFloat(0.12f, -6f), Keyframe.ofFloat(0.26f, 4f),
                 Keyframe.ofFloat(0.38f, -2f), Keyframe.ofFloat(0.48f, 0f), Keyframe.ofFloat(1f, 0f)};
-        settle = ObjectAnimator.ofPropertyValuesHolder(scale, PropertyValuesHolder.ofKeyframe(View.ROTATION, tip));
+        settle = ObjectAnimator.ofPropertyValuesHolder(scale, PropertyValuesHolder.ofKeyframe(MotionImageView.ROTATION, tip));
         settle.setDuration(2600);
         settle.setRepeatCount(ValueAnimator.INFINITE);
         settle.start();
@@ -83,9 +86,9 @@ final class LatestIconMotion {
         }
     }
 
-    private static ObjectAnimator heartbeat(View view, Keyframe[] k) {
+    private static ObjectAnimator heartbeat(MotionImageView view, Keyframe[] k) {
         ObjectAnimator a = ObjectAnimator.ofPropertyValuesHolder(view,
-                PropertyValuesHolder.ofKeyframe(View.SCALE_X, k), PropertyValuesHolder.ofKeyframe(View.SCALE_Y, k));
+                PropertyValuesHolder.ofKeyframe(MotionImageView.SCALE, k));
         a.setDuration(1400);
         a.setRepeatCount(ValueAnimator.INFINITE);
         a.start();
@@ -104,13 +107,11 @@ final class LatestIconMotion {
             sweep.stop();
         }
         beat = emptyBeat = drift = settle = null;
-        emptyHeart.setScaleX(1f);
-        emptyHeart.setScaleY(1f);
-        scale.setRotation(0f);
+        emptyHeart.rest();
+        scale.rest();
         sweep = null;
-        heart.setScaleX(1f);
-        heart.setScaleY(1f);
-        wind.setTranslationX(0f);
+        heart.rest();
+        wind.rest();
         trace.setImageResource(R.drawable.ic_tb_activity);
     }
 }

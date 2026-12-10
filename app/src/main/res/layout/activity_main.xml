@@ -68,12 +68,11 @@
             android:layout_width="60dp"
             android:layout_height="60dp">
 
-            <View
+            <com.vitalflow.app.ui.lumen.PulseRingView
                 android:id="@+id/aiOrbPulse"
                 android:layout_width="52dp"
                 android:layout_height="52dp"
                 android:layout_gravity="center"
-                android:background="@drawable/bg_ai_orb_ring"
                 android:importantForAccessibility="no" />
 
             <com.google.android.material.button.MaterialButton

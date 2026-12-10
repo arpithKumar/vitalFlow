@@ -174,10 +174,11 @@
                 app:ringColor="@color/lumen_hue_violet"
                 app:ringFill="@color/lumen_wash_violet">
 
-                <ImageView
+                <com.vitalflow.app.ui.lumen.MotionImageView
                     android:id="@+id/imgEmptyPill"
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:padding="3dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_tb_pill"

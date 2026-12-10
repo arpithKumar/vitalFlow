@@ -25,6 +25,7 @@ import androidx.fragment.app.DialogFragment;
 
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ui.lumen.MotionImageView;
 import com.vitalflow.app.data.repository.DailyHealthRepository;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.FragmentWrappedBinding;
@@ -282,7 +283,7 @@ public class WrappedDialogFragment extends DialogFragment {
     private void animateIcon() {
         stopIcon();
         if (!ValueAnimator.areAnimatorsEnabled()) return;
-        iconMotion = ObjectAnimator.ofFloat(binding.imgStory, View.TRANSLATION_Y, 0f, -10f);
+        iconMotion = ObjectAnimator.ofFloat(binding.imgStory, MotionImageView.SHIFT_Y, 0f, -10f);
         iconMotion.setDuration(1400);
         iconMotion.setRepeatCount(ValueAnimator.INFINITE);
         iconMotion.setRepeatMode(ValueAnimator.REVERSE);
@@ -293,6 +294,6 @@ public class WrappedDialogFragment extends DialogFragment {
     private void stopIcon() {
         if (iconMotion != null) iconMotion.cancel();
         iconMotion = null;
-        if (binding != null) binding.imgStory.setTranslationY(0);
+        if (binding != null) binding.imgStory.rest();
     }
 }

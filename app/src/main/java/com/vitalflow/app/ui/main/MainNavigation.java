@@ -4,8 +4,6 @@ import com.google.android.material.button.MaterialButton;
 import androidx.fragment.app.Fragment;
 import android.view.animation.OvershootInterpolator;
 import android.animation.ValueAnimator;
-import android.animation.PropertyValuesHolder;
-import android.animation.ObjectAnimator;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -73,7 +71,6 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         }
     };
 
-    @Nullable private ObjectAnimator orbPulse;
     /** The dock and bar have slid off the bottom while the user scrolls down a tab. */
     private boolean steppedAside;
 
@@ -123,13 +120,13 @@ public final class MainNavigation implements DefaultLifecycleObserver {
     public void onStart(@NonNull LifecycleOwner owner) {
         handler.removeCallbacks(refreshBadge);
         refreshBadge.run();
-        startOrbPulse();
+        binding.aiOrbPulse.start(); // the AI orb's halo breathes while the app is in view
     }
 
     @Override
     public void onStop(@NonNull LifecycleOwner owner) {
         handler.removeCallbacks(refreshBadge);
-        if (orbPulse != null) orbPulse.cancel();
+        binding.aiOrbPulse.stop();
     }
 
     /** Keeps a deep link that is still waiting for Home across the activity being recreated. */
@@ -310,23 +307,6 @@ public final class MainNavigation implements DefaultLifecycleObserver {
                 .setInterpolator(new OvershootInterpolator(1.1f)).start();
         binding.navDot.animate().translationX(dotX).setDuration(360)
                 .setInterpolator(new OvershootInterpolator(1.1f)).start();
-    }
-
-    /** The ring around the AI orb breathes outwards; not when the phone turns animations off. */
-    private void startOrbPulse() {
-        if (orbPulse != null) orbPulse.cancel();
-        View ring = binding.aiOrbPulse;
-        if (!ValueAnimator.areAnimatorsEnabled()) {
-            ring.setAlpha(0f);
-            return;
-        }
-        orbPulse = ObjectAnimator.ofPropertyValuesHolder(ring,
-                PropertyValuesHolder.ofFloat(View.SCALE_X, 0.92f, 1.12f),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.92f, 1.12f),
-                PropertyValuesHolder.ofFloat(View.ALPHA, 0.9f, 0f));
-        orbPulse.setDuration(2400);
-        orbPulse.setRepeatCount(ValueAnimator.INFINITE);
-        orbPulse.start();
     }
 
     /**
