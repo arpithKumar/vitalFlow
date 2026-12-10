@@ -1146,4 +1146,11 @@
     <string name="pdf_flow_light">Light</string>
     <string name="pdf_flow_medium">Medium</string>
     <string name="pdf_flow_heavy">Heavy</string>
+
+    <!-- Excel export -->
+    <string name="export_making">Making your Excel file…</string>
+    <string name="export_failed">Couldn\'t make the Excel file. Try again.</string>
+    <string name="export_subject">My health data (VitalFlow)</string>
+    <string name="export_share">Share your data</string>
+    <string name="export_mood">%1$s (%2$d)</string>
 </resources>

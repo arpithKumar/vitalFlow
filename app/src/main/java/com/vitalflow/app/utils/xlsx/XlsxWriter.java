@@ -21,8 +21,16 @@ public final class XlsxWriter {
         final String name;
         final List<List<Object>> rows = new ArrayList<>();
 
+        /** The tab's colour (ARGB), or 0 for none. */
+        int tab;
+
         Sheet(String name) {
             this.name = name;
+        }
+
+        public Sheet tab(int argb) {
+            this.tab = argb;
+            return this;
         }
 
         /** The first row is shown in bold. */
@@ -35,6 +43,16 @@ public final class XlsxWriter {
     }
 
     private final List<Sheet> sheets = new ArrayList<>();
+    /** The header row's fill, text and bottom line (ARGB); 0 = plain bold. */
+    private int headerFill, headerInk, headerLine;
+
+    /** Colours the header row: a fill, its text, and a hairline under it. */
+    public XlsxWriter look(int fill, int ink, int line) {
+        this.headerFill = fill;
+        this.headerInk = ink;
+        this.headerLine = line;
+        return this;
+    }
 
     /** Sheet names must be 1 to 31 characters, without : \ / ? * [ ]. */
     public Sheet sheet(String name) {
@@ -54,7 +72,7 @@ public final class XlsxWriter {
                     + "</Relationships>");
             put(zip, "xl/workbook.xml", workbook());
             put(zip, "xl/_rels/workbook.xml.rels", workbookRels());
-            put(zip, "xl/styles.xml", STYLES);
+            put(zip, "xl/styles.xml", styles());
             for (int i = 0; i < sheets.size(); i++) {
                 put(zip, "xl/worksheets/sheet" + (i + 1) + ".xml", worksheet(sheets.get(i)));
             }
@@ -70,17 +88,30 @@ public final class XlsxWriter {
     private static final String CT = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
     private static final int COLUMN_WIDTH = 18;
 
-    /** Style 0 is the default; style 1 is bold (the header row). */
-    private static final String STYLES = XML + "<styleSheet xmlns=\"" + MAIN + "\">"
-            + "<fonts count=\"2\"><font><sz val=\"11\"/><name val=\"Calibri\"/></font>"
-            + "<font><b/><sz val=\"11\"/><name val=\"Calibri\"/></font></fonts>"
-            + "<fills count=\"2\"><fill><patternFill patternType=\"none\"/></fill>"
-            + "<fill><patternFill patternType=\"gray125\"/></fill></fills>"
-            + "<borders count=\"1\"><border><left/><right/><top/><bottom/><diagonal/></border></borders>"
-            + "<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>"
-            + "<cellXfs count=\"2\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>"
-            + "<xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\"/></cellXfs>"
-            + "</styleSheet>";
+    /** Style 0 is the default; style 1 is the header row (bold, coloured when a look is set). */
+    private String styles() {
+        boolean look = headerFill != 0;
+        String ink = look ? "<color rgb=\"" + argb(headerInk) + "\"/>" : "";
+        String fill = look ? "<fill><patternFill patternType=\"solid\"><fgColor rgb=\"" + argb(headerFill)
+                + "\"/><bgColor indexed=\"64\"/></patternFill></fill>" : "";
+        String line = look ? "<border><left/><right/><top/><bottom style=\"thin\"><color rgb=\"" + argb(headerLine)
+                + "\"/></bottom><diagonal/></border>" : "";
+        return XML + "<styleSheet xmlns=\"" + MAIN + "\">"
+                + "<fonts count=\"2\"><font><sz val=\"11\"/><name val=\"Calibri\"/></font>"
+                + "<font><b/><sz val=\"11\"/>" + ink + "<name val=\"Calibri\"/></font></fonts>"
+                + "<fills count=\"" + (look ? 3 : 2) + "\"><fill><patternFill patternType=\"none\"/></fill>"
+                + "<fill><patternFill patternType=\"gray125\"/></fill>" + fill + "</fills>"
+                + "<borders count=\"" + (look ? 2 : 1) + "\"><border><left/><right/><top/><bottom/><diagonal/></border>" + line + "</borders>"
+                + "<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>"
+                + "<cellXfs count=\"2\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>"
+                + "<xf numFmtId=\"0\" fontId=\"1\" fillId=\"" + (look ? 2 : 0) + "\" borderId=\"" + (look ? 1 : 0)
+                + "\" xfId=\"0\" applyFont=\"1\"" + (look ? " applyFill=\"1\" applyBorder=\"1\"" : "") + "/></cellXfs>"
+                + "</styleSheet>";
+    }
+
+    private static String argb(int color) {
+        return String.format(java.util.Locale.ROOT, "%08X", color);
+    }
 
     private String contentTypes() {
         StringBuilder sb = new StringBuilder(XML)
@@ -122,6 +153,12 @@ public final class XlsxWriter {
         int columns = 0;
         for (List<Object> row : sheet.rows) columns = Math.max(columns, row.size());
         StringBuilder sb = new StringBuilder(XML).append("<worksheet xmlns=\"").append(MAIN).append("\">");
+        if (sheet.tab != 0) sb.append("<sheetPr><tabColor rgb=\"").append(argb(sheet.tab)).append("\"/></sheetPr>");
+        if (!sheet.rows.isEmpty()) {
+            // The header row stays in view while scrolling.
+            sb.append("<sheetViews><sheetView workbookViewId=\"0\"><pane ySplit=\"1\" topLeftCell=\"A2\" ")
+                    .append("activePane=\"bottomLeft\" state=\"frozen\"/></sheetView></sheetViews>");
+        }
         if (columns > 0) {
             sb.append("<cols><col min=\"1\" max=\"").append(columns).append("\" width=\"").append(COLUMN_WIDTH)
                     .append("\" customWidth=\"1\"/></cols>");

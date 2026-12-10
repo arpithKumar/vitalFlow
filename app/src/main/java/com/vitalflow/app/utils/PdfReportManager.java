@@ -2,7 +2,6 @@ package com.vitalflow.app.utils;
 
 import android.content.ContentValues;
 import android.content.Context;
-import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -64,7 +63,7 @@ public class PdfReportManager {
     private static final int FOOTER = 40;
 
     public static Uri createReport(Context context, Report data) {
-        Pdf pdf = new Pdf(lightContext(context));
+        Pdf pdf = new Pdf(PrintColors.light(context));
         try {
             pdf.header(data);
             pdf.summary(data);
@@ -79,13 +78,6 @@ public class PdfReportManager {
         } finally {
             pdf.doc.close();
         }
-    }
-
-    /** The light palette, whatever the phone's theme. */
-    private static Context lightContext(Context context) {
-        Configuration c = new Configuration(context.getResources().getConfiguration());
-        c.uiMode = (c.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | Configuration.UI_MODE_NIGHT_NO;
-        return context.createConfigurationContext(c);
     }
 
     /** Writes the document page by page; y is where the next line goes. */
