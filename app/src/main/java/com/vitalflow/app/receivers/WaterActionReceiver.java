@@ -1,5 +1,7 @@
 package com.vitalflow.app.receivers;
 
+import com.vitalflow.app.R;
+
 import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -46,7 +48,7 @@ public class WaterActionReceiver extends BroadcastReceiver {
                         // SUCCESS
                         WidgetUpdateHelper.updateWidgets(context);
                         NotificationManagerCompat.from(context).cancel(notificationId);
-                        Toast.makeText(context, "Added " + amountToAdd + "ml 💧", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(context, context.getString(R.string.notif_water_added, amountToAdd), Toast.LENGTH_SHORT).show();
                         pendingResult.finish(); // CRITICAL: End async
                     }, throwable -> {
                         // ERROR

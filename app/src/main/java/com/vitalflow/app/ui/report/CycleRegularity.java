@@ -13,15 +13,15 @@ import java.util.stream.Collectors;
  * How regular the cycle is, for the report: from the lengths between period starts, grouped the
  * same way as on the Cycle screen, so both agree.
  */
-final class CycleRegularity {
+public final class CycleRegularity {
 
     private CycleRegularity() {
     }
 
     /** The grouping, for the screen (which words it in the phone's language). */
-    enum Level { UNKNOWN, REGULAR, MILD, IRREGULAR }
+    public enum Level { UNKNOWN, REGULAR, MILD, IRREGULAR }
 
-    static Level level(@Nullable List<PeriodLog> logs) {
+    public static Level level(@Nullable List<PeriodLog> logs) {
         List<Integer> lengths = lengths(logs);
         if (lengths.isEmpty()) return Level.UNKNOWN;
         int variation = Collections.max(lengths) - Collections.min(lengths);

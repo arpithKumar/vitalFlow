@@ -1,5 +1,7 @@
 package com.vitalflow.app.receivers;
 
+import com.vitalflow.app.R;
+
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -50,12 +52,12 @@ public class MedicationActionReceiver extends BroadcastReceiver {
                         pendingResult.finish();
                     })
             );
-            Toast.makeText(context, "Medication marked as taken!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, R.string.notif_toast_taken, Toast.LENGTH_SHORT).show();
 
         } else if ("ACTION_SNOOZE".equals(action) && medId != null) {
             String medName = intent.getStringExtra("med_name");
             NotificationHelper.scheduleSnooze(context, medId, medName);
-            Toast.makeText(context, "Snoozed for 1 hour.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, R.string.notif_toast_snoozed, Toast.LENGTH_SHORT).show();
         }
     }
 }

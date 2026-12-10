@@ -3,6 +3,10 @@ package com.vitalflow.app.workers;
 import android.content.Context;
 
 import androidx.annotation.NonNull;
+
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
@@ -22,14 +26,13 @@ public class SnoozeWorker extends Worker {
         String medName = getInputData().getString("med_name");
 
         if (medId != null && medName != null) {
-            // We create a temporary Medication object just to pass back to the NotificationHelper
+            // Only the id and name are needed to remind again (Taken and Snooze work from the id).
             Medication snoozeMed = new Medication();
             snoozeMed.setId(medId);
             snoozeMed.setName(medName);
-            snoozeMed.setDosage("Snoozed Reminder");
-            snoozeMed.setTime("Now");
-
-            NotificationHelper.sendMedicationReminder(getApplicationContext(), snoozeMed);
+            snoozeMed.setDosage("");
+            String now = LocalTime.now().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT));
+            NotificationHelper.sendMedicationReminder(getApplicationContext(), snoozeMed, now);
         }
 
         return Result.success();

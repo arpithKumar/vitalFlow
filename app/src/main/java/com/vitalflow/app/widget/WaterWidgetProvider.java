@@ -99,7 +99,9 @@ public class WaterWidgetProvider extends AppWidgetProvider {
                     int goal = data.health.getWaterGoalMl() > 0 ? data.health.getWaterGoalMl() : DEFAULT_GOAL_ML;
                     views.setTextViewText(R.id.tvWidgetIntake, app.getString(R.string.widget_ml, number.format(intake)));
                     views.setTextViewText(R.id.tvWidgetGoal, app.getString(R.string.widget_of_goal, number.format(goal)));
-                    views.setProgressBar(R.id.progressWater, 100, Math.min(100, intake * 100 / goal), false);
+                    int target = Math.min(WidgetBar.MAX, intake * WidgetBar.MAX / goal);
+                    int from = WidgetBar.lastDrawn(app, appWidgetId, target);
+                    views.setProgressBar(R.id.progressWater, WidgetBar.MAX, from, false);
                     views.setTextViewText(R.id.tvTitle, app.getString(intake >= goal ? R.string.widget_goal_reached : R.string.widget_water));
 
                     // The next period, as the Cycle screen predicts it.
@@ -115,6 +117,7 @@ public class WaterWidgetProvider extends AppWidgetProvider {
                     showMood(app, views, data.health.getMoodRating());
 
                     appWidgetManager.updateAppWidget(appWidgetId, views);
+                    WidgetBar.fill(app, appWidgetManager, appWidgetId, from, target);
                 }, e -> AppLog.error(TAG, "Widget not updated", e));
     }
 
@@ -122,6 +125,11 @@ public class WaterWidgetProvider extends AppWidgetProvider {
     // Receive
     // -----------------------------------------------------------------------
     // A widget has no screen to cancel the work from; goAsync() bounds it, so its handle is not kept.
+    @Override
+    public void onDeleted(Context context, int[] appWidgetIds) {
+        WidgetBar.forget(context, appWidgetIds);
+    }
+
     @SuppressLint("CheckResult")
     @Override
     public void onReceive(Context context, Intent intent) {
