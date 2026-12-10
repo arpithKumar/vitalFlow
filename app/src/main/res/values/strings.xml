@@ -8,6 +8,10 @@
     <string name="dock_scan_prescription">Scan a prescription</string>
     <string name="dock_log_vitals">Log vitals</string>
     <string name="dock_log_symptoms">Log symptoms</string>
+    <string name="nav_tab_home">Home</string>
+    <string name="nav_tab_meds">Meds</string>
+    <string name="nav_tab_vitals">Vitals</string>
+    <string name="nav_tab_cycle">Cycle</string>
     <plurals name="nav_meds_due">
         <item quantity="one">%d dose due now</item>
         <item quantity="other">%d doses due now</item>
@@ -247,7 +251,10 @@
     <string name="meds_take">Take</string>
     <string name="meds_status_taken">Taken</string>
     <string name="meds_status_skipped">Skipped</string>
-    <string name="meds_status_partial">%1$d of %2$d taken</string>
+    <plurals name="meds_status_partial">
+        <item quantity="one">%1$d of %2$d taken</item>
+        <item quantity="other">%1$d of %2$d taken</item>
+    </plurals>
     <string name="meds_status_undo_hint">Tap to undo</string>
     <string name="meds_dosage_form">%1$s (%2$s)</string>
     <string name="meds_empty_title">No medications yet</string>
@@ -353,7 +360,10 @@
     <string name="vitals_range_all">All</string>
     <string name="vitals_normal_range">Normal range</string>
     <string name="vitals_chart_empty">No %s readings in this time range.</string>
-    <string name="vitals_chart_desc">%1$s chart, %2$d readings. Average %3$s %4$s, lowest %5$s, highest %6$s.</string>
+    <plurals name="vitals_chart_desc">
+        <item quantity="one">%1$s chart, %2$d reading. Average %3$s %4$s, lowest %5$s, highest %6$s.</item>
+        <item quantity="other">%1$s chart, %2$d readings. Average %3$s %4$s, lowest %5$s, highest %6$s.</item>
+    </plurals>
     <string name="vitals_point">%1$s · %2$s</string>
     <string name="vitals_did_you_know">Did you know?</string>
     <string name="vitals_about_reading">About your last reading</string>
@@ -582,7 +592,10 @@
     <string name="voice_log_notice">Understood by AI. Untick anything that\'s wrong.</string>
     <string name="voice_log_confirm">Log these</string>
     <string name="voice_log_water">Water · %1$d ml</string>
-    <string name="voice_log_food">%1$s · about %2$d kcal</string>
+    <plurals name="voice_log_food">
+        <item quantity="one">%1$s · about %2$d kcal</item>
+        <item quantity="other">%1$s · about %2$d kcal</item>
+    </plurals>
     <string name="voice_log_med">%1$s · mark 1 dose taken</string>
     <string name="report_summary_title">Summary from your logs</string>
     <string name="report_summary_share">Share summary</string>
@@ -657,7 +670,10 @@
         <item quantity="one">period %d day</item>
         <item quantity="other">period %d days</item>
     </plurals>
-    <string name="cycle_length_detail">%1$s – %2$s · %3$d days · %4$s</string>
+    <plurals name="cycle_length_detail">
+        <item quantity="one">%1$s – %2$s · %3$d day · %4$s</item>
+        <item quantity="other">%1$s – %2$s · %3$d days · %4$s</item>
+    </plurals>
     <string name="cycle_length_outside">Outside the usual range</string>
     <string name="cycle_length_empty">Log two periods to see how long your cycles are.</string>
     <string name="cycle_length_described">Cycle lengths, oldest first: %1$s</string>
@@ -1001,4 +1017,55 @@
     <string name="recap_none_title">Not enough yet</string>
     <string name="recap_none_body">Log water or steps in %1$s to get its recap.</string>
     <string name="recap_page">Page %1$d of %2$d. Tap the right side for the next page, the left side for the one before.</string>
+
+    <!-- Widgets (Lumen v5) -->
+    <string name="widget_label_water">Water and mood</string>
+    <string name="widget_label_meds">Next medicine</string>
+    <string name="widget_desc_water">Add water, see today against your goal and log your mood</string>
+    <string name="widget_desc_meds">Your next dose, or one you missed</string>
+    <string name="widget_label_cycle">Cycle</string>
+    <string name="widget_label_today">Today</string>
+    <string name="widget_label_quick_water">Quick water</string>
+    <string name="widget_desc_cycle">Your day of the cycle and when the next period is expected</string>
+    <string name="widget_desc_today">Water, steps, sleep and your next dose</string>
+    <string name="widget_desc_quick_water">Add 250 ml of water in one tap</string>
+    <string name="widget_water">Water</string>
+    <string name="widget_steps">Steps</string>
+    <string name="widget_sleep">Sleep</string>
+    <string name="widget_next_dose">Next dose</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_none">—</string>
+    <string name="widget_done">Done</string>
+    <string name="widget_litres">%1$s L</string>
+    <string name="widget_mood_chosen">%1$s, chosen today</string>
+    <string name="widget_cycle">Cycle</string>
+    <string name="widget_cycle_day">Day %1$d</string>
+    <string name="widget_cycle_none_title">No cycle yet</string>
+    <string name="widget_cycle_none_body">Log a period to see your cycle</string>
+    <string name="widget_period_today">Period expected today</string>
+    <plurals name="widget_period_in">
+        <item quantity="one">Next period tomorrow</item>
+        <item quantity="other">Next period in %1$d days</item>
+    </plurals>
+    <plurals name="widget_period_late">
+        <item quantity="one">Period %1$d day late</item>
+        <item quantity="other">Period %1$d days late</item>
+    </plurals>
+    <string name="widget_preview_ml">0 ml</string>
+    <string name="widget_ml">%1$s ml</string>
+    <string name="widget_of_goal">of %1$s ml</string>
+    <string name="widget_goal_reached">Goal reached</string>
+    <string name="widget_next_period">Next period %1$s</string>
+    <string name="widget_add">+250 ml</string>
+    <string name="widget_add_described">Add 250 ml of water</string>
+    <string name="widget_reset">Reset today’s water</string>
+    <string name="widget_water_added">250 ml added</string>
+    <string name="widget_water_reset">Today’s water reset</string>
+    <string name="widget_mood_saved">Mood saved</string>
+    <string name="widget_up_next">Up next</string>
+    <string name="widget_overdue">Overdue · %1$s</string>
+    <string name="widget_time_dose">%1$s · %2$s</string>
+    <string name="widget_all_done">All done for today</string>
+    <string name="widget_none_today">No doses today</string>
+    <string name="widget_no_meds">No medications yet</string>
 </resources>

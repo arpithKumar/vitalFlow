@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cycle widget (Lumen v5): today's day of the cycle and the next period, as the Cycle screen
+     predicts them; tap to open Cycle. Colours follow the phone's light or dark theme. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widgetCycleRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_cycle"
+    android:clipToOutline="true"
+    tools:ignore="UseAppTint,UselessLeaf"
+    tools:targetApi="s">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_waves_magenta" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="14dp">
+
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_widget_disc"
+            android:importantForAccessibility="no"
+            android:padding="10dp"
+            android:src="@drawable/ic_tb_calendar"
+            android:tint="@color/lumen_hue_magenta" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvWidgetCycleLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_cycle"
+                android:textColor="@color/lumen_muted"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvWidgetCycleDay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="serif"
+                android:maxLines="1"
+                android:text="@string/widget_cycle_none_title"
+                android:textColor="@color/lumen_ink"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/tvWidgetCycleNext"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textColor="@color/lumen_muted"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

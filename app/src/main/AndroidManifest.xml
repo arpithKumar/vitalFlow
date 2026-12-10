@@ -95,6 +95,7 @@
              widget's own buttons use explicit PendingIntents. Exporting them would let any app log water
              or mood (ACTION_ADD_WATER, ACTION_RESET_WATER, ACTION_LOG_MOOD). -->
         <receiver
+            android:label="@string/widget_label_water"
             android:name=".widget.WaterWidgetProvider"
             android:exported="false">
             <intent-filter>
@@ -106,6 +107,7 @@
         </receiver>
 
         <receiver
+            android:label="@string/widget_label_meds"
             android:name=".widget.MedWidgetProvider"
             android:exported="false">
             <intent-filter>
@@ -114,6 +116,42 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/med_widget_info" />
+        </receiver>
+
+        <receiver
+            android:label="@string/widget_label_cycle"
+            android:name=".widget.CycleWidgetProvider"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/cycle_widget_info" />
+        </receiver>
+
+        <receiver
+            android:label="@string/widget_label_today"
+            android:name=".widget.TodayWidgetProvider"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/today_widget_info" />
+        </receiver>
+
+        <receiver
+            android:label="@string/widget_label_quick_water"
+            android:name=".widget.QuickWaterWidgetProvider"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_water_widget_info" />
         </receiver>
 
         <receiver

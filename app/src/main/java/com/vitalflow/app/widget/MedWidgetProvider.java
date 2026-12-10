@@ -9,27 +9,19 @@ import java.time.format.FormatStyle;
 import java.time.format.DateTimeFormatter;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
 import android.widget.RemoteViews;
+import com.vitalflow.app.utils.NotificationHelper;
+import androidx.core.content.ContextCompat;
 
 import com.vitalflow.app.R;
-import com.vitalflow.app.data.dao.AppDao;
 
 
-import dagger.hilt.EntryPoint;
-import dagger.hilt.InstallIn;
 import dagger.hilt.android.EntryPointAccessors;
-import dagger.hilt.components.SingletonComponent;
 
 public class MedWidgetProvider extends AppWidgetProvider {
 
-    @EntryPoint
-    @InstallIn(SingletonComponent.class)
-    interface MedWidgetEntryPoint {
-        AppDao getAppDao();
-    }
+    private static final int MED_WIDGET_REQUEST = 4301;
 
     // A widget has no screen to cancel the work from; goAsync() bounds it, so its handle is not kept.
     @SuppressLint("CheckResult")
@@ -38,7 +30,7 @@ public class MedWidgetProvider extends AppWidgetProvider {
         // Read off the main thread; goAsync keeps the app alive until the widget is drawn.
         PendingResult pending = goAsync();
         Context app = context.getApplicationContext();
-        EntryPointAccessors.fromApplication(app, MedWidgetEntryPoint.class).getAppDao()
+        EntryPointAccessors.fromApplication(app, WidgetEntryPoint.class).getAppDao()
                 .getAllMedicationsSync()
                 .map(meds -> NextDose.of(meds, LocalDateTime.now()))
                 .subscribeOn(Schedulers.io())
@@ -51,31 +43,28 @@ public class MedWidgetProvider extends AppWidgetProvider {
     /** The same "up next" as the Home card, including a missed dose. */
     private static RemoteViews views(Context context, NextDose.Result next) {
         RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.widget_med);
-        String name, time = "", dosage = "";
+        // Tapping the widget opens Meds.
+        rv.setOnClickPendingIntent(R.id.widgetMedRoot,
+                NotificationHelper.getDeepLinkIntent(context, NotificationHelper.DEST_MEDS, MED_WIDGET_REQUEST));
+        String name, line = "";
+        boolean overdue = false;
         switch (next.kind()) {
             case NEXT, OVERDUE -> {
                 name = next.med().getName();
                 String at = next.time().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT));
-                time = next.kind() == NextDose.Kind.OVERDUE ? "Overdue · " + at : at;
-                dosage = next.med().getDosage() != null ? next.med().getDosage() : "";
+                overdue = next.kind() == NextDose.Kind.OVERDUE;
+                if (overdue) at = context.getString(R.string.widget_overdue, at);
+                String dosage = next.med().getDosage() != null ? next.med().getDosage().trim() : "";
+                line = dosage.isEmpty() ? at : context.getString(R.string.widget_time_dose, at, dosage);
             }
-            case ALL_DONE -> name = "All done for today ✅";
-            case NONE_TODAY -> name = "No doses today";
-            default -> name = "No medications yet";
+            case ALL_DONE -> name = context.getString(R.string.widget_all_done);
+            case NONE_TODAY -> name = context.getString(R.string.widget_none_today);
+            default -> name = context.getString(R.string.widget_no_meds);
         }
         rv.setTextViewText(R.id.tvWidgetMedName, name);
-        rv.setTextViewText(R.id.tvWidgetMedTime, time);
-        rv.setTextViewText(R.id.tvWidgetMedDosage, dosage);
+        rv.setTextViewText(R.id.tvWidgetMedTime, line);
+        rv.setViewVisibility(R.id.tvWidgetMedTime, line.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+        rv.setTextColor(R.id.tvWidgetMedTime, ContextCompat.getColor(context, overdue ? R.color.lumen_signal : R.color.lumen_muted));
         return rv;
-    }
-
-    public static void requestUpdate(Context context) {
-        Intent intent = new Intent(context, MedWidgetProvider.class);
-        intent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
-        AppWidgetManager manager = AppWidgetManager.getInstance(context);
-        int[] ids = manager.getAppWidgetIds(
-                new ComponentName(context, MedWidgetProvider.class));
-        intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
-        context.sendBroadcast(intent);
     }
 }

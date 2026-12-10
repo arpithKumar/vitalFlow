@@ -14,10 +14,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            tools:ignore="UseCompoundDrawables">
 
             <ImageView
                 style="@style/Widget.VitalFlow.SheetIcon"
+                android:importantForAccessibility="no"
                 android:backgroundTint="@color/lumen_wash_blue"
                 android:src="@drawable/ic_tb_droplet"
                 app:tint="@color/lumen_hue_blue" />

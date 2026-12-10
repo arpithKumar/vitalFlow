@@ -8,20 +8,17 @@
     <!--  in values-night/colors.xml.                    -->
     <!-- ═══════════════════════════════════════════════ -->
     <color name="primary">@color/lumen_action</color>
-    <color name="primary_dark">@color/lumen_action_deep</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  SURFACES                                       -->
     <!-- ═══════════════════════════════════════════════ -->
     <color name="app_surface">@color/lumen_card</color>
-    <color name="surface_variant">@color/lumen_paper_alt</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  TEXT                                           -->
     <!-- ═══════════════════════════════════════════════ -->
     <color name="text_primary">@color/lumen_ink</color>
     <color name="text_secondary">@color/lumen_muted</color>
-    <color name="text_tertiary">@color/lumen_muted_soft</color>
     <color name="text_on_primary">@color/lumen_on_action</color>
     <color name="text_on_primary_soft">@color/lumen_on_action_soft</color>
 
@@ -57,7 +54,6 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  MEDS DATE CARDS                                -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="bg_date_end">#FEE2E2</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  THEMED CARDS                                   -->
@@ -84,13 +80,10 @@
     <!-- ═══════════════════════════════════════════════ -->
     <!--  PROFILE / MISC TEXT                            -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="text_skip">#F97316</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  REPORTS                                        -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="icon_pdf">#EF4444</color>
-    <color name="icon_excel">#22C55E</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  CARDS                          -->
@@ -108,14 +101,11 @@
     <!--  STAT CARDS                                     -->
     <!-- ═══════════════════════════════════════════════ -->
     <!-- Icon container background on stat cards -->
-    <color name="stat_icon_bg">@color/lumen_paper_alt</color>
     <!-- Trend arrows -->
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  MEDICATION STATUS STRIPS                       -->
     <!-- ═══════════════════════════════════════════════ -->
-    <color name="med_status_taken">#2E7D32</color>
-    <color name="med_status_skipped">#757575</color>
 
     <!-- ═══════════════════════════════════════════════ -->
     <!--  Health Plan chip category colors               -->

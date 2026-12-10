@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Soft waves behind a widget (violet). Android 12+ only, where the home screen clips them to the
+     widget's rounded corners; older phones get the plain wash (drawable/widget_waves_violet.xml). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="80dp"
+    android:viewportWidth="400"
+    android:viewportHeight="200">
+    <path
+        android:fillColor="@color/lumen_hue_violet"
+        android:fillAlpha="0.10"
+        android:pathData="M0,118 C80,92 160,150 240,124 C310,102 360,114 400,106 L400,200 L0,200 Z" />
+    <path
+        android:fillColor="@color/lumen_hue_violet"
+        android:fillAlpha="0.16"
+        android:pathData="M0,152 C70,134 140,178 220,158 C300,140 350,166 400,148 L400,200 L0,200 Z" />
+    <path
+        android:strokeColor="@color/lumen_hue_violet"
+        android:strokeAlpha="0.22"
+        android:strokeWidth="1.5"
+        android:pathData="M0,78 C100,56 180,104 280,80 C330,69 370,76 400,70" />
+</vector>

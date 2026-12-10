@@ -89,6 +89,20 @@ public final class CyclePrediction {
         this.predicted = Collections.unmodifiableSet(predictedDays);
     }
 
+    /**
+     * Today's cycle at a glance, as the Cycle screen predicts it (for widgets): the day of the cycle,
+     * when the next period is expected and in how many days (negative when late). All null with no
+     * period logged.
+     */
+    public record Glance(@Nullable Integer day, @Nullable LocalDate next, @Nullable Long daysUntilNext) {
+    }
+
+    public static Glance glance(@Nullable List<PeriodLog> logs, LocalDate today) {
+        CyclePrediction p = of(logs, today);
+        Long until = p.nextStart != null ? ChronoUnit.DAYS.between(today, p.nextStart) : null;
+        return new Glance(p.cycleDay, p.nextStart, until);
+    }
+
     static CyclePrediction of(@Nullable List<PeriodLog> logs, LocalDate today) {
         Map<String, PeriodLog> byDate = new HashMap<>();
         if (logs != null) {

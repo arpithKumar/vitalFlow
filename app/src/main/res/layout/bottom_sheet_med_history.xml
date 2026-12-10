@@ -27,6 +27,7 @@
 
         <ImageView
             style="@style/Widget.VitalFlow.SheetIcon"
+            android:importantForAccessibility="no"
             android:backgroundTint="@color/lumen_wash_violet"
             android:src="@drawable/ic_tb_history"
             app:tint="@color/lumen_hue_violet" />

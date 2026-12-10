@@ -214,7 +214,7 @@ public class VitalsFragment extends Fragment implements DockActions {
         binding.tvAvg.setText(getString(R.string.vitals_avg, avg));
         binding.tvMin.setText(getString(R.string.vitals_min, min));
         binding.tvMax.setText(getString(R.string.vitals_max, max, type.unit));
-        binding.chartVitals.setContentDescription(getString(R.string.vitals_chart_desc, name, points.size(),
+        binding.chartVitals.setContentDescription(getResources().getQuantityString(R.plurals.vitals_chart_desc, points.size(), name, points.size(),
                 avg, type.unit, min, max));
 
         if (pending != null) {

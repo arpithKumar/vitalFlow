@@ -188,7 +188,8 @@ final class SummarySection extends CycleSection {
     private String detail(CycleLengths.Bar b) {
         DateTimeFormatter dayMonth = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault());
         String period = requireContext().getResources().getQuantityString(R.plurals.cycle_length_period, b.periodDays(), b.periodDays());
-        return getString(R.string.cycle_length_detail, b.start().format(dayMonth), b.end().format(dayMonth), b.lengthDays(), period);
+        return requireContext().getResources().getQuantityString(R.plurals.cycle_length_detail, b.lengthDays(),
+                b.start().format(dayMonth), b.end().format(dayMonth), b.lengthDays(), period);
     }
 
     // --- Symptom trends: most logged first ---

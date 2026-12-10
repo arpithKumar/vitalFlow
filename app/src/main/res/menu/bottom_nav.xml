@@ -2,21 +2,21 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/homeFragment"
-        android:title="Home"
+        android:title="@string/nav_tab_home"
         android:icon="@drawable/ic_tb_home" />
 
     <item
         android:id="@+id/medsFragment"
-        android:title="Meds"
+        android:title="@string/nav_tab_meds"
         android:icon="@drawable/ic_tb_pill" />
 
     <item
         android:id="@+id/vitalsFragment"
-        android:title="Vitals"
+        android:title="@string/nav_tab_vitals"
         android:icon="@drawable/ic_tb_heartbeat" />
 
     <item
         android:id="@+id/periodFragment"
-        android:title="Cycle"
+        android:title="@string/nav_tab_cycle"
         android:icon="@drawable/ic_tb_calendar" />
 </menu>

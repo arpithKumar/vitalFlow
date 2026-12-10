@@ -125,7 +125,7 @@ public class VoiceLogConfirmSheet extends BottomSheetDialogFragment {
             case "WATER":
                 return getString(R.string.voice_log_water, a.amount_ml);
             case "FOOD":
-                return getString(R.string.voice_log_food, a.food_name, a.calories);
+                return getResources().getQuantityString(R.plurals.voice_log_food, a.calories, a.food_name, a.calories);
             default:
                 return getString(R.string.voice_log_med, a.med_name);
         }

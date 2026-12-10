@@ -9,10 +9,11 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
 import android.view.View;
 import android.widget.RemoteViews;
 import android.widget.Toast;
+
+import androidx.core.content.ContextCompat;
 
 import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.MainActivity;
@@ -21,15 +22,15 @@ import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.PeriodLog;
 
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
+import java.text.NumberFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Locale;
 
-import dagger.hilt.EntryPoint;
-import dagger.hilt.InstallIn;
+import com.vitalflow.app.ui.period.CyclePrediction;
+
 import dagger.hilt.android.EntryPointAccessors;
-import dagger.hilt.components.SingletonComponent;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
@@ -42,20 +43,17 @@ public class WaterWidgetProvider extends AppWidgetProvider {
     // Hilt EntryPoint — AppWidgetProvider cannot use @AndroidEntryPoint;
     // use EntryPointAccessors instead (same pattern as MedWidgetProvider).
     // -----------------------------------------------------------------------
-    @EntryPoint
-    @InstallIn(SingletonComponent.class)
-    interface WaterWidgetEntryPoint {
-        AppDao getAppDao();
-    }
-
     private static AppDao getAppDao(Context context) {
         return EntryPointAccessors.fromApplication(
-                context.getApplicationContext(), WaterWidgetEntryPoint.class).getAppDao();
+                context.getApplicationContext(), WidgetEntryPoint.class).getAppDao();
     }
 
     // -----------------------------------------------------------------------
     // Actions
     // -----------------------------------------------------------------------
+    /** The goal when today has no row yet (as on Home). */
+    private static final int DEFAULT_GOAL_ML = 2000;
+
     public static final String ACTION_ADD_WATER  = "com.vitalflow.app.ACTION_ADD_WATER";
     public static final String ACTION_RESET_WATER = "com.vitalflow.app.ACTION_RESET_WATER";
     public static final String ACTION_LOG_MOOD   = "com.vitalflow.app.ACTION_LOG_MOOD";
@@ -82,57 +80,39 @@ public class WaterWidgetProvider extends AppWidgetProvider {
                 context, 0, appIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.widget_root, appPendingIntent);
 
-        setupColors(context, views);
         setupActions(context, views);
 
-        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
-
+        String today = DateKeys.today();
+        Context app = context.getApplicationContext();
         Single.zip(
                         appDao.getDailyHealthSync(today)
-                                .defaultIfEmpty(new DailyHealth(today, 0, 2000, 0, "0h", 0)),
-                        appDao.getLastPeriodLogSync()
-                                .defaultIfEmpty(new PeriodLog("", false, 0, "")),
+                                .defaultIfEmpty(new DailyHealth(today, 0, DEFAULT_GOAL_ML, 0, "0h", 0)),
+                        appDao.getAllLogsSync(),
                         WidgetData::new
                 )
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(data -> {
-                    // Hydration
+                    // Water against the day's own goal.
+                    NumberFormat number = NumberFormat.getIntegerInstance();
                     int intake = data.health.getWaterIntakeMl();
-                    if (intake >= 2000) {
-                        views.setViewVisibility(R.id.tvWidgetIntake, View.GONE);
-                        views.setViewVisibility(R.id.imgTrophy, View.VISIBLE);
-                        views.setTextViewText(R.id.tvTitle, "Goal Reached! 🎉");
-                    } else {
-                        views.setViewVisibility(R.id.tvWidgetIntake, View.VISIBLE);
-                        views.setViewVisibility(R.id.imgTrophy, View.GONE);
-                        views.setTextViewText(R.id.tvWidgetIntake, intake + " ml");
-                        views.setTextViewText(R.id.tvTitle, "VitalFlow");
-                    }
+                    int goal = data.health.getWaterGoalMl() > 0 ? data.health.getWaterGoalMl() : DEFAULT_GOAL_ML;
+                    views.setTextViewText(R.id.tvWidgetIntake, app.getString(R.string.widget_ml, number.format(intake)));
+                    views.setTextViewText(R.id.tvWidgetGoal, app.getString(R.string.widget_of_goal, number.format(goal)));
+                    views.setProgressBar(R.id.progressWater, 100, Math.min(100, intake * 100 / goal), false);
+                    views.setTextViewText(R.id.tvTitle, app.getString(intake >= goal ? R.string.widget_goal_reached : R.string.widget_water));
 
-                    // Period
-                    if (data.period.date != null && !data.period.date.isEmpty()) {
-                        try {
-                            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
-                            Date date = sdf.parse(data.period.date);
-                            if (date != null) {
-                                Calendar c = Calendar.getInstance();
-                                c.setTime(date);
-                                c.add(Calendar.DAY_OF_YEAR, 28);
-                                String nextDate = new SimpleDateFormat("MMM dd", Locale.getDefault())
-                                        .format(c.getTime());
-                                views.setTextViewText(R.id.tvWidgetStatus, "Next Period: " + nextDate);
-                                views.setViewVisibility(R.id.tvWidgetStatus, View.VISIBLE);
-                                views.setViewVisibility(R.id.imgCycleIcon, View.VISIBLE);
-                            }
-                        } catch (Exception e) {
-                            views.setViewVisibility(R.id.tvWidgetStatus, View.GONE);
-                            views.setViewVisibility(R.id.imgCycleIcon, View.GONE);
-                        }
+                    // The next period, as the Cycle screen predicts it.
+                    LocalDate next = CyclePrediction.glance(data.periods, LocalDate.now()).next();
+                    if (next != null) {
+                        views.setTextViewText(R.id.tvWidgetStatus, app.getString(R.string.widget_next_period,
+                                next.format(DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()))));
+                        views.setViewVisibility(R.id.tvWidgetStatus, View.VISIBLE);
                     } else {
                         views.setViewVisibility(R.id.tvWidgetStatus, View.GONE);
-                        views.setViewVisibility(R.id.imgCycleIcon, View.GONE);
                     }
+
+                    showMood(app, views, data.health.getMoodRating());
 
                     appWidgetManager.updateAppWidget(appWidgetId, views);
                 }, e -> AppLog.error(TAG, "Widget not updated", e));
@@ -156,15 +136,15 @@ public class WaterWidgetProvider extends AppWidgetProvider {
         String done, failure;
         if (ACTION_ADD_WATER.equals(action)) {
             write = appDao.addWater(today, 250, now);
-            done = "+250ml Added 💧";
+            done = context.getString(R.string.widget_water_added);
             failure = "Water not added from the widget";
         } else if (ACTION_RESET_WATER.equals(action)) {
             write = appDao.resetWater(today, now);
-            done = "Water Reset 🔄";
+            done = context.getString(R.string.widget_water_reset);
             failure = "Water not reset from the widget";
         } else if (ACTION_LOG_MOOD.equals(action)) {
             write = appDao.setMood(today, intent.getIntExtra(EXTRA_MOOD_VALUE, 3), now);
-            done = "Mood Logged!";
+            done = context.getString(R.string.widget_mood_saved);
             failure = "Mood not saved from the widget";
         } else {
             return;
@@ -183,24 +163,20 @@ public class WaterWidgetProvider extends AppWidgetProvider {
     // -----------------------------------------------------------------------
     // Helpers
     // -----------------------------------------------------------------------
-    private void setupColors(Context context, RemoteViews views) {
-        int nightFlags = context.getResources().getConfiguration().uiMode
-                & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
-        boolean isDark = nightFlags == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    private static final int[] MOODS = {
+            R.id.btnWidgetMood1, R.id.btnWidgetMood2, R.id.btnWidgetMood3, R.id.btnWidgetMood4, R.id.btnWidgetMood5};
+    private static final int[] MOOD_NAMES = {
+            R.string.home_mood_1, R.string.home_mood_2, R.string.home_mood_3, R.string.home_mood_4, R.string.home_mood_5};
 
-        if (isDark) {
-            views.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.bg_widget_dark);
-            views.setTextColor(R.id.tvTitle, Color.WHITE);
-            views.setTextColor(R.id.tvWidgetIntake, Color.parseColor("#C2DCEC"));
-            views.setInt(R.id.btnWidgetMood1, "setColorFilter", Color.parseColor("#E57373"));
-            views.setInt(R.id.btnWidgetMood5, "setColorFilter", Color.parseColor("#81C784"));
-            views.setInt(R.id.imgDrop, "setColorFilter", Color.parseColor("#7FA8CC"));
-        } else {
-            views.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.bg_widget_light);
-            views.setTextColor(R.id.tvTitle, Color.BLACK);
-            views.setInt(R.id.btnWidgetMood1, "setColorFilter", Color.parseColor("#EF9A9A"));
-            views.setInt(R.id.btnWidgetMood5, "setColorFilter", Color.parseColor("#66BB6A"));
-            views.setInt(R.id.imgDrop, "setColorFilter", Color.parseColor("#3D5A80"));
+    /** Marks today's mood (1–5; 0 = none yet) as on Home: its face on a disc in the water colour. */
+    private static void showMood(Context c, RemoteViews views, int mood) {
+        for (int i = 0; i < MOODS.length; i++) {
+            boolean chosen = mood == i + 1;
+            views.setInt(MOODS[i], "setBackgroundResource", chosen ? R.drawable.bg_widget_mood_chosen : 0);
+            views.setInt(MOODS[i], "setColorFilter",
+                    ContextCompat.getColor(c, chosen ? R.color.lumen_hue_blue : R.color.lumen_muted));
+            String name = c.getString(MOOD_NAMES[i]);
+            views.setContentDescription(MOODS[i], chosen ? c.getString(R.string.widget_mood_chosen, name) : name);
         }
     }
 
@@ -236,8 +212,12 @@ public class WaterWidgetProvider extends AppWidgetProvider {
     }
 
     private static class WidgetData {
-        DailyHealth health;
-        PeriodLog period;
-        WidgetData(DailyHealth h, PeriodLog p) { this.health = h; this.period = p; }
+        final DailyHealth health;
+        final List<PeriodLog> periods;
+
+        WidgetData(DailyHealth health, List<PeriodLog> periods) {
+            this.health = health;
+            this.periods = periods;
+        }
     }
 }
