@@ -403,35 +403,44 @@
                         android:layout_marginTop="6dp"
                         android:orientation="vertical" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="28dp"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnExportPdf"
-                            style="@style/Widget.VitalFlow.ActionCapsule"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/report_export_pdf"
-                            app:icon="@drawable/ic_tb_file_type_pdf"
-                            app:iconGravity="textStart" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnExportExcel"
-                            style="@style/Widget.VitalFlow.ActionCapsule.Outline"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:text="@string/report_export_excel"
-                            app:icon="@drawable/ic_tb_file_spreadsheet" />
-                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </FrameLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <!-- Export, pinned to the bottom; ReportFragment adds the gesture bar's height below it and
+         the bar's height below the scrolling report. -->
+    <LinearLayout
+        android:id="@+id/reportActions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_report_actions"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="12dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnExportPdf"
+            style="@style/Widget.VitalFlow.ActionCapsule"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/report_export_pdf"
+            app:icon="@drawable/ic_tb_file_type_pdf"
+            app:iconGravity="textStart" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnExportExcel"
+            style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="@string/report_export_excel"
+            app:icon="@drawable/ic_tb_file_spreadsheet" />
+    </LinearLayout>
 
     <!-- Fades in behind the status bar once the page scrolls under it -->
     <View

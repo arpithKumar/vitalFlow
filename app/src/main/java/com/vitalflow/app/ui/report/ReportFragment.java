@@ -12,6 +12,8 @@ import android.widget.TextView;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.ViewCompat;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
@@ -67,6 +69,28 @@ public class ReportFragment extends Fragment {
     private final CompositeDisposable disposables = new CompositeDisposable();
 
     @Nullable
+    /**
+     * The export bar sits at the bottom of the screen above the gesture bar; the report scrolls
+     * under it with room at the end so its last row isn't hidden.
+     */
+    private void pinExportBar() {
+        View bar = binding.reportActions;
+        int base = bar.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(bar, (v, insets) -> {
+            int nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), base + nav);
+            return insets;
+        });
+        View content = binding.reportContent;
+        int contentBase = content.getPaddingBottom();
+        bar.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int room = contentBase + v.getHeight();
+            if (content.getPaddingBottom() != room) {
+                content.setPadding(content.getPaddingLeft(), content.getPaddingTop(), content.getPaddingRight(), room);
+            }
+        });
+    }
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = FragmentReportBinding.inflate(inflater, container, false);
@@ -78,6 +102,7 @@ public class ReportFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(this).get(ReportViewModel.class);
         StatusBarFit.apply(binding.getRoot(), binding.reportContent, binding.statusScrim, binding.scrollReport, null);
+        pinExportBar();
         binding.btnBack.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
 
         binding.avgWater.setOnClickListener(v -> openTab(R.id.homeFragment));
@@ -89,6 +114,7 @@ public class ReportFragment extends Fragment {
             boolean busy = Boolean.TRUE.equals(loading);
             binding.layoutReportLoading.setVisibility(busy ? View.VISIBLE : View.GONE);
             binding.layoutReportContent.setVisibility(busy ? View.GONE : View.VISIBLE);
+            binding.reportActions.setVisibility(busy ? View.GONE : View.VISIBLE);
         });
         viewModel.getReportData().observe(getViewLifecycleOwner(), this::showReport);
         viewModel.getRegularity().observe(getViewLifecycleOwner(), this::showRegularity);
