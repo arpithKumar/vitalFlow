@@ -12,7 +12,7 @@ import com.vitalflow.app.R;
  * names used since the first version); it never changes, so old logs and translations keep matching.
  * The screen shows {@link #label}.
  */
-enum PeriodSymptom {
+public enum PeriodSymptom {
     CRAMPS("Cramps", R.string.symptom_cramps, Group.BODY),
     HEADACHE("Headache", R.string.symptom_headache, Group.BODY),
     BACK_PAIN("Back Pain", R.string.symptom_back_pain, Group.BODY),
@@ -71,7 +71,7 @@ enum PeriodSymptom {
     }
 
     /** What to show for a saved name; an unknown name is shown as saved. */
-    static String label(Context context, String stored) {
+    public static String label(Context context, String stored) {
         PeriodSymptom s = of(stored);
         return s != null ? context.getString(s.label) : stored.trim();
     }

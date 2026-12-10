@@ -97,6 +97,8 @@ public class VoiceLogConfirmSheet extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        // ✕ closes it, like Back, a swipe down or a tap outside.
+        binding.btnCloseSheet.setOnClickListener(v -> dismiss());
         binding.tvVoiceSaid.setText(getString(R.string.quoted, requireArguments().getString(ARG_SAID, "")));
         for (int i = 0; i < actions.size(); i++) {
             int index = i;
@@ -123,7 +125,7 @@ public class VoiceLogConfirmSheet extends BottomSheetDialogFragment {
             case "WATER":
                 return getString(R.string.voice_log_water, a.amount_ml);
             case "FOOD":
-                return getString(R.string.voice_log_food, a.food_name, a.calories);
+                return getResources().getQuantityString(R.plurals.voice_log_food, a.calories, a.food_name, a.calories);
             default:
                 return getString(R.string.voice_log_med, a.med_name);
         }

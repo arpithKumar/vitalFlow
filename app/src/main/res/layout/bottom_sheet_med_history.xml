@@ -1,74 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Taken and skipped doses, newest first. Lumen v5 sheet (docs/design/lumen-v5-sheets-dialogs.html): closes by ✕, Back, a
+     swipe down or a tap outside. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_bottom_sheet"
+    android:background="@drawable/bg_sheet_top"
     android:orientation="vertical"
-    android:paddingBottom="32dp">
+    android:paddingHorizontal="20dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="20dp">
 
-    <!-- Drag handle -->
     <View
-        android:layout_width="40dp"
+        android:layout_width="38dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
-        android:layout_marginTop="12dp"
         android:background="@drawable/shape_drag_handle" />
 
-    <!-- Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginTop="20dp"
-        android:layout_marginBottom="4dp"
+        android:layout_marginTop="8dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/tvHistoryTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textAppearance="@style/TextAppearance.VitalFlow.Headline"
-            android:textColor="@color/text_primary"
-            tools:text="Metformin — History" />
+        <ImageView
+            style="@style/Widget.VitalFlow.SheetIcon"
+            android:importantForAccessibility="no"
+            android:backgroundTint="@color/lumen_wash_violet"
+            android:src="@drawable/ic_tb_history"
+            app:tint="@color/lumen_hue_violet" />
 
-        <ImageButton
+        <TextView
+        android:id="@+id/tvHistoryTitle"
+            style="@style/Widget.VitalFlow.SheetTitle" />
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCloseHistory"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Close"
-            android:src="@drawable/ic_close"
-            app:tint="@color/text_secondary"
-            tools:ignore="TouchTargetSizeCheck" />
+            style="@style/Widget.VitalFlow.RoundButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/sheet_close"
+            app:icon="@drawable/ic_tb_x" />
     </LinearLayout>
 
-    <!-- Empty state -->
     <TextView
         android:id="@+id/tvHistoryEmpty"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginTop="32dp"
-        android:layout_marginBottom="32dp"
-        android:gravity="center"
-        android:text="No history recorded yet.\nMark a dose as taken or skipped to start tracking."
-        android:textAppearance="@style/TextAppearance.VitalFlow.Body"
-        android:textColor="@color/text_secondary"
+        style="@style/Widget.VitalFlow.SheetNote"
+        android:layout_marginTop="16dp"
+        android:text="@string/history_empty"
         android:visibility="gone" />
 
-    <!-- Timeline list -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvHistory"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:maxHeight="400dp"
-        android:nestedScrollingEnabled="false"
-        android:overScrollMode="never"
-        tools:listitem="@layout/item_med_history_row" />
-
+        android:nestedScrollingEnabled="true" />
 </LinearLayout>

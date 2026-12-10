@@ -9,6 +9,8 @@ import com.vitalflow.app.reminders.MedReminderScheduler;
 import com.vitalflow.app.data.AppDatabase;
 import androidx.work.WorkManager;
 import androidx.room.InvalidationTracker;
+
+import com.vitalflow.app.utils.WidgetUpdateHelper;
 import androidx.annotation.NonNull;
 import android.annotation.SuppressLint;
 import android.app.Application;
@@ -17,6 +19,7 @@ import android.app.Application;
 import com.vitalflow.app.data.repair.StoredDateRepairJob;
 import com.vitalflow.app.ai.safety.AiRemoteConfig;
 import com.vitalflow.app.backup.BackupScheduler;
+import com.vitalflow.app.reminders.ReportReminderWorker;
 import com.vitalflow.app.diagnostics.CrashReporting;
 
 import javax.inject.Inject;
@@ -65,6 +68,7 @@ public class VitalFlowApp extends Application {
 
         // Automatic backups at the time chosen in Settings (moves older schedules over).
         BackupScheduler.ensureScheduled(this);
+        ReportReminderWorker.ensureScheduled(this);
 
         // Light, dark or the phone's setting, applied before any screen opens (no flash).
         ThemeMode.applySaved(this);
@@ -89,6 +93,15 @@ public class VitalFlowApp extends Application {
                         .subscribe(() -> { }, e -> AppLog.error("VitalFlowApp", "Reminders not updated", e));
             }
         });
+
+        // Widgets follow every change to what they show, from the app, sync, imports or notifications.
+        database.getInvalidationTracker().addObserver(
+                new InvalidationTracker.Observer("medications", "period_logs", "daily_health") {
+                    @Override
+                    public void onInvalidated(@NonNull Set<String> tables) {
+                        WidgetUpdateHelper.updateWidgets(VitalFlowApp.this);
+                    }
+                });
 
         // Reminders used to come from a check every 15 minutes; alarms replace it.
         WorkManager.getInstance(this).cancelUniqueWork("MedicationCheck");

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A Lumen dialog card: the card colour with the theme's extra-large (28dp) corners. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/lumen_card" />
+    <corners android:radius="28dp" />
+</shape>

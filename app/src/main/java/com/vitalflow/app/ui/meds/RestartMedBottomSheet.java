@@ -93,6 +93,8 @@ public class RestartMedBottomSheet extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        // ✕ closes it, like Back, a swipe down or a tap outside.
+        binding.btnCloseSheet.setOnClickListener(v -> dismiss());
         binding.tvRestartTitle.setText(getString(R.string.restart_title, requireArguments().getString(ARG_NAME)));
         binding.rowRestartStart.setOnClickListener(v -> pick(true));
         binding.rowRestartEnd.setOnClickListener(v -> pick(false));

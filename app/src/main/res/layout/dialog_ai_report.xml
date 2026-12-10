@@ -1,48 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Report a problem" on an AI reply (docs/AI_SAFETY.md §6). -->
+<!-- Report an AI reply (inside the Lumen alert dialog, which shows the title and buttons): the
+     reason as chips, and whether to include the reply. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:paddingHorizontal="24dp"
-    android:paddingTop="8dp">
+    android:paddingTop="4dp">
 
-    <RadioGroup
+    <com.google.android.material.chip.ChipGroup
         android:id="@+id/groupReason"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:checkedButton="@id/reasonHarmful">
+        app:checkedChip="@id/reasonHarmful"
+        app:chipSpacingHorizontal="8dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
 
-        <RadioButton
+        <com.google.android.material.chip.Chip
             android:id="@+id/reasonHarmful"
-            android:layout_width="match_parent"
+            style="@style/Widget.VitalFlow.Chip.Symptom"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/ai_report_harmful" />
 
-        <RadioButton
+        <com.google.android.material.chip.Chip
             android:id="@+id/reasonWrong"
-            android:layout_width="match_parent"
+            style="@style/Widget.VitalFlow.Chip.Symptom"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/ai_report_wrong" />
 
-        <RadioButton
+        <com.google.android.material.chip.Chip
             android:id="@+id/reasonUnhelpful"
-            android:layout_width="match_parent"
+            style="@style/Widget.VitalFlow.Chip.Symptom"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/ai_report_unhelpful" />
 
-        <RadioButton
+        <com.google.android.material.chip.Chip
             android:id="@+id/reasonOther"
-            android:layout_width="match_parent"
+            style="@style/Widget.VitalFlow.Chip.Symptom"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/ai_report_other" />
-    </RadioGroup>
+    </com.google.android.material.chip.ChipGroup>
 
     <com.google.android.material.checkbox.MaterialCheckBox
         android:id="@+id/checkIncludeReply"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="10dp"
         android:checked="true"
-        android:text="@string/ai_report_include" />
+        android:text="@string/ai_report_include"
+        android:textColor="@color/lumen_ink"
+        app:buttonTint="@color/radio_action" />
 </LinearLayout>

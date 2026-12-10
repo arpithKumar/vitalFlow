@@ -7,6 +7,8 @@ import android.content.Intent;
 import android.net.Uri;
 
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
+import androidx.annotation.ColorRes;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.OneTimeWorkRequest;
@@ -22,6 +24,8 @@ import com.vitalflow.app.workers.SnoozeWorker;
 import java.util.concurrent.TimeUnit;
 
 public class NotificationHelper {
+
+    private static final String TAG = "Notifications";
 
     private static final String CHANNEL_ID_MEDS = NotificationChannels.MEDS.id;
     private static final String CHANNEL_ID_DOWNLOADS = NotificationChannels.DOWNLOADS.id;
@@ -55,6 +59,8 @@ public class NotificationHelper {
     public static final String DEST_MEDS    = "meds";
     public static final String DEST_VITALS  = "vitals";
     public static final String DEST_PERIOD  = "period";
+    /** The Report screen (over Home). */
+    public static final String DEST_REPORT  = "report";
 
     private static PendingIntent getOpenAppIntent(Context context) {
         Intent intent = new Intent(context, MainActivity.class);
@@ -72,183 +78,152 @@ public class NotificationHelper {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    // --- PDF NOTIFICATIONS ---
+    /** Every notification looks the same way: the VitalFlow mark, tinted with the hue of what it's about. */
+    public static NotificationCompat.Builder lumen(Context context, String channel, @ColorRes int hue) {
+        return new NotificationCompat.Builder(context, channel)
+                .setSmallIcon(R.drawable.ic_stat_vitalflow)
+                .setColor(ContextCompat.getColor(context, hue));
+    }
+
+    public static void post(Context context, int id, NotificationCompat.Builder builder) {
+        try {
+            NotificationManagerCompat.from(context).notify(id, builder.build());
+        } catch (SecurityException e) {
+            AppLog.warn(TAG, "Notifications are off", e);
+        }
+    }
+
+    // --- Report (PDF) ---
 
     public static void showDownloadProgress(Context context) {
-        try {
-            NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID_DOWNLOADS)
-                    .setSmallIcon(android.R.drawable.stat_sys_download) // Standard Download Icon
-                    .setContentTitle("Generating Health Report")
-                    .setContentText("Gathering AI insights...")
-                    .setPriority(NotificationCompat.PRIORITY_LOW)
-                    .setOngoing(true) // User cannot swipe it away while downloading
-                    .setProgress(0, 0, true); // Indeterminate progress bar
-
-            NotificationManagerCompat.from(context).notify(DOWNLOAD_NOTIF_ID, builder.build());
-        } catch (SecurityException e) {
-            // Handle permission error
-        }
+        post(context, DOWNLOAD_NOTIF_ID, lumen(context, CHANNEL_ID_DOWNLOADS, R.color.lumen_action)
+                .setContentTitle(context.getString(R.string.notif_report_making_title))
+                .setContentText(context.getString(R.string.notif_report_making_body))
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setOngoing(true)
+                .setProgress(0, 0, true));
     }
 
     public static void showDownloadComplete(Context context, Uri fileUri) {
         if (fileUri == null) return;
-
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setDataAndType(fileUri, "application/pdf");
-            intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-
-            // 3. PendingIntent
-            PendingIntent pendingIntent = PendingIntent.getActivity(
-                    context,
-                    0,
-                    intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-            );
-
-            NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID_DOWNLOADS)
-                    .setSmallIcon(android.R.drawable.stat_sys_download_done) // Success Icon
-                    .setContentTitle("Report Downloaded")
-                    .setContentText("Your PDF has been saved to Downloads.")
-                    .setPriority(NotificationCompat.PRIORITY_HIGH) // Make it pop up now
-                    .setOngoing(false) // User can swipe away now
-                    .setProgress(0, 0, false) // Remove progress bar
-                    .setAutoCancel(true)
-                    .setContentIntent(pendingIntent);
-
-            // Notify with SAME ID to update the existing notification
-            NotificationManagerCompat.from(context).notify(DOWNLOAD_NOTIF_ID, builder.build());
-        } catch (SecurityException e) {
-            // Handle permission error
-        }
+        Intent open = new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(fileUri, "application/pdf")
+                .setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent pending = PendingIntent.getActivity(context, 0, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        // Same id: replaces the "making" notification.
+        post(context, DOWNLOAD_NOTIF_ID, lumen(context, CHANNEL_ID_DOWNLOADS, R.color.lumen_action)
+                .setContentTitle(context.getString(R.string.notif_report_ready_title))
+                .setContentText(context.getString(R.string.notif_report_ready_body))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setOngoing(false)
+                .setProgress(0, 0, false)
+                .setAutoCancel(true)
+                .setContentIntent(pending)
+                .addAction(R.drawable.ic_tb_file_type_pdf, context.getString(R.string.notif_report_open), pending));
     }
 
-    public static void sendLowStockAlert(Context context, String medName, int count) {
-        try {
-            NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID_MEDS)
-                    .setSmallIcon(R.drawable.ic_medicine_pro)
-                    .setContentTitle("Refill Reminder: " + medName)
-                    .setContentText("Only " + count + " pills remaining. Time to refill!")
-                    .setPriority(NotificationCompat.PRIORITY_HIGH)
-                    .setAutoCancel(true)
-                    .setContentIntent(getDeepLinkIntent(context, DEST_MEDS, 20));
+    // --- Medicines ---
 
-            NotificationManagerCompat.from(context).notify(medName.hashCode(), builder.build());
-        } catch (SecurityException e) {
-        }
+    public static void sendLowStockAlert(Context context, String medName, int count) {
+        String body = context.getResources().getQuantityString(R.plurals.notif_refill_body, count, count);
+        post(context, medName.hashCode(), lumen(context, CHANNEL_ID_MEDS, R.color.lumen_hue_violet)
+                .setContentTitle(context.getString(R.string.notif_refill_title, medName))
+                .setContentText(body)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setContentIntent(getDeepLinkIntent(context, DEST_MEDS, 20)));
     }
 
     public static void sendMedicationReminder(Context context, Medication med) {
         sendMedicationReminder(context, med, med.getTime());
     }
 
+    /** A dose is due: its name, dose and time, with Taken and Snooze (1 hour). */
     public static void sendMedicationReminder(Context context, Medication med, String displayTime) {
-        try {
-            int uniqueId = (med.getId() + displayTime).hashCode();
+        int uniqueId = (med.getId() + displayTime).hashCode();
 
-            Intent takenIntent = new Intent(context, MedicationActionReceiver.class);
-            takenIntent.setAction("ACTION_MARK_TAKEN");
-            takenIntent.putExtra("med_id", med.getId());
-            takenIntent.putExtra("notif_id", uniqueId);
-            PendingIntent takenPending = PendingIntent.getBroadcast(
-                    context, uniqueId + 1, takenIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Intent takenIntent = new Intent(context, MedicationActionReceiver.class)
+                .setAction("ACTION_MARK_TAKEN")
+                .putExtra("med_id", med.getId())
+                .putExtra("notif_id", uniqueId);
+        PendingIntent takenPending = PendingIntent.getBroadcast(
+                context, uniqueId + 1, takenIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-            Intent snoozeIntent = new Intent(context, MedicationActionReceiver.class);
-            snoozeIntent.setAction("ACTION_SNOOZE");
-            snoozeIntent.putExtra("med_id", med.getId());
-            snoozeIntent.putExtra("med_name", med.getName());
-            snoozeIntent.putExtra("notif_id", uniqueId);
-            PendingIntent snoozePending = PendingIntent.getBroadcast(
-                    context, uniqueId + 2, snoozeIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Intent snoozeIntent = new Intent(context, MedicationActionReceiver.class)
+                .setAction("ACTION_SNOOZE")
+                .putExtra("med_id", med.getId())
+                .putExtra("med_name", med.getName())
+                .putExtra("notif_id", uniqueId);
+        PendingIntent snoozePending = PendingIntent.getBroadcast(
+                context, uniqueId + 2, snoozeIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-            NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID_MEDS)
-                    .setSmallIcon(R.drawable.ic_heart)
-                    .setContentTitle("Time for your Meds")
-                    .setContentText("Take " + med.getName() + " (" + med.getDosage() + ")")
-                    .setPriority(NotificationCompat.PRIORITY_HIGH)
-                    .setCategory(NotificationCompat.CATEGORY_REMINDER)
-                    .setAutoCancel(true)
-                    .setContentIntent(getDeepLinkIntent(context, DEST_MEDS, uniqueId))
-                    .addAction(R.drawable.ic_check_circle, "Mark Taken", takenPending)
-                    .addAction(R.drawable.ic_clock, "Snooze 1h", snoozePending);
-
-            NotificationManagerCompat.from(context).notify(uniqueId, builder.build());
-        } catch (SecurityException e) {
-        }
+        String dosage = med.getDosage() != null ? med.getDosage().trim() : "";
+        String time = displayTime != null ? displayTime : "";
+        String body = dosage.isEmpty() ? context.getString(R.string.notif_dose_body_time, time)
+                : context.getString(R.string.notif_dose_body, dosage, time);
+        post(context, uniqueId, lumen(context, CHANNEL_ID_MEDS, R.color.lumen_hue_violet)
+                .setContentTitle(context.getString(R.string.notif_dose_title, med.getName()))
+                .setContentText(body)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setAutoCancel(true)
+                .setContentIntent(getDeepLinkIntent(context, DEST_MEDS, uniqueId))
+                .addAction(R.drawable.ic_tb_check, context.getString(R.string.notif_dose_taken), takenPending)
+                .addAction(R.drawable.ic_tb_clock, context.getString(R.string.notif_dose_snooze), snoozePending));
     }
 
-    // 2. Add this helper method to schedule the snooze
+    /** Snoozes a reminder for an hour and says when it comes back. */
     public static void scheduleSnooze(Context context, String medId, String medName) {
         androidx.work.Data inputData = new androidx.work.Data.Builder()
                 .putString("med_id", medId)
                 .putString("med_name", medName)
                 .build();
-
         OneTimeWorkRequest snoozeRequest = new OneTimeWorkRequest.Builder(SnoozeWorker.class)
                 .setInitialDelay(1, TimeUnit.HOURS)
                 .setInputData(inputData)
                 .build();
-
         androidx.work.WorkManager.getInstance(context).enqueue(snoozeRequest);
-
-        // Confirmation notification — tells the user exactly when the reminder will re-fire
         sendSnoozeConfirmation(context, medName);
     }
 
     private static void sendSnoozeConfirmation(Context context, String medName) {
-        java.util.Calendar fireTime = java.util.Calendar.getInstance();
-        fireTime.add(java.util.Calendar.HOUR_OF_DAY, 1);
-        String timeLabel = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
-                .format(fireTime.getTime());
-
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID_MEDS)
-                .setSmallIcon(R.drawable.ic_clock)
-                .setContentTitle("Reminder snoozed 💤")
-                .setContentText((medName != null ? medName : "Medication") + " — fires at " + timeLabel)
+        String at = java.time.LocalTime.now().plusHours(1)
+                .format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT));
+        String name = medName != null ? medName : context.getString(R.string.notif_snooze_any);
+        post(context, 9001, lumen(context, CHANNEL_ID_MEDS, R.color.lumen_hue_violet)
+                .setContentTitle(context.getString(R.string.notif_snooze_title))
+                .setContentText(context.getString(R.string.notif_snooze_body, name, at))
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setAutoCancel(true)
-                .setTimeoutAfter(TimeUnit.HOURS.toMillis(1)); // auto-dismiss when the real reminder fires
-
-        NotificationManagerCompat manager = NotificationManagerCompat.from(context);
-        //noinspection MissingPermission — permission checked before the action intent is built
-        manager.notify(9001, builder.build());
+                .setContentIntent(getDeepLinkIntent(context, DEST_MEDS, 9001))
+                .setTimeoutAfter(TimeUnit.HOURS.toMillis(1))); // gone when the real reminder comes
     }
 
-    /** Fire once at 7-, 30-, and 100-day streak milestones. */
+    // --- Streak ---
+
+    /** Once at 7, 30 and 100 days in a row. */
     public static void sendStreakMilestoneNotification(Context context, int streakDays) {
-        String emoji;
-        String title;
-        String body;
+        int title, body;
         if (streakDays == 7) {
-            emoji = "🔥";
-            title = "One week streak!";
-            body  = "7 days in a row — you're building a great habit. Keep it up!";
+            title = R.string.notif_streak_7_title;
+            body = R.string.notif_streak_7_body;
         } else if (streakDays == 30) {
-            emoji = "🏆";
-            title = "30-day streak!";
-            body  = "A whole month of consistency. You're on fire!";
+            title = R.string.notif_streak_30_title;
+            body = R.string.notif_streak_30_body;
         } else if (streakDays == 100) {
-            emoji = "💯";
-            title = "100-day streak!";
-            body  = "100 days strong. You're a VitalFlow legend!";
+            title = R.string.notif_streak_100_title;
+            body = R.string.notif_streak_100_body;
         } else {
             return;
         }
-
-        try {
-            NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID_WATER)
-                    .setSmallIcon(R.drawable.ic_heart)
-                    .setContentTitle(emoji + " " + title)
-                    .setContentText(body)
-                    .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
-                    .setPriority(NotificationCompat.PRIORITY_HIGH)
-                    .setAutoCancel(true)
-                    .setContentIntent(getDeepLinkIntent(context, DEST_HOME, 300 + streakDays));
-
-            NotificationManagerCompat.from(context).notify(("streak_" + streakDays).hashCode(), builder.build());
-        } catch (SecurityException e) {
-            // permission not granted
-        }
+        String text = context.getString(body);
+        post(context, ("streak_" + streakDays).hashCode(), lumen(context, CHANNEL_ID_WATER, R.color.lumen_hue_amber)
+                .setContentTitle(context.getString(title))
+                .setContentText(text)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setContentIntent(getDeepLinkIntent(context, DEST_HOME, 300 + streakDays)));
     }
-
 }

@@ -119,7 +119,7 @@ public class ReportViewModel extends ViewModel {
         isLoading.setValue(true);
         String userName = FirebaseAuth.getInstance().getCurrentUser() != null
                 ? FirebaseAuth.getInstance().getCurrentUser().getDisplayName()
-                : "VitalFlow User";
+                : null; // the PDF falls back to the onboarding name
 
         // 3. RX ZIP: Fetch 4 sources in Parallel
         Single<List<DailyHealth>> healthSource = days.lastThirtyDays().subscribeOn(Schedulers.io());

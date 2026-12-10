@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick water widget (Lumen v5, 1×1): one tap adds 250 ml; shows today's total. Colours follow
+     the phone's light or dark theme. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widgetQuickRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_water"
+    android:clipToOutline="true"
+    android:contentDescription="@string/widget_add_described"
+    tools:ignore="UseAppTint,UselessLeaf"
+    tools:targetApi="s">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_waves_blue" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="6dp">
+
+        <ImageView
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_widget_disc"
+            android:importantForAccessibility="no"
+            android:padding="7dp"
+            android:src="@drawable/ic_tb_droplet"
+            android:tint="@color/lumen_hue_blue" />
+
+        <TextView
+            android:id="@+id/tvQuickTotal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="serif"
+            android:maxLines="1"
+            android:text="@string/widget_preview_ml"
+            android:textColor="@color/lumen_ink"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="@string/widget_add"
+            android:textColor="@color/lumen_hue_blue"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</FrameLayout>

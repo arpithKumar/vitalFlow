@@ -232,4 +232,26 @@ public class CyclePredictionTest {
         assertEquals(3, CyclePrediction.of(flowDays("2026-01-01", "2026-01-02", "2026-01-03"), d("2026-01-10")).periodDays());
         assertEquals(5, CyclePrediction.of(Collections.emptyList(), d("2026-01-10")).periodDays());
     }
+
+    @Test
+    public void glance_givesTheDayAndDaysUntilTheNextPeriod() {
+        CyclePrediction.Glance g = CyclePrediction.glance(flowDays("2026-01-01", "2026-01-02"), d("2026-01-10"));
+        assertEquals(Integer.valueOf(10), g.day());
+        assertEquals(d("2026-01-29"), g.next());
+        assertEquals(Long.valueOf(19), g.daysUntilNext());
+    }
+
+    @Test
+    public void glance_isNegativeWhenThePeriodIsLate() {
+        CyclePrediction.Glance g = CyclePrediction.glance(flowDays("2026-01-01"), d("2026-02-02"));
+        assertEquals(Long.valueOf(-4), g.daysUntilNext());
+    }
+
+    @Test
+    public void glance_isEmptyWithNothingLogged() {
+        CyclePrediction.Glance g = CyclePrediction.glance(Collections.emptyList(), d("2026-01-10"));
+        assertNull(g.day());
+        assertNull(g.next());
+        assertNull(g.daysUntilNext());
+    }
 }

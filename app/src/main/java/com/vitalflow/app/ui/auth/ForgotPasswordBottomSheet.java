@@ -59,6 +59,8 @@ public class ForgotPasswordBottomSheet extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        // ✕ closes it, like Back, a swipe down or a tap outside.
+        binding.btnCloseSheet.setOnClickListener(v -> dismiss());
         if (savedInstanceState == null && getArguments() != null) {
             binding.etResetEmail.setText(getArguments().getString(ARG_EMAIL, ""));
         }

@@ -1,39 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Shown while the AI reads a photo. Lumen v5 dialog card (docs/design/lumen-v5-sheets-dialogs.html). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="24dp"
-    app:cardBackgroundColor="@color/glass_card_bg_elevated"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/glass_card_stroke"
-    app:strokeWidth="1dp">
+    android:paddingHorizontal="8dp">
 
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="24dp"
-        android:gravity="center_vertical">
+        style="@style/Widget.VitalFlow.DialogCard">
 
-        <com.airbnb.lottie.LottieAnimationView
-            android:id="@+id/lottieLoader"
-            android:layout_width="60dp"
-            android:layout_height="60dp"
-            app:lottie_rawRes="@raw/loader_dots"
-            app:lottie_autoPlay="true"
-            app:lottie_loop="true"
-            app:lottie_colorFilter="@color/primary_dark" />
-
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="AI is analyzing... 🍎"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary" />
-    </LinearLayout>
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-</com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:indeterminate="true"
+                app:indicatorColor="@color/lumen_hue_blue"
+                app:indicatorSize="32dp"
+                app:trackColor="@color/lumen_wash_blue" />
+
+            <TextView
+                android:id="@+id/tvLoading"
+                style="@style/Widget.VitalFlow.SheetBody"
+                android:layout_width="0dp"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/loading_ai" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

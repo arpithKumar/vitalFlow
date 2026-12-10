@@ -206,7 +206,7 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
             b.tvStatus.setText(R.string.meds_status_skipped);
             paint(b.tvStatus, R.color.lumen_paper_alt, 0, 0);
         } else if (partial) {
-            b.tvStatus.setText(c.getString(R.string.meds_status_partial, taken, total));
+            b.tvStatus.setText(c.getResources().getQuantityString(R.plurals.meds_status_partial, total, taken, total));
             paint(b.tvStatus, R.color.lumen_wash_violet, R.drawable.ic_tb_check, R.color.lumen_hue_violet);
         }
         b.tvStatus.setContentDescription(b.tvStatus.getText() + ". " + c.getString(R.string.meds_status_undo_hint));

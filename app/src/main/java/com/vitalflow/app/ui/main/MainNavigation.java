@@ -209,6 +209,13 @@ public final class MainNavigation implements DefaultLifecycleObserver {
             case NotificationHelper.DEST_MEDS -> binding.bottomNav.setSelectedItemId(R.id.medsFragment);
             case NotificationHelper.DEST_VITALS -> binding.bottomNav.setSelectedItemId(R.id.vitalsFragment);
             case NotificationHelper.DEST_PERIOD -> binding.bottomNav.setSelectedItemId(R.id.periodFragment);
+            case NotificationHelper.DEST_REPORT -> {
+                // Report sits over Home, as when it's opened from Home or Settings.
+                binding.bottomNav.setSelectedItemId(R.id.homeFragment);
+                if (navController != null && currentDestinationId() != R.id.reportFragment) {
+                    navController.navigate(R.id.reportFragment);
+                }
+            }
             default -> binding.bottomNav.setSelectedItemId(R.id.homeFragment);
         }
     }

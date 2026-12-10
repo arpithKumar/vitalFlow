@@ -43,6 +43,7 @@ import com.vitalflow.app.data.repository.MedicationRepository;
 import com.vitalflow.app.databinding.DialogAiReportBinding;
 import com.vitalflow.app.enums.UploadType;
 import com.vitalflow.app.privacy.AiNotAllowedException;
+import com.vitalflow.app.ui.lumen.ChoiceChips;
 import com.vitalflow.app.ui.main.TabSwitcher;
 import com.vitalflow.app.ui.privacy.AiConsentSheet;
 import com.vitalflow.app.utils.AppLog;
@@ -326,12 +327,15 @@ public class FloatingChatManager {
     @SuppressLint("InflateParams")
     private void showReportDialog(ChatMessage message) {
         DialogAiReportBinding report = DialogAiReportBinding.inflate(activity.getLayoutInflater());
+        for (int chip : new int[]{R.id.reasonHarmful, R.id.reasonWrong, R.id.reasonUnhelpful, R.id.reasonOther}) {
+            ChoiceChips.tint(report.getRoot().findViewById(chip), R.color.lumen_wash_amber);
+        }
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.ai_report_title)
                 .setView(report.getRoot())
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.ai_report_send, (d, w) -> {
-                    int id = report.groupReason.getCheckedRadioButtonId();
+                    int id = report.groupReason.getCheckedChipId();
                     String reason = id == R.id.reasonWrong ? "wrong"
                             : id == R.id.reasonUnhelpful ? "unhelpful"
                             : id == R.id.reasonOther ? "other" : "harmful";

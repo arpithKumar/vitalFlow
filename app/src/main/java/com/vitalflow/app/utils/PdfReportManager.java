@@ -1,12 +1,11 @@
 package com.vitalflow.app.utils;
 
-import java.io.IOException;
 import android.content.ContentValues;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.pdf.PdfDocument;
@@ -17,8 +16,12 @@ import android.provider.MediaStore;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import android.text.TextUtils;
 
+import androidx.annotation.ColorRes;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.DailyHealth;
@@ -26,388 +29,447 @@ import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.entity.PeriodLog;
 import com.vitalflow.app.data.entity.Report;
 import com.vitalflow.app.data.entity.Vital;
+import com.vitalflow.app.ui.period.PeriodSymptom;
+import com.vitalflow.app.ui.report.CycleRegularity;
+import com.vitalflow.app.ui.vitals.VitalType;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.OutputStream;
+import java.text.NumberFormat;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.FormatStyle;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
+/**
+ * The health report as a PDF (Lumen v5): one flowing document on A4, a new page only when the next
+ * block doesn't fit. Always in the light palette (it is printed), titles in Fraunces, text in Manrope,
+ * each area in its colour. Made from the person's own logs; the footer says it isn't a medical record.
+ */
 public class PdfReportManager {
 
-    // A4 Dimensions (72 DPI)
-    private static final int PAGE_WIDTH = 595;
-    private static final int PAGE_HEIGHT = 842;
-    private static final int MARGIN = 50;
-
-    // Colors
-    private static final int COLOR_PRIMARY = Color.parseColor("#293241");
-    private static final int COLOR_TEXT_DARK = Color.BLACK;
-    private static final int COLOR_TEXT_LIGHT = Color.DKGRAY;
-    private static final int COLOR_WARNING = Color.parseColor("#C62828"); // Red for alerts
+    // A4 at 72 dpi.
+    private static final int W = 595;
+    private static final int H = 842;
+    private static final int M = 48;
+    private static final int FOOTER = 40;
 
     public static Uri createReport(Context context, Report data) {
-        PdfDocument document = new PdfDocument();
-        Paint paint = new Paint();
-        Paint titlePaint = new Paint();
-
-        // ---------------------------------------------------------
-        // PAGE 1: DASHBOARD, GRAPH & AI SUMMARY
-        // ---------------------------------------------------------
-        PdfDocument.PageInfo pageInfo1 = new PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create();
-        PdfDocument.Page page1 = document.startPage(pageInfo1);
-        Canvas canvas = page1.getCanvas();
-
-        int yPosition = MARGIN;
-
-        // 1. Header: the brand mark is a vector, so it is drawn rather than decoded as a bitmap.
-        Drawable logo = ContextCompat.getDrawable(context, R.drawable.ic_brand_mark);
-        if (logo != null) {
-            logo.setBounds(MARGIN, yPosition + 3, MARGIN + 40, yPosition + 37);
-            logo.draw(canvas);
-        }
-
-        titlePaint.setTextSize(24);
-        titlePaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        titlePaint.setColor(COLOR_PRIMARY);
-        canvas.drawText("VitalFlow Clinical Report", MARGIN + 50, yPosition + 30, titlePaint);
-
-        paint.setTextSize(10);
-        paint.setColor(Color.GRAY);
-        canvas.drawText("Generated: " + data.reportDate, PAGE_WIDTH - 180, yPosition + 30, paint);
-
-        yPosition += 70;
-
-        // 2. Patient Info
-        drawSectionHeader(canvas, "Patient Profile", yPosition);
-        yPosition += 25;
-        paint.setTextSize(12);
-        paint.setColor(COLOR_TEXT_DARK);
-        canvas.drawText("Name: " + data.userName, MARGIN, yPosition, paint);
-        canvas.drawText("Cycle Status: " + data.regularityScore, MARGIN, yPosition + 15, paint);
-        yPosition += 40;
-
-        // 3. AI Clinical Summary
-        drawSectionHeader(canvas, "Summary from your logs", yPosition);
-        yPosition += 25;
-
-        TextPaint textPaint = new TextPaint();
-        textPaint.setTextSize(12);
-        textPaint.setColor(COLOR_TEXT_LIGHT);
-        textPaint.setAntiAlias(true);
-
-        String summaryText = data.aiNotice != null ? data.aiSummary + "\n\n" + data.aiNotice : data.aiSummary;
-        StaticLayout aiLayout = StaticLayout.Builder.obtain(summaryText, 0, summaryText.length(), textPaint, PAGE_WIDTH - (2 * MARGIN))
-                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-                .setLineSpacing(1.0f, 1.1f)
-                .setIncludePad(false)
-                .build();
-
-        canvas.save();
-        canvas.translate(MARGIN, yPosition);
-        aiLayout.draw(canvas);
-        canvas.restore();
-
-        yPosition += aiLayout.getHeight() + 35;
-
-        // 4. Vitals Trend Graph (Heart Rate)
-        if (data.recentVitals != null && !data.recentVitals.isEmpty()) {
-            drawSectionHeader(canvas, "Heart Rate Trend (Last 10 Readings)", yPosition);
-            yPosition += 30;
-            drawSimpleGraph(canvas, data.recentVitals, MARGIN, yPosition, PAGE_WIDTH - (2 * MARGIN), 100);
-            yPosition += 120; // Height of graph + padding
-        }
-
-        // 5. 30-Day Snapshot
-        drawSectionHeader(canvas, "30-Day Averages", yPosition);
-        yPosition += 35;
-        double avgSteps = data.last30DaysStats.stream().mapToInt(DailyHealth::getStepCount).average().orElse(0);
-        double avgWater = data.last30DaysStats.stream().mapToInt(DailyHealth::getWaterIntakeMl).average().orElse(0);
-
-        drawStatBox(canvas, MARGIN, yPosition, "Avg Steps", String.format(Locale.US, "%.0f", avgSteps));
-        drawStatBox(canvas, MARGIN + 130, yPosition, "Avg Water", String.format(Locale.US, "%.0f ml", avgWater));
-
-        // 6. Doctor Signature Block (Uses Absolute Position, so yPosition doesn't matter here)
-        paint.setColor(Color.BLACK);
-        paint.setStrokeWidth(1);
-        canvas.drawLine(MARGIN, PAGE_HEIGHT - 80, MARGIN + 200, PAGE_HEIGHT - 80, paint);
-        canvas.drawLine(PAGE_WIDTH - 250, PAGE_HEIGHT - 80, PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 80, paint);
-
-        paint.setTextSize(10);
-        paint.setColor(Color.DKGRAY);
-        canvas.drawText("Physician Signature", MARGIN, PAGE_HEIGHT - 65, paint);
-        canvas.drawText("Date", PAGE_WIDTH - 250, PAGE_HEIGHT - 65, paint);
-
-        document.finishPage(page1);
-
-        // ---------------------------------------------------------
-        // PAGE 2: MEDICATIONS (With Red Flags)
-        // ---------------------------------------------------------
-        if (data.activeMedications != null && !data.activeMedications.isEmpty()) {
-            PdfDocument.PageInfo pageInfo2 = new PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 2).create();
-            PdfDocument.Page page2 = document.startPage(pageInfo2);
-            Canvas canvas2 = page2.getCanvas();
-
-            yPosition = MARGIN;
-            drawSectionHeader(canvas2, "Current Medication Schedule", yPosition);
-            yPosition += 30;
-
-            // Table Header
-            paint.setColor(Color.LTGRAY);
-            paint.setStyle(Paint.Style.FILL);
-            canvas2.drawRect(MARGIN, yPosition - 10, PAGE_WIDTH - MARGIN, yPosition + 15, paint);
-
-            paint.setColor(COLOR_TEXT_DARK);
-            paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-            paint.setTextSize(12);
-            canvas2.drawText("Medication", MARGIN + 5, yPosition + 10, paint);
-            canvas2.drawText("Dosage", MARGIN + 140, yPosition + 10, paint);
-            canvas2.drawText("Frequency", MARGIN + 230, yPosition + 10, paint);
-            canvas2.drawText("Adherence (Today)", MARGIN + 400, yPosition + 10, paint);
-
-            paint.setTypeface(Typeface.DEFAULT);
-            yPosition += 40;
-
-            for (Medication med : data.activeMedications) {
-                canvas2.drawText(med.getName(), MARGIN + 5, yPosition, paint);
-                canvas2.drawText(med.getDosage(), MARGIN + 140, yPosition, paint);
-
-                String freq = med.getFrequencyPerDay() + "x Daily";
-                canvas2.drawText(freq, MARGIN + 230, yPosition, paint);
-                paint.setTextSize(10);
-                canvas2.drawText("@ " + med.getTime(), MARGIN + 230, yPosition + 12, paint);
-                String days = med.getSelectedDays();
-                if (days != null && !days.equals("Everyday")) {
-                    canvas2.drawText(days, MARGIN + 230, yPosition + 24, paint);
-                }
-
-                paint.setTextSize(12);
-
-                String statusText;
-                int statusColor = COLOR_TEXT_DARK;
-
-                if ("TAKEN".equals(med.getStatus())) {
-                    statusText = "Completed";
-                    statusColor = Color.parseColor("#2E7D32");
-                } else if ("SKIPPED".equals(med.getStatus())) {
-                    statusText = "Skipped";
-                    statusColor = COLOR_WARNING;
-                } else {
-                    statusText = med.getTimesTakenToday() + "/" + med.getFrequencyPerDay();
-                }
-
-                paint.setColor(statusColor);
-                paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-                canvas2.drawText(statusText, MARGIN + 400, yPosition, paint);
-
-                paint.setColor(COLOR_TEXT_DARK); // Reset
-                paint.setTypeface(Typeface.DEFAULT);
-
-                // Separator line
-                paint.setColor(Color.LTGRAY);
-                paint.setStrokeWidth(0.5f);
-                canvas2.drawLine(MARGIN, yPosition + 30, PAGE_WIDTH - MARGIN, yPosition + 30, paint);
-
-                yPosition += 45;
-            }
-            document.finishPage(page2);
-        }
-
-        // ---------------------------------------------------------
-        // PAGE 3: VITALS & CYCLE (With Red Flags)
-        // ---------------------------------------------------------
-        if ((data.recentVitals != null && !data.recentVitals.isEmpty()) || (data.recentCycles != null && !data.recentCycles.isEmpty())) {
-            PdfDocument.PageInfo pageInfo3 = new PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 3).create();
-            PdfDocument.Page page3 = document.startPage(pageInfo3);
-            Canvas canvas3 = page3.getCanvas();
-            yPosition = MARGIN;
-
-            // VITALS TABLE
-            if (data.recentVitals != null && !data.recentVitals.isEmpty()) {
-                drawSectionHeader(canvas3, "Recent Vitals History", yPosition);
-                yPosition += 30;
-
-                // Header
-                paint.setColor(Color.LTGRAY);
-                paint.setStyle(Paint.Style.FILL);
-                canvas3.drawRect(MARGIN, yPosition - 10, PAGE_WIDTH - MARGIN, yPosition + 15, paint);
-                paint.setColor(COLOR_TEXT_DARK);
-                paint.setTypeface(Typeface.DEFAULT_BOLD);
-                canvas3.drawText("Date", MARGIN + 5, yPosition + 10, paint);
-                canvas3.drawText("Type", MARGIN + 120, yPosition + 10, paint);
-                canvas3.drawText("Value", MARGIN + 250, yPosition + 10, paint);
-                canvas3.drawText("Context", MARGIN + 350, yPosition + 10, paint);
-                paint.setTypeface(Typeface.DEFAULT);
-                yPosition += 40;
-
-                for (Vital v : data.recentVitals) {
-                    canvas3.drawText(v.getDate(), MARGIN + 5, yPosition, paint);
-                    canvas3.drawText(v.getType(), MARGIN + 120, yPosition, paint);
-
-                    // [Red Flag] for Vitals
-                    String val = v.getValue1();
-                    if (v.getValue2() != null) val += "/" + v.getValue2();
-                    val += " " + v.getUnit();
-
-                    boolean isAbnormal = false;
-                    try {
-                        if (v.getType().equals("Heart Rate") && Integer.parseInt(v.getValue1()) > 100)
-                            isAbnormal = true;
-                        if (v.getType().contains("Oxygen") && Integer.parseInt(v.getValue1()) < 95)
-                            isAbnormal = true;
-                    } catch (NumberFormatException ignored) {
-                        // Not a whole number: not flagged.
-                    }
-
-                    if (isAbnormal) paint.setColor(COLOR_WARNING); // RED
-                    canvas3.drawText(val, MARGIN + 250, yPosition, paint);
-                    paint.setColor(COLOR_TEXT_DARK); // Reset
-
-                    String ctx = (v.getContextTags() == null || v.getContextTags().isEmpty()) ? "-" : v.getContextTags();
-                    canvas3.drawText(ctx, MARGIN + 350, yPosition, paint);
-
-                    yPosition += 25;
-                }
-                yPosition += 40;
-            }
-
-            // CYCLE TABLE
-            if (data.recentCycles != null && !data.recentCycles.isEmpty()) {
-                drawSectionHeader(canvas3, "Menstrual Cycle History", yPosition);
-                yPosition += 30;
-
-                paint.setColor(Color.LTGRAY);
-                paint.setStyle(Paint.Style.FILL);
-                canvas3.drawRect(MARGIN, yPosition - 10, PAGE_WIDTH - MARGIN, yPosition + 15, paint);
-                paint.setColor(COLOR_TEXT_DARK);
-                paint.setTypeface(Typeface.DEFAULT_BOLD);
-                canvas3.drawText("Date", MARGIN + 5, yPosition + 10, paint);
-                canvas3.drawText("Flow", MARGIN + 150, yPosition + 10, paint);
-                canvas3.drawText("Symptoms", MARGIN + 300, yPosition + 10, paint);
-                paint.setTypeface(Typeface.DEFAULT);
-                yPosition += 40;
-
-                for (PeriodLog log : data.recentCycles) {
-                    canvas3.drawText(log.date, MARGIN + 5, yPosition, paint);
-                    String flow = log.isFlow ? (log.flowIntensity == 3 ? "Heavy" : (log.flowIntensity == 2 ? "Medium" : "Light")) : "None";
-                    canvas3.drawText(flow, MARGIN + 150, yPosition, paint);
-                    String sym = log.symptoms != null ? log.symptoms : "-";
-                    if (sym.length() > 30) sym = sym.substring(0, 27) + "...";
-                    canvas3.drawText(sym, MARGIN + 300, yPosition, paint);
-                    yPosition += 25;
-                }
-            }
-
-            document.finishPage(page3);
-        }
-
-        Uri savedUri = savePdf(context, document);
-        document.close();
-        return savedUri;
-    }
-
-    // --- CUSTOM GRAPH DRAWER (Vector based) ---
-    private static void drawSimpleGraph(Canvas canvas, List<Vital> vitals, int x, int y, int width, int height) {
-        // Filter only Heart Rate & Sort Chronologically
-        List<Vital> heartRates = vitals.stream()
-                .filter(v -> v.getType().equals("Heart Rate"))
-                .sorted(Comparator.comparingLong(Vital::getTimestamp)) // Java 8 Comparator
-                .collect(Collectors.toList());
-
-        if (heartRates.isEmpty()) {
-            Paint p = new Paint();
-            p.setColor(Color.GRAY);
-            p.setTextSize(12);
-            canvas.drawText("No recent heart rate data to graph.", x, y + height / 2.0f, p);
-            return;
-        }
-
-        Paint linePaint = new Paint();
-        linePaint.setColor(COLOR_PRIMARY);
-        linePaint.setStrokeWidth(2);
-        linePaint.setStyle(Paint.Style.STROKE);
-        linePaint.setAntiAlias(true);
-
-        Paint dotPaint = new Paint();
-        dotPaint.setColor(COLOR_PRIMARY);
-        dotPaint.setStyle(Paint.Style.FILL);
-
-        Paint axisPaint = new Paint();
-        axisPaint.setColor(Color.LTGRAY);
-        axisPaint.setStrokeWidth(1);
-
-        // Draw Axis Box
-        canvas.drawLine(x, y, x, y + height, axisPaint); // Y-axis
-        canvas.drawLine(x, y + height, x + width, y + height, axisPaint); // X-axis
-
-        // Determine Min/Max
-        float min = 40, max = 140; // Default range
+        Pdf pdf = new Pdf(PrintColors.light(context));
         try {
-            float realMin = Float.MAX_VALUE, realMax = Float.MIN_VALUE;
-            for (Vital v : heartRates) {
-                float val = Float.parseFloat(v.getValue1());
-                if (val < realMin) realMin = val;
-                if (val > realMax) realMax = val;
+            pdf.header(data);
+            pdf.summary(data);
+            pdf.glance(data);
+            pdf.heartRate(data.recentVitals);
+            pdf.medicines(data.activeMedications);
+            pdf.readings(data.recentVitals);
+            pdf.cycle(data.recentCycles);
+            pdf.notes();
+            pdf.finish();
+            return savePdf(context, pdf.doc);
+        } finally {
+            pdf.doc.close();
+        }
+    }
+
+    /**
+     * Writes the document page by page; y is where the next line goes.
+     */
+    private static final class Pdf {
+        final Context c;
+        final PdfDocument doc = new PdfDocument();
+        final Typeface serif, sans, sansBold;
+        PdfDocument.Page page;
+        Canvas canvas;
+        int pageNumber = 0;
+        float y;
+
+        Pdf(Context c) {
+            this.c = c;
+            Typeface fraunces = ResourcesCompat.getFont(c, R.font.fraunces);
+            Typeface manrope = ResourcesCompat.getFont(c, R.font.manrope);
+            serif = fraunces != null ? fraunces : Typeface.SERIF;
+            sans = manrope != null ? manrope : Typeface.SANS_SERIF;
+            sansBold = Typeface.create(sans, Typeface.BOLD);
+            newPage();
+        }
+
+        int color(@ColorRes int id) {
+            return ContextCompat.getColor(c, id);
+        }
+
+        TextPaint text(Typeface face, float size, @ColorRes int colour) {
+            TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            p.setTypeface(face);
+            p.setTextSize(size);
+            p.setColor(color(colour));
+            return p;
+        }
+
+        void newPage() {
+            if (page != null) {
+                footer();
+                doc.finishPage(page);
             }
-            // Add padding
-            min = Math.max(0, realMin - 10);
-            max = realMax + 10;
-        } catch (NumberFormatException e) {
-            // A reading that is not a number: the default range is used.
+            pageNumber++;
+            page = doc.startPage(new PdfDocument.PageInfo.Builder(W, H, pageNumber).create());
+            canvas = page.getCanvas();
+            canvas.drawColor(color(R.color.lumen_card)); // white: it gets printed
+            y = M;
         }
 
-        float range = max - min;
-        float stepX = (float) width / (Math.max(1, heartRates.size() - 1));
-
-        Path path = new Path();
-        for (int i = 0; i < heartRates.size(); i++) {
-            float val = Float.parseFloat(heartRates.get(i).getValue1());
-
-            // Normalize values to coordinates
-            float px = x + (i * stepX);
-            float py = y + height - ((val - min) / range * height);
-
-            if (i == 0) path.moveTo(px, py);
-            else path.lineTo(px, py);
-
-            canvas.drawCircle(px, py, 3, dotPaint);
+        /**
+         * Starts a new page when the next block (height h) wouldn't fit.
+         */
+        void room(float h) {
+            if (y + h > H - M - FOOTER) newPage();
         }
-        canvas.drawPath(path, linePaint);
+
+        void footer() {
+            TextPaint p = text(sans, 8, R.color.lumen_muted);
+            canvas.drawLine(M, H - M - 14, W - M, H - M - 14, line());
+            canvas.drawText(c.getString(R.string.pdf_footer), M, H - M, p);
+            String n = c.getString(R.string.pdf_page, pageNumber);
+            canvas.drawText(n, W - M - p.measureText(n), H - M, p);
+        }
+
+        Paint line() {
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setColor(color(R.color.lumen_hairline));
+            p.setStrokeWidth(0.75f);
+            return p;
+        }
+
+        void finish() {
+            footer();
+            doc.finishPage(page);
+        }
+
+        /**
+         * Wrapped text at x with the given width; moves y below it.
+         */
+        void paragraph(CharSequence s, TextPaint p, float x, float width) {
+            StaticLayout l = StaticLayout.Builder.obtain(s, 0, s.length(), p, (int) width)
+                    .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                    .setLineSpacing(2f, 1f)
+                    .setIncludePad(false)
+                    .build();
+            room(l.getHeight());
+            canvas.save();
+            canvas.translate(x, y);
+            l.draw(canvas);
+            canvas.restore();
+            y += l.getHeight();
+        }
+
+        /**
+         * A section title with a dot in the area's colour.
+         */
+        void section(int title, @ColorRes int hue, float firstBlock) {
+            room(44 + firstBlock);
+            y += 30;
+            Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+            dot.setColor(color(hue));
+            canvas.drawCircle(M + 4, y - 5, 4, dot);
+            canvas.drawText(c.getString(title), M + 16, y, text(serif, 15, R.color.lumen_ink));
+            y += 14;
+        }
+
+        // --- Header ---
+
+        void header(Report data) {
+            Drawable logo = ContextCompat.getDrawable(c, R.drawable.ic_brand_mark);
+            if (logo != null) {
+                logo.setBounds(M, (int) y, M + 34, (int) y + 30);
+                logo.draw(canvas);
+            }
+            canvas.drawText(c.getString(R.string.pdf_title), M + 44, y + 24, text(serif, 26, R.color.lumen_ink));
+            y += 50;
+            String name = displayName(data.userName);
+            String made = c.getString(R.string.pdf_made_on,
+                    LocalDate.now().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)));
+            String line = name.isEmpty() ? made : c.getString(R.string.pdf_for_name, name) + "  ·  " + made;
+            canvas.drawText(line, M, y, text(sans, 10, R.color.lumen_muted));
+            y += 10;
+            canvas.drawLine(M, y, W - M, y, line());
+            y += 6;
+        }
+
+        /**
+         * The account's name, else the onboarding name; nothing when neither is set.
+         */
+        String displayName(@Nullable String account) {
+            if (account != null && !account.trim().isEmpty()) return account.trim();
+            String onboarding = c.getSharedPreferences("vital_prefs", Context.MODE_PRIVATE).getString("onboard_name", "");
+            return onboarding != null ? onboarding.trim() : "";
+        }
+
+        // --- Summary ---
+
+        void summary(Report data) {
+            if (data.aiSummary == null || data.aiSummary.trim().isEmpty()) return;
+            section(R.string.pdf_summary, R.color.lumen_hue_violet, 40);
+            paragraph(data.aiSummary.trim(), text(sans, 10.5f, R.color.lumen_ink), M, W - 2 * M);
+            if (data.aiNotice != null && !data.aiNotice.trim().isEmpty()) {
+                y += 6;
+                paragraph(data.aiNotice.trim(), text(sans, 8.5f, R.color.lumen_muted), M, W - 2 * M);
+            }
+        }
+
+        // --- At a glance: tiles ---
+
+        void glance(Report data) {
+            List<DailyHealth> days = data.last30DaysStats != null ? data.last30DaysStats : new ArrayList<>();
+            NumberFormat whole = NumberFormat.getIntegerInstance();
+            double steps = days.stream().mapToInt(DailyHealth::getStepCount).average().orElse(0);
+            double water = days.stream().mapToInt(DailyHealth::getWaterIntakeMl).average().orElse(0);
+            NumberFormat litres = NumberFormat.getNumberInstance();
+            litres.setMinimumFractionDigits(1);
+            litres.setMaximumFractionDigits(1);
+
+            CycleRegularity.Level level = CycleRegularity.level(data.recentCycles);
+            String cycle = c.getString(switch (level) {
+                case REGULAR -> R.string.report_cycle_regular;
+                case MILD -> R.string.report_cycle_mild;
+                case IRREGULAR -> R.string.report_cycle_irregular;
+                default -> R.string.pdf_not_enough;
+            });
+
+            section(R.string.pdf_glance, R.color.lumen_hue_green, 70);
+            float gap = 10, tileW = (W - 2 * M - 2 * gap) / 3f;
+            tile(M, c.getString(R.string.pdf_avg_steps), whole.format(Math.round(steps)), R.color.lumen_wash_green, R.color.lumen_hue_green, tileW);
+            tile(M + tileW + gap, c.getString(R.string.pdf_avg_water),
+                    c.getString(R.string.widget_litres, litres.format(water / 1000.0)), R.color.lumen_wash_blue, R.color.lumen_hue_blue, tileW);
+            tile(M + 2 * (tileW + gap), c.getString(R.string.pdf_cycle), cycle, R.color.lumen_wash_magenta, R.color.lumen_hue_magenta, tileW);
+            y += 70;
+        }
+
+        void tile(float x, String label, String value, @ColorRes int wash, @ColorRes int hue, float w) {
+            Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
+            bg.setColor(color(wash));
+            canvas.drawRoundRect(new RectF(x, y, x + w, y + 60), 12, 12, bg);
+            canvas.drawText(label, x + 12, y + 20, text(sans, 9, R.color.lumen_muted));
+            TextPaint v = text(serif, 18, hue);
+            canvas.drawText(TextUtils.ellipsize(value, v, w - 24, TextUtils.TruncateAt.END).toString(), x + 12, y + 46, v);
+        }
+
+        // --- Heart rate chart ---
+
+        void heartRate(@Nullable List<Vital> vitals) {
+            if (vitals == null) return;
+            List<Vital> hr = vitals.stream()
+                    .filter(v -> VitalType.HEART_RATE.stored.equals(v.getType()))
+                    .sorted(Comparator.comparingLong(Vital::getTimestamp))
+                    .collect(Collectors.toList());
+            List<Float> values = new ArrayList<>();
+            for (Vital v : hr) {
+                try {
+                    values.add(Float.parseFloat(v.getValue1()));
+                } catch (NumberFormatException | NullPointerException e) {
+                    // not a number: left out of the chart
+                }
+            }
+            if (values.size() < 2) return;
+            section(R.string.pdf_heart_rate, R.color.lumen_hue_rose, 110);
+            float x = M, w = W - 2 * M, h = 90, top = y + 4;
+            float min = values.stream().min(Float::compare).orElse(40f) - 8;
+            float max = values.stream().max(Float::compare).orElse(140f) + 8;
+
+            Paint band = new Paint();
+            band.setColor(color(R.color.lumen_wash_rose));
+            float bTop = top + h - (Math.min(100, max) - min) / (max - min) * h;
+            float bBottom = top + h - (Math.max(60, min) - min) / (max - min) * h;
+            if (bBottom > bTop)
+                canvas.drawRect(x, Math.max(top, bTop), x + w, Math.min(top + h, bBottom), band);
+
+            Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+            stroke.setColor(color(R.color.lumen_hue_rose));
+            stroke.setStrokeWidth(1.8f);
+            stroke.setStyle(Paint.Style.STROKE);
+            Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+            dot.setColor(color(R.color.lumen_hue_rose));
+            Path path = new Path();
+            float step = w / (values.size() - 1);
+            for (int i = 0; i < values.size(); i++) {
+                float px = x + i * step, py = top + h - (values.get(i) - min) / (max - min) * h;
+                if (i == 0) path.moveTo(px, py);
+                else path.lineTo(px, py);
+                canvas.drawCircle(px, py, 2.4f, dot);
+            }
+            canvas.drawPath(path, stroke);
+            canvas.drawLine(x, top + h, x + w, top + h, line());
+            y = top + h + 14;
+            canvas.drawText(c.getString(R.string.pdf_heart_rate_key), x, y, text(sans, 8.5f, R.color.lumen_muted));
+            y += 6;
+        }
+
+        // --- Tables ---
+
+        /**
+         * Column starts as fractions of the width.
+         */
+        void tableHead(float[] cols, int... titles) {
+            room(40);
+            TextPaint p = text(sansBold, 8.5f, R.color.lumen_muted);
+            for (int i = 0; i < titles.length; i++) {
+                canvas.drawText(c.getString(titles[i]).toUpperCase(Locale.getDefault()), M + cols[i] * (W - 2 * M), y + 8, p);
+            }
+            y += 14;
+            canvas.drawLine(M, y, W - M, y, line());
+        }
+
+        /**
+         * One row: each cell wraps within its column; returns after the row's line.
+         */
+        void row(float[] cols, String[] cells, int[] colours) {
+            float width = W - 2 * M;
+            List<StaticLayout> layouts = new ArrayList<>();
+            float rowH = 0;
+            for (int i = 0; i < cells.length; i++) {
+                float end = i + 1 < cols.length ? cols[i + 1] : 1f;
+                int colW = (int) ((end - cols[i]) * width - 10);
+                TextPaint p = text(i == 0 ? sansBold : sans, 9.5f, R.color.lumen_ink);
+                if (colours[i] != 0) p.setColor(color(colours[i]));
+                String s = cells[i] != null ? cells[i] : "";
+                StaticLayout l = StaticLayout.Builder.obtain(s, 0, s.length(), p, Math.max(20, colW))
+                        .setIncludePad(false).setMaxLines(3).setEllipsize(TextUtils.TruncateAt.END).build();
+                layouts.add(l);
+                rowH = Math.max(rowH, l.getHeight());
+            }
+            room(rowH + 16);
+            y += 8;
+            for (int i = 0; i < layouts.size(); i++) {
+                canvas.save();
+                canvas.translate(M + cols[i] * width, y);
+                layouts.get(i).draw(canvas);
+                canvas.restore();
+            }
+            y += rowH + 8;
+            canvas.drawLine(M, y, W - M, y, line());
+        }
+
+        void medicines(@Nullable List<Medication> meds) {
+            if (meds == null || meds.isEmpty()) return;
+            section(R.string.pdf_medicines, R.color.lumen_hue_violet, 60);
+            float[] cols = {0f, 0.30f, 0.48f, 0.78f};
+            tableHead(cols, R.string.pdf_col_medicine, R.string.pdf_col_dose, R.string.pdf_col_when, R.string.pdf_col_today);
+            DateTimeFormatter time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT);
+            for (Medication m : meds) {
+                List<String> times = new ArrayList<>();
+                for (int minutes : DoseSchedule.forMedication(m.getDoseTimes(), m.getTime(), m.getFrequencyPerDay())) {
+                    times.add(DoseSchedule.time(minutes).format(time));
+                }
+                String when = String.join(", ", times);
+                String days = m.getSelectedDays();
+                if (days != null && !days.isEmpty() && !days.equals("Everyday")) {
+                    when += "\n" + days.replace(",", ", ");
+                }
+                String today;
+                int colour = R.color.lumen_muted;
+                if ("TAKEN".equals(m.getStatus())) {
+                    today = c.getString(R.string.pdf_all_taken);
+                    colour = R.color.lumen_hue_green;
+                } else if ("SKIPPED".equals(m.getStatus())) {
+                    today = c.getString(R.string.pdf_skipped);
+                    colour = R.color.lumen_signal;
+                } else {
+                    today = c.getResources().getQuantityString(R.plurals.meds_status_partial,
+                            m.getFrequencyPerDay(), m.getTimesTakenToday(), m.getFrequencyPerDay());
+                }
+                row(cols, new String[]{m.getName(), m.getDosage(), when, today}, new int[]{0, 0, 0, colour});
+            }
+        }
+
+        void readings(@Nullable List<Vital> vitals) {
+            if (vitals == null || vitals.isEmpty()) return;
+            section(R.string.pdf_readings, R.color.lumen_hue_rose, 60);
+            float[] cols = {0f, 0.30f, 0.55f, 0.75f};
+            tableHead(cols, R.string.pdf_col_when, R.string.pdf_col_reading, R.string.pdf_col_value, R.string.pdf_col_notes);
+            boolean anyFlag = false;
+            for (Vital v : vitals) {
+                VitalType type = VitalType.of(v.getType());
+                String name = type != null ? c.getString(type.label) : v.getType();
+                String value = v.getValue1() + (v.getValue2() != null && !v.getValue2().isEmpty() ? "/" + v.getValue2() : "")
+                        + (v.getUnit() != null ? " " + v.getUnit() : "");
+                boolean flag = ReportFlags.outOfRange(v.getType(), v.getValue1());
+                anyFlag |= flag;
+                String notes = v.getContextTags() == null || v.getContextTags().isEmpty() ? "" : v.getContextTags();
+                row(cols, new String[]{when(v), name, value, notes}, new int[]{0, 0, flag ? R.color.lumen_signal : 0, R.color.lumen_muted});
+            }
+            if (anyFlag) {
+                y += 6;
+                paragraph(c.getString(R.string.pdf_flag_key), text(sans, 8.5f, R.color.lumen_signal), M, W - 2 * M);
+            }
+        }
+
+        String when(Vital v) {
+            DateTimeFormatter f = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT);
+            if (v.getTimestamp() > 0) {
+                return Instant.ofEpochMilli(v.getTimestamp()).atZone(ZoneId.systemDefault()).format(f);
+            }
+            return v.getDate() != null ? v.getDate() : "";
+        }
+
+        void cycle(@Nullable List<PeriodLog> logs) {
+            if (logs == null || logs.isEmpty()) return;
+            section(R.string.pdf_cycle_history, R.color.lumen_hue_magenta, 60);
+            float[] cols = {0f, 0.30f, 0.50f};
+            tableHead(cols, R.string.pdf_col_date, R.string.pdf_col_flow, R.string.pdf_col_symptoms);
+            DateTimeFormatter f = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM);
+            for (PeriodLog log : logs) {
+                String date;
+                try {
+                    date = LocalDate.parse(log.date).format(f);
+                } catch (DateTimeParseException | NullPointerException e) {
+                    date = log.date;
+                }
+                int flow = !log.isFlow ? R.string.pdf_flow_none
+                        : log.flowIntensity >= 3 ? R.string.pdf_flow_heavy
+                        : log.flowIntensity == 2 ? R.string.pdf_flow_medium : R.string.pdf_flow_light;
+                List<String> names = new ArrayList<>();
+                if (log.symptoms != null) {
+                    for (String stored : log.symptoms.split(",")) {
+                        if (!stored.trim().isEmpty()) names.add(PeriodSymptom.label(c, stored));
+                    }
+                }
+                String symptoms = String.join(", ", names);
+                row(cols, new String[]{date, c.getString(flow), symptoms},
+                        new int[]{0, log.isFlow ? R.color.lumen_hue_magenta : R.color.lumen_muted, 0});
+            }
+        }
+
+        /**
+         * Space for the doctor, at the end.
+         */
+        void notes() {
+            section(R.string.pdf_notes, R.color.lumen_hue_amber, 120);
+            for (int i = 0; i < 4; i++) {
+                y += 24;
+                canvas.drawLine(M, y, W - M, y, line());
+            }
+            y += 34;
+            float half = (W - 2 * M) / 2f - 20;
+            canvas.drawLine(M, y, M + half, y, line());
+            canvas.drawLine(W - M - half, y, W - M, y, line());
+            TextPaint p = text(sans, 8.5f, R.color.lumen_muted);
+            canvas.drawText(c.getString(R.string.pdf_reviewed_by), M, y + 12, p);
+            canvas.drawText(c.getString(R.string.pdf_col_date), W - M - half, y + 12, p);
+            y += 16;
+        }
     }
 
-    private static void drawSectionHeader(Canvas canvas, String text, int y) {
-        Paint paint = new Paint();
-        paint.setColor(COLOR_PRIMARY);
-        paint.setTextSize(16);
-        paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        canvas.drawText(text, MARGIN, y, paint);
-
-        paint.setStrokeWidth(1);
-        paint.setColor(Color.LTGRAY);
-        canvas.drawLine(MARGIN, y + 8, PAGE_WIDTH - MARGIN, y + 8, paint);
-    }
-
-    private static void drawStatBox(Canvas canvas, int x, int y, String label, String value) {
-        Paint boxPaint = new Paint();
-        boxPaint.setStyle(Paint.Style.STROKE);
-        boxPaint.setColor(Color.GRAY);
-        boxPaint.setStrokeWidth(1);
-        canvas.drawRect(x, y, x + 110, y + 60, boxPaint);
-
-        Paint textPaint = new Paint();
-        textPaint.setTextSize(10);
-        textPaint.setColor(Color.GRAY);
-        canvas.drawText(label, x + 10, y + 20, textPaint);
-
-        textPaint.setTextSize(16);
-        textPaint.setTypeface(Typeface.DEFAULT_BOLD);
-        textPaint.setColor(COLOR_TEXT_DARK);
-        canvas.drawText(value, x + 10, y + 45, textPaint);
-    }
-
-    /** Saves to Downloads; null when it couldn't. Callers tell the person (this can run off the main thread). */
+    /**
+     * Saves to Downloads; null when it couldn't. Callers tell the person (this can run off the main thread).
+     */
     private static Uri savePdf(Context context, PdfDocument doc) {
         String fileName = "VitalFlow_Report_" + System.currentTimeMillis() + ".pdf";
         try {

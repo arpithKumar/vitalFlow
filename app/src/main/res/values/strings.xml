@@ -8,6 +8,10 @@
     <string name="dock_scan_prescription">Scan a prescription</string>
     <string name="dock_log_vitals">Log vitals</string>
     <string name="dock_log_symptoms">Log symptoms</string>
+    <string name="nav_tab_home">Home</string>
+    <string name="nav_tab_meds">Meds</string>
+    <string name="nav_tab_vitals">Vitals</string>
+    <string name="nav_tab_cycle">Cycle</string>
     <plurals name="nav_meds_due">
         <item quantity="one">%d dose due now</item>
         <item quantity="other">%d doses due now</item>
@@ -99,7 +103,9 @@
     <string name="delete_item_cloud">Your cloud backup: medications, vitals, daily stats, cycle and food logs</string>
     <string name="delete_item_phone">Everything VitalFlow stores on this phone</string>
     <string name="delete_item_signin">Your sign-in</string>
-    <string name="delete_cannot_undo">This can\'t be undone. Use Export My Data first if you want a copy.</string>
+    <string name="delete_cannot_undo">This can\'t be undone. Export your data first if you want a copy.</string>
+    <string name="delete_account_email">Account: %1$s</string>
+    <string name="delete_export_first">Export my data first</string>
     <string name="delete_confirm_password">To confirm, enter your password.</string>
     <string name="delete_confirm_google">To confirm, choose your Google account again.</string>
     <string name="delete_password_hint">Password</string>
@@ -245,7 +251,10 @@
     <string name="meds_take">Take</string>
     <string name="meds_status_taken">Taken</string>
     <string name="meds_status_skipped">Skipped</string>
-    <string name="meds_status_partial">%1$d of %2$d taken</string>
+    <plurals name="meds_status_partial">
+        <item quantity="one">%1$d of %2$d taken</item>
+        <item quantity="other">%1$d of %2$d taken</item>
+    </plurals>
     <string name="meds_status_undo_hint">Tap to undo</string>
     <string name="meds_dosage_form">%1$s (%2$s)</string>
     <string name="meds_empty_title">No medications yet</string>
@@ -351,7 +360,10 @@
     <string name="vitals_range_all">All</string>
     <string name="vitals_normal_range">Normal range</string>
     <string name="vitals_chart_empty">No %s readings in this time range.</string>
-    <string name="vitals_chart_desc">%1$s chart, %2$d readings. Average %3$s %4$s, lowest %5$s, highest %6$s.</string>
+    <plurals name="vitals_chart_desc">
+        <item quantity="one">%1$s chart, %2$d reading. Average %3$s %4$s, lowest %5$s, highest %6$s.</item>
+        <item quantity="other">%1$s chart, %2$d readings. Average %3$s %4$s, lowest %5$s, highest %6$s.</item>
+    </plurals>
     <string name="vitals_point">%1$s · %2$s</string>
     <string name="vitals_did_you_know">Did you know?</string>
     <string name="vitals_about_reading">About your last reading</string>
@@ -580,7 +592,10 @@
     <string name="voice_log_notice">Understood by AI. Untick anything that\'s wrong.</string>
     <string name="voice_log_confirm">Log these</string>
     <string name="voice_log_water">Water · %1$d ml</string>
-    <string name="voice_log_food">%1$s · about %2$d kcal</string>
+    <plurals name="voice_log_food">
+        <item quantity="one">%1$s · about %2$d kcal</item>
+        <item quantity="other">%1$s · about %2$d kcal</item>
+    </plurals>
     <string name="voice_log_med">%1$s · mark 1 dose taken</string>
     <string name="report_summary_title">Summary from your logs</string>
     <string name="report_summary_share">Share summary</string>
@@ -655,7 +670,10 @@
         <item quantity="one">period %d day</item>
         <item quantity="other">period %d days</item>
     </plurals>
-    <string name="cycle_length_detail">%1$s – %2$s · %3$d days · %4$s</string>
+    <plurals name="cycle_length_detail">
+        <item quantity="one">%1$s – %2$s · %3$d day · %4$s</item>
+        <item quantity="other">%1$s – %2$s · %3$d days · %4$s</item>
+    </plurals>
     <string name="cycle_length_outside">Outside the usual range</string>
     <string name="cycle_length_empty">Log two periods to see how long your cycles are.</string>
     <string name="cycle_length_described">Cycle lengths, oldest first: %1$s</string>
@@ -943,4 +961,210 @@
         <item>Newest Flash</item>
         <item>Most capable; needs a paid key</item>
     </string-array>
+
+    <!-- Sheets and dialogs (Lumen v5) -->
+    <string name="menu_title">Options</string>
+    <string name="menu_pdf">Export as PDF</string>
+    <string name="menu_pdf_summary">A health report for your doctor</string>
+    <string name="menu_excel">Export as Excel</string>
+    <string name="menu_excel_summary">Every record, as a spreadsheet</string>
+    <string name="menu_share">Share with caregiver</string>
+    <string name="menu_share_summary">Send the PDF report</string>
+    <string name="menu_restore">Restore from backup</string>
+    <string name="menu_restore_summary">Bring back your cloud backup</string>
+    <string name="food_title">Log food</string>
+    <string name="food_name">Food name</string>
+    <string name="food_calories">Calories (kcal)</string>
+    <string name="food_macros">Macros (optional)</string>
+    <string name="food_save">Log food</string>
+    <string name="permission_title">A few permissions</string>
+    <string name="permission_body">VitalFlow works best with these. You can change them later in Android settings.</string>
+    <string name="permission_activity">Physical activity</string>
+    <string name="permission_activity_why">To count your steps</string>
+    <string name="permission_notifications">Notifications</string>
+    <string name="permission_notifications_why">For medication reminders</string>
+    <string name="permission_allow">Allow</string>
+    <string name="permission_not_now">Not now</string>
+    <string name="history_empty">Mark a dose as taken or skipped to start your history.</string>
+    <string name="water_dialog_title">Add water</string>
+    <string name="water_dialog_amount">Amount (ml)</string>
+    <string name="water_dialog_hint">e.g. 330</string>
+    <string name="water_reset_title">Reset today’s water?</string>
+    <string name="water_reset_body">Today’s intake goes back to 0 ml. This can’t be undone.</string>
+    <string name="water_reset_confirm">Reset</string>
+    <string name="history_title_all">History</string>
+    <string name="history_title_one">%1$s history</string>
+    <string name="history_taken">Taken</string>
+    <string name="history_skipped">Skipped</string>
+    <string name="history_med_action">%1$s · %2$s</string>
+    <string name="history_today">Today, %1$s</string>
+    <string name="food_name_required">Enter a food name</string>
+    <string name="food_calories_required">Enter the calories</string>
+    <string name="food_calories_invalid">Enter calories as a whole number</string>
+    <string name="loading_ai">Working on it…</string>
+
+    <!-- Monthly recap (Lumen v5) -->
+    <string name="recap_close">Close recap</string>
+    <string name="recap_litres">%1$s L</string>
+    <string name="recap_water_title">of water</string>
+    <string name="recap_water_body">About %1$s L a day</string>
+    <string name="recap_steps_title">steps</string>
+    <string name="recap_steps_body">About %1$s a day</string>
+    <string name="recap_ai_title">Your month in a sentence</string>
+    <string name="recap_ai_waiting">Writing your summary…</string>
+    <string name="recap_ai_fallback">Nice work keeping track this month. Keep logging to see more.</string>
+    <string name="recap_ai_notice">Summary from your logs, written by AI.</string>
+    <string name="recap_none_title">Not enough yet</string>
+    <string name="recap_none_body">Log water or steps in %1$s to get its recap.</string>
+    <string name="recap_page">Page %1$d of %2$d. Tap the right side for the next page, the left side for the one before.</string>
+
+    <!-- Widgets (Lumen v5) -->
+    <string name="widget_label_water">Water and mood</string>
+    <string name="widget_label_meds">Next medicine</string>
+    <string name="widget_desc_water">Add water, see today against your goal and log your mood</string>
+    <string name="widget_desc_meds">Your next dose, or one you missed</string>
+    <string name="widget_label_cycle">Cycle</string>
+    <string name="widget_label_today">Today</string>
+    <string name="widget_label_quick_water">Quick water</string>
+    <string name="widget_desc_cycle">Your day of the cycle and when the next period is expected</string>
+    <string name="widget_desc_today">Water, steps, sleep and your next dose</string>
+    <string name="widget_desc_quick_water">Add 250 ml of water in one tap</string>
+    <string name="widget_water">Water</string>
+    <string name="widget_steps">Steps</string>
+    <string name="widget_sleep">Sleep</string>
+    <string name="widget_next_dose">Next dose</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_none">—</string>
+    <string name="widget_done">Done</string>
+    <string name="widget_litres">%1$s L</string>
+    <string name="widget_mood_chosen">%1$s, chosen today</string>
+    <string name="widget_cycle">Cycle</string>
+    <string name="widget_cycle_day">Day %1$d</string>
+    <string name="widget_cycle_none_title">No cycle yet</string>
+    <string name="widget_cycle_none_body">Log a period to see your cycle</string>
+    <string name="widget_period_today">Period expected today</string>
+    <plurals name="widget_period_in">
+        <item quantity="one">Next period tomorrow</item>
+        <item quantity="other">Next period in %1$d days</item>
+    </plurals>
+    <plurals name="widget_period_late">
+        <item quantity="one">Period %1$d day late</item>
+        <item quantity="other">Period %1$d days late</item>
+    </plurals>
+    <string name="widget_preview_ml">0 ml</string>
+    <string name="widget_ml">%1$s ml</string>
+    <string name="widget_of_goal">of %1$s ml</string>
+    <string name="widget_goal_reached">Goal reached</string>
+    <string name="widget_next_period">Next period %1$s</string>
+    <string name="widget_add">+250 ml</string>
+    <string name="widget_add_described">Add 250 ml of water</string>
+    <string name="widget_reset">Reset today’s water</string>
+    <string name="widget_water_added">250 ml added</string>
+    <string name="widget_water_reset">Today’s water reset</string>
+    <string name="widget_mood_saved">Mood saved</string>
+    <string name="widget_up_next">Up next</string>
+    <string name="widget_overdue">Overdue · %1$s</string>
+    <string name="widget_time_dose">%1$s · %2$s</string>
+    <string name="widget_all_done">All done for today</string>
+    <string name="widget_none_today">No doses today</string>
+    <string name="widget_no_meds">No medications yet</string>
+
+    <!-- Notifications (Lumen v5) -->
+    <string name="notif_report_making_title">Making your health report</string>
+    <string name="notif_report_making_body">This takes a few seconds</string>
+    <string name="notif_report_ready_title">Health report saved</string>
+    <string name="notif_report_ready_body">It\'s in your Downloads folder</string>
+    <string name="notif_report_open">Open</string>
+    <string name="notif_refill_title">Refill %1$s soon</string>
+    <plurals name="notif_refill_body">
+        <item quantity="one">Only %1$d left</item>
+        <item quantity="other">Only %1$d left</item>
+    </plurals>
+    <string name="notif_dose_title">Time for %1$s</string>
+    <string name="notif_dose_body">%1$s · %2$s</string>
+    <string name="notif_dose_body_time">Due at %1$s</string>
+    <string name="notif_dose_taken">Taken</string>
+    <string name="notif_dose_snooze">Snooze 1 hour</string>
+    <string name="notif_toast_taken">Marked as taken</string>
+    <string name="notif_toast_snoozed">Snoozed for 1 hour</string>
+    <string name="notif_snooze_title">Reminder snoozed</string>
+    <string name="notif_snooze_body">%1$s · back at %2$s</string>
+    <string name="notif_snooze_any">Your medicine</string>
+    <string name="notif_streak_7_title">A week in a row</string>
+    <string name="notif_streak_7_body">7 days of logging. It\'s becoming a habit.</string>
+    <string name="notif_streak_30_title">30 days in a row</string>
+    <string name="notif_streak_30_body">A whole month of looking after yourself.</string>
+    <string name="notif_streak_100_title">100 days in a row</string>
+    <string name="notif_streak_100_body">100 days. That\'s real commitment.</string>
+    <string name="notif_water_title">Time for some water</string>
+    <string name="notif_water_body">You haven\'t logged any in a while</string>
+    <string name="notif_water_add">+250 ml</string>
+    <string name="notif_water_added">%1$d ml added</string>
+    <string name="notif_backup_waiting_title">Backup waiting for internet</string>
+    <string name="notif_backup_waiting_body">Your scheduled backup didn\'t run because there was no connection. We\'ll let you know when you\'re back online.</string>
+    <string name="notif_backup_online_title">You\'re back online</string>
+    <string name="notif_backup_online_body">Your data hasn\'t been backed up since the scheduled time. Back it up now?</string>
+    <string name="notif_backup_now">Back up now</string>
+    <string name="notif_backup_later">Later</string>
+    <string name="notif_backup_failed_title">Backup didn\'t finish</string>
+    <string name="notif_backup_failed_body">Something went wrong while backing up. Your data is safe on this phone.</string>
+    <string name="notif_backup_retry">Try again</string>
+
+    <!-- Health report PDF (Lumen v5) -->
+    <string name="pdf_title">Health report</string>
+    <string name="pdf_for_name">For %1$s</string>
+    <string name="pdf_made_on">Made on %1$s</string>
+    <string name="pdf_footer">Made by VitalFlow from your own logs. Not a medical record.</string>
+    <string name="pdf_page">Page %1$d</string>
+    <string name="pdf_summary">Summary from your logs</string>
+    <string name="pdf_glance">Last 30 days</string>
+    <string name="pdf_avg_steps">Steps a day</string>
+    <string name="pdf_avg_water">Water a day</string>
+    <string name="pdf_cycle">Cycle</string>
+    <string name="pdf_not_enough">Not enough data</string>
+    <string name="pdf_heart_rate">Heart rate</string>
+    <string name="pdf_heart_rate_key">Recent readings, oldest first. The shaded band is 60–100 bpm.</string>
+    <string name="pdf_medicines">Medicines</string>
+    <string name="pdf_readings">Recent readings</string>
+    <string name="pdf_cycle_history">Cycle history</string>
+    <string name="pdf_notes">Notes</string>
+    <string name="pdf_reviewed_by">Reviewed by</string>
+    <string name="pdf_col_medicine">Medicine</string>
+    <string name="pdf_col_dose">Dose</string>
+    <string name="pdf_col_when">When</string>
+    <string name="pdf_col_today">Today</string>
+    <string name="pdf_col_reading">Reading</string>
+    <string name="pdf_col_value">Value</string>
+    <string name="pdf_col_notes">Notes</string>
+    <string name="pdf_col_date">Date</string>
+    <string name="pdf_col_flow">Flow</string>
+    <string name="pdf_col_symptoms">Symptoms</string>
+    <string name="pdf_all_taken">All taken</string>
+    <string name="pdf_skipped">Skipped</string>
+    <string name="pdf_flag_key">Values in red are outside the usual range (heart rate above 100 bpm, oxygen below 95%).</string>
+    <string name="pdf_flow_none">None</string>
+    <string name="pdf_flow_light">Light</string>
+    <string name="pdf_flow_medium">Medium</string>
+    <string name="pdf_flow_heavy">Heavy</string>
+
+    <!-- Excel export -->
+    <string name="export_making">Making your Excel file…</string>
+    <string name="export_failed">Couldn\'t make the Excel file. Try again.</string>
+    <string name="export_subject">My health data (VitalFlow)</string>
+    <string name="export_share">Share your data</string>
+    <string name="export_mood">%1$s (%2$d)</string>
+
+    <!-- Report reminders -->
+    <string name="settings_report_reminders">Report reminders</string>
+    <string name="settings_report_reminders_summary">Sunday evening for the week, the 1st for the month</string>
+    <string name="report_reminders_off">Off</string>
+    <string name="report_reminders_weekly">Weekly</string>
+    <string name="report_reminders_monthly">Monthly</string>
+    <string name="report_reminders_both">Weekly and monthly</string>
+    <string name="report_reminders_both_short">Both</string>
+    <string name="notif_report_week_title">Your week in review</string>
+    <string name="notif_report_week_body">See how your water, steps, sleep and medicines went this week.</string>
+    <string name="notif_report_month_title">Your month in review</string>
+    <string name="notif_report_month_body">Your monthly report is ready, and so is your recap on Home.</string>
+    <string name="notif_report_open_report">Open report</string>
 </resources>

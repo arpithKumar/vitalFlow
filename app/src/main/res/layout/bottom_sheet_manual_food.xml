@@ -1,153 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Scrolls when the screen is short (landscape). -->
+<!-- Log food by hand: name, calories, macros. Lumen v5 sheet (docs/design/lumen-v5-sheets-dialogs.html): closes by ✕, Back, a
+     swipe down or a tap outside. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet_top">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="@drawable/bg_bottom_sheet"
-        android:paddingBottom="32dp"
-        android:focusable="true"
-        android:focusableInTouchMode="true">
+        android:paddingHorizontal="20dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="20dp">
 
-        <!-- Drag handle -->
         <View
-            android:layout_width="40dp"
+            android:layout_width="38dp"
             android:layout_height="4dp"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="20dp"
             android:background="@drawable/shape_drag_handle" />
 
-        <!-- Title -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="20dp"
-            android:layout_marginBottom="20dp"
-            android:text="Log Food"
-            android:textAppearance="@style/TextAppearance.VitalFlow.Headline"
-            android:textColor="@color/text_primary" />
-
-        <!-- Food Name card -->
-        <com.google.android.material.card.MaterialCardView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginBottom="12dp"
-            app:cardBackgroundColor="@color/glass_card_bg_elevated"
-            app:cardCornerRadius="16dp"
-            app:strokeColor="@color/glass_card_stroke"
-            app:strokeWidth="1dp"
-            app:cardElevation="0dp">
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilFoodName"
+            <ImageView
+                style="@style/Widget.VitalFlow.SheetIcon"
+                android:importantForAccessibility="no"
+                android:backgroundTint="@color/lumen_wash_amber"
+                android:src="@drawable/ic_tb_salad"
+                app:tint="@color/lumen_hue_amber" />
+
+            <TextView
+                style="@style/Widget.VitalFlow.SheetTitle"
+            android:text="@string/food_title" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCloseSheet"
+                style="@style/Widget.VitalFlow.RoundButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/sheet_close"
+                app:icon="@drawable/ic_tb_x" />
+        </LinearLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilFoodName"
+            style="@style/Widget.VitalFlow.LineInputField"
+            android:layout_marginTop="12dp"
+            android:hint="@string/food_name">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etFoodName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Food name *"
-                app:boxBackgroundMode="none"
-                app:hintTextColor="@color/text_secondary"
-                app:boxStrokeColor="@color/glass_card_stroke"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:paddingHorizontal="4dp">
+                android:inputType="textCapSentences" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etFoodName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textCapSentences"
-                    android:imeOptions="actionNext"
-                    android:textColor="@color/text_primary"
-                    android:textAppearance="@style/TextAppearance.VitalFlow.Body" />
-            </com.google.android.material.textfield.TextInputLayout>
-        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilCalories"
+            style="@style/Widget.VitalFlow.LineInputField"
+            android:layout_marginTop="14dp"
+            android:hint="@string/food_calories">
 
-        <!-- Calories card -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginBottom="12dp"
-            app:cardBackgroundColor="@color/glass_card_bg_elevated"
-            app:cardCornerRadius="16dp"
-            app:strokeColor="@color/glass_card_stroke"
-            app:strokeWidth="1dp"
-            app:cardElevation="0dp">
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilCalories"
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etCalories"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Calories (kcal) *"
-                app:boxBackgroundMode="none"
-                app:hintTextColor="@color/text_secondary"
-                app:boxStrokeColor="@color/glass_card_stroke"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:paddingHorizontal="4dp">
+                android:inputType="number"
+                android:maxLength="5" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etCalories"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="number"
-                    android:imeOptions="actionNext"
-                    android:textColor="@color/text_primary"
-                    android:textAppearance="@style/TextAppearance.VitalFlow.Body" />
-            </com.google.android.material.textfield.TextInputLayout>
-        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilMacros"
+            style="@style/Widget.VitalFlow.LineInputField"
+            android:layout_marginTop="14dp"
+            android:hint="@string/food_macros">
 
-        <!-- Macros card (optional) -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginBottom="24dp"
-            app:cardBackgroundColor="@color/glass_card_bg_elevated"
-            app:cardCornerRadius="16dp"
-            app:strokeColor="@color/glass_card_stroke"
-            app:strokeWidth="1dp"
-            app:cardElevation="0dp">
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilMacros"
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etMacros"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Macros (optional)"
-                app:helperText="e.g. P: 30g, C: 45g, F: 10g"
-                app:helperTextTextColor="@color/text_secondary"
-                app:boxBackgroundMode="none"
-                app:hintTextColor="@color/text_secondary"
-                app:boxStrokeColor="@color/glass_card_stroke"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:paddingHorizontal="4dp">
+                android:inputType="textCapSentences" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etMacros"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textCapSentences"
-                    android:imeOptions="actionDone"
-                    android:textColor="@color/text_primary"
-                    android:textAppearance="@style/TextAppearance.VitalFlow.Body" />
-            </com.google.android.material.textfield.TextInputLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Save button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSaveFood"
+            style="@style/Widget.VitalFlow.ActionCapsule"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginHorizontal="16dp"
-            android:text="Log Food"
-            android:textColor="@color/text_on_primary"
-            android:textAppearance="@style/TextAppearance.VitalFlow.Title"
-            app:backgroundTint="@color/primary"
-            app:cornerRadius="16dp" />
-
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:minHeight="52dp"
+            android:text="@string/food_save" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

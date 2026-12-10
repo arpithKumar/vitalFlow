@@ -34,7 +34,7 @@ public class ReminderWorker extends Worker {
         PendingIntent appPendingIntent = NotificationHelper.getDeepLinkIntent(
                 context, NotificationHelper.DEST_HOME, 30);
 
-        // 2. Create the "Drink 250ml" Action Intent
+        // "+250 ml" from the notification itself
         Intent actionIntent = new Intent(context, WaterActionReceiver.class);
         actionIntent.setAction("ACTION_ADD_WATER");
         actionIntent.putExtra("amount", 250);
@@ -47,16 +47,13 @@ public class ReminderWorker extends Worker {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        // 3. Build Notification
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationHelper.CHANNEL_ID_WATER)
-                .setSmallIcon(R.drawable.ic_stat_vitalflow)
-                .setContentTitle("Stay Hydrated! \uD83D\uDCA7")
-                .setContentText("You haven't logged water in a while.")
-                .setColor(context.getResources().getColor(R.color.primary, null))
+        NotificationCompat.Builder builder = NotificationHelper.lumen(context, NotificationHelper.CHANNEL_ID_WATER, R.color.lumen_hue_blue)
+                .setContentTitle(context.getString(R.string.notif_water_title))
+                .setContentText(context.getString(R.string.notif_water_body))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true)
                 .setContentIntent(appPendingIntent)
-                .addAction(R.drawable.ic_add, "Drink +250ml", actionPendingIntent);
+                .addAction(R.drawable.ic_tb_droplet, context.getString(R.string.notif_water_add), actionPendingIntent);
 
         manager.notify(notificationId, builder.build());
     }

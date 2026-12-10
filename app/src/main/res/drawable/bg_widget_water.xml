@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The water widget: the blue wash (darker at night), as water is everywhere in the app. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/lumen_wash_blue" />
+    <corners android:radius="24dp" />
+</shape>

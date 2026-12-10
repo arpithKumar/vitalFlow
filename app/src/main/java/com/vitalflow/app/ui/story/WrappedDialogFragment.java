@@ -1,32 +1,38 @@
 package com.vitalflow.app.ui.story;
 
 import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.app.Dialog;
-import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
+import android.content.Context;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ProgressBar;
+import android.view.Window;
+import android.view.animation.AccelerateDecelerateInterpolator;
+import android.view.animation.LinearInterpolator;
 
+import androidx.annotation.ColorRes;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.DialogFragment;
 
-import com.airbnb.lottie.LottieDrawable;
-import com.vitalflow.app.utils.AppLog;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.vitalflow.app.R;
-import com.vitalflow.app.data.entity.DailyHealth;
+import com.vitalflow.app.data.repository.DailyHealthRepository;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.FragmentWrappedBinding;
-import com.vitalflow.app.data.repository.DailyHealthRepository;
+import com.vitalflow.app.utils.AppLog;
 
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.List;
+import java.text.NumberFormat;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 import javax.inject.Inject;
@@ -36,39 +42,51 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
+/**
+ * The monthly recap (Lumen v5): last month's water, steps and a one-sentence summary from the AI,
+ * as full-screen pages in each figure's colour. Pages move on by themselves every few seconds;
+ * tap right for the next, left for the one before. The icon moves gently (still when animations
+ * are off), and the timer pauses while the recap isn't in view.
+ */
 @AndroidEntryPoint
 public class WrappedDialogFragment extends DialogFragment {
 
-    @Inject
-    DailyHealthRepository days;
+    private static final long PAGE_MS = 5000;
 
-    @Inject
-    GeminiRepository geminiRepository;
+    @Inject DailyHealthRepository days;
+    @Inject GeminiRepository geminiRepository;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
-    private int currentPage = 0;
-    private final int TOTAL_PAGES = 3;
-
     private FragmentWrappedBinding binding;
+    private LinearProgressIndicator[] bars;
 
-    private ProgressBar[] progressBars;
+    /** One page: colours, icon, the big figure and its words. */
+    private record Page(@ColorRes int wash, @ColorRes int hue, @DrawableRes int icon,
+                        String value, String title, String body, boolean ai) {
+    }
 
-    // Story Data
-    private final String[] pageTitles = new String[TOTAL_PAGES];
-    private final String[] pageBodies = new String[TOTAL_PAGES];
-    private final int[] pageLotties = new int[TOTAL_PAGES];
+    /** Water and steps only when logged that month; the AI sentence always comes last. */
+    private final java.util.List<Page> pages = new java.util.ArrayList<>();
+    private int current = 0;
+    private String month = "";
+    @Nullable private ObjectAnimator timer;
+    @Nullable private ObjectAnimator iconMotion;
+    private boolean ready;
 
-    // Auto-advance timer
-    private final Handler storyHandler = new Handler(Looper.getMainLooper());
-    private Runnable autoAdvanceRunnable;
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setStyle(STYLE_NO_FRAME, android.R.style.Theme_DeviceDefault_NoActionBar);
+    }
 
     @Override
     public void onStart() {
         super.onStart();
         Dialog dialog = getDialog();
-        if (dialog != null && dialog.getWindow() != null) {
-            dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        Window window = dialog != null ? dialog.getWindow() : null;
+        if (window != null) {
+            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            WindowCompat.setDecorFitsSystemWindows(window, false);
         }
     }
 
@@ -82,166 +100,199 @@ public class WrappedDialogFragment extends DialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
-        // Bind UI
-        progressBars = new ProgressBar[]{binding.progress1, binding.progress2, binding.progress3};
+        bars = new LinearProgressIndicator[]{binding.progress1, binding.progress2, binding.progress3};
         binding.btnClose.setOnClickListener(v -> dismiss());
-
-        binding.tapZoneLeft.setEnabled(false);
-        binding.tapZoneRight.setEnabled(false);
-
-        fetchLastMonthData();
-    }
-
-    private void fetchLastMonthData() {
-        // Calculate last month (e.g., "2026-02")
-        Calendar cal = Calendar.getInstance();
-        cal.add(Calendar.MONTH, -1);
-        String lastMonthPrefix = new SimpleDateFormat("yyyy-MM", Locale.ROOT).format(cal.getTime());
-        String monthName = new SimpleDateFormat("MMMM", Locale.getDefault()).format(cal.getTime());
-
-        disposables.add(days.month(lastMonthPrefix)
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(healthList -> {
-                    if (healthList.isEmpty()) {
-                        showNoDataState(monthName);
-                    } else {
-                        generateStoryContent(monthName, healthList);
-                    }
-                }, e -> AppLog.error("Wrapped", "Month summary not loaded", e)));
-    }
-
-    private void generateStoryContent(String monthName, List<DailyHealth> healthList) {
-        int totalSteps = 0;
-        int totalWater = 0;
-
-        for (DailyHealth dh : healthList) {
-            totalSteps += dh.getStepCount();
-            totalWater += dh.getWaterIntakeMl();
-        }
-
-        // --- PAGE 1: Water ---
-        pageTitles[0] = "Hydration Hero 💧";
-        pageBodies[0] = "In " + monthName + ", you drank " + (totalWater / 1000) + " liters of water!";
-        pageLotties[0] = R.raw.anim_water_splash;
-
-        // --- PAGE 2: Steps ---
-        pageTitles[1] = "On The Move 🚶‍♀️";
-        pageBodies[1] = "You took " + String.format(Locale.US, "%,d", totalSteps) + " steps. Keep that momentum!";
-        pageLotties[1] = R.raw.anim_sync;
-
-        // --- PAGE 3: AI Insight (Generating dynamically) ---
-        pageTitles[2] = "Your AI Summary ✨";
-        pageBodies[2] = "Analyzing your vibe...";
-        pageLotties[2] = R.raw.confetti;
-
-        // Start the story while Gemini generates the final page
-        setupTaps();
-        renderPage(0);
-        askGeminiForSummary(totalSteps, totalWater, monthName);
-    }
-
-    private void askGeminiForSummary(int steps, int water, String monthName) {
-        String stats = "Month: " + monthName + ". Total Steps: " + steps + ". Total Water: " + water + "ml.";
-        geminiRepository.getDailyTip(stats, new GeminiRepository.GeminiCallback() {
-            @Override
-            public void onSuccess(String tip) {
-                if (isAdded()) {
-                    requireActivity().runOnUiThread(() -> {
-                        pageBodies[2] = "\"" + tip + "\"";
-                        if (currentPage == 2) renderPage(2);
-                    });
-                }
-            }
-
-            @Override
-            public void onError(Throwable t) {
-                if (isAdded()) {
-                    requireActivity().runOnUiThread(() -> pageBodies[2] = "You crushed it this month! Keep tracking to see more insights.");
-                }
-            }
+        int basePadding = binding.recapTop.getPaddingTop();
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
+            int top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+            binding.recapTop.setPadding(binding.recapTop.getPaddingLeft(), basePadding + top,
+                    binding.recapTop.getPaddingRight(), binding.recapTop.getPaddingBottom());
+            return insets;
         });
-    }
-
-    private void setupTaps() {
-        binding.tapZoneLeft.setEnabled(true);
-        binding.tapZoneRight.setEnabled(true);
-
         binding.tapZoneLeft.setOnClickListener(v -> {
-            if (currentPage > 0) renderPage(currentPage - 1);
+            if (ready && current > 0) show(current - 1);
         });
-
-        binding.tapZoneRight.setOnClickListener(v -> {
-            if (currentPage < TOTAL_PAGES - 1) {
-                renderPage(currentPage + 1);
-            } else {
-                dismiss(); // End of story
-            }
-        });
+        binding.tapZoneRight.setOnClickListener(v -> next());
+        binding.recapPage.setOnClickListener(v -> next());
+        load();
     }
 
-    private void renderPage(int pageIndex) {
-        currentPage = pageIndex;
-
-        for (int i = 0; i < TOTAL_PAGES; i++) {
-            progressBars[i].setProgress(i < pageIndex ? 100 : 0);
-        }
-
-        binding.tvStoryTitle.setAlpha(0f);
-        binding.tvStoryBody.setAlpha(0f);
-        binding.tvStoryTitle.animate().alpha(1f).setDuration(500).start();
-        binding.tvStoryBody.animate().alpha(1f).setDuration(500).start();
-
-        binding.tvStoryTitle.setText(pageTitles[pageIndex]);
-        binding.tvStoryBody.setText(pageBodies[pageIndex]);
-        binding.lottieStory.setAnimation(pageLotties[pageIndex]);
-
-        if (pageIndex == 2) binding.lottieStory.setRepeatCount(0);
-        else binding.lottieStory.setRepeatCount(LottieDrawable.INFINITE);
-
-        binding.lottieStory.playAnimation();
-        startPageTimer();
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Back in view: the page starts its time again.
+        if (ready && binding != null) show(current);
     }
 
-    private void startPageTimer() {
-        if (autoAdvanceRunnable != null) {
-            storyHandler.removeCallbacks(autoAdvanceRunnable);
-        }
-
-        // Animate the current progress bar smoothly
-        progressBars[currentPage].setProgress(0);
-        ObjectAnimator animation = ObjectAnimator.ofInt(progressBars[currentPage], "progress", 0, 100);
-        int PAGE_DURATION_MS = 5000;
-        animation.setDuration(PAGE_DURATION_MS);
-        animation.start();
-
-        autoAdvanceRunnable = () -> {
-            if (isAdded()) return;
-            if (currentPage < TOTAL_PAGES - 1) {
-                renderPage(currentPage + 1);
-            } else {
-                dismiss();
-            }
-        };
-        storyHandler.postDelayed(autoAdvanceRunnable, PAGE_DURATION_MS);
-    }
-
-    private void showNoDataState(String monthName) {
-        binding.tvStoryTitle.setText("No Data Yet!");
-        binding.tvStoryBody.setText("We don't have enough data for " + monthName + ". Keep logging to unlock your next Recap!");
-        binding.lottieStory.setVisibility(View.GONE);
-        binding.progress1.setProgress(100);
-        storyHandler.postDelayed(this::dismiss, 4000);
+    @Override
+    public void onPause() {
+        super.onPause();
+        // Off screen: hold the page where it is.
+        stopTimer();
+        stopIcon();
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        if (autoAdvanceRunnable != null) {
-            storyHandler.removeCallbacks(autoAdvanceRunnable);
-        }
+        stopTimer();
+        stopIcon();
         disposables.clear();
         binding = null;
+    }
+
+    // --- Data ---
+
+    private void load() {
+        YearMonth last = YearMonth.now().minusMonths(1);
+        month = last.format(DateTimeFormatter.ofPattern("MMMM", Locale.getDefault()));
+        disposables.add(days.month(last.toString())
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(list -> {
+                    if (binding == null) return;
+                    RecapFigures figures = RecapFigures.of(list);
+                    if (!figures.hasData()) showNothing();
+                    else build(figures);
+                }, e -> AppLog.error("Wrapped", "Month summary not loaded", e)));
+    }
+
+    private void build(RecapFigures f) {
+        Context c = requireContext();
+        Locale locale = Locale.getDefault();
+        NumberFormat number = NumberFormat.getIntegerInstance(locale);
+        pages.clear();
+        if (f.waterDays() > 0) pages.add(new Page(R.color.lumen_wash_blue, R.color.lumen_hue_blue, R.drawable.ic_tb_droplet,
+                c.getString(R.string.recap_litres, RecapFigures.litres(f.waterMl(), locale)),
+                c.getString(R.string.recap_water_title),
+                c.getString(R.string.recap_water_body, RecapFigures.litres(f.waterPerDayMl(), locale)), false));
+        if (f.stepDays() > 0) pages.add(new Page(R.color.lumen_wash_green, R.color.lumen_hue_green, R.drawable.ic_tb_walk,
+                number.format(f.steps()), c.getString(R.string.recap_steps_title),
+                c.getString(R.string.recap_steps_body, number.format(f.stepsPerDay())), false));
+        pages.add(new Page(R.color.lumen_wash_violet, R.color.lumen_hue_violet, R.drawable.ic_tb_sparkles,
+                "", c.getString(R.string.recap_ai_title), c.getString(R.string.recap_ai_waiting), true));
+        // One bar per page.
+        for (int i = 0; i < bars.length; i++) bars[i].setVisibility(i < pages.size() ? View.VISIBLE : View.GONE);
+        ready = true;
+        show(0);
+        askForSummary(f);
+    }
+
+    /** The last page's sentence; the plain message if the AI is off or can't answer. */
+    private void askForSummary(RecapFigures f) {
+        String stats = "Month: " + month + ". Total steps: " + f.steps() + ". Total water: " + f.waterMl() + " ml.";
+        geminiRepository.getDailyTip(stats, new GeminiRepository.GeminiCallback() {
+            @Override
+            public void onSuccess(String tip) {
+                setSummary(tip, true);
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                setSummary(null, false);
+            }
+        });
+    }
+
+    private void setSummary(@Nullable String text, boolean byAi) {
+        if (getActivity() == null) return;
+        requireActivity().runOnUiThread(() -> {
+            if (binding == null || pages.isEmpty()) return;
+            int last = pages.size() - 1;
+            Page p = pages.get(last);
+            pages.set(last, new Page(p.wash(), p.hue(), p.icon(), "", p.title(),
+                    text != null ? text : getString(R.string.recap_ai_fallback), byAi));
+            // Already on the last page: show it now.
+            if (current == last) render(pages.get(last));
+        });
+    }
+
+    // --- Pages ---
+
+    private void next() {
+        if (!ready) return;
+        if (current < pages.size() - 1) show(current + 1);
+        else dismiss();
+    }
+
+    private void show(int index) {
+        current = index;
+        for (int i = 0; i < pages.size(); i++) bars[i].setProgress(i < index ? 1000 : 0);
+        render(pages.get(index));
+        startTimer();
+    }
+
+    private void render(Page p) {
+        Context c = requireContext();
+        binding.getRoot().setBackgroundColor(ContextCompat.getColor(c, p.wash()));
+        binding.imgStory.setImageResource(p.icon());
+        binding.imgStory.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, p.hue())));
+        binding.tvStoryMonth.setText(month);
+        binding.tvStoryValue.setText(p.value());
+        binding.tvStoryValue.setVisibility(p.value().isEmpty() ? View.GONE : View.VISIBLE);
+        binding.tvStoryTitle.setText(p.title());
+        binding.tvStoryBody.setText(p.body());
+        binding.tvStoryNotice.setVisibility(p.ai() ? View.VISIBLE : View.GONE);
+        binding.recapPage.setContentDescription(month + ". " + p.value() + " " + p.title() + ". " + p.body()
+                + ". " + getString(R.string.recap_page, current + 1, pages.size()));
+        animateIcon();
+    }
+
+    private void showNothing() {
+        Context c = requireContext();
+        binding.getRoot().setBackgroundColor(ContextCompat.getColor(c, R.color.lumen_wash_violet));
+        binding.imgStory.setImageResource(R.drawable.ic_tb_calendar);
+        binding.imgStory.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, R.color.lumen_hue_violet)));
+        binding.tvStoryMonth.setText(month);
+        binding.tvStoryValue.setVisibility(View.GONE);
+        binding.tvStoryTitle.setText(R.string.recap_none_title);
+        binding.tvStoryBody.setText(getString(R.string.recap_none_body, month));
+        binding.layoutProgress.setVisibility(View.INVISIBLE);
+    }
+
+    /**
+     * The page shows for a few seconds, then the next one. The timing is a plain countdown; the
+     * bar only shows it (filled at once when the phone's animations are off).
+     */
+    private final Runnable advance = () -> {
+        if (binding != null) next();
+    };
+
+    private void startTimer() {
+        stopTimer();
+        LinearProgressIndicator bar = bars[current];
+        if (ValueAnimator.areAnimatorsEnabled()) {
+            timer = ObjectAnimator.ofInt(bar, "progress", 0, 1000);
+            timer.setDuration(PAGE_MS);
+            timer.setInterpolator(new LinearInterpolator());
+            timer.start();
+        } else {
+            bar.setProgress(1000);
+        }
+        binding.getRoot().postDelayed(advance, PAGE_MS);
+    }
+
+    private void stopTimer() {
+        if (timer != null) timer.cancel();
+        timer = null;
+        if (binding != null) binding.getRoot().removeCallbacks(advance);
+    }
+
+    /** A gentle bob of the page's icon; still when the system's animations are off. */
+    private void animateIcon() {
+        stopIcon();
+        if (!ValueAnimator.areAnimatorsEnabled()) return;
+        iconMotion = ObjectAnimator.ofFloat(binding.imgStory, View.TRANSLATION_Y, 0f, -10f);
+        iconMotion.setDuration(1400);
+        iconMotion.setRepeatCount(ValueAnimator.INFINITE);
+        iconMotion.setRepeatMode(ValueAnimator.REVERSE);
+        iconMotion.setInterpolator(new AccelerateDecelerateInterpolator());
+        iconMotion.start();
+    }
+
+    private void stopIcon() {
+        if (iconMotion != null) iconMotion.cancel();
+        iconMotion = null;
+        if (binding != null) binding.imgStory.setTranslationY(0);
     }
 }

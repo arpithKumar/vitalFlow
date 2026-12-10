@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Today widget (Lumen v5): water, steps, sleep and the next dose, as on Home. Each figure opens
+     its screen. Colours follow the phone's light or dark theme. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widgetTodayRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_today"
+    android:clipToOutline="true"
+    tools:ignore="UseAppTint,UselessLeaf"
+    tools:targetApi="s">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_waves_today" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <TextView
+            android:id="@+id/tvWidgetTodayTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:fontFamily="serif"
+            android:text="@string/widget_today"
+            android:textColor="@color/lumen_ink"
+            android:textSize="17sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/todayWater"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_widget_disc_blue"
+                    android:importantForAccessibility="no"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_tb_droplet"
+                    android:tint="@color/lumen_hue_blue" />
+
+                <TextView
+                    android:id="@+id/todayWaterValue"
+                    style="@style/Widget.VitalFlow.WidgetFigure" />
+
+                <TextView
+                    style="@style/Widget.VitalFlow.WidgetCaption"
+                    android:text="@string/widget_water" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/todaySteps"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_widget_disc_green"
+                    android:importantForAccessibility="no"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_tb_walk"
+                    android:tint="@color/lumen_hue_green" />
+
+                <TextView
+                    android:id="@+id/todayStepsValue"
+                    style="@style/Widget.VitalFlow.WidgetFigure" />
+
+                <TextView
+                    style="@style/Widget.VitalFlow.WidgetCaption"
+                    android:text="@string/widget_steps" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/todaySleep"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_widget_disc_amber"
+                    android:importantForAccessibility="no"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_tb_moon"
+                    android:tint="@color/lumen_hue_amber" />
+
+                <TextView
+                    android:id="@+id/todaySleepValue"
+                    style="@style/Widget.VitalFlow.WidgetFigure" />
+
+                <TextView
+                    style="@style/Widget.VitalFlow.WidgetCaption"
+                    android:text="@string/widget_sleep" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/todayDose"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_widget_disc_violet"
+                    android:importantForAccessibility="no"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_tb_pill"
+                    android:tint="@color/lumen_hue_violet" />
+
+                <TextView
+                    android:id="@+id/todayDoseValue"
+                    style="@style/Widget.VitalFlow.WidgetFigure" />
+
+                <TextView
+                    style="@style/Widget.VitalFlow.WidgetCaption"
+                    android:text="@string/widget_next_dose" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
