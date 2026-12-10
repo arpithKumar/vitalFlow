@@ -832,6 +832,17 @@
         <item name="indicatorTrackGapSize">0dp</item>
     </style>
 
+    <!-- An item in a chart's key: a small shape, then its meaning -->
+    <style name="Widget.VitalFlow.ChartKey" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">14dp</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textColor">@color/lumen_muted</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
     <!-- A figure and its caption on the Today widget -->
     <style name="Widget.VitalFlow.WidgetFigure" parent="">
         <item name="android:layout_width">wrap_content</item>

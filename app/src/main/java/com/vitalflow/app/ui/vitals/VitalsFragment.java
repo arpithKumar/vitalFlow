@@ -20,6 +20,8 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 import androidx.navigation.NavBackStackEntry;
 import androidx.navigation.fragment.NavHostFragment;
+import androidx.core.widget.TextViewCompat;
+import com.vitalflow.app.ui.lumen.AreaChartView;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -42,6 +44,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.time.format.FormatStyle;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -205,18 +209,46 @@ public class VitalsFragment extends Fragment implements DockActions {
             return;
         }
 
-        long[] times = new long[points.size()];
-        float[] values = new float[points.size()];
-        for (int i = 0; i < points.size(); i++) {
-            times[i] = points.get(i).time();
-            values[i] = points.get(i).value();
+        // Several readings a day: one mark per day (its lowest to highest, and its average).
+        ZoneId zone = ZoneId.systemDefault();
+        boolean perDay = series.perDay(zone);
+        List<VitalSeries.Day> days = perDay ? series.days(zone) : null;
+        int n = perDay ? days.size() : points.size();
+        long[] times = new long[n];
+        float[] values = new float[n];
+        float[] lows = perDay ? new float[n] : null, highs = perDay ? new float[n] : null;
+        for (int i = 0; i < n; i++) {
+            if (perDay) {
+                VitalSeries.Day d = days.get(i);
+                times[i] = d.time();
+                values[i] = d.average();
+                lows[i] = d.min();
+                highs[i] = d.max();
+            } else {
+                times[i] = points.get(i).time();
+                values[i] = points.get(i).value();
+            }
         }
         DateTimeFormatter day = DateTimeFormatter.ofPattern("EEE d", Locale.getDefault());
+        DateTimeFormatter clock = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT);
+        boolean week = times[n - 1] - times[0] <= 7L * 86_400_000L;
+        DateTimeFormatter axis = DateTimeFormatter.ofPattern(week ? "EEE" : "d MMM", Locale.getDefault());
+        AreaChartView.Label label = perDay
+                ? i -> {
+                    VitalSeries.Day d = days.get(i);
+                    return getString(R.string.vitals_day_point, d.date().format(day), number(type, d.average()),
+                            number(type, d.min()), number(type, d.max()),
+                            getResources().getQuantityString(R.plurals.vitals_readings, d.count(), d.count()));
+                }
+                : i -> {
+                    ZonedDateTime t = Instant.ofEpochMilli(points.get(i).time()).atZone(zone);
+                    return getString(R.string.vitals_point, shown(points.get(i).source()), type.unit,
+                            t.format(day), t.format(clock));
+                };
         binding.chartVitals.setColor(ContextCompat.getColor(c, type.hue));
-        binding.chartVitals.setData(times, values, type.bandLow, type.bandHigh,
-                type.hasBand() ? getString(R.string.vitals_normal_range) : null,
-                i -> getString(R.string.vitals_point, shown(points.get(i).source()),
-                        Instant.ofEpochMilli(points.get(i).time()).atZone(ZoneId.systemDefault()).format(day)));
+        binding.chartVitals.setData(times, values, lows, highs, type.bandLow, type.bandHigh, label,
+                t -> Instant.ofEpochMilli(t).atZone(zone).format(axis));
+        showKey(type, perDay);
 
         String avg = number(type, series.average()), min = number(type, series.min()), max = number(type, series.max());
         binding.tvAvg.setText(getString(R.string.vitals_avg, avg));
@@ -226,8 +258,12 @@ public class VitalsFragment extends Fragment implements DockActions {
                 avg, type.unit, min, max));
 
         if (pending != null) {
-            for (int i = 0; i < points.size(); i++) {
-                if (points.get(i).source() == pending) binding.chartVitals.select(i);
+            if (perDay) {
+                binding.chartVitals.select(VitalSeries.dayOf(days, pending));
+            } else {
+                for (int i = 0; i < points.size(); i++) {
+                    if (points.get(i).source() == pending) binding.chartVitals.select(i);
+                }
             }
             pending = null;
         }
@@ -244,6 +280,22 @@ public class VitalsFragment extends Fragment implements DockActions {
     }
 
     /** "118/76" for blood pressure, otherwise the value as saved. */
+    /** The key under the chart: what the line, the day bars and the green band mean. */
+    private void showKey(VitalType type, boolean perDay) {
+        Context c = requireContext();
+        ColorStateList hue = ColorStateList.valueOf(ContextCompat.getColor(c, type.hue));
+        binding.keyPoint.setText(perDay ? R.string.vitals_key_average : R.string.vitals_key_reading);
+        TextViewCompat.setCompoundDrawableTintList(binding.keyPoint, hue);
+        binding.keyRange.setVisibility(perDay ? View.VISIBLE : View.GONE);
+        TextViewCompat.setCompoundDrawableTintList(binding.keyRange,
+                ColorStateList.valueOf(androidx.core.graphics.ColorUtils.setAlphaComponent(ContextCompat.getColor(c, type.hue), 70)));
+        binding.keyBand.setVisibility(type.hasBand() ? View.VISIBLE : View.GONE);
+        if (type.hasBand()) {
+            binding.keyBand.setText(getString(R.string.vitals_key_band, number(type, type.bandLow),
+                    number(type, type.bandHigh), type.unit));
+        }
+    }
+
     private static String shown(Vital v) {
         return v.getValue2() != null && !v.getValue2().isEmpty() ? v.getValue1() + "/" + v.getValue2() : v.getValue1();
     }

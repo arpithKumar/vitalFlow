@@ -313,6 +313,34 @@
                         android:layout_marginHorizontal="-20dp"
                         android:layout_marginTop="8dp" />
 
+                    <!-- The chart's key: the line (daily average or each reading), the day bars, the usual range -->
+                    <LinearLayout
+                        android:id="@+id/rowChartKey"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal"
+                        android:importantForAccessibility="no">
+
+                        <TextView
+                            android:id="@+id/keyPoint"
+                            style="@style/Widget.VitalFlow.ChartKey"
+                            app:drawableStartCompat="@drawable/key_dot"
+                            android:text="@string/vitals_key_reading" />
+
+                        <TextView
+                            android:id="@+id/keyRange"
+                            style="@style/Widget.VitalFlow.ChartKey"
+                            app:drawableStartCompat="@drawable/key_bar"
+                            android:text="@string/vitals_key_range" />
+
+                        <TextView
+                            android:id="@+id/keyBand"
+                            style="@style/Widget.VitalFlow.ChartKey"
+                            app:drawableStartCompat="@drawable/key_band"
+                            tools:text="Usual 60–100 bpm" />
+                    </LinearLayout>
+
                     <TextView
                         android:id="@+id/tvChartEmpty"
                         android:layout_width="match_parent"

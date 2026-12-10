@@ -358,13 +358,21 @@
     <string name="vitals_range_1m">1M</string>
     <string name="vitals_range_3m">3M</string>
     <string name="vitals_range_all">All</string>
-    <string name="vitals_normal_range">Normal range</string>
     <string name="vitals_chart_empty">No %s readings in this time range.</string>
     <plurals name="vitals_chart_desc">
         <item quantity="one">%1$s chart, %2$d reading. Average %3$s %4$s, lowest %5$s, highest %6$s.</item>
         <item quantity="other">%1$s chart, %2$d readings. Average %3$s %4$s, lowest %5$s, highest %6$s.</item>
     </plurals>
-    <string name="vitals_point">%1$s · %2$s</string>
+    <string name="vitals_point">%1$s %2$s · %3$s, %4$s</string>
+    <string name="vitals_day_point">%1$s · avg %2$s · %3$s–%4$s · %5$s</string>
+    <plurals name="vitals_readings">
+        <item quantity="one">%d reading</item>
+        <item quantity="other">%d readings</item>
+    </plurals>
+    <string name="vitals_key_reading">Reading</string>
+    <string name="vitals_key_average">Daily average</string>
+    <string name="vitals_key_range">Lowest to highest</string>
+    <string name="vitals_key_band">Usual %1$s–%2$s %3$s</string>
     <string name="vitals_did_you_know">Did you know?</string>
     <string name="vitals_about_reading">About your last reading</string>
     <string name="vitals_insight_hr_sleep">Regular sleep can lower your resting heart rate.</string>
