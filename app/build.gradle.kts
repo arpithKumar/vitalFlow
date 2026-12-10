@@ -84,6 +84,8 @@ android {
 dependencies {
     // Installs the startup profile (made by :baselineprofile) so the release build starts faster.
     implementation(libs.profileinstaller)
+    // Seekable fragment transitions, so the back gesture previews the screen below (predictive back).
+    implementation(libs.transition)
     "baselineProfile"(project(":baselineprofile"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.appcompat)

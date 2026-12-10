@@ -26,6 +26,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.chip.Chip;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ui.lumen.Motion;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.repository.DoseTaking;
 import com.vitalflow.app.data.repository.GeminiRepository;
@@ -65,6 +66,7 @@ public class MedsFragment extends Fragment implements DockActions {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Motion.tab(this);
         scan = new PrescriptionScan(this, () -> geminiRepository, savedInstanceState);
     }
 

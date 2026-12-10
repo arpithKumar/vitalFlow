@@ -225,14 +225,7 @@ public final class MainNavigation implements DefaultLifecycleObserver {
                 // Home is the base of the four tabs whichever screen the app started on
                 // (onboarding and sign-in are gone from the back stack by then).
                 .setPopUpTo(R.id.homeFragment, false);
-        // Slide the way the tab order goes.
-        if (tabIndex(destId) > tabIndex(currentTab)) {
-            options.setEnterAnim(R.anim.slide_in_right).setExitAnim(R.anim.slide_out_left)
-                    .setPopEnterAnim(R.anim.slide_in_left).setPopExitAnim(R.anim.slide_out_right);
-        } else {
-            options.setEnterAnim(R.anim.slide_in_left).setExitAnim(R.anim.slide_out_right)
-                    .setPopEnterAnim(R.anim.slide_in_right).setPopExitAnim(R.anim.slide_out_left);
-        }
+        // Tabs fade through (their transitions are set in each tab: ui/lumen/Motion.tab).
         navController.navigate(destId, null, options.build());
         currentTab = destId;
         return true;

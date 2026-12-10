@@ -30,6 +30,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ui.lumen.Motion;
 import com.vitalflow.app.auth.AuthProblem;
 import com.vitalflow.app.auth.CredentialRules;
 import com.vitalflow.app.auth.GoogleIdTokens;
@@ -58,6 +59,12 @@ public class LoginFragment extends Fragment {
     LocalAccountData localAccountData;
 
     @Nullable
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Motion.fade(this);
+    }
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = FragmentLoginBinding.inflate(inflater, container, false);

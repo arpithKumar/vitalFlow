@@ -31,6 +31,7 @@ import androidx.work.WorkManager;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ui.lumen.Motion;
 import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.databinding.FragmentVitalsBinding;
 import com.vitalflow.app.ui.lumen.StatusBarFit;
@@ -73,6 +74,12 @@ public class VitalsFragment extends Fragment implements DockActions {
     @Nullable private Vital pending;
 
     @Nullable
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Motion.tab(this);
+    }
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         viewModel = new ViewModelProvider(this).get(VitalsViewModel.class);

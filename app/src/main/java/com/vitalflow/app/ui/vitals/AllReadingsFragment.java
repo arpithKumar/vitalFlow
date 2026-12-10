@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.chip.Chip;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ui.lumen.Motion;
 import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.databinding.FragmentAllReadingsBinding;
 import com.vitalflow.app.ui.lumen.ChoiceChips;
@@ -46,6 +47,12 @@ public class AllReadingsFragment extends Fragment {
     private AllReadingsAdapter adapter;
     private List<Vital> readings = new ArrayList<>();
     @Nullable private String type; // null = every type
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Motion.drillDown(this);
+    }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle state) {

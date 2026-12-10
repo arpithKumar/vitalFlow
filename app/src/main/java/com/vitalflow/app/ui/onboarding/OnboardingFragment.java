@@ -32,6 +32,7 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ui.lumen.Motion;
 import com.vitalflow.app.databinding.FragmentOnboardingBinding;
 import com.vitalflow.app.databinding.ItemOnboardingGoalsBinding;
 import com.vitalflow.app.databinding.ItemOnboardingSlideBinding;
@@ -93,6 +94,12 @@ public class OnboardingFragment extends Fragment {
     private int statusBarTop;
 
     @Nullable
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Motion.fade(this);
+    }
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = FragmentOnboardingBinding.inflate(inflater, container, false);
