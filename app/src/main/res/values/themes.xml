@@ -237,7 +237,7 @@
         <item name="android:textAppearance">@style/TextAppearance.VitalFlow.M3.LabelLarge</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">0</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:stateListAnimator">@animator/lumen_press</item>
         <item name="android:elevation">0dp</item>
     </style>
 
@@ -253,6 +253,7 @@
         <item name="android:textAppearance">@style/TextAppearance.VitalFlow.M3.LabelLarge</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">0</item>
+        <item name="android:stateListAnimator">@animator/lumen_press</item>
     </style>
 
     <!-- The dock's capsule floats over the page, so it keeps a soft shadow -->
@@ -278,7 +279,7 @@
         <item name="android:padding">13dp</item>
         <item name="iconPadding">0dp</item>
         <item name="iconGravity">textStart</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:stateListAnimator">@animator/lumen_press</item>
         <item name="android:elevation">0dp</item>
         <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>
     </style>
@@ -306,6 +307,7 @@
         <item name="android:textColor">@color/lumen_ink</item>
         <item name="chipIconTint">@color/lumen_ink</item>
         <item name="android:textAppearance">@style/TextAppearance.VitalFlow.M3.LabelLarge</item>
+        <item name="android:stateListAnimator">@animator/lumen_press</item>
     </style>
 
     <!-- The one filled capsule of a group (the first quick-add) -->
@@ -328,6 +330,7 @@
         <item name="checkedIconVisible">false</item>
         <item name="chipIconVisible">true</item>
         <item name="android:textAppearance">@style/TextAppearance.VitalFlow.M3.LabelLarge</item>
+        <item name="android:stateListAnimator">@animator/lumen_press</item>
     </style>
 
     <!-- A list filter (Meds: All / Morning / Afternoon / Night): ink fill when chosen -->
@@ -340,6 +343,7 @@
         <item name="android:textColor">@color/filter_chip_text</item>
         <item name="checkedIconVisible">false</item>
         <item name="android:textAppearance">@style/TextAppearance.VitalFlow.M3.LabelLarge</item>
+        <item name="android:stateListAnimator">@animator/lumen_press</item>
     </style>
 
     <!-- An option in the medication sheet (form, repeat): violet wash when chosen -->
@@ -426,6 +430,7 @@
         <item name="android:textColor">@color/text_chip_selector</item>
         <item name="chipStrokeWidth">0dp</item>
         <item name="checkedIconVisible">false</item>
+        <item name="android:stateListAnimator">@animator/lumen_press</item>
     </style>
 
     <!-- ═══════════════ Home (Lumen v5) ═══════════════ -->

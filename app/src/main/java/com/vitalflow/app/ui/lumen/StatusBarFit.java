@@ -37,6 +37,11 @@ public final class StatusBarFit {
     /** {@code refresh} is null on pages without pull to refresh (Report, Settings). */
     public static void apply(View root, View content, View scrim, NestedScrollView scroll, @Nullable SwipeRefreshLayout refresh) {
         int basePadding = content.getPaddingTop();
+        if (refresh != null) {
+            // Lumen pull-to-refresh: the action colour on a card-coloured disc.
+            refresh.setColorSchemeResources(com.vitalflow.app.R.color.lumen_action);
+            refresh.setProgressBackgroundColorSchemeResource(com.vitalflow.app.R.color.lumen_card);
+        }
         int spinnerEnd = refresh != null ? refresh.getProgressViewEndOffset() : 0;
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             int top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;

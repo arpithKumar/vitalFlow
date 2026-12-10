@@ -429,7 +429,15 @@ public class VitalsFragment extends Fragment implements DockActions {
                 ((com.facebook.shimmer.ShimmerFrameLayout) child).stopShimmer();
             }
         }
-        binding.shimmerVitalsContainer.setVisibility(View.GONE);
+        // Fades out to show the content (no blink); instant with animations off.
+        View skeleton = binding.shimmerVitalsContainer;
+        if (skeleton.getVisibility() == View.VISIBLE) {
+            skeleton.animate().alpha(0f).setDuration(com.vitalflow.app.ui.lumen.Motion.MICRO)
+                    .withEndAction(() -> {
+                        skeleton.setVisibility(View.GONE);
+                        skeleton.setAlpha(1f);
+                    }).start();
+        }
     }
 
     @Override

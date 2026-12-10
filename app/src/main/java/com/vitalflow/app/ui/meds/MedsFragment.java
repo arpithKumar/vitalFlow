@@ -379,7 +379,15 @@ public class MedsFragment extends Fragment implements DockActions {
             View child = binding.shimmerMedsContainer.getChildAt(i);
             if (child instanceof ShimmerFrameLayout) ((ShimmerFrameLayout) child).stopShimmer();
         }
-        binding.shimmerMedsContainer.setVisibility(View.GONE);
+        // Fades out to show the content (no blink); instant with animations off.
+        View skeleton = binding.shimmerMedsContainer;
+        if (skeleton.getVisibility() == View.VISIBLE) {
+            skeleton.animate().alpha(0f).setDuration(com.vitalflow.app.ui.lumen.Motion.MICRO)
+                    .withEndAction(() -> {
+                        skeleton.setVisibility(View.GONE);
+                        skeleton.setAlpha(1f);
+                    }).start();
+        }
     }
 
     // --- The empty state's pill sways a little while the screen is shown (not when animations are off) ---
