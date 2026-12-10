@@ -58,7 +58,7 @@ final class MedsCardSection extends HomeSection {
                 // A dose whose time has passed is shown as overdue, not as "All Done".
                 if (r.kind() == NextDose.Kind.OVERDUE) {
                     binding.tvNextMedTime.setText(c.getString(R.string.home_overdue, time));
-                    timeColor = R.color.lumen_signal;
+                    timeColor = R.color.lumen_signal_text;
                 } else {
                     binding.tvNextMedTime.setText(time);
                 }

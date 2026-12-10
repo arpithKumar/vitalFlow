@@ -398,11 +398,12 @@
     </style>
 
     <!-- A segment of a small segmented control (1W / 1M / 3M / All) -->
+    <!-- 48 dp to touch; the insets keep the visible pill at 40 dp -->
     <style name="Widget.VitalFlow.Segment" parent="Widget.Material3.Button.TextButton">
         <item name="android:minWidth">56dp</item>
-        <item name="android:minHeight">40dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">4dp</item>
+        <item name="android:insetBottom">4dp</item>
         <item name="android:paddingStart">14dp</item>
         <item name="android:paddingEnd">14dp</item>
         <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>

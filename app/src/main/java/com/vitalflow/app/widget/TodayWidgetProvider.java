@@ -78,7 +78,7 @@ public class TodayWidgetProvider extends AppWidgetProvider {
             default -> dose = c.getString(R.string.widget_none);
         }
         rv.setTextViewText(R.id.todayDoseValue, dose);
-        rv.setTextColor(R.id.todayDoseValue, ContextCompat.getColor(c, overdue ? R.color.lumen_signal : R.color.lumen_ink));
+        rv.setTextColor(R.id.todayDoseValue, ContextCompat.getColor(c, overdue ? R.color.lumen_signal_text : R.color.lumen_ink));
         return rv;
     }
 }

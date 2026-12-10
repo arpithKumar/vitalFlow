@@ -210,6 +210,7 @@ public class VitalsFragment extends Fragment implements DockActions {
         binding.chartVitals.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.rowSummary.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.tvChartEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        binding.rowChartKey.setVisibility(empty ? View.GONE : View.VISIBLE);
         if (empty) {
             binding.tvChartEmpty.setText(getString(R.string.vitals_chart_empty, getString(type.inSentence)));
             pending = null;

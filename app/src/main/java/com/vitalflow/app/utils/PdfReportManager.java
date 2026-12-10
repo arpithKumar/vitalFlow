@@ -380,7 +380,7 @@ public class PdfReportManager {
                     colour = R.color.lumen_hue_green;
                 } else if ("SKIPPED".equals(m.getStatus())) {
                     today = c.getString(R.string.pdf_skipped);
-                    colour = R.color.lumen_signal;
+                    colour = R.color.lumen_signal_text;
                 } else {
                     today = c.getResources().getQuantityString(R.plurals.meds_status_partial,
                             m.getFrequencyPerDay(), m.getTimesTakenToday(), m.getFrequencyPerDay());
@@ -403,11 +403,11 @@ public class PdfReportManager {
                 boolean flag = ReportFlags.outOfRange(v.getType(), v.getValue1());
                 anyFlag |= flag;
                 String notes = v.getContextTags() == null || v.getContextTags().isEmpty() ? "" : v.getContextTags();
-                row(cols, new String[]{when(v), name, value, notes}, new int[]{0, 0, flag ? R.color.lumen_signal : 0, R.color.lumen_muted});
+                row(cols, new String[]{when(v), name, value, notes}, new int[]{0, 0, flag ? R.color.lumen_signal_text : 0, R.color.lumen_muted});
             }
             if (anyFlag) {
                 y += 6;
-                paragraph(c.getString(R.string.pdf_flag_key), text(sans, 8.5f, R.color.lumen_signal), M, W - 2 * M);
+                paragraph(c.getString(R.string.pdf_flag_key), text(sans, 8.5f, R.color.lumen_signal_text), M, W - 2 * M);
             }
         }
 

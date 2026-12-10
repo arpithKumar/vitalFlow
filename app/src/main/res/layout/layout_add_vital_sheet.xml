@@ -179,7 +179,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:accessibilityLiveRegion="polite"
-                android:textColor="@color/lumen_signal"
+                android:textColor="@color/lumen_signal_text"
                 android:textSize="13sp"
                 android:visibility="gone"
                 tools:text="Between 20 and 250 bpm" />

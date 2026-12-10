@@ -100,6 +100,8 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
+    // Accessibility Test Framework (labels, touch targets, contrast) for the screen audit.
+    androidTestImplementation(libs.espresso.accessibility)
     androidTestImplementation(libs.androidx.room.testing)
 
 

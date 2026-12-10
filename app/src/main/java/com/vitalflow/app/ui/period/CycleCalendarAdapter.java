@@ -109,10 +109,39 @@ final class CycleCalendarAdapter extends RecyclerView.Adapter<CycleCalendarAdapt
         return range;
     }
 
+    /** Ring and band size at the normal text size, and the most a column has room for. */
+    private static final float RING_DP = 32f, MAX_RING_DP = 46f;
+
+    /**
+     * Larger text (Android's font size): the ring and band grow with it up to what a column holds,
+     * and past that the number shrinks just enough to stay inside its ring.
+     */
+    private static void fitToTextSize(ItemCalendarDayBinding b) {
+        android.content.res.Resources r = b.getRoot().getResources();
+        float scale = r.getConfiguration().fontScale;
+        if (scale <= 1f) return;
+        float dp = r.getDisplayMetrics().density;
+        int ring = Math.round(Math.min(RING_DP * scale, MAX_RING_DP) * dp);
+        b.viewRing.getLayoutParams().width = ring;
+        b.viewRing.getLayoutParams().height = ring;
+        b.viewBand.getLayoutParams().height = ring;
+        b.getRoot().getLayoutParams().height = ring + Math.round(10 * dp);
+        // The number fits a square a little inside the ring (its stroke and some air).
+        int box = ring - Math.round(6 * dp);
+        b.tvDayNumber.getLayoutParams().width = box;
+        b.tvDayNumber.getLayoutParams().height = box;
+        b.tvDayNumber.setGravity(android.view.Gravity.CENTER);
+        b.tvDayNumber.setMaxLines(1);
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(b.tvDayNumber,
+                Math.round(10 * dp), Math.round(b.tvDayNumber.getTextSize()), 1,
+                android.util.TypedValue.COMPLEX_UNIT_PX);
+    }
+
     @NonNull
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         Holder holder = new Holder(ItemCalendarDayBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        fitToTextSize(holder.binding);
         // Clickable for screen readers only: a click listener would take the touches that the
         // calendar's tap, hold and drag gestures need.
         ViewCompat.setAccessibilityDelegate(holder.binding.getRoot(), new AccessibilityDelegateCompat() {

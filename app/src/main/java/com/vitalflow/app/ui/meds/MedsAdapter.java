@@ -272,7 +272,7 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
         NextDose.Result next = NextDose.of(java.util.Collections.singletonList(med), java.time.LocalDateTime.now());
         boolean overdue = pending && next.kind() == NextDose.Kind.OVERDUE;
         b.tvTime.setText(overdue ? c.getString(R.string.home_overdue, label) : label);
-        b.tvTime.setTextColor(ContextCompat.getColor(c, overdue ? R.color.lumen_signal : R.color.lumen_muted));
+        b.tvTime.setTextColor(ContextCompat.getColor(c, overdue ? R.color.lumen_signal_text : R.color.lumen_muted));
     }
 
     /** The next dose not taken yet today (the last one once all are taken), in the phone's time format. */
