@@ -74,7 +74,8 @@ public class AreaChartView extends View {
 
     private long[] times = new long[0];
     private float[] values = new float[0];
-    @Nullable private float[] lows, highs;
+    /** Each day's lowest and highest value; empty when the points are single readings. */
+    private float[] lows = new float[0], highs = new float[0];
     private float bandLow = Float.NaN, bandHigh = Float.NaN;
     private int selected = -1;
     @Nullable private Label label;
@@ -129,16 +130,17 @@ public class AreaChartView extends View {
     }
 
     /**
-     * Points in time order. {@code lows}/{@code highs}, when given, make each point a day with its
+     * Points in time order. {@code lows}/{@code highs}, when not null, make each point a day with its
      * lowest and highest value. {@code low}/{@code high} is the usual range (NaN for none). The last
      * point is selected.
      */
-    public void setData(long[] times, float[] values, @Nullable float[] lows, @Nullable float[] highs,
+    public void setData(long[] times, float[] values, float[] lows, float[] highs,
                         float low, float high, Label label, TimeLabel timeLabel) {
         this.times = times.clone();
         this.values = values.clone();
-        this.lows = lows != null ? lows.clone() : null;
-        this.highs = highs != null ? highs.clone() : null;
+        boolean ranges = lows != null && highs != null && lows.length == values.length && highs.length == values.length;
+        this.lows = ranges ? lows.clone() : new float[0];
+        this.highs = ranges ? highs.clone() : new float[0];
         this.bandLow = low;
         this.bandHigh = high;
         this.label = label;
@@ -186,8 +188,8 @@ public class AreaChartView extends View {
     private void scale() {
         float min = Float.MAX_VALUE, max = -Float.MAX_VALUE;
         for (int i = 0; i < values.length; i++) {
-            min = Math.min(min, lows != null ? lows[i] : values[i]);
-            max = Math.max(max, highs != null ? highs[i] : values[i]);
+            min = Math.min(min, days() ? lows[i] : values[i]);
+            max = Math.max(max, days() ? highs[i] : values[i]);
         }
         if (!Float.isNaN(bandLow)) {
             min = Math.min(min, bandLow);
@@ -203,9 +205,14 @@ public class AreaChartView extends View {
         return v == Math.rint(v) ? String.valueOf((int) v) : String.valueOf(v);
     }
 
+    /** Whether each point is a day with its lowest and highest value. */
+    private boolean days() {
+        return lows.length > 0 && lows.length == values.length;
+    }
+
     /** Points sit inside the plot with room for a day bar at each end. */
     private float inset() {
-        return lows != null ? 10 * dp : 6 * dp;
+        return days() ? 10 * dp : 6 * dp;
     }
 
     private float x(long time) {
@@ -246,7 +253,7 @@ public class AreaChartView extends View {
         drawTimeLabels(canvas, left, right);
 
         // Each day's lowest to highest.
-        if (lows != null && highs != null) {
+        if (days()) {
             float gap = n > 1 ? (x(n - 1) - x(0)) / (n - 1) : 20 * dp;
             float w = Math.max(3 * dp, Math.min(12 * dp, gap * 0.55f));
             for (int i = 0; i < n; i++) {
@@ -278,7 +285,7 @@ public class AreaChartView extends View {
 
         if (selected < 0 || selected >= n) return;
         float sx = x(selected), sy = y(values[selected]);
-        if (lows == null) canvas.drawLine(sx, sy + 6 * dp, sx, bottom(), drop);
+        if (!days()) canvas.drawLine(sx, sy + 6 * dp, sx, bottom(), drop);
         canvas.drawCircle(sx, sy, 9 * dp, halo);
         canvas.drawCircle(sx, sy, 5 * dp, dot);
         canvas.drawCircle(sx, sy, 5 * dp, dotRing);
@@ -286,7 +293,7 @@ public class AreaChartView extends View {
             String text = label.of(selected);
             float w = bubbleText.measureText(text) + 18 * dp;
             float h = 24 * dp;
-            float above = highs != null ? y(highs[selected]) : sy;
+            float above = days() ? y(highs[selected]) : sy;
             float bx = Math.max(getPaddingLeft() + 2 * dp, Math.min(sx - w / 2f, getWidth() - getPaddingRight() - w - 2 * dp));
             float by = Math.max(getPaddingTop(), above - h - 10 * dp);
             rect.set(bx, by, bx + w, by + h);
