@@ -555,9 +555,9 @@
     <string name="home_no_camera_file">Couldn\'t prepare the photo. Please try again.</string>
     <string name="home_no_camera_app">No camera app found. Choose a photo instead.</string>
 
-    <string name="home_voice_prompt">What did you just do? For example, \"I drank water and took my vitamins\"</string>
+    <string name="home_voice_prompt">Log something or ask. For example, \"I drank water and took my medicines\" or \"How did I sleep this week?\"</string>
     <string name="home_voice_unavailable">Speech recognition isn\'t available on this phone</string>
-    <string name="home_voice_nothing">Nothing to log was found in that.</string>
+    <string name="home_voice_nothing">Nothing to log or ask was found in that.</string>
     <string name="home_voice_water">%d ml water</string>
     <string name="home_voice_logged">Logged: %s</string>
 
@@ -608,6 +608,12 @@
         <item quantity="other">%1$s · about %2$d kcal</item>
     </plurals>
     <string name="voice_log_med">%1$s · mark 1 dose taken</string>
+    <string name="voice_log_mood">Mood · %1$s</string>
+    <!-- Reading type, value, unit: "Heart rate · 72 bpm" -->
+    <string name="voice_log_reading">%1$s · %2$s %3$s</string>
+    <string name="voice_log_period">Period started today · medium flow</string>
+    <string name="home_voice_mood">mood</string>
+    <string name="home_voice_period">period</string>
     <string name="report_summary_title">Summary from your logs</string>
     <string name="report_summary_share">Share summary</string>
     <string name="ai_notice_chat">AI-generated, not medical advice</string>

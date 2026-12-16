@@ -125,6 +125,12 @@ last 7 days' taken/skipped counts **by medicine name**; up to three readings per
 30 days; and the cycle day (`ui/chatbot/ChatLogs`). Still no name, email or account id. The
 emergency check runs on the typed words before anything is gathered or sent.
 
+Voice (16 Dec 2026): the spoken words and the medicine list (names, and which have a dose still due
+today) are sent. Besides water, food and doses, voice can log mood, a reading (heart rate, blood
+pressure, SpO2, weight; checked with the same bounds as typing) and "period started"; nothing is
+saved until the person confirms. A spoken question opens the chat and is sent as a typed message
+would be (with the logs above).
+
 ## 6. Feedback and the remote off switch
 
 **Feedback.** Every AI reply in the chat has 👍, 👎 and "Report". A report asks for a reason

@@ -72,9 +72,12 @@ public enum AiTask {
 
         static JsonObject voice() {
             JsonObject item = object(new String[]{"action"},
-                    "action", oneOf("WATER", "FOOD", "MEDICATION"), "amount_ml", type("INTEGER"), "food_name", type("STRING"),
+                    "action", oneOf("WATER", "FOOD", "MEDICATION", "MOOD", "VITAL", "PERIOD", "QUESTION"),
+                    "amount_ml", type("INTEGER"), "food_name", type("STRING"),
                     "calories", type("INTEGER"), "macros", type("STRING"),
-                    "med_id", type("STRING"), "med_name", type("STRING"));
+                    "med_id", type("STRING"), "med_name", type("STRING"), "mood", type("INTEGER"),
+                    "vital_type", oneOf("HEART_RATE", "BLOOD_PRESSURE", "SPO2", "WEIGHT"),
+                    "value1", type("NUMBER"), "value2", type("NUMBER"), "question", type("STRING"));
             return array(item);
         }
 

@@ -6,13 +6,13 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /** What the person typed in New reading, checked against what a real reading can be. */
-final class VitalInput {
+public final class VitalInput {
 
     /** The DIASTOLIC_ errors belong to the second (lower) blood pressure number. */
-    enum Error { NONE, EMPTY, NOT_A_NUMBER, OUT_OF_RANGE, DIASTOLIC_MISSING, DIASTOLIC_OUT_OF_RANGE, DIASTOLIC_NOT_LOWER }
+    public enum Error { NONE, EMPTY, NOT_A_NUMBER, OUT_OF_RANGE, DIASTOLIC_MISSING, DIASTOLIC_OUT_OF_RANGE, DIASTOLIC_NOT_LOWER }
 
     /** {@code value1}/{@code value2} are tidy text to save ("72", "64.3"); null when refused. */
-    record Result(Error error, @Nullable String value1, @Nullable String value2) {
+    public record Result(Error error, @Nullable String value1, @Nullable String value2) {
         static Result refused(Error e) {
             return new Result(e, null, null);
         }
@@ -21,7 +21,7 @@ final class VitalInput {
     private VitalInput() {
     }
 
-    static Result check(VitalType type, @Nullable CharSequence first, @Nullable CharSequence second) {
+    public static Result check(VitalType type, @Nullable CharSequence first, @Nullable CharSequence second) {
         String a = clean(first);
         if (a.isEmpty()) return Result.refused(Error.EMPTY);
         switch (type) {

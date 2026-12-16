@@ -144,6 +144,11 @@ public class MainActivity extends AppCompatActivity
         navigation.openFromNotification(intent.getStringExtra(NotificationHelper.EXTRA_NAVIGATE_TO));
     }
 
+    /** Opens the assistant with a question, as if it had been typed in the chat (Home's voice button). */
+    public void askAssistant(String question) {
+        if (chatManager != null) chatManager.openAndAsk(binding.aiOrb, question);
+    }
+
     private void onScreenChanged(int destinationId) {
         boolean beforeSignIn = destinationId == R.id.onboardingFragment
                 || destinationId == R.id.loginFragment;

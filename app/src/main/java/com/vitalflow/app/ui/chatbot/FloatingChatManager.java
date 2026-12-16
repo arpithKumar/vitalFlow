@@ -408,6 +408,12 @@ public class FloatingChatManager {
     // --- Open and close ---
 
     /** Opens the chat, growing out of {@code origin} (the AI orb). */
+    /** Opens the chat from {@code origin} and asks {@code question} as if typed (voice questions). */
+    public void openAndAsk(View origin, String question) {
+        open(origin);
+        sendMessage(question, null);
+    }
+
     public void open(View origin) {
         if (isChatOpen || chatWindow == null) return;
         int[] from = new int[2];
