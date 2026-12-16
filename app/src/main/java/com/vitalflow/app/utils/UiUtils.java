@@ -9,7 +9,10 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
 import androidx.core.graphics.drawable.DrawableCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.vitalflow.app.R;
@@ -106,6 +109,24 @@ public class UiUtils {
         // On a wide screen (landscape, tablet) keep it a readable width, centred, instead of stretching
         // edge to edge with uneven gaps beside the system bars.
         behavior.setMaxWidth(Math.round(SHEET_MAX_WIDTH_DP * sheet.getResources().getDisplayMetrics().density));
+        keepAboveSystemBars(sheet.getView());
+    }
+
+    /**
+     * The sheet is drawn edge to edge, so its bottom would sit under the navigation buttons (and
+     * under the keyboard while typing). Pads its content by that much, on top of its own padding, so
+     * the last button stays visible and the sheet's colour still runs to the bottom of the screen.
+     */
+    private static void keepAboveSystemBars(@Nullable View content) {
+        if (content == null || content.getTag(R.id.tag_sheet_base_padding) != null) return;
+        final int base = content.getPaddingBottom();
+        content.setTag(R.id.tag_sheet_base_padding, base);
+        ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
+            Insets bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars() | WindowInsetsCompat.Type.ime());
+            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), base + bottom.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(content);
     }
 
     /** The view if it is showing and not slid away (the dock and bar step aside while scrolling). */
