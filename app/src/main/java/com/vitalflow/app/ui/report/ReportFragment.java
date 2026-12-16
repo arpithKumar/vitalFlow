@@ -31,6 +31,7 @@ import com.vitalflow.app.ui.lumen.StatusBarFit;
 import com.vitalflow.app.ui.main.TabSwitcher;
 import com.vitalflow.app.ui.vitals.VitalType;
 import com.vitalflow.app.utils.AppLog;
+import com.vitalflow.app.utils.ExportDelivery;
 import com.vitalflow.app.utils.DoseSchedule;
 import com.vitalflow.app.utils.LoggedAverage;
 import com.vitalflow.app.utils.MedSchedule;
@@ -184,9 +185,10 @@ public class ReportFragment extends Fragment {
                     if (binding != null) binding.btnExportPdf.setEnabled(true);
                 })
                 .subscribe(uri -> {
-                            // Tapping the notification opens the PDF.
-                            NotificationHelper.showDownloadComplete(app, uri);
-                            message(getString(R.string.report_pdf_saved), R.drawable.ic_tb_download);
+                            // Saved to Downloads (tapping the notification opens it), or shared on Android 8 and 9.
+                            if (ExportDelivery.deliver(requireContext(), uri, ExportDelivery.Kind.PDF)) {
+                                message(getString(R.string.report_pdf_saved), R.drawable.ic_tb_download);
+                            }
                         },
                         e -> {
                             AppLog.error(TAG, "PDF not made", e);

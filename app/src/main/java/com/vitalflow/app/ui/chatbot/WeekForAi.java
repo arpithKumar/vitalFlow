@@ -25,6 +25,14 @@ final class WeekForAi {
     }
 
     static String text(@Nullable List<DailyHealth> logged, LocalDate today, int dosesTaken, int dosesDue) {
+        return days(logged, today)
+                + (dosesDue > 0
+                ? "Medication doses today: " + dosesTaken + " of " + dosesDue + " taken. Earlier days' doses are not recorded."
+                : "No medication doses are due today.");
+    }
+
+    /** One line per day for the last 7 days (oldest first), each ending in a new line. */
+    static String days(@Nullable List<DailyHealth> logged, LocalDate today) {
         Map<String, DailyHealth> byDate = new HashMap<>();
         if (logged != null) for (DailyHealth d : logged) byDate.put(d.getDate(), d);
         StringBuilder out = new StringBuilder();
@@ -42,9 +50,6 @@ final class WeekForAi {
             }
             out.append('\n');
         }
-        out.append(dosesDue > 0
-                ? "Medication doses today: " + dosesTaken + " of " + dosesDue + " taken. Earlier days' doses are not recorded."
-                : "No medication doses are due today.");
         return out.toString();
     }
 

@@ -119,6 +119,22 @@ Only what each feature needs. No names, emails, or account ids. Photos are sent 
 feature the person opened. Consent and the off switch work as they do now (Settings → Privacy &
 account).
 
+Chat (owner's decision, 16 Dec 2026): each typed message carries the person's own logs so questions
+about them can be answered: the last 7 days of water, steps, sleep and mood; today's doses and the
+last 7 days' taken/skipped counts **by medicine name**; up to three readings per type from the last
+30 days; and the cycle day (`ui/chatbot/ChatLogs`). Still no name, email or account id. The
+emergency check runs on the typed words before anything is gathered or sent.
+
+Voice (16 Dec 2026): the spoken words and the medicine list (names, and which have a dose still due
+today) are sent. Besides water, food and doses, voice can log mood, a reading (heart rate, blood
+pressure, SpO2, weight; checked with the same bounds as typing) and "period started"; nothing is
+saved until the person confirms. A spoken question opens the chat and is sent as a typed message
+would be (with the logs above).
+
+Prescription scan (16 Dec 2026): the photo is read for every medicine on it (up to 10), each with
+name, strength, doses a day and form (one of the app's 11 forms). They are listed with tick boxes,
+then each opens a filled-in New medication sheet to check before saving; nothing is saved by the AI.
+
 ## 6. Feedback and the remote off switch
 
 **Feedback.** Every AI reply in the chat has 👍, 👎 and "Report". A report asks for a reason

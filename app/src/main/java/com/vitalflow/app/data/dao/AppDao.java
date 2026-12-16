@@ -230,11 +230,6 @@ public interface AppDao {
     @Query("SELECT * FROM daily_health ORDER BY date DESC LIMIT 30")
     Single<List<DailyHealth>> getLast30DaysSync();
 
-    // Fetch the last 3 periods for the Cycle History Table
-    // We assume 'date' is the start date of the period
-    @Query("SELECT * FROM period_logs ORDER BY date DESC LIMIT 3")
-    Single<List<PeriodLog>> getLast3CyclesSync();
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     Completable putFoodLog(FoodLog log);
 
@@ -299,6 +294,9 @@ public interface AppDao {
 
     @Query("SELECT * FROM medication_history WHERE medId = :medId ORDER BY timestamp DESC LIMIT 50")
     Single<List<MedicationHistory>> getHistoryForMed(String medId);
+
+    @Query("SELECT * FROM medication_history WHERE timestamp >= :since ORDER BY timestamp DESC")
+    Single<List<MedicationHistory>> getMedicationHistorySince(long since);
 
     @Query("SELECT * FROM medication_history ORDER BY timestamp DESC LIMIT 100")
     Single<List<MedicationHistory>> getAllMedicationHistory();

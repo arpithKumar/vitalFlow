@@ -9,7 +9,10 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
 import androidx.core.graphics.drawable.DrawableCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.vitalflow.app.R;
@@ -26,6 +29,21 @@ public class UiUtils {
             int iconResId,
             View anchorView,
             View.OnClickListener onUndo) {
+        showCustomSnackbar(rootView, context, message, backgroundColor, actionTextColor, iconResId, anchorView,
+                "UNDO", onUndo);
+    }
+
+    /** The same message with a named action (for example "See examples") instead of Undo. */
+    public static void showCustomSnackbar(
+            View rootView,
+            Context context,
+            String message,
+            int backgroundColor,
+            int actionTextColor,
+            int iconResId,
+            View anchorView,
+            String actionLabel,
+            View.OnClickListener action) {
 
         // The dock and bar may have stepped aside while scrolling; bring them back so they can't
         // slide over the message (and its Undo) a moment later.
@@ -38,7 +56,7 @@ public class UiUtils {
         if (host instanceof FloatingBars) ((FloatingBars) host).showBarsNow();
 
         // Long enough to read and reach Undo.
-        Snackbar snackbar = Snackbar.make(rootView, message, onUndo != null ? 6000 : 4000);
+        Snackbar snackbar = Snackbar.make(rootView, message, action != null ? 6000 : 4000);
         View view = snackbar.getView();
         view.setBackgroundTintList(null);
 
@@ -83,8 +101,8 @@ public class UiUtils {
             btnAction.setCompoundDrawablePadding((int) (4 * d));
         }
 
-        // Only offer UNDO when there is something to undo.
-        if (onUndo != null) snackbar.setAction("UNDO", onUndo);
+        // Only offer the action when there is something to do.
+        if (action != null) snackbar.setAction(actionLabel, action);
         snackbar.show();
     }
 
@@ -106,6 +124,37 @@ public class UiUtils {
         // On a wide screen (landscape, tablet) keep it a readable width, centred, instead of stretching
         // edge to edge with uneven gaps beside the system bars.
         behavior.setMaxWidth(Math.round(SHEET_MAX_WIDTH_DP * sheet.getResources().getDisplayMetrics().density));
+        keepAboveSystemBars(sheet.getView());
+    }
+
+    /**
+     * The sheet is drawn edge to edge, so its bottom would sit under the navigation buttons (and
+     * under the keyboard while typing). Pads its content by that much, on top of its own padding, so
+     * the last button stays visible and the sheet's colour still runs to the bottom of the screen.
+     */
+    private static void keepAboveSystemBars(@Nullable View content) {
+        padBottomFor(content, WindowInsetsCompat.Type.navigationBars() | WindowInsetsCompat.Type.ime());
+    }
+
+    /**
+     * The end of a main screen's content clears the floating bar ({@code tab_content_end_space}), but
+     * the bar itself sits above the system navigation, so the content must also clear that: tall with
+     * three buttons, a sliver with the gesture handle. Adds it to the view's own bottom padding.
+     */
+    public static void clearNavigationBar(@Nullable View content) {
+        padBottomFor(content, WindowInsetsCompat.Type.navigationBars());
+    }
+
+    private static void padBottomFor(@Nullable View content, int types) {
+        if (content == null || content.getTag(R.id.tag_sheet_base_padding) != null) return;
+        final int base = content.getPaddingBottom();
+        content.setTag(R.id.tag_sheet_base_padding, base);
+        ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
+            Insets bottom = insets.getInsets(types);
+            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), base + bottom.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(content);
     }
 
     /** The view if it is showing and not slid away (the dock and bar step aside while scrolling). */

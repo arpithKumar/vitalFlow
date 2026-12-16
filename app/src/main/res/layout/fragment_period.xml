@@ -93,8 +93,9 @@
 
                             <TextView
                                 android:id="@+id/tvWheelDay"
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:gravity="center"
                                 android:fontFamily="@font/fraunces"
                                 android:textColor="@color/lumen_ink"
                                 android:textSize="32sp"
@@ -102,7 +103,7 @@
 
                             <TextView
                                 android:id="@+id/tvWheelPhase"
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:textColor="@color/lumen_ink"
@@ -111,7 +112,7 @@
 
                             <TextView
                                 android:id="@+id/tvWheelNote"
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:textColor="@color/lumen_muted"

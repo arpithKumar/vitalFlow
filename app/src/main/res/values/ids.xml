@@ -2,4 +2,5 @@
 <resources>
     <!-- Screen reader action on a reading in Recent logs -->
     <item name="action_delete_reading" type="id" />
+    <item name="tag_sheet_base_padding" type="id" />
 </resources>

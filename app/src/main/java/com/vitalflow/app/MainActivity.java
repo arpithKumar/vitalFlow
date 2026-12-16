@@ -18,8 +18,10 @@ import com.google.firebase.auth.FirebaseUser;
 import com.vitalflow.app.ai.safety.AiFeedback;
 import com.vitalflow.app.data.account.LocalAccountData;
 import com.vitalflow.app.data.repository.GeminiRepository;
+import com.vitalflow.app.data.repository.CycleRepository;
 import com.vitalflow.app.data.repository.DailyHealthRepository;
 import com.vitalflow.app.data.repository.MedicationRepository;
+import com.vitalflow.app.data.repository.VitalsRepository;
 import com.vitalflow.app.databinding.ActivityMainBinding;
 import com.vitalflow.app.security.AppLock;
 import com.vitalflow.app.security.AppLockToggle;
@@ -59,6 +61,10 @@ public class MainActivity extends AppCompatActivity
     @Inject
     DailyHealthRepository days;
     @Inject
+    VitalsRepository vitals;
+    @Inject
+    CycleRepository cycle;
+    @Inject
     AppLock appLock;
     @Inject
     LocalAccountData localAccountData;
@@ -87,7 +93,7 @@ public class MainActivity extends AppCompatActivity
                 signedIn != null));
         if (savedInstanceState == null) permissions.request();
 
-        chatManager = new FloatingChatManager(this, geminiRepository, aiFeedback, days, medications);
+        chatManager = new FloatingChatManager(this, geminiRepository, aiFeedback, days, medications, vitals, cycle);
         binding.getRoot().post(() -> chatManager.attachToActivity());
 
         // Created on every onCreate so that a prompt left open across a rotation reports to this activity.
@@ -136,6 +142,11 @@ public class MainActivity extends AppCompatActivity
         super.onNewIntent(intent);
         setIntent(intent);
         navigation.openFromNotification(intent.getStringExtra(NotificationHelper.EXTRA_NAVIGATE_TO));
+    }
+
+    /** Opens the assistant with a question, as if it had been typed in the chat (Home's voice button). */
+    public void askAssistant(String question) {
+        if (chatManager != null) chatManager.openAndAsk(binding.aiOrb, question);
     }
 
     private void onScreenChanged(int destinationId) {

@@ -1,5 +1,7 @@
 package com.vitalflow.app.utils;
 
+import androidx.annotation.DrawableRes;
+import androidx.annotation.StringRes;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -104,23 +106,25 @@ public class NotificationHelper {
                 .setProgress(0, 0, true));
     }
 
-    public static void showDownloadComplete(Context context, Uri fileUri) {
+    /** A file saved to Downloads; tapping opens it. Replaces the "making" notification. */
+    public static void showFileSaved(Context context, Uri fileUri, String mime, @StringRes int title,
+                                     @DrawableRes int icon) {
         if (fileUri == null) return;
         Intent open = new Intent(Intent.ACTION_VIEW)
-                .setDataAndType(fileUri, "application/pdf")
+                .setDataAndType(fileUri, mime)
                 .setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pending = PendingIntent.getActivity(context, 0, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         // Same id: replaces the "making" notification.
         post(context, DOWNLOAD_NOTIF_ID, lumen(context, CHANNEL_ID_DOWNLOADS, R.color.lumen_action)
-                .setContentTitle(context.getString(R.string.notif_report_ready_title))
+                .setContentTitle(context.getString(title))
                 .setContentText(context.getString(R.string.notif_report_ready_body))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setOngoing(false)
                 .setProgress(0, 0, false)
                 .setAutoCancel(true)
                 .setContentIntent(pending)
-                .addAction(R.drawable.ic_tb_file_type_pdf, context.getString(R.string.notif_report_open), pending));
+                .addAction(icon, context.getString(R.string.notif_report_open), pending));
     }
 
     // --- Medicines ---

@@ -106,6 +106,11 @@ public class MedicationRepository {
                 });
     }
 
+    /** Every taken/skipped entry since {@code since} (epoch ms), newest first. */
+    public Single<List<MedicationHistory>> historySince(long since) {
+        return dao.getMedicationHistorySince(since);
+    }
+
     /** The history of one medication, or of all when {@code medId} is null, newest first. */
     public Single<List<MedicationHistory>> history(@Nullable String medId) {
         return medId != null ? dao.getHistoryForMed(medId) : dao.getAllMedicationHistory();

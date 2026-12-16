@@ -1,5 +1,19 @@
 package com.vitalflow.app.ui.home;
 
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.core.view.ViewCompat;
+import java.util.Set;
+import java.util.Locale;
+import java.util.HashSet;
+import java.util.Date;
+import java.time.LocalDate;
+import java.text.SimpleDateFormat;
+import com.vitalflow.app.utils.MedSchedule;
+import com.vitalflow.app.ui.vitals.VitalType;
+import com.vitalflow.app.data.entity.Vital;
+import com.vitalflow.app.data.entity.Medication;
+import com.vitalflow.app.data.entity.DailyHealth;
+import com.vitalflow.app.MainActivity;
 import android.content.Intent;
 import android.speech.RecognizerIntent;
 import android.widget.Toast;
@@ -29,7 +43,19 @@ final class VoiceLogSection extends HomeSection {
 
     VoiceLogSection(HomeFragment host, FragmentHomeBinding binding) {
         super(host, binding);
-        binding.btnVoiceLog.setOnClickListener(v -> listen());
+        // The first tap shows what can be said; a long press shows it again.
+        binding.btnVoiceLog.setOnClickListener(v -> {
+            if (VoiceHelpSheet.firstTime(requireContext())) showHelp();
+            else listen();
+        });
+        binding.btnVoiceLog.setOnLongClickListener(v -> {
+            showHelp();
+            return true;
+        });
+        ViewCompat.replaceAccessibilityAction(binding.btnVoiceLog,
+                AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+                requireContext().getString(R.string.voice_help_see_examples), null);
+        VoiceHelpSheet.listen(getChildFragmentManager(), getViewLifecycleOwner(), this::listen);
         // A confirmation left open when the phone was turned still saves its answer.
         VoiceLogConfirmSheet.listen(getChildFragmentManager(), getViewLifecycleOwner(), this::log);
     }
@@ -48,22 +74,39 @@ final class VoiceLogSection extends HomeSection {
         host.recognizeSpeech(intent);
     }
 
+    private void showHelp() {
+        VoiceHelpSheet.showBeforeListening(getChildFragmentManager(), getViewLifecycleOwner(), this::listen);
+    }
+
     /** What the person said, from the speech recogniser. */
     void heard(String spokenText) {
         host.showLoading();
-        viewModel.getGeminiRepository().analyzeVoiceCommand(spokenText, host.medications(),
+        List<Medication> meds = host.medications() != null ? host.medications() : new ArrayList<>();
+        viewModel.getGeminiRepository().analyzeVoiceCommand(spokenText, meds, dueNow(meds, LocalDate.now()),
                 new GeminiRepository.VoiceCommandCallback() {
                     @Override
                     public void onSuccess(List<GeminiRepository.VoiceAction> actions) {
                         host.dismissLoading();
                         if (binding == null || !isAdded()) return;
-                        if (actions.isEmpty()) {
-                            Toast.makeText(getContext(), R.string.home_voice_nothing, Toast.LENGTH_SHORT).show();
+                        VoiceItems items = VoiceItems.of(actions, spokenText);
+                        if (items.toLog.isEmpty() && items.question == null) {
+                            UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(),
+                                    requireContext().getString(R.string.home_voice_nothing),
+                                    ContextCompat.getColor(requireContext(), R.color.lumen_ink),
+                                    ContextCompat.getColor(requireContext(), R.color.lumen_signal),
+                                    R.drawable.ic_tb_help_circle, null,
+                                    requireContext().getString(R.string.voice_help_see_examples), v -> showHelp());
                             return;
                         }
+                        // A question goes to the chat, which answers from the person's logs.
+                        if (items.question != null && host.requireActivity() instanceof MainActivity main) {
+                            main.askAssistant(items.question);
+                        }
                         // Nothing is saved until the person confirms (docs/AI_SAFETY.md §4).
-                        VoiceLogConfirmSheet.ask(getChildFragmentManager(), getViewLifecycleOwner(), spokenText,
-                                actions, VoiceLogSection.this::log);
+                        if (!items.toLog.isEmpty()) {
+                            VoiceLogConfirmSheet.ask(getChildFragmentManager(), getViewLifecycleOwner(), spokenText,
+                                    items.toLog, VoiceLogSection.this::log);
+                        }
                     }
 
                     @Override
@@ -77,6 +120,18 @@ final class VoiceLogSection extends HomeSection {
                         }
                     }
                 });
+    }
+
+    /** Medicines with a dose still to take today ("I took my medicines" means these). */
+    static Set<String> dueNow(List<Medication> meds, LocalDate today) {
+        Set<String> due = new HashSet<>();
+        for (Medication m : meds) {
+            if (m.getFrequencyPerDay() > 0 && MedSchedule.isScheduledOn(m, today)
+                    && NextDose.takenOn(m, today) < m.getFrequencyPerDay()) {
+                due.add(m.getId());
+            }
+        }
+        return due;
     }
 
     /** Saves the items the person confirmed. */
@@ -93,6 +148,28 @@ final class VoiceLogSection extends HomeSection {
                     viewModel.insertFoodLog(new FoodLog(host.todayKey(), DateKeys.clock(LocalTime.now()),
                             a.food_name, a.calories, a.macros));
                     logged.add(a.food_name);
+                    break;
+                case "MOOD": {
+                    DailyHealth day = host.today();
+                    if (day != null) {
+                        day.setMoodRating(a.mood);
+                        host.saveDay();
+                        logged.add(requireContext().getString(R.string.home_voice_mood));
+                    }
+                    break;
+                }
+                case "VITAL": {
+                    VitalType t = VoiceItems.type(a);
+                    if (t == null || a.reading1 == null) break;
+                    String date = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(new Date());
+                    viewModel.insertVital(new Vital(t.stored, a.reading1, a.reading2, t.unit, date,
+                            System.currentTimeMillis(), null, null));
+                    logged.add(requireContext().getString(t.label));
+                    break;
+                }
+                case "PERIOD":
+                    viewModel.logPeriodStarted(host.todayKey());
+                    logged.add(requireContext().getString(R.string.home_voice_period));
                     break;
                 case "MEDICATION":
                     disposables.add(viewModel.markMedicationTaken(a.med_id)

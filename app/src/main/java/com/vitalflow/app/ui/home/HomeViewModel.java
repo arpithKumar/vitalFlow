@@ -16,6 +16,8 @@ import com.vitalflow.app.data.repository.FoodRepository;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.data.repository.MedicationRepository;
 import com.vitalflow.app.data.repository.VitalsRepository;
+import com.vitalflow.app.data.entity.PeriodLog;
+import com.vitalflow.app.data.repository.CycleRepository;
 import com.vitalflow.app.utils.DateKeys;
 
 import java.util.List;
@@ -38,6 +40,7 @@ public class HomeViewModel extends ViewModel {
     private final DailyHealthRepository days;
     private final FoodRepository food;
     private final VitalsRepository vitals;
+    private final CycleRepository cycle;
     private final GeminiRepository geminiRepository;
     private final CompositeDisposable disposables = new CompositeDisposable();
 
@@ -52,7 +55,8 @@ public class HomeViewModel extends ViewModel {
 
     @Inject
     public HomeViewModel(MedicationRepository medications, DailyHealthRepository days, FoodRepository food,
-                         VitalsRepository vitals, GeminiRepository geminiRepository) {
+                         VitalsRepository vitals, CycleRepository cycle, GeminiRepository geminiRepository) {
+        this.cycle = cycle;
         this.medications = medications;
         this.days = days;
         this.food = food;
@@ -142,6 +146,15 @@ public class HomeViewModel extends ViewModel {
     /** Marks one dose taken, like the notification's "Taken" button (see MedicationRepository). */
     public Completable markMedicationTaken(String medId) {
         return medications.markTaken(medId);
+    }
+
+    /** Today becomes a period day with medium flow, keeping any symptoms already logged for it. */
+    public void logPeriodStarted(String date) {
+        run(cycle.allOnce().flatMapCompletable(logs -> {
+            String symptoms = "";
+            for (PeriodLog log : logs) if (date.equals(log.date) && log.symptoms != null) symptoms = log.symptoms;
+            return cycle.save(new PeriodLog(date, true, 2, symptoms));
+        }), "Couldn't log the period");
     }
 
     public void insertVital(Vital v) {

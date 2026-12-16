@@ -64,17 +64,24 @@ public enum AiTask {
                     "calories", type("INTEGER"), "macros", type("STRING"));
         }
 
+        /** Every medicine on the label or prescription. Forms are MedForm's saved names. */
         static JsonObject label() {
-            return object(new String[]{"is_medicine_label", "name", "dosage", "frequency", "type"},
-                    "is_medicine_label", type("BOOLEAN"), "name", type("STRING"), "dosage", type("STRING"),
-                    "frequency", type("INTEGER"), "type", oneOf("Pill", "Capsule", "Liquid", "Injection"));
+            JsonObject medicine = object(new String[]{"name", "dosage", "frequency", "type"},
+                    "name", type("STRING"), "dosage", type("STRING"), "frequency", type("INTEGER"),
+                    "type", oneOf("Pill", "Capsule", "Liquid", "Injection", "Inhaler", "Drops", "Spray",
+                            "Cream", "Patch", "Sachet", "Other"));
+            return object(new String[]{"is_medicine_label", "medicines"},
+                    "is_medicine_label", type("BOOLEAN"), "medicines", array(medicine));
         }
 
         static JsonObject voice() {
             JsonObject item = object(new String[]{"action"},
-                    "action", oneOf("WATER", "FOOD", "MEDICATION"), "amount_ml", type("INTEGER"), "food_name", type("STRING"),
+                    "action", oneOf("WATER", "FOOD", "MEDICATION", "MOOD", "VITAL", "PERIOD", "QUESTION"),
+                    "amount_ml", type("INTEGER"), "food_name", type("STRING"),
                     "calories", type("INTEGER"), "macros", type("STRING"),
-                    "med_id", type("STRING"), "med_name", type("STRING"));
+                    "med_id", type("STRING"), "med_name", type("STRING"), "mood", type("INTEGER"),
+                    "vital_type", oneOf("HEART_RATE", "BLOOD_PRESSURE", "SPO2", "WEIGHT"),
+                    "value1", type("NUMBER"), "value2", type("NUMBER"), "question", type("STRING"));
             return array(item);
         }
 

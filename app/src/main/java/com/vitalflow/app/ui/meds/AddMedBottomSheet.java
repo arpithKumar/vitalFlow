@@ -1,5 +1,10 @@
 package com.vitalflow.app.ui.meds;
 
+import java.lang.reflect.Type;
+import com.google.gson.reflect.TypeToken;
+import com.google.gson.Gson;
+import android.os.Looper;
+import android.os.Handler;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -61,11 +66,20 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     private static final String ARG_SCAN_TYPE = "scan_type";
     private static final String ARG_SCAN_FREQ = "scan_freq";
     private static final String ARG_SCAN_URI = "scan_uri";
+    private static final String ARG_SCAN_QUEUE = "scan_queue";
+    private static final String ARG_SCAN_INDEX = "scan_index";
+    private static final Type SCANNED = new TypeToken<List<GeminiRepository.PrescriptionResult>>() { }.getType();
     private static final String STATE_FREQUENCY = "frequency";
     private static final String STATE_DOSES = "doses";
     private static final String STATE_START = "start";
     private static final String STATE_END = "end";
     private static final String STATE_RX_URI = "rx_uri";
+    private static final String STATE_MORE_FORMS = "more_forms";
+    /** "More" was tapped: every form shows (kept when the phone is turned). */
+    private boolean moreForms;
+    /** The medicines read from one prescription, and which of them this sheet is for. */
+    private List<GeminiRepository.PrescriptionResult> scanQueue = new ArrayList<>();
+    private int scanIndex;
     private static final String PICK_TIME = "pick_dose_time";
     private static final String PICK_DATE = "pick_med_date";
 
@@ -100,15 +114,22 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         show(fragmentManager, args);
     }
 
-    /** A new medication filled in from a scanned prescription. */
-    public static void showScanned(FragmentManager fragmentManager, String name, String dosage, String type,
-                                   int frequency, String prescriptionUri) {
+    /**
+     * A new medication filled in from medicine {@code index} of a scanned prescription. With more than
+     * one, each sheet says "2 of 3" and, once saved, opens the next.
+     */
+    public static void showScanned(FragmentManager fragmentManager, List<GeminiRepository.PrescriptionResult> found,
+                                   int index, String prescriptionUri) {
+        if (index < 0 || index >= found.size()) return;
+        GeminiRepository.PrescriptionResult med = found.get(index);
         Bundle args = new Bundle();
-        args.putString(ARG_SCAN_NAME, name);
-        args.putString(ARG_SCAN_DOSAGE, dosage);
-        args.putString(ARG_SCAN_TYPE, type);
-        args.putInt(ARG_SCAN_FREQ, frequency);
+        args.putString(ARG_SCAN_NAME, med.name);
+        args.putString(ARG_SCAN_DOSAGE, med.dosage);
+        args.putString(ARG_SCAN_TYPE, med.type);
+        args.putInt(ARG_SCAN_FREQ, med.frequency);
         args.putString(ARG_SCAN_URI, prescriptionUri);
+        args.putString(ARG_SCAN_QUEUE, new Gson().toJson(found, SCANNED));
+        args.putInt(ARG_SCAN_INDEX, index);
         show(fragmentManager, args);
     }
 
@@ -135,6 +156,10 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         autoType = args.getString(ARG_SCAN_TYPE);
         autoFreq = args.getInt(ARG_SCAN_FREQ, 1);
         savedPrescriptionUri = args.getString(ARG_SCAN_URI);
+        List<GeminiRepository.PrescriptionResult> queue = args.getString(ARG_SCAN_QUEUE) == null ? null
+                : new Gson().fromJson(args.getString(ARG_SCAN_QUEUE), SCANNED);
+        if (queue != null) scanQueue = queue;
+        scanIndex = args.getInt(ARG_SCAN_INDEX, 0);
         if (savedInstanceState != null) restoreState(savedInstanceState);
         repeat = new RepeatEditor(savedInstanceState);
         setStyle(BottomSheetDialogFragment.STYLE_NORMAL, R.style.CustomBottomSheetDialogTheme);
@@ -173,9 +198,19 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
             setDefaultDateTime();
             updateQuantityHint(R.id.chipPill);
         }
+        moreForms = savedInstanceState != null && savedInstanceState.getBoolean(STATE_MORE_FORMS);
+        showFormChips();
+        binding.chipFormMore.setOnClickListener(v -> {
+            moreForms = true;
+            showFormChips();
+        });
 
         // Filled from a scanned label: ask for a check (also after the phone is turned).
         binding.tvScanHint.setVisibility(editId == null && autoName != null ? View.VISIBLE : View.GONE);
+        if (scanQueue.size() > 1) {
+            binding.tvScanHint.setText(getString(R.string.add_med_scan_progress, scanIndex + 1, scanQueue.size()));
+            if (scanIndex + 1 < scanQueue.size()) binding.btnSaveMed.setText(R.string.add_med_save_next);
+        }
         // Said only when the check will run: a new medication, with AI on.
         binding.tvInteractionNote.setVisibility(editId == null && AiConsent.isAllowed(requireContext())
                 ? View.VISIBLE : View.GONE);
@@ -191,6 +226,8 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
                 updateQuantityHint(checkedIds.get(0));
             }
         });
+        // Restored after the phone is turned: the hints follow the restored chip.
+        if (savedInstanceState != null) updateQuantityHint(binding.chipGroupType.getCheckedChipId());
         binding.cardDatePicker.setOnClickListener(v -> showDatePicker("start"));
         binding.cardEndDatePicker.setOnClickListener(v -> showDatePicker("end"));
         binding.btnSaveMed.setOnClickListener(v -> initiateSaveProcess());
@@ -217,8 +254,8 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
             Toast.makeText(getContext(), R.string.add_med_name_dose_needed, Toast.LENGTH_SHORT).show();
             return;
         }
-        // Checked before anything is saved or sent to Gemini.
-        if (MedInput.quantity(binding.etQuantity.getText().toString()) == null) {
+        // Checked before anything is saved or sent to Gemini (a cream has no count to check).
+        if (chosenForm().counted() && MedInput.quantity(binding.etQuantity.getText().toString()) == null) {
             binding.etQuantity.setError(getString(R.string.add_med_quantity_invalid));
             binding.etQuantity.requestFocus();
             return;
@@ -276,25 +313,45 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
 
         formChip(MedForm.of(medToEdit.getType())).setChecked(true);
         updateQuantityHint(binding.chipGroupType.getCheckedChipId());
+        showFormChips();
 
         repeat.fill(medToEdit);
     }
 
+    /** The chip whose tag is the form's saved name. */
     private Chip formChip(MedForm form) {
-        return switch (form) {
-            case CAPSULE -> binding.chipCapsule;
-            case LIQUID -> binding.chipLiquid;
-            case INJECTION -> binding.chipInjections;
-            case PILL -> binding.chipPill;
-        };
+        for (int i = 0; i < binding.chipGroupType.getChildCount(); i++) {
+            View child = binding.chipGroupType.getChildAt(i);
+            if (child instanceof Chip chip && form.stored.equals(chip.getTag())) return chip;
+        }
+        return binding.chipPill;
     }
 
-    /** What the quantity means for the chosen form. */
+    private MedForm chosenForm() {
+        Chip chip = binding.getRoot().findViewById(binding.chipGroupType.getCheckedChipId());
+        return chip != null && chip.getTag() != null ? MedForm.of(chip.getTag().toString()) : MedForm.PILL;
+    }
+
+    /**
+     * The four common forms always; the others after "More", and a chosen one of them beside the four
+     * (editing an inhaler, or a scan that found a spray) so a choice is never hidden.
+     */
+    private void showFormChips() {
+        if (binding == null) return;
+        MedForm chosen = chosenForm();
+        for (MedForm f : MedForm.values()) {
+            if (!f.common) formChip(f).setVisibility(moreForms || f == chosen ? View.VISIBLE : View.GONE);
+        }
+        binding.chipFormMore.setVisibility(moreForms ? View.GONE : View.VISIBLE);
+    }
+
+    /** What the dose and the quantity mean for the chosen form; a cream has no quantity. */
     private void updateQuantityHint(int checkedId) {
-        if (checkedId == R.id.chipLiquid) showQuantity(R.string.add_med_qty_liquid, R.string.add_med_qty_hint_liquid);
-        else if (checkedId == R.id.chipInjections) showQuantity(R.string.add_med_qty_injection, R.string.add_med_qty_hint_injection);
-        else if (checkedId == R.id.chipCapsule) showQuantity(R.string.add_med_qty_capsules, R.string.add_med_qty_hint_pack);
-        else showQuantity(R.string.add_med_qty_pills, R.string.add_med_qty_hint_pack);
+        Chip chip = binding.getRoot().findViewById(checkedId);
+        MedForm form = chip != null && chip.getTag() != null ? MedForm.of(chip.getTag().toString()) : MedForm.PILL;
+        binding.etDosage.setHint(form.doseHint);
+        binding.quantityColumn.setVisibility(form.counted() ? View.VISIBLE : View.GONE);
+        if (form.counted()) showQuantity(form.quantityLabel, form.quantityHint);
     }
 
     private void showQuantity(int label, int hint) {
@@ -313,7 +370,8 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         String endDate = this.endDate == null ? MedSchedule.NO_END : DateKeys.day(this.endDate);
 
         Integer typed = MedInput.quantity(binding.etQuantity.getText().toString());
-        int quantity = typed != null ? typed : MedInput.DEFAULT_QUANTITY; // checked before saving
+        // Checked before saving; a cream isn't counted, so it keeps no stock (no refill alerts).
+        int quantity = !chosenForm().counted() ? 0 : typed != null ? typed : MedInput.DEFAULT_QUANTITY;
 
         // The chip's tag is the form as saved ("Pill"), whatever its label says.
         String type = MedForm.PILL.stored;
@@ -360,8 +418,16 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(() -> {
-                    getParentFragmentManager().setFragmentResult(RESULT_SAVED, new Bundle());
+                    FragmentManager fragmentManager = getParentFragmentManager();
+                    fragmentManager.setFragmentResult(RESULT_SAVED, new Bundle());
                     dismissAllowingStateLoss();
+                    // The next medicine from the same prescription, once this sheet has gone.
+                    if (scanIndex + 1 < scanQueue.size()) {
+                        List<GeminiRepository.PrescriptionResult> queue = scanQueue;
+                        int next = scanIndex + 1;
+                        String uri = savedPrescriptionUri;
+                        new Handler(Looper.getMainLooper()).post(() -> showScanned(fragmentManager, queue, next, uri));
+                    }
                 }, e -> {
                     AppLog.error(TAG, "Medication not saved", e);
                     if (binding == null) return;
@@ -401,6 +467,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         outState.putString(STATE_START, DateKeys.day(startDate));
         if (endDate != null) outState.putString(STATE_END, DateKeys.day(endDate));
         outState.putString(STATE_RX_URI, savedPrescriptionUri);
+        outState.putBoolean(STATE_MORE_FORMS, moreForms);
         repeat.save(outState);
     }
 

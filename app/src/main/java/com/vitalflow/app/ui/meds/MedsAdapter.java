@@ -161,12 +161,15 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
             b.tvDoseTimes.setVisibility(View.GONE);
         }
 
-        // Pills left; amber with a warning when running low.
+        // Pills left; amber with a warning when running low. A cream isn't counted: no stock line.
         int left = med.getPillsLeft();
-        b.tvRefill.setText(c.getResources().getQuantityString(form.left, left, left));
-        boolean low = MedForm.isLowStock(left);
-        paint(b.tvRefill, low ? R.color.lumen_wash_amber : 0, low ? R.drawable.ic_tb_alert_circle : 0,
-                low ? R.color.lumen_hue_amber : 0);
+        b.tvRefill.setVisibility(form.counted() ? View.VISIBLE : View.GONE);
+        if (form.counted()) {
+            b.tvRefill.setText(c.getResources().getQuantityString(form.left, left, left));
+            boolean low = MedForm.isLowStock(left);
+            paint(b.tvRefill, low ? R.color.lumen_wash_amber : 0, low ? R.drawable.ic_tb_alert_circle : 0,
+                    low ? R.color.lumen_hue_amber : 0);
+        }
 
         if (med.getPrescriptionUri() != null && !med.getPrescriptionUri().isEmpty()) {
             b.btnViewPrescription.setVisibility(View.VISIBLE);
@@ -180,7 +183,7 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
         b.cardRoot.setOnClickListener(v -> listener.onCardClick(med));
         b.btnTake.setOnClickListener(v -> {
             listener.onStatusChange(med, "TAKEN");
-            if (MedForm.isLowStock(med.getPillsLeft())) {
+            if (form.counted() && MedForm.isLowStock(med.getPillsLeft())) {
                 NotificationHelper.sendLowStockAlert(v.getContext(), med.getName(), med.getPillsLeft());
             }
         });

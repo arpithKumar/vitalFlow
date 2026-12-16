@@ -14,6 +14,7 @@ import com.vitalflow.app.ai.safety.AiException;
 import com.vitalflow.app.ai.safety.AiNotice;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.Medication;
+import com.vitalflow.app.data.entity.MedicationHistory;
 import com.vitalflow.app.data.entity.PeriodLog;
 import com.vitalflow.app.data.entity.Report;
 import com.vitalflow.app.data.entity.Vital;
@@ -123,7 +124,10 @@ public class ReportViewModel extends ViewModel {
 
         // 3. RX ZIP: Fetch 4 sources in Parallel
         Single<List<DailyHealth>> healthSource = days.lastThirtyDays().subscribeOn(Schedulers.io());
-        Single<List<PeriodLog>> cycleSource = cycle.lastThreeCycles().subscribeOn(Schedulers.io());
+        // Every period log: the report works out real cycles from them (not the last few logged days).
+        Single<List<PeriodLog>> cycleSource = cycle.allOnce().subscribeOn(Schedulers.io());
+        long monthAgo = System.currentTimeMillis() - 30L * 24 * 60 * 60 * 1000;
+        Single<List<MedicationHistory>> historySource = medications.historySince(monthAgo).subscribeOn(Schedulers.io());
         Single<List<Medication>> medSource = medications.allOnce().subscribeOn(Schedulers.io());
 
         // Every reading, newest first (the report and the AI get the latest ten).
@@ -138,9 +142,9 @@ public class ReportViewModel extends ViewModel {
                 .subscribe(regularity::setValue, e -> AppLog.warn("ReportViewModel", "Cycle regularity not worked out", e)));
 
         disposables.add(
-                Single.zip(healthSource, cycleSource, medSource, vitalSource,
-                                (health, cycles, meds, all) -> new RawData(health, cycles, meds,
-                                        all.subList(0, Math.min(10, all.size())), LatestVitals.of(all)))
+                Single.zip(healthSource, cycleSource, medSource, vitalSource, historySource,
+                                (health, cycles, meds, all, history) -> new RawData(health, cycles, meds,
+                                        all.subList(0, Math.min(10, all.size())), LatestVitals.of(all), history))
                         .flatMap(data -> {
                             // The AI gets the logged numbers only: no name or account details.
                             LocalDate today = LocalDate.now();
@@ -155,6 +159,7 @@ public class ReportViewModel extends ViewModel {
                                             Report report = new Report(userName, data.cycles, data.health, data.vitals, data.meds, aiSummary);
                                             report.aiNotice = AiNotice.report(start, today, Locale.getDefault());
                                             report.latestVitals = data.latest;
+                                            report.medicineHistory = data.history;
                                             emitter.onSuccess(report);
                                         }
 
@@ -166,6 +171,7 @@ public class ReportViewModel extends ViewModel {
                                                     : app.getString(R.string.report_summary_failed, AiException.messageFor(t));
                                             Report report = new Report(userName, data.cycles, data.health, data.vitals, data.meds, summary);
                                             report.latestVitals = data.latest;
+                                            report.medicineHistory = data.history;
                                             emitter.onSuccess(report);
                                         }
                                     }));
@@ -191,8 +197,11 @@ public class ReportViewModel extends ViewModel {
         List<Medication> meds;
         List<Vital> vitals;
         List<Vital> latest;
+        List<MedicationHistory> history;
 
-        RawData(List<DailyHealth> h, List<PeriodLog> c, List<Medication> m, List<Vital> v, List<Vital> latest) {
+        RawData(List<DailyHealth> h, List<PeriodLog> c, List<Medication> m, List<Vital> v, List<Vital> latest,
+                List<MedicationHistory> history) {
+            this.history = history;
             this.health = h;
             this.cycles = c;
             this.meds = m;
@@ -218,13 +227,16 @@ public class ReportViewModel extends ViewModel {
         sb.append("Water: ").append(!water.isPresent() ? "not logged"
                 : Math.round(water.getAsDouble()) + " ml on average over " + waterDays + " days").append('\n');
 
-        sb.append("Period logs: ");
-        if (cycles == null || cycles.isEmpty()) {
-            sb.append("none\n");
+        sb.append("Periods (latest first): ");
+        List<com.vitalflow.app.ui.period.CyclePrediction.Cycle> found = ReportFigures.cycles(cycles);
+        if (found.isEmpty()) {
+            sb.append("none logged\n");
         } else {
             sb.append('\n');
-            for (PeriodLog c : cycles) {
-                sb.append("- ").append(c.date).append(": flow ").append(c.isFlow ? c.flowIntensity : "none").append('\n');
+            for (com.vitalflow.app.ui.period.CyclePrediction.Cycle c : found) {
+                sb.append("- started ").append(c.start()).append(", ").append(c.durationDays()).append(" days of flow");
+                if (c.lengthDays() > 0) sb.append(", ").append(c.lengthDays()).append(" days after the previous start");
+                sb.append('\n');
             }
         }
 

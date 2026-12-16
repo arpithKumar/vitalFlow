@@ -91,6 +91,8 @@ public class VitalsFragment extends Fragment implements DockActions {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         StatusBarFit.apply(binding.getRoot(), binding.vitalsContent, binding.statusScrim, binding.vitalsScroll, binding.swipeRefresh);
+        // The end of the page clears the system navigation too (three buttons need more room).
+        UiUtils.clearNavigationBar(binding.vitalsContent);
         iconMotion = new LatestIconMotion(binding.imgLatestHR, binding.imgLatestBP, binding.imgLatestSpO2,
                 binding.imgLatestWeight, binding.imgEmptyHeart);
         binding.btnBack.setOnClickListener(v -> Navigation.findNavController(view).popBackStack());

@@ -326,6 +326,8 @@ public class MedsFragment extends Fragment implements DockActions {
         endedAdapter = new InactiveMedsAdapter(InactiveMedsAdapter.Mode.ENDED, inactiveListener);
 
         binding.rvMeds.setLayoutManager(new LinearLayoutManager(getContext()));
+        // The last card clears the system navigation too (three buttons need more room).
+        UiUtils.clearNavigationBar(binding.rvMeds);
         binding.rvMeds.setAdapter(new ConcatAdapter(nothingDueHeader, adapter,
                 notTodayHeader, notTodayAdapter, upcomingHeader, upcomingAdapter, endedHeader, endedAdapter));
     }

@@ -45,14 +45,18 @@ public class DataExportHelper {
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(
-                        file -> shareFile(context, file),
+                        uri -> {
+                            if (ExportDelivery.deliver(context, uri, ExportDelivery.Kind.EXCEL)) {
+                                Toast.makeText(context, R.string.export_saved, Toast.LENGTH_SHORT).show();
+                            }
+                        },
                         e -> {
                             AppLog.error("Export", "Export failed", e);
                             Toast.makeText(context, R.string.export_failed, Toast.LENGTH_SHORT).show();
                         });
     }
 
-    private static File writeReport(Context context, AppDao appDao) throws IOException {
+    private static Uri writeReport(Context context, AppDao appDao) throws IOException {
         List<Medication> meds = appDao.getAllMedicationsSync().blockingGet();
         List<Vital> vitals = appDao.getAllVitalsSync().blockingGet();
         List<DailyHealth> daily = appDao.getAllDailyHealthSync().blockingGet();
@@ -118,11 +122,15 @@ public class DataExportHelper {
         }
 
         String fileName = "VitalFlow_Report_" + new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date()) + ".xlsx";
+        // Into Downloads from Android 10; before that into the app's exports folder, to be shared.
+        if (Downloads.isAvailable()) {
+            return Downloads.save(context, fileName, ExportDelivery.Kind.EXCEL.mime, workbook::write);
+        }
         File file = FileShareUtils.exportFile(context, fileName);
         try (FileOutputStream out = new FileOutputStream(file)) {
             workbook.write(out);
         }
-        return file;
+        return FileShareUtils.uriFor(context, file);
     }
 
     private static String getIntensityString(int intensity) {
@@ -147,26 +155,5 @@ public class DataExportHelper {
 
     private static int argb(Context context, @ColorRes int colour) {
         return ContextCompat.getColor(context, colour);
-    }
-
-    private static void shareFile(Context context, File file) {
-        try {
-            Uri contentUri = FileShareUtils.uriFor(context, file);
-            Intent intent = new Intent(Intent.ACTION_SEND);
-
-            // MIME type for .xlsx
-            intent.setType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-
-            intent.putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.export_subject));
-            intent.putExtra(Intent.EXTRA_STREAM, contentUri);
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-            Intent chooser = Intent.createChooser(intent, context.getString(R.string.export_share));
-            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(chooser);
-
-        } catch (Exception e) {
-            AppLog.error("Export", "Export not shared", e);
-        }
     }
 }

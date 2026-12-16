@@ -22,6 +22,7 @@ import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.utils.BitmapUtils;
 import com.vitalflow.app.utils.FileShareUtils;
 
+import java.util.List;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -104,12 +105,17 @@ final class PrescriptionScan {
     private void read(Bitmap bitmap, File kept) {
         gemini.get().analyzePrescription(bitmap, new GeminiRepository.PrescriptionCallback() {
             @Override
-            public void onSuccess(GeminiRepository.PrescriptionResult result) {
+            public void onSuccess(List<GeminiRepository.PrescriptionResult> medicines) {
                 onMain(() -> {
                     dismissLoading();
                     if (fragment.getView() == null) return;
-                    AddMedBottomSheet.showScanned(fragment.getChildFragmentManager(), result.name,
-                            result.dosage, result.type, result.frequency, Uri.fromFile(kept).toString());
+                    String uri = Uri.fromFile(kept).toString();
+                    // One medicine opens its sheet; several are listed first, to choose which to add.
+                    if (medicines.size() == 1) {
+                        AddMedBottomSheet.showScanned(fragment.getChildFragmentManager(), medicines, 0, uri);
+                    } else {
+                        ScanFoundSheet.show(fragment.getChildFragmentManager(), medicines, uri);
+                    }
                 });
             }
 

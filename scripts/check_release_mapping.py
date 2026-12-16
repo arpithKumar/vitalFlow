@@ -27,6 +27,7 @@ PROTECTED_SOURCE_DIRS = ["com/vitalflow/app/data/entity"]
 EXTRA_PROTECTED_CLASSES = [
     "com.vitalflow.app.data.repository.GeminiRepository$FoodAnalysisResult",
     "com.vitalflow.app.data.repository.GeminiRepository$PrescriptionResult",
+    "com.vitalflow.app.data.repository.GeminiRepository$PrescriptionScanResult",
     "com.vitalflow.app.data.repository.GeminiRepository$VoiceAction",
 ]
 

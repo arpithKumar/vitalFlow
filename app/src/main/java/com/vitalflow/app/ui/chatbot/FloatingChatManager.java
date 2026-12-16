@@ -18,6 +18,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -37,9 +38,11 @@ import com.vitalflow.app.ai.safety.AiTask;
 import com.vitalflow.app.ai.safety.EmergencyCheck;
 import com.vitalflow.app.data.entity.Medication;
 import com.vitalflow.app.data.entity.gemini.ChatMessage;
+import com.vitalflow.app.data.repository.CycleRepository;
 import com.vitalflow.app.data.repository.DailyHealthRepository;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.data.repository.MedicationRepository;
+import com.vitalflow.app.data.repository.VitalsRepository;
 import com.vitalflow.app.databinding.DialogAiReportBinding;
 import com.vitalflow.app.enums.UploadType;
 import com.vitalflow.app.privacy.AiNotAllowedException;
@@ -77,6 +80,8 @@ public class FloatingChatManager {
     private final AiFeedback aiFeedback;
     private final DailyHealthRepository days;
     private final MedicationRepository medications;
+    private final VitalsRepository vitals;
+    private final CycleRepository cycle;
     private final CompositeDisposable disposables = new CompositeDisposable();
 
     private View overlayRoot;
@@ -98,12 +103,15 @@ public class FloatingChatManager {
     private final OnBackPressedCallback backCallback;
 
     public FloatingChatManager(AppCompatActivity activity, GeminiRepository geminiRepository, AiFeedback aiFeedback,
-                               DailyHealthRepository days, MedicationRepository medications) {
+                               DailyHealthRepository days, MedicationRepository medications,
+                               VitalsRepository vitals, CycleRepository cycle) {
         this.activity = activity;
         this.geminiRepository = geminiRepository;
         this.aiFeedback = aiFeedback;
         this.days = days;
         this.medications = medications;
+        this.vitals = vitals;
+        this.cycle = cycle;
 
         // The system photo picker: no storage permission needed.
         pickMedia = activity.registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
@@ -240,15 +248,51 @@ public class FloatingChatManager {
             show(ChatMessage.emergency(emergency));
             return;
         }
-        ask(text, imageUri);
+        askWithLogs(text, imageUri);
+    }
+
+    /**
+     * Sends a typed question with the person's own logs (ChatLogs: numbers, medicine names, readings,
+     * cycle day; no name or account details), so "how was my mood?" can be answered. If the logs
+     * can't be read, the question still goes, on its own.
+     */
+    void askWithLogs(String text, @Nullable Uri imageUri) {
+        thinking();
+        LocalDateTime now = LocalDateTime.now();
+        disposables.add(Single.zip(days.lastSevenDays(), medications.allOnce(), medications.history(null),
+                        vitals.allOnce(), cycle.allOnce(), (week, meds, history, readings, periods) -> {
+                    ChatLogs.Data d = new ChatLogs.Data();
+                    d.today = now.toLocalDate();
+                    d.now = now;
+                    d.week = week;
+                    d.doses = DosesToday.of(meds, now);
+                    d.history = history;
+                    d.vitals = readings;
+                    d.periods = periods;
+                    return ChatLogs.text(d);
+                })
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(logs -> send(text, imageUri, logs), e -> {
+                    AppLog.error(TAG, "Logs for the chat not read", e);
+                    send(text, imageUri, null);
+                }));
     }
 
     /** Sends to Gemini with a "thinking" bubble until the reply arrives. */
     private void ask(String prompt, Uri imageUri) {
+        thinking();
+        send(prompt, imageUri, null);
+    }
+
+    private void thinking() {
         ChatMessage loadingMsg = new ChatMessage("", false, UploadType.TEXT);
         loadingMsg.setLoading(true);
         show(loadingMsg);
-        geminiRepository.sendMessage(prompt, imageUri, new GeminiRepository.GeminiCallback() {
+    }
+
+    private void send(String prompt, @Nullable Uri imageUri, @Nullable String logs) {
+        geminiRepository.sendMessage(prompt, imageUri, logs, new GeminiRepository.GeminiCallback() {
             @Override
             public void onSuccess(String response) {
                 adapter.removeLoading();
@@ -364,6 +408,12 @@ public class FloatingChatManager {
     // --- Open and close ---
 
     /** Opens the chat, growing out of {@code origin} (the AI orb). */
+    /** Opens the chat from {@code origin} and asks {@code question} as if typed (voice questions). */
+    public void openAndAsk(View origin, String question) {
+        open(origin);
+        sendMessage(question, null);
+    }
+
     public void open(View origin) {
         if (isChatOpen || chatWindow == null) return;
         int[] from = new int[2];

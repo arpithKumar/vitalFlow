@@ -76,6 +76,8 @@ final class PreferencesSection extends ProfileSection {
 
         // AI
         showAiSwitch(AiConsent.isAllowed(requireContext()));
+        binding.cardVoiceHelp.setOnClickListener(v ->
+                com.vitalflow.app.ui.home.VoiceHelpSheet.showExamples(getChildFragmentManager()));
         binding.cardGeminiConfig.setOnClickListener(v -> {
             GeminiKeyBottomSheet sheet = new GeminiKeyBottomSheet();
             sheet.setListener(this::showGeminiStatus);

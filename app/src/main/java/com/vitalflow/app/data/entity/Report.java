@@ -7,7 +7,10 @@ public class Report {
     public String reportDate;
 
     // Cycle Data
+    /** Every period log (the report works out the cycles from them). */
     public List<PeriodLog> recentCycles;
+    /** Doses marked taken or skipped in the last 30 days. */
+    public List<MedicationHistory> medicineHistory;
 
     // Health Stats
     public List<DailyHealth> last30DaysStats;

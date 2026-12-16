@@ -10,7 +10,8 @@
     android:orientation="vertical"
     android:paddingHorizontal="20dp"
     android:paddingTop="12dp"
-    android:paddingBottom="20dp">
+    android:paddingBottom="20dp"
+    tools:ignore="TooManyViews">
 
     <View
         android:layout_width="38dp"
@@ -48,7 +49,9 @@
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scrollContainer"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        tools:ignore="InefficientWeight">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -117,6 +120,87 @@
                     android:tag="Injection"
                     android:text="@string/med_form_injection"
                     app:chipIcon="@drawable/ic_tb_vaccine" />
+
+                <!-- Less common forms: shown by "More", or when one of them is chosen -->
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormInhaler"
+                    style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Inhaler"
+                    android:text="@string/med_form_inhaler"
+                    android:visibility="gone"
+                    app:chipIcon="@drawable/ic_tb_lungs" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormDrops"
+                    style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Drops"
+                    android:text="@string/med_form_drops"
+                    android:visibility="gone"
+                    app:chipIcon="@drawable/ic_tb_droplets" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormSpray"
+                    style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Spray"
+                    android:text="@string/med_form_spray"
+                    android:visibility="gone"
+                    app:chipIcon="@drawable/ic_tb_spray" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormCream"
+                    style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Cream"
+                    android:text="@string/med_form_cream"
+                    android:visibility="gone"
+                    app:chipIcon="@drawable/ic_tb_bottle" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormPatch"
+                    style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Patch"
+                    android:text="@string/med_form_patch"
+                    android:visibility="gone"
+                    app:chipIcon="@drawable/ic_tb_bandage" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormSachet"
+                    style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Sachet"
+                    android:text="@string/med_form_sachet"
+                    android:visibility="gone"
+                    app:chipIcon="@drawable/ic_tb_package" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormOther"
+                    style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:tag="Other"
+                    android:text="@string/med_form_other"
+                    android:visibility="gone"
+                    app:chipIcon="@drawable/ic_tb_dots" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFormMore"
+                    style="@style/Widget.VitalFlow.Chip.Outline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="false"
+                    android:text="@string/med_form_more"
+                    app:chipIcon="@drawable/ic_tb_chevron_down" />
             </com.google.android.material.chip.ChipGroup>
 
             <!-- Name. Fields here have a visible label (labelFor) and an example as the hint, on
@@ -167,6 +251,7 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/quantityColumn"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"

@@ -15,6 +15,7 @@ import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ui.vitals.VitalType;
 import com.vitalflow.app.data.repository.GeminiRepository.VoiceAction;
 import com.vitalflow.app.databinding.BottomSheetVoiceLogBinding;
 import com.vitalflow.app.utils.UiUtils;
@@ -120,12 +121,24 @@ public class VoiceLogConfirmSheet extends BottomSheetDialogFragment {
         });
     }
 
+    private static final int[] MOODS = {R.string.home_mood_1, R.string.home_mood_2, R.string.home_mood_3,
+            R.string.home_mood_4, R.string.home_mood_5};
+
     private String label(VoiceAction a) {
         switch (a.action) {
             case "WATER":
                 return getString(R.string.voice_log_water, a.amount_ml);
             case "FOOD":
                 return getResources().getQuantityString(R.plurals.voice_log_food, a.calories, a.food_name, a.calories);
+            case "MOOD":
+                return getString(R.string.voice_log_mood, getString(MOODS[a.mood - 1]));
+            case "VITAL": {
+                VitalType t = VoiceItems.type(a);
+                String value = a.reading2 != null ? a.reading1 + "/" + a.reading2 : a.reading1;
+                return t == null ? value : getString(R.string.voice_log_reading, getString(t.label), value, t.unit);
+            }
+            case "PERIOD":
+                return getString(R.string.voice_log_period);
             default:
                 return getString(R.string.voice_log_med, a.med_name);
         }
