@@ -20,5 +20,6 @@
 # Move them to data/entity/gemini when GeminiRepository is split (Phase 5) and delete these rules.
 -keep class com.vitalflow.app.data.repository.GeminiRepository$FoodAnalysisResult { *; }
 -keep class com.vitalflow.app.data.repository.GeminiRepository$PrescriptionResult { *; }
+-keep class com.vitalflow.app.data.repository.GeminiRepository$PrescriptionScanResult { *; }
 -keep class com.vitalflow.app.data.repository.GeminiRepository$VoiceAction { *; }
 -keep class com.vitalflow.app.data.repository.GeminiRepository$InteractionResult { *; }

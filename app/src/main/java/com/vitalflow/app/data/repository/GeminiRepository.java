@@ -212,21 +212,33 @@ public class GeminiRepository {
     }
 
     /** Reads a medicine label. The result is only ever used to fill in the add sheet for checking. */
+    /** Most medicines kept from one photo. */
+    private static final int MAX_SCANNED = 10;
+
     public void analyzePrescription(Bitmap image, PrescriptionCallback callback) {
-        String prompt = "Read this medicine label or prescription. Copy the medicine name and strength exactly "
-                + "as printed (for example \"500 mg\"). frequency is the number of doses per day printed on the "
-                + "label; use 1 if it isn't printed. type: use Pill if unsure. If the photo isn't a medicine "
-                + "label or prescription, set is_medicine_label to false.";
+        String prompt = "Read this medicine label or prescription and list every medicine on it, in the order "
+                + "printed. For each, copy the medicine name and strength exactly as printed (for example "
+                + "\"500 mg\"). frequency is the number of doses per day printed for it; use 1 if it isn't "
+                + "printed. type is its form: tablets are Pill; eye, ear or nose drops are Drops; a nasal or "
+                + "mouth spray is Spray; creams, ointments and gels are Cream; puffers are Inhaler; powders in "
+                + "sachets are Sachet; syrups and solutions are Liquid; use Other if none fits, Pill if unsure. "
+                + "If the photo isn't a medicine label or prescription, set is_medicine_label to false.";
         run(AiTask.LABEL_SCAN, () -> new GeminiRequest(prompt, bitmapToBase64(image, "image/jpeg"), "image/jpeg"),
                 new Reply() {
                     @Override
                     public void text(String json) throws AiException {
-                        PrescriptionResult r = parse(json, PrescriptionResult.class);
-                        if (!r.is_medicine_label || r.name == null || r.name.trim().isEmpty()) {
-                            throw new AiException(AiException.Reason.NOT_A_LABEL);
+                        PrescriptionScanResult r = parse(json, PrescriptionScanResult.class);
+                        List<PrescriptionResult> found = new ArrayList<>();
+                        if (r.is_medicine_label && r.medicines != null) {
+                            for (PrescriptionResult m : r.medicines) {
+                                if (m == null || m.name == null || m.name.trim().isEmpty()) continue;
+                                if (!Plausible.dosesPerDay(m.frequency)) m.frequency = 1;
+                                found.add(m);
+                                if (found.size() == MAX_SCANNED) break;
+                            }
                         }
-                        if (!Plausible.dosesPerDay(r.frequency)) r.frequency = 1;
-                        deliver(() -> callback.onSuccess(r));
+                        if (found.isEmpty()) throw new AiException(AiException.Reason.NOT_A_LABEL);
+                        deliver(() -> callback.onSuccess(found));
                     }
 
                     @Override
@@ -557,7 +569,8 @@ public class GeminiRepository {
     }
 
     public interface PrescriptionCallback {
-        void onSuccess(PrescriptionResult result);
+        /** At least one medicine, in the order printed. */
+        void onSuccess(List<PrescriptionResult> medicines);
 
         void onError(Throwable t);
     }
@@ -590,9 +603,15 @@ public class GeminiRepository {
         public String macros;
     }
 
-    public static class PrescriptionResult {
+    public static class PrescriptionScanResult {
         @SerializedName("is_medicine_label")
         public boolean is_medicine_label;
+        @SerializedName("medicines")
+        public List<PrescriptionResult> medicines;
+    }
+
+    /** One medicine read from a label or prescription. */
+    public static class PrescriptionResult {
         @SerializedName("name")
         public String name;
         @SerializedName("dosage")

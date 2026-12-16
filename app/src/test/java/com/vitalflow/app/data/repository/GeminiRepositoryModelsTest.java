@@ -42,6 +42,20 @@ public class GeminiRepositoryModelsTest {
     }
 
     @Test
+    public void prescriptionScan_fromJson_keepsEveryMedicine() {
+        GeminiRepository.PrescriptionScanResult result = gson.fromJson(
+                "{\"is_medicine_label\":true,\"medicines\":[{\"name\":\"Metformin\",\"dosage\":\"500 mg\","
+                        + "\"frequency\":2,\"type\":\"Pill\"},{\"name\":\"Salbutamol\",\"dosage\":\"100 mcg\","
+                        + "\"frequency\":2,\"type\":\"Inhaler\"}]}",
+                GeminiRepository.PrescriptionScanResult.class);
+
+        assertEquals(true, result.is_medicine_label);
+        assertEquals(2, result.medicines.size());
+        assertEquals("Salbutamol", result.medicines.get(1).name);
+        assertEquals("Inhaler", result.medicines.get(1).type);
+    }
+
+    @Test
     public void voiceActions_fromJsonList_mapsWaterAndFoodActions() {
         Type listType = new TypeToken<List<GeminiRepository.VoiceAction>>() { }.getType();
 

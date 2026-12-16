@@ -131,6 +131,10 @@ pressure, SpO2, weight; checked with the same bounds as typing) and "period star
 saved until the person confirms. A spoken question opens the chat and is sent as a typed message
 would be (with the logs above).
 
+Prescription scan (16 Dec 2026): the photo is read for every medicine on it (up to 10), each with
+name, strength, doses a day and form (one of the app's 11 forms). They are listed with tick boxes,
+then each opens a filled-in New medication sheet to check before saving; nothing is saved by the AI.
+
 ## 6. Feedback and the remote off switch
 
 **Feedback.** Every AI reply in the chat has 👍, 👎 and "Report". A report asks for a reason

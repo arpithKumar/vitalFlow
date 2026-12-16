@@ -64,10 +64,14 @@ public enum AiTask {
                     "calories", type("INTEGER"), "macros", type("STRING"));
         }
 
+        /** Every medicine on the label or prescription. Forms are MedForm's saved names. */
         static JsonObject label() {
-            return object(new String[]{"is_medicine_label", "name", "dosage", "frequency", "type"},
-                    "is_medicine_label", type("BOOLEAN"), "name", type("STRING"), "dosage", type("STRING"),
-                    "frequency", type("INTEGER"), "type", oneOf("Pill", "Capsule", "Liquid", "Injection"));
+            JsonObject medicine = object(new String[]{"name", "dosage", "frequency", "type"},
+                    "name", type("STRING"), "dosage", type("STRING"), "frequency", type("INTEGER"),
+                    "type", oneOf("Pill", "Capsule", "Liquid", "Injection", "Inhaler", "Drops", "Spray",
+                            "Cream", "Patch", "Sachet", "Other"));
+            return object(new String[]{"is_medicine_label", "medicines"},
+                    "is_medicine_label", type("BOOLEAN"), "medicines", array(medicine));
         }
 
         static JsonObject voice() {

@@ -1,5 +1,7 @@
 package com.vitalflow.app.ui.home;
 
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.core.view.ViewCompat;
 import java.util.Set;
 import java.util.Locale;
 import java.util.HashSet;
@@ -41,7 +43,19 @@ final class VoiceLogSection extends HomeSection {
 
     VoiceLogSection(HomeFragment host, FragmentHomeBinding binding) {
         super(host, binding);
-        binding.btnVoiceLog.setOnClickListener(v -> listen());
+        // The first tap shows what can be said; a long press shows it again.
+        binding.btnVoiceLog.setOnClickListener(v -> {
+            if (VoiceHelpSheet.firstTime(requireContext())) showHelp();
+            else listen();
+        });
+        binding.btnVoiceLog.setOnLongClickListener(v -> {
+            showHelp();
+            return true;
+        });
+        ViewCompat.replaceAccessibilityAction(binding.btnVoiceLog,
+                AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+                requireContext().getString(R.string.voice_help_see_examples), null);
+        VoiceHelpSheet.listen(getChildFragmentManager(), getViewLifecycleOwner(), this::listen);
         // A confirmation left open when the phone was turned still saves its answer.
         VoiceLogConfirmSheet.listen(getChildFragmentManager(), getViewLifecycleOwner(), this::log);
     }
@@ -60,6 +74,10 @@ final class VoiceLogSection extends HomeSection {
         host.recognizeSpeech(intent);
     }
 
+    private void showHelp() {
+        VoiceHelpSheet.showBeforeListening(getChildFragmentManager(), getViewLifecycleOwner(), this::listen);
+    }
+
     /** What the person said, from the speech recogniser. */
     void heard(String spokenText) {
         host.showLoading();
@@ -72,7 +90,12 @@ final class VoiceLogSection extends HomeSection {
                         if (binding == null || !isAdded()) return;
                         VoiceItems items = VoiceItems.of(actions, spokenText);
                         if (items.toLog.isEmpty() && items.question == null) {
-                            Toast.makeText(getContext(), R.string.home_voice_nothing, Toast.LENGTH_SHORT).show();
+                            UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(),
+                                    requireContext().getString(R.string.home_voice_nothing),
+                                    ContextCompat.getColor(requireContext(), R.color.lumen_ink),
+                                    ContextCompat.getColor(requireContext(), R.color.lumen_signal),
+                                    R.drawable.ic_tb_help_circle, null,
+                                    requireContext().getString(R.string.voice_help_see_examples), v -> showHelp());
                             return;
                         }
                         // A question goes to the chat, which answers from the person's logs.

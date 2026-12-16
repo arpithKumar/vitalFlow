@@ -270,13 +270,33 @@
     <string name="add_med_name_hint">e.g. Metformin</string>
     <string name="add_med_dose">Dose</string>
     <string name="add_med_dose_hint">e.g. 500 mg</string>
+    <string name="add_med_dose_hint_capsule">e.g. 250 mg</string>
+    <string name="add_med_dose_hint_liquid">e.g. 5 ml</string>
+    <string name="add_med_dose_hint_injection">e.g. 10 units</string>
+    <string name="add_med_dose_hint_inhaler">e.g. 2 puffs</string>
+    <string name="add_med_dose_hint_drops">e.g. 2 drops</string>
+    <string name="add_med_dose_hint_spray">e.g. 1 spray each side</string>
+    <string name="add_med_dose_hint_cream">e.g. thin layer</string>
+    <string name="add_med_dose_hint_patch">e.g. 1 patch</string>
+    <string name="add_med_dose_hint_sachet">e.g. 1 sachet</string>
+    <string name="add_med_dose_hint_other">e.g. 1 dose</string>
     <string name="add_med_qty_pills">Pills in pack</string>
     <string name="add_med_qty_capsules">Capsules in pack</string>
     <string name="add_med_qty_liquid">Millilitres in bottle</string>
     <string name="add_med_qty_injection">Units or vials</string>
+    <string name="add_med_qty_inhaler">Puffs in inhaler</string>
+    <string name="add_med_qty_drops">Doses in bottle</string>
+    <string name="add_med_qty_spray">Sprays in bottle</string>
+    <string name="add_med_qty_patch">Patches in box</string>
+    <string name="add_med_qty_sachet">Sachets in box</string>
+    <string name="add_med_qty_other">Doses in pack</string>
     <string name="add_med_qty_hint_pack" translatable="false">30</string>
     <string name="add_med_qty_hint_liquid" translatable="false">200</string>
     <string name="add_med_qty_hint_injection" translatable="false">5</string>
+    <string name="add_med_qty_hint_inhaler" translatable="false">200</string>
+    <string name="add_med_qty_hint_drops" translatable="false">60</string>
+    <string name="add_med_qty_hint_spray" translatable="false">120</string>
+    <string name="add_med_qty_hint_patch" translatable="false">10</string>
     <string name="add_med_doses_a_day">Doses a day</string>
     <string name="add_med_fewer_doses">Fewer doses a day</string>
     <string name="add_med_more_doses">More doses a day</string>
@@ -291,6 +311,19 @@
     <string name="add_med_hospital">Hospital</string>
     <string name="add_med_interaction_note">Before saving, the AI checks for possible interactions with your other medications. Only a possible interaction is shown.</string>
     <string name="add_med_save">Save medication</string>
+    <string name="add_med_save_next">Save and next</string>
+    <string name="add_med_scan_progress" tools:ignore="PluralsCandidate">%1$d of %2$d from your prescription. Check it before saving.</string>
+    <plurals name="scan_found_title">
+        <item quantity="one">Found %d medicine</item>
+        <item quantity="other">Found %d medicines</item>
+    </plurals>
+    <string name="scan_found_note">From your prescription. Untick any you don\'t want; you\'ll check each one before it\'s saved.</string>
+    <plurals name="scan_found_add">
+        <item quantity="one">Add %d medicine</item>
+        <item quantity="other">Add %d medicines</item>
+    </plurals>
+    <!-- One found medicine under its name: "500 mg · Pill · 2 a day" -->
+    <string name="scan_found_detail">%1$s · %2$s · %3$d a day</string>
     <string name="add_med_update">Save changes</string>
     <string name="add_med_checking">Checking for interactions…</string>
     <string name="add_med_name_dose_needed">Enter the medicine\'s name and dose</string>
@@ -312,6 +345,34 @@
     <string name="med_form_capsule">Capsule</string>
     <string name="med_form_liquid">Liquid</string>
     <string name="med_form_injection">Injection</string>
+    <string name="med_form_inhaler">Inhaler</string>
+    <string name="med_form_drops">Drops</string>
+    <string name="med_form_spray">Spray</string>
+    <string name="med_form_cream">Cream or ointment</string>
+    <string name="med_form_patch">Patch</string>
+    <string name="med_form_sachet">Sachet</string>
+    <string name="med_form_other">Other</string>
+    <string name="med_form_more">More</string>
+    <plurals name="med_left_puffs">
+        <item quantity="one">%d puff left</item>
+        <item quantity="other">%d puffs left</item>
+    </plurals>
+    <plurals name="med_left_doses">
+        <item quantity="one">%d dose left</item>
+        <item quantity="other">%d doses left</item>
+    </plurals>
+    <plurals name="med_left_sprays">
+        <item quantity="one">%d spray left</item>
+        <item quantity="other">%d sprays left</item>
+    </plurals>
+    <plurals name="med_left_patches">
+        <item quantity="one">%d patch left</item>
+        <item quantity="other">%d patches left</item>
+    </plurals>
+    <plurals name="med_left_sachets">
+        <item quantity="one">%d sachet left</item>
+        <item quantity="other">%d sachets left</item>
+    </plurals>
     <plurals name="med_left_pills">
         <item quantity="one">%d pill left</item>
         <item quantity="other">%d pills left</item>
@@ -612,6 +673,27 @@
     <!-- Reading type, value, unit: "Heart rate · 72 bpm" -->
     <string name="voice_log_reading">%1$s · %2$s %3$s</string>
     <string name="voice_log_period">Period started today · medium flow</string>
+    <string name="voice_help_title">What you can say</string>
+    <string name="voice_help_note">Say it your way. You check everything before it\'s saved.</string>
+    <string name="voice_help_water">Water</string>
+    <string name="voice_help_water_say">\"I drank 500 ml of water\"</string>
+    <string name="voice_help_food">Food</string>
+    <string name="voice_help_food_say">\"I had two eggs and toast\"</string>
+    <string name="voice_help_meds">Medicines</string>
+    <string name="voice_help_meds_say">\"I took my Metformin\" · \"I took my medicines\"</string>
+    <string name="voice_help_mood">Mood</string>
+    <string name="voice_help_mood_say">\"I\'m feeling great\"</string>
+    <string name="voice_help_readings">Readings</string>
+    <string name="voice_help_readings_say">\"Blood pressure 120 over 80\" · \"Heart rate 72\" · \"Weight 68 kilos\"</string>
+    <string name="voice_help_period">Period</string>
+    <string name="voice_help_period_say">\"My period started\"</string>
+    <string name="voice_help_question">Questions</string>
+    <string name="voice_help_question_say">\"How did I sleep this week?\"</string>
+    <string name="voice_help_start">Start speaking</string>
+    <string name="voice_help_got_it">Got it</string>
+    <string name="voice_help_see_examples">See examples</string>
+    <string name="settings_voice_help">What can I say?</string>
+    <string name="settings_voice_help_summary">Examples for the microphone on Home</string>
     <string name="home_voice_mood">mood</string>
     <string name="home_voice_period">period</string>
     <string name="report_summary_title">Summary from your logs</string>

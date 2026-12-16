@@ -29,6 +29,21 @@ public class UiUtils {
             int iconResId,
             View anchorView,
             View.OnClickListener onUndo) {
+        showCustomSnackbar(rootView, context, message, backgroundColor, actionTextColor, iconResId, anchorView,
+                "UNDO", onUndo);
+    }
+
+    /** The same message with a named action (for example "See examples") instead of Undo. */
+    public static void showCustomSnackbar(
+            View rootView,
+            Context context,
+            String message,
+            int backgroundColor,
+            int actionTextColor,
+            int iconResId,
+            View anchorView,
+            String actionLabel,
+            View.OnClickListener action) {
 
         // The dock and bar may have stepped aside while scrolling; bring them back so they can't
         // slide over the message (and its Undo) a moment later.
@@ -41,7 +56,7 @@ public class UiUtils {
         if (host instanceof FloatingBars) ((FloatingBars) host).showBarsNow();
 
         // Long enough to read and reach Undo.
-        Snackbar snackbar = Snackbar.make(rootView, message, onUndo != null ? 6000 : 4000);
+        Snackbar snackbar = Snackbar.make(rootView, message, action != null ? 6000 : 4000);
         View view = snackbar.getView();
         view.setBackgroundTintList(null);
 
@@ -86,8 +101,8 @@ public class UiUtils {
             btnAction.setCompoundDrawablePadding((int) (4 * d));
         }
 
-        // Only offer UNDO when there is something to undo.
-        if (onUndo != null) snackbar.setAction("UNDO", onUndo);
+        // Only offer the action when there is something to do.
+        if (action != null) snackbar.setAction(actionLabel, action);
         snackbar.show();
     }
 
