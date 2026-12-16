@@ -1175,6 +1175,8 @@
     <string name="export_failed">Couldn\'t make the Excel file. Try again.</string>
     <string name="export_subject">My health data (VitalFlow)</string>
     <string name="export_share">Share your data</string>
+    <string name="export_saved">Excel file saved to Downloads</string>
+    <string name="notif_excel_ready_title">Excel file saved</string>
     <string name="export_mood">%1$s (%2$d)</string>
 
     <!-- Report reminders -->

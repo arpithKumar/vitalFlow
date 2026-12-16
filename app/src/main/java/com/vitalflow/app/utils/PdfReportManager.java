@@ -476,33 +476,18 @@ public class PdfReportManager {
     /**
      * Saves to Downloads; null when it couldn't. Callers tell the person (this can run off the main thread).
      */
+    /** Into Downloads from Android 10; before that into the app's exports folder, to be shared. */
     private static Uri savePdf(Context context, PdfDocument doc) {
         String fileName = "VitalFlow_Report_" + System.currentTimeMillis() + ".pdf";
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                ContentValues values = new ContentValues();
-                values.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
-                values.put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf");
-                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-                Uri uri = context.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-                if (uri != null) {
-                    try (OutputStream fos = context.getContentResolver().openOutputStream(uri)) {
-                        doc.writeTo(fos);
-                    }
-                    return uri; // Return MediaStore URI
-                }
-            } else {
-                File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                if (!dir.exists()) dir.mkdirs();
-
-                File file = new File(dir, fileName);
-                try (FileOutputStream fos = new FileOutputStream(file)) {
-                    doc.writeTo(fos);
-                }
-
-                // Return URI via FileProvider
-                return FileShareUtils.uriFor(context, file);
+            if (Downloads.isAvailable()) {
+                return Downloads.save(context, fileName, ExportDelivery.Kind.PDF.mime, doc::writeTo);
             }
+            File file = FileShareUtils.exportFile(context, fileName);
+            try (FileOutputStream fos = new FileOutputStream(file)) {
+                doc.writeTo(fos);
+            }
+            return FileShareUtils.uriFor(context, file);
         } catch (IOException | RuntimeException e) {
             AppLog.error("PdfReport", "Report not saved", e);
         }

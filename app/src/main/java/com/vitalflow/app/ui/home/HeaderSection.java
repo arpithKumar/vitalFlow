@@ -24,6 +24,7 @@ import com.vitalflow.app.ui.privacy.AiConsentSheet;
 import com.vitalflow.app.ui.main.TabSwitcher;
 import com.vitalflow.app.ui.report.ReportViewModel;
 import com.vitalflow.app.ui.story.WrappedDialogFragment;
+import com.vitalflow.app.utils.ExportDelivery;
 import com.vitalflow.app.utils.DateKeys;
 import com.vitalflow.app.utils.InsightEngine;
 import com.vitalflow.app.utils.NotificationHelper;
@@ -193,7 +194,7 @@ final class HeaderSection extends HomeSection {
         reports.getReportData().observe(getViewLifecycleOwner(), report -> {
             if (!reports.claimForExport(report)) return;
             Uri pdf = PdfReportManager.createReport(requireContext(), report);
-            if (pdf != null) NotificationHelper.showDownloadComplete(requireContext(), pdf);
+            if (pdf != null) ExportDelivery.deliver(requireContext(), pdf, ExportDelivery.Kind.PDF);
             else Toast.makeText(getContext(), R.string.home_pdf_failed, Toast.LENGTH_SHORT).show();
         });
         reports.getErrorState().observe(getViewLifecycleOwner(), error -> {
