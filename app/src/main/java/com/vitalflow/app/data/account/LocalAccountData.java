@@ -52,6 +52,16 @@ public class LocalAccountData {
         setOwner(uid);
     }
 
+    /**
+     * True when the phone holds another account's data (kept after it logged out). Signing in must
+     * then erase it first, so ask the person before going on.
+     */
+    @WorkerThread
+    public boolean holdsAnotherAccount(String uid) {
+        String owner = owner();
+        return owner != null && !owner.equals(uid);
+    }
+
     /** On app start: someone signed in before owners were recorded keeps their data. */
     public void adoptOnAppStart(@Nullable String uid) {
         if (LocalDataOwner.onAppStart(owner(), uid) == LocalDataOwner.Action.ADOPT) setOwner(uid);
