@@ -24,7 +24,6 @@
     <string name="settings_oled_needs_dark">Turn on Dark theme to use true black.</string>
     <string name="settings_crash_reports_title">Share crash reports</string>
     <string name="settings_crash_reports_summary">Anonymous. Sends details of crashes and errors (never your health data), device model and Android version to help fix bugs. Off by default.</string>
-    <string name="daily_reminders">Daily reminders</string>
 
     <!-- App lock -->
     <string name="app_lock_title">VitalFlow is locked</string>
@@ -224,7 +223,6 @@
     <string name="exact_alarm_allow">Allow on-time reminders</string>
     <string name="exact_alarm_not_now">Not now</string>
     <string name="exact_alarm_footer">Change this any time in Settings.</string>
-    <string name="settings_exact_alarm_title">On-time reminders</string>
     <string name="settings_exact_alarm_on">On</string>
     <string name="settings_exact_alarm_off">Off · reminders can be up to an hour late</string>
     <string name="settings_exact_alarm_allow">Allow</string>
@@ -959,7 +957,6 @@
     <string name="settings_persona_set">Coach: %1$s</string>
     <string name="settings_oled">OLED true black</string>
     <string name="settings_oled_summary">Pure black background for OLED screens</string>
-    <string name="settings_reminders_summary">A daily nudge to log water and meds</string>
     <string name="settings_app_lock">App lock</string>
     <string name="settings_app_lock_summary">Fingerprint, face or screen lock to open</string>
     <string name="settings_health_data_row">Your health data</string>
@@ -1291,14 +1288,23 @@
 
     <!-- Report reminders -->
     <string name="settings_group_notifications">Notifications</string>
-    <string name="settings_doses_left">Doses left today</string>
-    <string name="settings_doses_left_summary">One summary in the evening, only if something is still to take</string>
-    <string name="settings_period_coming">Period coming</string>
+    <string name="settings_notif_water">Water</string>
+    <string name="settings_notif_meds">Medicines</string>
+    <string name="settings_notif_cycle">Cycle</string>
+    <string name="settings_notif_readings">Readings</string>
+    <string name="settings_notif_report">Report</string>
+    <string name="settings_notif_water_title">Once a day</string>
+    <string name="settings_notif_water_summary">A nudge to log water if you haven\'t in a while</string>
+    <string name="settings_notif_exact_title">Exact times</string>
+    <string name="settings_notif_report_title">Weekly and monthly</string>
+    <string name="settings_doses_left">Evening summary</string>
+    <string name="settings_doses_left_summary">Lists the doses still to take today, if there are any</string>
+    <string name="settings_period_coming">Before my period</string>
     <string name="settings_period_coming_summary">2 days before, on the day, and if it\'s late. Needs 2 periods logged.</string>
     <string name="settings_fertile">Fertile window</string>
     <string name="settings_fertile_summary">The day it starts, at the same time</string>
-    <string name="settings_reading_check">Reading check-in</string>
-    <string name="settings_reading_check_summary">When a reading hasn\'t been logged for a week, at 6 PM</string>
+    <string name="settings_reading_check">After a week without one</string>
+    <string name="settings_reading_check_summary">A nudge at 6 PM to log the readings you pick</string>
     <string name="settings_remind_at">At %1$s</string>
     <string name="settings_remind_time_title">Remind me at</string>
     <string name="settings_report_reminders">Report reminders</string>

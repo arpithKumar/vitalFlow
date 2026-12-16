@@ -580,6 +580,10 @@
                     style="@style/Widget.VitalFlow.SettingsGroup"
                     android:text="@string/settings_group_notifications" />
 
+                <TextView
+                    style="@style/Widget.VitalFlow.SettingsSubhead"
+                    android:text="@string/settings_notif_water" />
+
                 <LinearLayout
                     android:id="@+id/rowNotifications"
                     style="@style/Widget.VitalFlow.SettingsRow">
@@ -598,12 +602,12 @@
 
                         <TextView
                             style="@style/Widget.VitalFlow.SettingsTitle"
-                            android:text="@string/daily_reminders"
+                            android:text="@string/settings_notif_water_title"
                             android:textColor="@color/lumen_ink" />
 
                         <TextView
                             style="@style/Widget.VitalFlow.SettingsSummary"
-                            android:text="@string/settings_reminders_summary" />
+                            android:text="@string/settings_notif_water_summary" />
                     </LinearLayout>
 
                     <com.google.android.material.materialswitch.MaterialSwitch
@@ -614,6 +618,10 @@
                         android:focusable="false"
                         android:importantForAccessibility="no" />
                 </LinearLayout>
+
+                <TextView
+                    style="@style/Widget.VitalFlow.SettingsSubhead"
+                    android:text="@string/settings_notif_meds" />
 
                 <LinearLayout
                     android:id="@+id/rowExactAlarm"
@@ -633,7 +641,7 @@
 
                         <TextView
                             style="@style/Widget.VitalFlow.SettingsTitle"
-                            android:text="@string/settings_exact_alarm_title"
+                            android:text="@string/settings_notif_exact_title"
                             android:textColor="@color/lumen_ink" />
 
                         <TextView
@@ -699,6 +707,10 @@
                     android:insetBottom="4dp"
                     app:icon="@drawable/ic_tb_clock"
                     tools:text="At 8:00 PM" />
+
+                <TextView
+                    style="@style/Widget.VitalFlow.SettingsSubhead"
+                    android:text="@string/settings_notif_cycle" />
 
                 <LinearLayout
                     android:id="@+id/rowPeriodComing"
@@ -782,6 +794,10 @@
                         android:importantForAccessibility="no" />
                 </LinearLayout>
 
+                <TextView
+                    style="@style/Widget.VitalFlow.SettingsSubhead"
+                    android:text="@string/settings_notif_readings" />
+
                 <LinearLayout
                     android:id="@+id/rowReadingCheck"
                     style="@style/Widget.VitalFlow.SettingsRow">
@@ -859,6 +875,10 @@
 
                 </com.google.android.material.chip.ChipGroup>
 
+                <TextView
+                    style="@style/Widget.VitalFlow.SettingsSubhead"
+                    android:text="@string/settings_notif_report" />
+
                 <LinearLayout
                     android:id="@+id/rowReportReminders"
                     style="@style/Widget.VitalFlow.SettingsRow">
@@ -877,7 +897,7 @@
 
                         <TextView
                             style="@style/Widget.VitalFlow.SettingsTitle"
-                            android:text="@string/settings_report_reminders"
+                            android:text="@string/settings_notif_report_title"
                             android:textColor="@color/lumen_ink" />
 
                         <TextView

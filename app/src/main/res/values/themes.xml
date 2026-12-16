@@ -677,6 +677,16 @@
         <item name="android:textSize">13sp</item>
     </style>
 
+    <!-- A small heading inside a settings group (Notifications › Water, Medicines…) -->
+    <style name="Widget.VitalFlow.SettingsSubhead" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">14dp</item>
+        <item name="android:fontFamily">@font/manrope_medium</item>
+        <item name="android:textColor">@color/lumen_ink</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
     <!-- A settings row: icon disc, title and summary, something on the right -->
     <style name="Widget.VitalFlow.SettingsRow" parent="Widget.VitalFlow.GlanceRow">
         <item name="android:minHeight">64dp</item>
