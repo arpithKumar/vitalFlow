@@ -26,6 +26,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.vitalflow.app.utils.Goals;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.databinding.FragmentHomeBinding;
@@ -186,6 +187,8 @@ final class HydrationSection extends HomeSection {
                 goal -> {
                     DailyHealth now = host.today();
                     if (now == null) return;
+                    // The goal is a setting: today and every day after start from it.
+                    Goals.setWater(requireContext(), goal);
                     now.setWaterGoalMl(goal);
                     host.saveDay();
                 });

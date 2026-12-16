@@ -1,5 +1,6 @@
 package com.vitalflow.app.ui.home;
 
+import com.vitalflow.app.utils.Goals;
 import com.vitalflow.app.utils.UiUtils;
 import android.Manifest;
 import android.animation.Animator;
@@ -204,12 +205,17 @@ public class HomeFragment extends Fragment implements SensorEventListener {
             stopStatsShimmer();
             if (day == null) {
                 // First open today: make today's row (the observer then shows it).
-                int goal = requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE)
-                        .getInt("daily_water_goal_ml", 2000);
-                viewModel.insertDailyHealth(new DailyHealth(todayKey, 0, goal, 0, "0h 0m", 0));
+                viewModel.insertDailyHealth(new DailyHealth(todayKey, 0, Goals.water(requireContext()), 0, "0h 0m", 0));
                 return;
             }
             currentDay = day;
+            // Today follows the goal setting, even when its row came from elsewhere (a sync from
+            // another phone, a widget tap or Health Connect before the goal was chosen).
+            int goal = Goals.water(requireContext());
+            if (todayKey.equals(day.getDate()) && day.getWaterGoalMl() != goal) {
+                day.setWaterGoalMl(goal);
+                saveDay();
+            }
             if (sensorStepsToday > day.getStepCount()) {
                 day.setStepCount(sensorStepsToday);
                 saveDay();

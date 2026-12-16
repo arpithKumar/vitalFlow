@@ -1,6 +1,7 @@
 package com.vitalflow.app.widget;
 
 import io.reactivex.rxjava3.core.Completable;
+import com.vitalflow.app.utils.Goals;
 import com.vitalflow.app.utils.DateKeys;
 import android.annotation.SuppressLint;
 import android.app.PendingIntent;
@@ -143,15 +144,15 @@ public class WaterWidgetProvider extends AppWidgetProvider {
         Completable write;
         String done, failure;
         if (ACTION_ADD_WATER.equals(action)) {
-            write = appDao.addWater(today, 250, now);
+            write = appDao.addWater(today, 250, Goals.water(context), now);
             done = context.getString(R.string.widget_water_added);
             failure = "Water not added from the widget";
         } else if (ACTION_RESET_WATER.equals(action)) {
-            write = appDao.resetWater(today, now);
+            write = appDao.resetWater(today, Goals.water(context), now);
             done = context.getString(R.string.widget_water_reset);
             failure = "Water not reset from the widget";
         } else if (ACTION_LOG_MOOD.equals(action)) {
-            write = appDao.setMood(today, intent.getIntExtra(EXTRA_MOOD_VALUE, 3), now);
+            write = appDao.setMood(today, intent.getIntExtra(EXTRA_MOOD_VALUE, 3), Goals.water(context), now);
             done = context.getString(R.string.widget_mood_saved);
             failure = "Mood not saved from the widget";
         } else {

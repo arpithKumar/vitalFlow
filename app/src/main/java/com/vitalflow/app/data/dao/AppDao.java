@@ -139,9 +139,12 @@ public interface AppDao {
     @Query("UPDATE daily_health SET moodRating = :mood, updatedAt = :now, pendingSync = 1 WHERE date = :date")
     Completable setMoodOfDay(String date, int mood, long now);
 
-    /** Makes sure the day has a row (water goal 2000 ml when new), so single-column updates have one to change. */
-    default Completable ensureDay(String date, long now) {
-        DailyHealth empty = new DailyHealth(date, 0, 2000, 0, "0h 0m", 0);
+    /**
+     * Makes sure the day has a row (with the person's water goal, {@code goalMl}, when new), so
+     * single-column updates have one to change.
+     */
+    default Completable ensureDay(String date, int goalMl, long now) {
+        DailyHealth empty = new DailyHealth(date, 0, goalMl, 0, "0h 0m", 0);
         empty.setUpdatedAt(now);
         empty.setPendingSync(true);
         return clearDeletion(SyncDeletion.DAILY_HEALTH, date).andThen(putDailyHealthIfAbsent(empty));
@@ -149,16 +152,16 @@ public interface AppDao {
 
     // One statement per change, so quick taps and saves from other screens all count.
 
-    default Completable addWater(String date, int ml, long now) {
-        return ensureDay(date, now).andThen(addWaterToDay(date, ml, now));
+    default Completable addWater(String date, int ml, int goalMl, long now) {
+        return ensureDay(date, goalMl, now).andThen(addWaterToDay(date, ml, now));
     }
 
-    default Completable resetWater(String date, long now) {
-        return ensureDay(date, now).andThen(resetWaterOfDay(date, now));
+    default Completable resetWater(String date, int goalMl, long now) {
+        return ensureDay(date, goalMl, now).andThen(resetWaterOfDay(date, now));
     }
 
-    default Completable setMood(String date, int mood, long now) {
-        return ensureDay(date, now).andThen(setMoodOfDay(date, mood, now));
+    default Completable setMood(String date, int mood, int goalMl, long now) {
+        return ensureDay(date, goalMl, now).andThen(setMoodOfDay(date, mood, now));
     }
 
     /**
@@ -166,8 +169,9 @@ public interface AppDao {
      * one statement, so what the user saved meanwhile (water, mood, goal) is never overwritten.
      * Creates the day's row if there is none. {@code sleep} "0h 0m" or null means none recorded.
      */
-    default Completable applyHealthConnect(String date, @Nullable Long steps, @Nullable String sleep, long now) {
-        Completable result = ensureDay(date, now);
+    default Completable applyHealthConnect(String date, @Nullable Long steps, @Nullable String sleep, int goalMl,
+                                           long now) {
+        Completable result = ensureDay(date, goalMl, now);
         if (steps != null && steps > 0) {
             result = result.andThen(raiseDailySteps(date, (int) Math.min(steps, Integer.MAX_VALUE), now));
         }

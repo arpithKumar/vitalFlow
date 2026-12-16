@@ -13,6 +13,7 @@ import androidx.work.WorkManager;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import com.vitalflow.app.utils.Goals;
 import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Vital;
@@ -82,7 +83,8 @@ public class HealthSyncWorker extends Worker {
         try {
             if (!latch.await(15, TimeUnit.SECONDS)) AppLog.warn(TAG, "Health Connect answered only partly; saving what arrived");
             // Steps and sleep only: water, mood or goals saved meanwhile are kept.
-            appDao.applyHealthConnect(DateKeys.today(), steps.get(), sleep.get(), System.currentTimeMillis())
+            appDao.applyHealthConnect(DateKeys.today(), steps.get(), sleep.get(),
+                            Goals.water(getApplicationContext()), System.currentTimeMillis())
                     .blockingAwait();
             if (avgBpm.get() > 0) {
                 // One entry per day, replaced as the average changes.

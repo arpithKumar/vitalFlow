@@ -12,6 +12,7 @@ import com.vitalflow.app.data.AppDatabase;
 import com.vitalflow.app.utils.SecurePrefsHelper;
 import com.vitalflow.app.utils.WidgetUpdateHelper;
 
+import java.util.Set;
 import java.io.File;
 
 import javax.inject.Inject;
@@ -44,7 +45,10 @@ public class LocalAccountData {
     /** Before a sign-in syncs: erase another account's data, then record this one as the owner. */
     @WorkerThread
     public void prepareForSignIn(String uid) {
-        if (LocalDataOwner.onSignIn(owner(), uid) == LocalDataOwner.Action.WIPE) wipe();
+        String owner = owner();
+        // With no owner yet (a new install, or after a log out) the name and goals from onboarding
+        // were chosen by this person just now: keep them.
+        if (LocalDataOwner.onSignIn(owner, uid) == LocalDataOwner.Action.WIPE) wipe(owner == null);
         setOwner(uid);
     }
 
@@ -61,11 +65,21 @@ public class LocalAccountData {
     @SuppressLint("ApplySharedPref")
     @WorkerThread
     public void wipe() {
+        wipe(false);
+    }
+
+    @SuppressLint("ApplySharedPref") // see wipe()
+    @WorkerThread
+    private void wipe(boolean keepOnboarding) {
         database.clearAllTables();
 
         SharedPreferences prefs = context.getSharedPreferences(AccountPrefs.FILE, Context.MODE_PRIVATE);
         SharedPreferences.Editor editor = prefs.edit();
-        for (String key : AccountPrefs.keysToRemove(prefs.getAll().keySet())) editor.remove(key);
+        Set<String> stored = prefs.getAll().keySet();
+        for (String key : keepOnboarding ? AccountPrefs.keysToRemoveBeforeFirstSignIn(stored)
+                : AccountPrefs.keysToRemove(stored)) {
+            editor.remove(key);
+        }
         editor.commit();
 
         SecurePrefsHelper.clearAll(context);

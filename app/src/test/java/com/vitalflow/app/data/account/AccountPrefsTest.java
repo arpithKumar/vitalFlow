@@ -28,4 +28,19 @@ public class AccountPrefsTest {
         // A setting added later is treated as the account's unless it is listed as the phone's.
         assertEquals(Set.of("some_new_setting"), AccountPrefs.keysToRemove(Set.of("some_new_setting")));
     }
+
+    @Test
+    public void firstSignIn_keepsOnboardingAnswers_butErasesTheRest() {
+        // Onboarding is answered before the first sign-in; that sign-in erases leftovers of unknown
+        // owner, but the name and goals just chosen belong to the person signing in.
+        Set<String> stored = Set.of("onboard_name", "daily_water_goal_ml", "sleep_goal_hours",
+                "streak_count", "IS_FIRST_RUN");
+        assertEquals(Set.of("streak_count"), AccountPrefs.keysToRemoveBeforeFirstSignIn(stored));
+    }
+
+    @Test
+    public void logOut_stillErasesOnboardingAnswers() {
+        assertEquals(Set.of("onboard_name", "daily_water_goal_ml", "sleep_goal_hours"),
+                AccountPrefs.keysToRemove(Set.of("onboard_name", "daily_water_goal_ml", "sleep_goal_hours")));
+    }
 }

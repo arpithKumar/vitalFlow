@@ -1,5 +1,6 @@
 package com.vitalflow.app.receivers;
 
+import com.vitalflow.app.utils.Goals;
 import com.vitalflow.app.R;
 
 import android.annotation.SuppressLint;
@@ -41,7 +42,7 @@ public class WaterActionReceiver extends BroadcastReceiver {
             final PendingResult pendingResult = goAsync();
 
             // One statement, so water logged elsewhere at the same moment is added, not overwritten.
-            appDao.addWater(DateKeys.today(), amountToAdd, System.currentTimeMillis())
+            appDao.addWater(DateKeys.today(), amountToAdd, Goals.water(context), System.currentTimeMillis())
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe(() -> {
