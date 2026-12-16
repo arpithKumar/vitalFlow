@@ -119,6 +119,12 @@ Only what each feature needs. No names, emails, or account ids. Photos are sent 
 feature the person opened. Consent and the off switch work as they do now (Settings → Privacy &
 account).
 
+Chat (owner's decision, 16 Dec 2026): each typed message carries the person's own logs so questions
+about them can be answered: the last 7 days of water, steps, sleep and mood; today's doses and the
+last 7 days' taken/skipped counts **by medicine name**; up to three readings per type from the last
+30 days; and the cycle day (`ui/chatbot/ChatLogs`). Still no name, email or account id. The
+emergency check runs on the typed words before anything is gathered or sent.
+
 ## 6. Feedback and the remote off switch
 
 **Feedback.** Every AI reply in the chat has 👍, 👎 and "Report". A report asks for a reason
