@@ -133,11 +133,24 @@ public class UiUtils {
      * the last button stays visible and the sheet's colour still runs to the bottom of the screen.
      */
     private static void keepAboveSystemBars(@Nullable View content) {
+        padBottomFor(content, WindowInsetsCompat.Type.navigationBars() | WindowInsetsCompat.Type.ime());
+    }
+
+    /**
+     * The end of a main screen's content clears the floating bar ({@code tab_content_end_space}), but
+     * the bar itself sits above the system navigation, so the content must also clear that: tall with
+     * three buttons, a sliver with the gesture handle. Adds it to the view's own bottom padding.
+     */
+    public static void clearNavigationBar(@Nullable View content) {
+        padBottomFor(content, WindowInsetsCompat.Type.navigationBars());
+    }
+
+    private static void padBottomFor(@Nullable View content, int types) {
         if (content == null || content.getTag(R.id.tag_sheet_base_padding) != null) return;
         final int base = content.getPaddingBottom();
         content.setTag(R.id.tag_sheet_base_padding, base);
         ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
-            Insets bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars() | WindowInsetsCompat.Type.ime());
+            Insets bottom = insets.getInsets(types);
             v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), base + bottom.bottom);
             return insets;
         });

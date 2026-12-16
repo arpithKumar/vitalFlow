@@ -79,6 +79,8 @@ public class PeriodFragment extends Fragment implements DockActions {
         viewModel = new ViewModelProvider(this).get(PeriodViewModel.class);
 
         StatusBarFit.apply(binding.getRoot(), binding.cycleContent, binding.statusScrim, binding.cycleScroll, binding.swipeRefresh);
+        // The end of the page clears the system navigation too (three buttons need more room).
+        UiUtils.clearNavigationBar(binding.cycleContent);
         binding.btnBack.setOnClickListener(v -> Navigation.findNavController(view).navigateUp());
         setupPullToRefresh();
 

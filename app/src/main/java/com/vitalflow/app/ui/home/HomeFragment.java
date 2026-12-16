@@ -1,5 +1,6 @@
 package com.vitalflow.app.ui.home;
 
+import com.vitalflow.app.utils.UiUtils;
 import android.Manifest;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -181,6 +182,8 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         todayKey = DateKeys.today();
         viewModel.setDate(todayKey);
         StatusBarFit.apply(binding.getRoot(), binding.homeContent, binding.statusScrim, binding.homeScroll, binding.swipeRefresh);
+        // The end of the page clears the system navigation too (three buttons need more room).
+        UiUtils.clearNavigationBar(binding.homeContent);
 
         header = new HeaderSection(this, binding, reportViewModel);
         hydration = new HydrationSection(this, binding);
