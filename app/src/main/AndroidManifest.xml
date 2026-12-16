@@ -155,6 +155,10 @@
         </receiver>
 
         <receiver
+            android:name=".reminders.HealthReminderReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".receivers.WaterActionReceiver"
             android:exported="false">
             <intent-filter>

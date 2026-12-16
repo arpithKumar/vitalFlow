@@ -87,6 +87,19 @@ public class NotificationHelper {
                 .setColor(ContextCompat.getColor(context, hue));
     }
 
+    /**
+     * As {@link #lumen}, for health details (medicine names, cycle dates, readings): the lock screen
+     * shows only "Reminder · Unlock to see it"; the rest appears after unlocking.
+     */
+    public static NotificationCompat.Builder privateLumen(Context context, String channel, @ColorRes int hue) {
+        NotificationCompat.Builder hidden = lumen(context, channel, hue)
+                .setContentTitle(context.getString(R.string.notif_private_title))
+                .setContentText(context.getString(R.string.notif_private_body));
+        return lumen(context, channel, hue)
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .setPublicVersion(hidden.build());
+    }
+
     public static void post(Context context, int id, NotificationCompat.Builder builder) {
         try {
             NotificationManagerCompat.from(context).notify(id, builder.build());
@@ -131,7 +144,7 @@ public class NotificationHelper {
 
     public static void sendLowStockAlert(Context context, String medName, int count) {
         String body = context.getResources().getQuantityString(R.plurals.notif_refill_body, count, count);
-        post(context, medName.hashCode(), lumen(context, CHANNEL_ID_MEDS, R.color.lumen_hue_violet)
+        post(context, medName.hashCode(), privateLumen(context, CHANNEL_ID_MEDS, R.color.lumen_hue_violet)
                 .setContentTitle(context.getString(R.string.notif_refill_title, medName))
                 .setContentText(body)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -166,7 +179,7 @@ public class NotificationHelper {
         String time = displayTime != null ? displayTime : "";
         String body = dosage.isEmpty() ? context.getString(R.string.notif_dose_body_time, time)
                 : context.getString(R.string.notif_dose_body, dosage, time);
-        post(context, uniqueId, lumen(context, CHANNEL_ID_MEDS, R.color.lumen_hue_violet)
+        post(context, uniqueId, privateLumen(context, CHANNEL_ID_MEDS, R.color.lumen_hue_violet)
                 .setContentTitle(context.getString(R.string.notif_dose_title, med.getName()))
                 .setContentText(body)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -195,7 +208,7 @@ public class NotificationHelper {
         String at = java.time.LocalTime.now().plusHours(1)
                 .format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT));
         String name = medName != null ? medName : context.getString(R.string.notif_snooze_any);
-        post(context, 9001, lumen(context, CHANNEL_ID_MEDS, R.color.lumen_hue_violet)
+        post(context, 9001, privateLumen(context, CHANNEL_ID_MEDS, R.color.lumen_hue_violet)
                 .setContentTitle(context.getString(R.string.notif_snooze_title))
                 .setContentText(context.getString(R.string.notif_snooze_body, name, at))
                 .setPriority(NotificationCompat.PRIORITY_LOW)

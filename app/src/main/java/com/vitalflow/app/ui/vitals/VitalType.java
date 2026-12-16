@@ -27,7 +27,7 @@ public enum VitalType {
     final float bandLow, bandHigh;
     public @StringRes final int label;
     /** The name inside a sentence (lower case where the language does that). */
-    @StringRes final int inSentence;
+    public @StringRes final int inSentence;
     public @DrawableRes final int icon;
     public @ColorRes final int hue, wash;
 

@@ -18,17 +18,17 @@ import java.util.List;
  * Today's doses for the chat's "Meds due today": worked out by the app from the schedule, so the
  * answer is exact and nothing is sent to the AI.
  */
-final class DosesToday {
+public final class DosesToday {
 
-    enum Status { TAKEN, OVERDUE, DUE }
+    public enum Status { TAKEN, OVERDUE, DUE }
 
-    record Dose(String name, @Nullable String dosage, LocalTime time, Status status) {
+    public record Dose(String name, @Nullable String dosage, LocalTime time, Status status) {
     }
 
     private DosesToday() {
     }
 
-    static List<Dose> of(@Nullable List<Medication> meds, LocalDateTime now) {
+    public static List<Dose> of(@Nullable List<Medication> meds, LocalDateTime now) {
         List<Dose> doses = new ArrayList<>();
         if (meds == null) return doses;
         LocalDate day = now.toLocalDate();
