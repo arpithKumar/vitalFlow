@@ -33,10 +33,6 @@ public class CycleRepository {
         return dao.getAllLogsSync();
     }
 
-    public Single<List<PeriodLog>> lastThreeCycles() {
-        return dao.getLast3CyclesSync();
-    }
-
     public Completable save(PeriodLog log) {
         return dao.insertPeriodLog(log);
     }

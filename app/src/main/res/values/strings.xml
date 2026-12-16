@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">VitalFlow</string>
 
     <!-- Settings: crash reporting (opt-in) -->
@@ -1139,6 +1139,7 @@
     <string name="pdf_avg_water">Water a day</string>
     <string name="pdf_cycle">Cycle</string>
     <string name="pdf_not_enough">Not enough data</string>
+    <string name="pdf_not_logged">Not logged</string>
     <string name="pdf_heart_rate">Heart rate</string>
     <string name="pdf_heart_rate_key">Recent readings, oldest first. The shaded band is 60–100 bpm.</string>
     <string name="pdf_medicines">Medicines</string>
@@ -1150,19 +1151,24 @@
     <string name="pdf_col_dose">Dose</string>
     <string name="pdf_col_when">When</string>
     <string name="pdf_col_today">Today</string>
+    <string name="pdf_col_last_30">Last 30 days</string>
+    <string name="pdf_doses_30" tools:ignore="PluralsCandidate">%1$d taken, %2$d skipped</string>
+    <string name="pdf_none_marked">None marked</string>
+    <string name="pdf_col_started">Started</string>
+    <string name="pdf_col_period_days">Period</string>
+    <string name="pdf_col_cycle_length">Cycle length</string>
+    <plurals name="pdf_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
     <string name="pdf_col_reading">Reading</string>
     <string name="pdf_col_value">Value</string>
     <string name="pdf_col_notes">Notes</string>
     <string name="pdf_col_date">Date</string>
-    <string name="pdf_col_flow">Flow</string>
     <string name="pdf_col_symptoms">Symptoms</string>
     <string name="pdf_all_taken">All taken</string>
     <string name="pdf_skipped">Skipped</string>
     <string name="pdf_flag_key">Values in red are outside the usual range (heart rate above 100 bpm, oxygen below 95%).</string>
-    <string name="pdf_flow_none">None</string>
-    <string name="pdf_flow_light">Light</string>
-    <string name="pdf_flow_medium">Medium</string>
-    <string name="pdf_flow_heavy">Heavy</string>
 
     <!-- Excel export -->
     <string name="export_making">Making your Excel file…</string>

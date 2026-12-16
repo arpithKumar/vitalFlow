@@ -1,5 +1,8 @@
 package com.vitalflow.app.utils;
 
+import com.vitalflow.app.data.entity.MedicationHistory;
+import com.vitalflow.app.ui.period.CyclePrediction;
+import com.vitalflow.app.ui.report.ReportFigures;
 import android.content.ContentValues;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -70,7 +73,7 @@ public class PdfReportManager {
             pdf.summary(data);
             pdf.glance(data);
             pdf.heartRate(data.recentVitals);
-            pdf.medicines(data.activeMedications);
+            pdf.medicines(data.activeMedications, data.medicineHistory);
             pdf.readings(data.recentVitals);
             pdf.cycle(data.recentCycles);
             pdf.notes();
@@ -230,8 +233,10 @@ public class PdfReportManager {
         void glance(Report data) {
             List<DailyHealth> days = data.last30DaysStats != null ? data.last30DaysStats : new ArrayList<>();
             NumberFormat whole = NumberFormat.getIntegerInstance();
-            double steps = days.stream().mapToInt(DailyHealth::getStepCount).average().orElse(0);
-            double water = days.stream().mapToInt(DailyHealth::getWaterIntakeMl).average().orElse(0);
+            // Only days with something logged count, so a day without a log doesn't pull the average down
+            // and steps never synced read "Not logged" rather than 0.
+            Double steps = ReportFigures.averageSteps(days);
+            Double water = ReportFigures.averageWater(days);
             NumberFormat litres = NumberFormat.getNumberInstance();
             litres.setMinimumFractionDigits(1);
             litres.setMaximumFractionDigits(1);
@@ -246,9 +251,12 @@ public class PdfReportManager {
 
             section(R.string.pdf_glance, R.color.lumen_hue_green, 70);
             float gap = 10, tileW = (W - 2 * M - 2 * gap) / 3f;
-            tile(M, c.getString(R.string.pdf_avg_steps), whole.format(Math.round(steps)), R.color.lumen_wash_green, R.color.lumen_hue_green, tileW);
+            String notLogged = c.getString(R.string.pdf_not_logged);
+            tile(M, c.getString(R.string.pdf_avg_steps), steps == null ? notLogged : whole.format(Math.round(steps)),
+                    R.color.lumen_wash_green, R.color.lumen_hue_green, tileW);
             tile(M + tileW + gap, c.getString(R.string.pdf_avg_water),
-                    c.getString(R.string.widget_litres, litres.format(water / 1000.0)), R.color.lumen_wash_blue, R.color.lumen_hue_blue, tileW);
+                    water == null ? notLogged : c.getString(R.string.widget_litres, litres.format(water / 1000.0)),
+                    R.color.lumen_wash_blue, R.color.lumen_hue_blue, tileW);
             tile(M + 2 * (tileW + gap), c.getString(R.string.pdf_cycle), cycle, R.color.lumen_wash_magenta, R.color.lumen_hue_magenta, tileW);
             y += 70;
         }
@@ -357,11 +365,13 @@ public class PdfReportManager {
             canvas.drawLine(M, y, W - M, y, line());
         }
 
-        void medicines(@Nullable List<Medication> meds) {
+        void medicines(@Nullable List<Medication> meds, @Nullable List<MedicationHistory> history) {
             if (meds == null || meds.isEmpty()) return;
             section(R.string.pdf_medicines, R.color.lumen_hue_violet, 60);
-            float[] cols = {0f, 0.30f, 0.48f, 0.78f};
-            tableHead(cols, R.string.pdf_col_medicine, R.string.pdf_col_dose, R.string.pdf_col_when, R.string.pdf_col_today);
+            float[] cols = {0f, 0.25f, 0.39f, 0.61f, 0.79f};
+            tableHead(cols, R.string.pdf_col_medicine, R.string.pdf_col_dose, R.string.pdf_col_when, R.string.pdf_col_today,
+                    R.string.pdf_col_last_30);
+            long monthAgo = System.currentTimeMillis() - 30L * 24 * 60 * 60 * 1000;
             DateTimeFormatter time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT);
             for (Medication m : meds) {
                 List<String> times = new ArrayList<>();
@@ -385,7 +395,10 @@ public class PdfReportManager {
                     today = c.getResources().getQuantityString(R.plurals.meds_status_partial,
                             m.getFrequencyPerDay(), m.getTimesTakenToday(), m.getFrequencyPerDay());
                 }
-                row(cols, new String[]{m.getName(), m.getDosage(), when, today}, new int[]{0, 0, 0, colour});
+                int[] doses = ReportFigures.doses(history, m.getId(), monthAgo);
+                String month = doses[0] + doses[1] == 0 ? c.getString(R.string.pdf_none_marked)
+                        : c.getString(R.string.pdf_doses_30, doses[0], doses[1]);
+                row(cols, new String[]{m.getName(), m.getDosage(), when, today, month}, new int[]{0, 0, 0, colour, 0});
             }
         }
 
@@ -420,30 +433,23 @@ public class PdfReportManager {
         }
 
         void cycle(@Nullable List<PeriodLog> logs) {
-            if (logs == null || logs.isEmpty()) return;
+            List<CyclePrediction.Cycle> cycles = ReportFigures.cycles(logs);
+            if (cycles.isEmpty()) return;
             section(R.string.pdf_cycle_history, R.color.lumen_hue_magenta, 60);
-            float[] cols = {0f, 0.30f, 0.50f};
-            tableHead(cols, R.string.pdf_col_date, R.string.pdf_col_flow, R.string.pdf_col_symptoms);
+            float[] cols = {0f, 0.24f, 0.40f, 0.58f};
+            tableHead(cols, R.string.pdf_col_started, R.string.pdf_col_period_days, R.string.pdf_col_cycle_length,
+                    R.string.pdf_col_symptoms);
             DateTimeFormatter f = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM);
-            for (PeriodLog log : logs) {
-                String date;
-                try {
-                    date = LocalDate.parse(log.date).format(f);
-                } catch (DateTimeParseException | NullPointerException e) {
-                    date = log.date;
-                }
-                int flow = !log.isFlow ? R.string.pdf_flow_none
-                        : log.flowIntensity >= 3 ? R.string.pdf_flow_heavy
-                        : log.flowIntensity == 2 ? R.string.pdf_flow_medium : R.string.pdf_flow_light;
+            for (CyclePrediction.Cycle cycle : cycles) {
                 List<String> names = new ArrayList<>();
-                if (log.symptoms != null) {
-                    for (String stored : log.symptoms.split(",")) {
-                        if (!stored.trim().isEmpty()) names.add(PeriodSymptom.label(c, stored));
-                    }
-                }
-                String symptoms = String.join(", ", names);
-                row(cols, new String[]{date, c.getString(flow), symptoms},
-                        new int[]{0, log.isFlow ? R.color.lumen_hue_magenta : R.color.lumen_muted, 0});
+                for (String stored : ReportFigures.symptoms(logs, cycle)) names.add(PeriodSymptom.label(c, stored));
+                String length = cycle.lengthDays() > 0
+                        ? c.getResources().getQuantityString(R.plurals.pdf_days, cycle.lengthDays(), cycle.lengthDays())
+                        : "–";
+                row(cols, new String[]{cycle.start().format(f),
+                                c.getResources().getQuantityString(R.plurals.pdf_days, cycle.durationDays(), cycle.durationDays()),
+                                length, String.join(", ", names)},
+                        new int[]{R.color.lumen_hue_magenta, 0, 0, 0});
             }
         }
 
