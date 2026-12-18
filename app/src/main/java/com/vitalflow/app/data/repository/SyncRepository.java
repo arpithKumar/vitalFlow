@@ -21,6 +21,7 @@ import com.google.firebase.firestore.Source;
 import com.google.firebase.firestore.WriteBatch;
 import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.ai.safety.AiFeedback;
+import com.vitalflow.app.data.account.ProfilePhoto;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.FoodLog;
@@ -197,6 +198,7 @@ public class SyncRepository {
         notifyProgress(listener, ++step, steps);
         for (Synced<?> c : collections) upload(uid, c);
         uploadDeletions(uid);
+        syncProfilePhoto(uid);
         notifyProgress(listener, ++step, steps);
         return skipped;
     }
@@ -294,6 +296,7 @@ public class SyncRepository {
         List<String> names = new ArrayList<>();
         for (Synced<?> c : collections) names.add(c.name);
         names.add(AiFeedback.COLLECTION); // AI feedback the person sent (docs/AI_SAFETY.md §6)
+        names.add(ProfilePhoto.CLOUD_COLLECTION); // the small copy of the profile photo
         for (String name : names) {
             List<DocumentSnapshot> docs = Tasks.await(collection(uid, name).get(Source.SERVER), TIMEOUT_S,
                     TimeUnit.SECONDS).getDocuments();
@@ -309,6 +312,27 @@ public class SyncRepository {
     }
 
     // --- HELPERS ---
+    /**
+     * The profile photo's one cloud document (its choice and, for an own photo, a small JPEG): this
+     * phone's change goes up; a newer one from elsewhere comes down.
+     */
+    private void syncProfilePhoto(String uid) throws Exception {
+        com.google.firebase.firestore.DocumentReference doc = collection(uid, ProfilePhoto.CLOUD_COLLECTION).document("photo");
+        DocumentSnapshot remote = Tasks.await(doc.get(Source.SERVER), TIMEOUT_S, TimeUnit.SECONDS);
+        Long remoteUpdated = remote.exists() ? remote.getLong(UPDATED_AT) : null;
+        long localUpdated = ProfilePhoto.updated(context);
+        if (ProfilePhoto.pending(context) && (remoteUpdated == null || localUpdated >= remoteUpdated)) {
+            Map<String, Object> data = new HashMap<>();
+            data.put("mode", ProfilePhoto.storedMode(context));
+            data.put("image", ProfilePhoto.backupImage(context));
+            data.put(UPDATED_AT, localUpdated);
+            Tasks.await(doc.set(data), TIMEOUT_S, TimeUnit.SECONDS);
+            ProfilePhoto.uploaded(context, localUpdated);
+        } else if (remoteUpdated != null && remoteUpdated > localUpdated) {
+            ProfilePhoto.restoreFromBackup(context, remote.getString("mode"), remote.getString("image"), remoteUpdated);
+        }
+    }
+
     private CollectionReference collection(String uid, String name) {
         return firestore.collection("users").document(uid).collection(name);
     }

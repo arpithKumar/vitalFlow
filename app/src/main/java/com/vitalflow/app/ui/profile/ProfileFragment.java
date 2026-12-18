@@ -71,6 +71,24 @@ public class ProfileFragment extends Fragment {
         super.onCreate(savedInstanceState);
         Motion.drillDown(this);
         restoreLauncher = registerForActivityResult(new ActivityResultContracts.GetContent(), this::restore);
+        photoFlow = new ProfilePhotoFlow(this, savedInstanceState);
+    }
+
+    /** Home's avatar, long pressed, opens Settings with the photo menu. */
+    public static final String ARG_OPEN_PHOTO_MENU = "open_photo_menu";
+    private static final String KEY_PHOTO_MENU_SHOWN = "photo_menu_shown";
+    private ProfilePhotoFlow photoFlow;
+    private boolean photoMenuShown;
+
+    void openPhotoMenu() {
+        photoFlow.openMenu();
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        photoFlow.saveState(outState);
+        outState.putBoolean(KEY_PHOTO_MENU_SHOWN, photoMenuShown);
     }
 
     @Nullable
@@ -87,7 +105,8 @@ public class ProfileFragment extends Fragment {
         prefs.registerOnSharedPreferenceChangeListener(lockSettingListener);
 
         StatusBarFit.apply(binding.getRoot(), binding.settingsContent, binding.statusScrim, binding.scrollSettings, null);
-        for (View heading : new View[]{binding.lblCloud, binding.lblAi, binding.lblPref, binding.lblPrivacy}) {
+        for (View heading : new View[]{binding.lblCloud, binding.lblAi, binding.lblNotifications, binding.lblPref,
+                binding.lblPrivacy}) {
             ViewCompat.setAccessibilityHeading(heading, true);
         }
 
@@ -103,6 +122,14 @@ public class ProfileFragment extends Fragment {
         backup = new BackupSection(this, binding, syncRepository);
         preferences = new PreferencesSection(this, binding, crashReporting);
         notifications = new NotificationsSection(this, binding);
+        photoFlow.attach(getViewLifecycleOwner(), binding.getRoot(), () -> {
+            if (account != null) account.showPhoto();
+        });
+        if (savedInstanceState != null) photoMenuShown = savedInstanceState.getBoolean(KEY_PHOTO_MENU_SHOWN);
+        if (!photoMenuShown && getArguments() != null && getArguments().getBoolean(ARG_OPEN_PHOTO_MENU)) {
+            photoMenuShown = true;
+            view.post(this::openPhotoMenu);
+        }
     }
 
     @Override
@@ -127,6 +154,7 @@ public class ProfileFragment extends Fragment {
         if (backup != null) backup.release();
         if (preferences != null) preferences.release();
         if (notifications != null) notifications.release();
+        photoFlow.detach();
         account = null;
         backup = null;
         preferences = null;

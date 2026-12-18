@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fit your photo (docs/design/lumen-v5-profile-photo.html): drag to move, pinch or the slider
+     to zoom, Use photo. Always dark, like a camera screen. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cropRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCropClose"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@android:string/cancel"
+            app:icon="@drawable/ic_tb_x"
+            app:iconTint="@color/lumen_crop_ink" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="@string/photo_crop_title"
+            android:textColor="@color/lumen_crop_ink"
+            android:textSize="17sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCropReset"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="@string/photo_crop_reset"
+            android:textColor="@color/lumen_crop_ink" />
+    </LinearLayout>
+
+    <com.vitalflow.app.ui.profile.PhotoCropView
+        android:id="@+id/cropView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:contentDescription="@string/photo_crop_hint" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sliderZoom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/photo_crop_zoom"
+        android:valueFrom="1"
+        android:valueTo="4"
+        app:labelBehavior="gone"
+        app:thumbColor="@color/lumen_crop_ink"
+        app:trackColorActive="@color/lumen_crop_ink"
+        app:trackColorInactive="@color/lumen_crop_track" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="@string/photo_crop_hint"
+        android:textColor="@color/lumen_crop_muted"
+        android:textSize="13sp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCropUse"
+        style="@style/Widget.VitalFlow.ActionCapsule"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:minHeight="52dp"
+        android:text="@string/photo_crop_use" />
+</LinearLayout>

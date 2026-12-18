@@ -1,5 +1,12 @@
 package com.vitalflow.app.ui.profile;
 
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowCompat;
+import com.vitalflow.app.data.account.ProfilePhoto;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.content.ContextCompat;
+import android.view.inputmethod.EditorInfo;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -44,8 +51,25 @@ final class AccountSection extends ProfileSection {
         this.localData = localData;
         this.dataTransfer = dataTransfer;
         showUser();
-        binding.btnEditProfile.setOnClickListener(v -> editName());
+        // The photo (or its camera badge) changes the photo; the name edits in place.
+        binding.btnEditProfile.setOnClickListener(v -> host.openPhotoMenu());
+        binding.photoFrame.setOnClickListener(v -> host.openPhotoMenu());
         TouchTargets.atLeast48dp(binding.btnEditProfile); // a small badge, a 48 dp touch
+        binding.tvName.setOnClickListener(v -> startEditingName());
+        ViewCompat.replaceAccessibilityAction(binding.tvName, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                getString(R.string.name_edit), null);
+        binding.btnSaveName.setOnClickListener(v -> saveName());
+        binding.etNameInline.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                saveName();
+                return true;
+            }
+            return false;
+        });
+        binding.etNameInline.setOnFocusChangeListener((v, focused) -> {
+            // Tapping elsewhere keeps the old name.
+            if (!focused && binding != null && binding.nameEditRow.getVisibility() == View.VISIBLE) stopEditingName();
+        });
         showPro();
         binding.cardPro.setOnClickListener(v -> onProTapped());
         binding.btnProAction.setOnClickListener(v -> onProTapped());
@@ -65,10 +89,13 @@ final class AccountSection extends ProfileSection {
         binding.tvName.setText(name);
         binding.tvEmail.setText(user.getEmail());
         showInitial(name);
-        if (user.getPhotoUrl() != null) {
-            binding.imgProfile.setVisibility(View.VISIBLE);
-            Glide.with(host).load(user.getPhotoUrl()).into(binding.imgProfile);
-        }
+        showPhoto();
+    }
+
+    /** The own photo, the Google one, or the first letter (ProfilePhoto). */
+    void showPhoto() {
+        if (binding == null) return;
+        ProfilePhoto.show(requireContext(), binding.imgProfile, binding.tvInitial);
     }
 
     /**
@@ -80,39 +107,49 @@ final class AccountSection extends ProfileSection {
         binding.tvInitial.setText(new String(Character.toChars(Character.toUpperCase(first))));
     }
 
-    private void editName() {
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        if (user == null) return;
-        EditText field = new EditText(requireContext());
-        field.setText(user.getDisplayName());
-        field.setHint(R.string.settings_edit_hint);
-        field.setPadding(50, 40, 50, 40);
-        field.setBackgroundResource(android.R.color.transparent);
+    private void startEditingName() {
+        if (binding == null) return;
+        binding.etNameInline.setText(binding.tvName.getText());
+        binding.etNameInline.setSelection(binding.etNameInline.length());
+        binding.nameRow.setVisibility(View.GONE);
+        binding.nameEditRow.setVisibility(View.VISIBLE);
+        binding.etNameInline.requestFocus();
+        WindowCompat.getInsetsController(host.requireActivity().getWindow(), binding.etNameInline)
+                .show(WindowInsetsCompat.Type.ime());
+    }
 
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.settings_edit_title)
-                .setMessage(R.string.settings_edit_message)
-                .setView(field)
-                .setPositiveButton(R.string.settings_edit_save, (dialog, which) -> {
-                    String name = field.getText().toString().trim();
-                    if (name.isEmpty()) {
-                        Toast.makeText(getContext(), R.string.profile_name_empty, Toast.LENGTH_SHORT).show();
-                        return;
+    private void stopEditingName() {
+        if (binding == null) return;
+        WindowCompat.getInsetsController(host.requireActivity().getWindow(), binding.etNameInline)
+                .hide(WindowInsetsCompat.Type.ime());
+        binding.nameEditRow.setVisibility(View.GONE);
+        binding.nameRow.setVisibility(View.VISIBLE);
+    }
+
+    private void saveName() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null || binding == null) return;
+        String name = binding.etNameInline.getText().toString().trim();
+        if (name.isEmpty()) {
+            Toast.makeText(getContext(), R.string.profile_name_empty, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        stopEditingName();
+        if (name.contentEquals(binding.tvName.getText())) return;
+        String before = binding.tvName.getText().toString();
+        binding.tvName.setText(name);
+        showInitial(name);
+        user.updateProfile(new UserProfileChangeRequest.Builder().setDisplayName(name).build())
+                .addOnCompleteListener(task -> {
+                    if (binding == null) return; // left the screen meanwhile
+                    if (task.isSuccessful()) {
+                        Toast.makeText(getContext(), R.string.settings_name_saved, Toast.LENGTH_SHORT).show();
+                    } else {
+                        binding.tvName.setText(before);
+                        showInitial(before);
+                        Toast.makeText(getContext(), R.string.profile_name_not_saved, Toast.LENGTH_LONG).show();
                     }
-                    user.updateProfile(new UserProfileChangeRequest.Builder().setDisplayName(name).build())
-                            .addOnCompleteListener(task -> {
-                                if (binding == null) return; // left the screen meanwhile
-                                if (task.isSuccessful()) {
-                                    binding.tvName.setText(name);
-                                    showInitial(name);
-                                    Toast.makeText(getContext(), R.string.settings_name_saved, Toast.LENGTH_SHORT).show();
-                                } else {
-                                    Toast.makeText(getContext(), R.string.profile_name_not_saved, Toast.LENGTH_LONG).show();
-                                }
-                            });
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                });
     }
 
     // --- Pro membership (no real billing yet) ---

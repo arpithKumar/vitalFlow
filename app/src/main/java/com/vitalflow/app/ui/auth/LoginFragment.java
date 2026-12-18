@@ -1,9 +1,6 @@
 package com.vitalflow.app.ui.auth;
 
 
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
-import io.reactivex.rxjava3.schedulers.Schedulers;
-import io.reactivex.rxjava3.core.Single;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -333,23 +330,17 @@ public class LoginFragment extends Fragment {
             restoreThenOpenHome();
             return;
         }
-        disposables.add(Single.fromCallable(() -> localAccountData.holdsAnotherAccount(user.getUid()))
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(other -> {
-                    if (binding == null) return;
-                    if (!other) {
-                        restoreThenOpenHome();
-                        return;
-                    }
-                    new MaterialAlertDialogBuilder(requireContext())
-                            .setTitle(R.string.auth_other_account_title)
-                            .setMessage(R.string.auth_other_account_message)
-                            .setPositiveButton(R.string.auth_other_account_continue, (d, w) -> restoreThenOpenHome())
-                            .setNegativeButton(android.R.string.cancel, (d, w) -> stayLoggedOut())
-                            .setOnCancelListener(d -> stayLoggedOut())
-                            .show();
-                }, e -> restoreThenOpenHome()));
+        if (!localAccountData.holdsAnotherAccount(user.getUid())) {
+            restoreThenOpenHome();
+            return;
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.auth_other_account_title)
+                .setMessage(R.string.auth_other_account_message)
+                .setPositiveButton(R.string.auth_other_account_continue, (d, w) -> restoreThenOpenHome())
+                .setNegativeButton(android.R.string.cancel, (d, w) -> stayLoggedOut())
+                .setOnCancelListener(d -> stayLoggedOut())
+                .show();
     }
 
     /** Chose not to remove the other account's data: sign this one out again, nothing changed. */

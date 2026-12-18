@@ -1,5 +1,10 @@
 package com.vitalflow.app.ui.home;
 
+import com.vitalflow.app.ui.profile.ProfileFragment;
+import com.vitalflow.app.data.account.ProfilePhoto;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.core.view.ViewCompat;
+import android.os.Bundle;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.content.Context;
@@ -57,6 +62,16 @@ final class HeaderSection extends HomeSection {
 
         binding.avatarFrame.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.action_home_to_profile));
+        // A long press goes straight to changing the photo.
+        binding.avatarFrame.setOnLongClickListener(v -> {
+            Bundle args = new Bundle();
+            args.putBoolean(ProfileFragment.ARG_OPEN_PHOTO_MENU, true);
+            Navigation.findNavController(v).navigate(R.id.action_home_to_profile, args);
+            return true;
+        });
+        ViewCompat.replaceAccessibilityAction(binding.avatarFrame,
+                AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+                requireContext().getString(R.string.photo_change), null);
         // Shortcuts to the other tabs: the next dose and today's doses open Meds, heart rate Vitals.
         binding.cardMeds.setOnClickListener(v -> TabSwitcher.open(host, R.id.medsFragment));
         binding.cardAdherence.setOnClickListener(v -> TabSwitcher.open(host, R.id.medsFragment));
@@ -80,10 +95,7 @@ final class HeaderSection extends HomeSection {
         String initialFrom = name != null && !name.trim().isEmpty() ? name.trim() : user.getEmail();
         binding.tvAvatarInitial.setText(initialFrom != null && !initialFrom.isEmpty()
                 ? initialFrom.substring(0, 1).toUpperCase(Locale.getDefault()) : "");
-        if (user.getPhotoUrl() != null) {
-            binding.tvAvatarInitial.setVisibility(View.GONE);
-            Glide.with(host).load(user.getPhotoUrl()).into(binding.imgProfile);
-        }
+        ProfilePhoto.show(requireContext(), binding.imgProfile, binding.tvAvatarInitial);
     }
 
     private void showGreeting() {
