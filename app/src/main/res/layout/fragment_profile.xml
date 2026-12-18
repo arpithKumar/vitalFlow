@@ -63,7 +63,8 @@
                         android:textSize="30sp" />
                 </LinearLayout>
 
-                <!-- Photo (or first letter) with a soft ring and a pencil to edit; name, Pro badge, email -->
+                <!-- Photo (or first letter) with a soft ring; tap it (or the camera badge) to change it.
+                     The name edits in place. Pro badge, email. (docs/design/lumen-v5-profile-photo.html) -->
                 <LinearLayout
                     android:id="@+id/cardProfile"
                     android:layout_width="match_parent"
@@ -73,8 +74,11 @@
                     android:orientation="vertical">
 
                     <FrameLayout
+                        android:id="@+id/photoFrame"
                         android:layout_width="96dp"
-                        android:layout_height="96dp">
+                        android:layout_height="96dp"
+                        android:contentDescription="@string/photo_change"
+                        android:focusable="true">
 
                         <View
                             android:layout_width="match_parent"
@@ -116,13 +120,14 @@
                             android:layout_gravity="end|bottom"
                             android:layout_marginEnd="-6dp"
                             android:layout_marginBottom="-4dp"
-                            android:contentDescription="@string/settings_edit_profile"
+                            android:contentDescription="@string/photo_change"
                             android:padding="10dp"
-                            app:icon="@drawable/ic_tb_pencil"
+                            app:icon="@drawable/ic_tb_camera"
                             app:iconSize="18dp" />
                     </FrameLayout>
 
                     <LinearLayout
+                        android:id="@+id/nameRow"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
@@ -133,10 +138,14 @@
                             android:id="@+id/tvName"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:drawablePadding="8dp"
                             android:fontFamily="@font/fraunces"
                             android:gravity="center"
+                            android:minHeight="48dp"
                             android:textColor="@color/lumen_ink"
                             android:textSize="26sp"
+                            app:drawableEndCompat="@drawable/ic_tb_pencil"
+                            app:drawableTint="@color/lumen_muted"
                             tools:text="Arpit Dubey" />
 
                         <!-- Shown for Pro members, instead of the Pro bubble -->
@@ -160,13 +169,70 @@
                             tools:visibility="visible" />
                     </LinearLayout>
 
+                    <!-- The name being edited: the same text, centred where it was, with a tick beside it -->
+                    <LinearLayout
+                        android:id="@+id/nameEditRow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <EditText
+                            android:id="@+id/etNameInline"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@null"
+                            android:fontFamily="@font/fraunces"
+                            android:gravity="center"
+                            android:hint="@string/settings_edit_hint"
+                            android:imeOptions="actionDone"
+                            android:importantForAutofill="no"
+                            android:inputType="textPersonName|textCapWords"
+                            android:maxLength="60"
+                            android:maxWidth="260dp"
+                            android:minHeight="48dp"
+                            android:minWidth="120dp"
+                            android:padding="0dp"
+                            android:textColor="@color/lumen_ink"
+                            android:textColorHint="@color/lumen_muted"
+                            android:textCursorDrawable="@null"
+                            android:textSize="26sp" />
+
+                        <!-- A plain tick in exactly the pencil's place: 8 dp gap, 24 dp icon (32 dp wide,
+                             widened to 48 dp to touch in code) -->
+                        <ImageButton
+                            android:id="@+id/btnSaveName"
+                            android:layout_width="32dp"
+                            android:layout_height="48dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/name_save"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="0dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_tb_check"
+                            app:tint="@color/lumen_ink" />
+                    </LinearLayout>
+
                     <TextView
                         android:id="@+id/tvEmail"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:gravity="center"
+                        android:layout_marginTop="4dp"
+                        android:background="@drawable/bg_bubble"
+                        android:backgroundTint="@color/lumen_paper_alt"
+                        android:drawablePadding="6dp"
+                        android:ellipsize="middle"
+                        android:gravity="center_vertical"
+                        android:maxWidth="300dp"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="5dp"
+                        android:singleLine="true"
                         android:textColor="@color/lumen_muted"
                         android:textSize="13sp"
+                        app:drawableStartCompat="@drawable/ic_tb_mail"
+                        app:drawableTint="@color/lumen_muted"
                         tools:text="name@example.com" />
                 </LinearLayout>
 

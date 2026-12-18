@@ -54,9 +54,9 @@ public class LocalAccountData {
 
     /**
      * True when the phone holds another account's data (kept after it logged out). Signing in must
-     * then erase it first, so ask the person before going on.
+     * then erase it first, so ask the person before going on. Only reads a saved setting, so it is
+     * fine on the main thread.
      */
-    @WorkerThread
     public boolean holdsAnotherAccount(String uid) {
         String owner = owner();
         return owner != null && !owner.equals(uid);
@@ -94,6 +94,7 @@ public class LocalAccountData {
 
         SecurePrefsHelper.clearAll(context);
 
+        ProfilePhoto.deleteFile(context);
         File[] files = context.getFilesDir().listFiles((dir, name) -> name.startsWith("rx_"));
         if (files != null) for (File f : files) deleteQuietly(f);
         deleteTree(new File(context.getCacheDir(), "scans"));

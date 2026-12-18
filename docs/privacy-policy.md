@@ -27,6 +27,7 @@ changes first.
   oxygen, weight), sleep, mood, menstrual cycle and symptoms, and food logs.
 - Photos you choose to scan (meals, prescriptions). Prescription photos are kept in the app's private
   storage so you can see them again.
+- A profile photo, if you choose one (taken or picked by you), kept in the app's private storage.
 - Readings from Health Connect, if you allow it (see below).
 - Settings such as goals, reminders and theme. Your Gemini API key is stored encrypted with the Android
   Keystore.
@@ -41,8 +42,8 @@ profile photo. VitalFlow never sees your password.
 
 **Cloud backup**
 
-When you sync, your medications, vitals, daily stats, cycle logs and food logs are copied to Google
-Cloud Firestore under your account, so you can restore them on this or another phone. Only your
+When you sync, your medications, vitals, daily stats, cycle logs, food logs and a small copy of your
+profile photo (if you chose one) are copied to Google Cloud Firestore under your account, so you can restore them on this or another phone. Only your
 signed-in account can read or change them.
 
 ## Health Connect

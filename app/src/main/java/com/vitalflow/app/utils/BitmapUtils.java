@@ -1,8 +1,12 @@
 package com.vitalflow.app.utils;
 
+import android.annotation.SuppressLint;
 import android.content.ContentResolver;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
+//noinspection ExifInterface: the platform class reads streams reliably from API 24 (the app starts at 26)
+import android.media.ExifInterface;
 import android.net.Uri;
 
 import java.io.IOException;
@@ -31,5 +35,53 @@ public class BitmapUtils {
         Bitmap bitmap = BitmapFactory.decodeStream(is2, null, options);
         is2.close();
         return bitmap;
+    }
+
+    /**
+     * As {@link #decodeSampledBitmap}, turned the right way up: applies the photo's EXIF orientation,
+     * including the mirrored ones front cameras often write (otherwise a selfie shows mirrored).
+     */
+    // The platform ExifInterface reads streams reliably from API 24; the app starts at 26.
+    @SuppressLint("ExifInterface")
+    public static Bitmap decodeUpright(ContentResolver resolver, Uri uri, int reqWidth, int reqHeight) throws IOException {
+        Bitmap bitmap = decodeSampledBitmap(resolver, uri, reqWidth, reqHeight);
+        if (bitmap == null) return null;
+        int orientation = ExifInterface.ORIENTATION_NORMAL;
+        try (InputStream in = resolver.openInputStream(uri)) {
+            if (in != null) {
+                orientation = new ExifInterface(in).getAttributeInt(ExifInterface.TAG_ORIENTATION,
+                        ExifInterface.ORIENTATION_NORMAL);
+            }
+        } catch (IOException e) {
+            orientation = ExifInterface.ORIENTATION_NORMAL;
+        }
+        Matrix m = uprightMatrix(orientation);
+        if (m == null) return bitmap;
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), m, true);
+    }
+
+    /** The turn and/or flip that puts an image with this EXIF orientation upright; null when none. */
+    @SuppressLint("ExifInterface")
+    static Matrix uprightMatrix(int orientation) {
+        Matrix m = new Matrix();
+        switch (orientation) {
+            case ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> m.setScale(-1, 1);
+            case ExifInterface.ORIENTATION_ROTATE_180 -> m.setRotate(180);
+            case ExifInterface.ORIENTATION_FLIP_VERTICAL -> m.setScale(1, -1);
+            case ExifInterface.ORIENTATION_TRANSPOSE -> {
+                m.setRotate(90);
+                m.postScale(-1, 1);
+            }
+            case ExifInterface.ORIENTATION_ROTATE_90 -> m.setRotate(90);
+            case ExifInterface.ORIENTATION_TRANSVERSE -> {
+                m.setRotate(-90);
+                m.postScale(-1, 1);
+            }
+            case ExifInterface.ORIENTATION_ROTATE_270 -> m.setRotate(270);
+            default -> {
+                return null;
+            }
+        }
+        return m;
     }
 }

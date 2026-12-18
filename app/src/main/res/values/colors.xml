@@ -168,4 +168,9 @@
     <color name="notice_danger_fill">#C62828</color>
     <!-- Cycle: today card (normal / late) -->
     <!-- Cycle: calendar tooltip status pills -->
+    <!-- Fit your photo: always dark, like a camera screen (same in both themes) -->
+    <color name="lumen_crop_bg">#15131F</color>
+    <color name="lumen_crop_ink">#FFFFFF</color>
+    <color name="lumen_crop_muted">#BFFFFFFF</color>
+    <color name="lumen_crop_track">#4DFFFFFF</color>
 </resources>
