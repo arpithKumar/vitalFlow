@@ -200,14 +200,17 @@
                             android:textCursorDrawable="@null"
                             android:textSize="26sp" />
 
-                        <!-- A plain tick, like the pencil it replaces (48 dp to touch) -->
+                        <!-- A plain tick in exactly the pencil's place: 8 dp gap, 24 dp icon (32 dp wide,
+                             widened to 48 dp to touch in code) -->
                         <ImageButton
                             android:id="@+id/btnSaveName"
-                            android:layout_width="48dp"
+                            android:layout_width="32dp"
                             android:layout_height="48dp"
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:contentDescription="@string/name_save"
-                            android:scaleType="center"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="0dp"
+                            android:scaleType="fitCenter"
                             android:src="@drawable/ic_tb_check"
                             app:tint="@color/lumen_ink" />
                     </LinearLayout>

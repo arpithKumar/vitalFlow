@@ -113,6 +113,7 @@ final class AccountSection extends ProfileSection {
         binding.etNameInline.setSelection(binding.etNameInline.length());
         binding.nameRow.setVisibility(View.GONE);
         binding.nameEditRow.setVisibility(View.VISIBLE);
+        TouchTargets.atLeast48dp(binding.btnSaveName); // a 32 dp tick, a 48 dp touch (measured once shown)
         binding.etNameInline.requestFocus();
         WindowCompat.getInsetsController(host.requireActivity().getWindow(), binding.etNameInline)
                 .show(WindowInsetsCompat.Type.ime());
