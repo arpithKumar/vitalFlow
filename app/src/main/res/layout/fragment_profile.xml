@@ -574,6 +574,350 @@
                         app:tint="@color/lumen_muted" />
                 </LinearLayout>
 
+                <!-- Every reminder in one place (docs/design/lumen-v5-health-notifications.html) -->
+                <TextView
+                    android:id="@+id/lblNotifications"
+                    style="@style/Widget.VitalFlow.SettingsGroup"
+                    android:text="@string/settings_group_notifications" />
+
+                <TextView
+                    style="@style/Widget.VitalFlow.SettingsSubhead"
+                    android:text="@string/settings_notif_water" />
+
+                <LinearLayout
+                    android:id="@+id/rowNotifications"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_violet"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_bell"
+                        app:tint="@color/lumen_hue_violet" />
+
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/settings_notif_water_title"
+                            android:textColor="@color/lumen_ink" />
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsSummary"
+                            android:text="@string/settings_notif_water_summary" />
+                    </LinearLayout>
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchNotifications"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:importantForAccessibility="no" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Widget.VitalFlow.SettingsSubhead"
+                    android:text="@string/settings_notif_meds" />
+
+                <LinearLayout
+                    android:id="@+id/rowExactAlarm"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_violet"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_alarm"
+                        app:tint="@color/lumen_hue_violet" />
+
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/settings_notif_exact_title"
+                            android:textColor="@color/lumen_ink" />
+
+                        <TextView
+                            android:id="@+id/tvExactAlarmState"
+                            style="@style/Widget.VitalFlow.SettingsSummary" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAllowExactAlarm"
+                        style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:insetTop="4dp"
+                        android:insetBottom="4dp"
+                        android:text="@string/settings_exact_alarm_allow" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowDosesLeft"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_violet"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_pill"
+                        app:tint="@color/lumen_hue_violet" />
+
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/settings_doses_left"
+                            android:textColor="@color/lumen_ink" />
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsSummary"
+                            android:text="@string/settings_doses_left_summary" />
+                    </LinearLayout>
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchDosesLeft"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:importantForAccessibility="no" />
+                </LinearLayout>
+
+                <!-- Shown while the reminder above is on: its time -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDosesLeftTime"
+                    style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="50dp"
+                    android:layout_marginBottom="6dp"
+                    android:minHeight="48dp"
+                    android:insetTop="4dp"
+                    android:insetBottom="4dp"
+                    app:icon="@drawable/ic_tb_clock"
+                    tools:text="At 8:00 PM" />
+
+                <TextView
+                    style="@style/Widget.VitalFlow.SettingsSubhead"
+                    android:text="@string/settings_notif_cycle" />
+
+                <LinearLayout
+                    android:id="@+id/rowPeriodComing"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_magenta"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_droplet"
+                        app:tint="@color/lumen_hue_magenta" />
+
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/settings_period_coming"
+                            android:textColor="@color/lumen_ink" />
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsSummary"
+                            android:text="@string/settings_period_coming_summary" />
+                    </LinearLayout>
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchPeriodComing"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:importantForAccessibility="no" />
+                </LinearLayout>
+
+                <!-- Shown while the reminder above is on: its time -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPeriodTime"
+                    style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="50dp"
+                    android:layout_marginBottom="6dp"
+                    android:minHeight="48dp"
+                    android:insetTop="4dp"
+                    android:insetBottom="4dp"
+                    app:icon="@drawable/ic_tb_clock"
+                    tools:text="At 8:00 PM" />
+
+                <LinearLayout
+                    android:id="@+id/rowFertile"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_magenta"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_calendar"
+                        app:tint="@color/lumen_hue_magenta" />
+
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/settings_fertile"
+                            android:textColor="@color/lumen_ink" />
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsSummary"
+                            android:text="@string/settings_fertile_summary" />
+                    </LinearLayout>
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchFertile"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:importantForAccessibility="no" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Widget.VitalFlow.SettingsSubhead"
+                    android:text="@string/settings_notif_readings" />
+
+                <LinearLayout
+                    android:id="@+id/rowReadingCheck"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_rose"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_heartbeat"
+                        app:tint="@color/lumen_hue_rose" />
+
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/settings_reading_check"
+                            android:textColor="@color/lumen_ink" />
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsSummary"
+                            android:text="@string/settings_reading_check_summary" />
+                    </LinearLayout>
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchReadingCheck"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:importantForAccessibility="no" />
+                </LinearLayout>
+
+                <!-- Shown while reading check-ins are on: which readings -->
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupReadingTypes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="50dp"
+                    android:layout_marginBottom="6dp"
+                    app:chipSpacingHorizontal="8dp">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipRemindBP"
+                        style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:tag="Blood Pressure"
+                        android:text="@string/vitals_type_blood_pressure" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipRemindHR"
+                        style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:tag="Heart Rate"
+                        android:text="@string/vitals_type_heart_rate" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipRemindSpo2"
+                        style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:tag="Oxygen (SpO2)"
+                        android:text="@string/vitals_type_spo2" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipRemindWeight"
+                        style="@style/Widget.VitalFlow.Chip.Choice.Violet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:tag="Weight"
+                        android:text="@string/vitals_type_weight" />
+
+                </com.google.android.material.chip.ChipGroup>
+
+                <TextView
+                    style="@style/Widget.VitalFlow.SettingsSubhead"
+                    android:text="@string/settings_notif_report" />
+
+                <LinearLayout
+                    android:id="@+id/rowReportReminders"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_violet"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_file_text"
+                        app:tint="@color/lumen_hue_violet" />
+
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/settings_notif_report_title"
+                            android:textColor="@color/lumen_ink" />
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsSummary"
+                            android:text="@string/settings_report_reminders_summary" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnReportReminders"
+                        style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:insetTop="4dp"
+                        android:insetBottom="4dp"
+                        app:icon="@drawable/ic_tb_chevron_down"
+                        app:iconGravity="end"
+                        tools:text="Weekly" />
+                </LinearLayout>
+
                 <TextView
                     android:id="@+id/lblPref"
                     style="@style/Widget.VitalFlow.SettingsGroup"
@@ -643,117 +987,6 @@
                         android:clickable="false"
                         android:focusable="false"
                         android:importantForAccessibility="no" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/rowNotifications"
-                    style="@style/Widget.VitalFlow.SettingsRow">
-
-                    <ImageView
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:background="@drawable/bg_lumen_circle"
-                        android:backgroundTint="@color/lumen_wash_violet"
-                        android:importantForAccessibility="no"
-                        android:padding="9dp"
-                        android:src="@drawable/ic_tb_bell"
-                        app:tint="@color/lumen_hue_violet" />
-
-                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
-
-                        <TextView
-                            style="@style/Widget.VitalFlow.SettingsTitle"
-                            android:text="@string/daily_reminders"
-                            android:textColor="@color/lumen_ink" />
-
-                        <TextView
-                            style="@style/Widget.VitalFlow.SettingsSummary"
-                            android:text="@string/settings_reminders_summary" />
-                    </LinearLayout>
-
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/switchNotifications"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:clickable="false"
-                        android:focusable="false"
-                        android:importantForAccessibility="no" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/rowReportReminders"
-                    style="@style/Widget.VitalFlow.SettingsRow">
-
-                    <ImageView
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:background="@drawable/bg_lumen_circle"
-                        android:backgroundTint="@color/lumen_wash_violet"
-                        android:importantForAccessibility="no"
-                        android:padding="9dp"
-                        android:src="@drawable/ic_tb_file_text"
-                        app:tint="@color/lumen_hue_violet" />
-
-                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
-
-                        <TextView
-                            style="@style/Widget.VitalFlow.SettingsTitle"
-                            android:text="@string/settings_report_reminders"
-                            android:textColor="@color/lumen_ink" />
-
-                        <TextView
-                            style="@style/Widget.VitalFlow.SettingsSummary"
-                            android:text="@string/settings_report_reminders_summary" />
-                    </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnReportReminders"
-                        style="@style/Widget.VitalFlow.ActionCapsule.Outline"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:insetTop="4dp"
-                        android:insetBottom="4dp"
-                        app:icon="@drawable/ic_tb_chevron_down"
-                        app:iconGravity="end"
-                        tools:text="Weekly" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/rowExactAlarm"
-                    style="@style/Widget.VitalFlow.SettingsRow">
-
-                    <ImageView
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:background="@drawable/bg_lumen_circle"
-                        android:backgroundTint="@color/lumen_wash_violet"
-                        android:importantForAccessibility="no"
-                        android:padding="9dp"
-                        android:src="@drawable/ic_tb_alarm"
-                        app:tint="@color/lumen_hue_violet" />
-
-                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
-
-                        <TextView
-                            style="@style/Widget.VitalFlow.SettingsTitle"
-                            android:text="@string/settings_exact_alarm_title"
-                            android:textColor="@color/lumen_ink" />
-
-                        <TextView
-                            android:id="@+id/tvExactAlarmState"
-                            style="@style/Widget.VitalFlow.SettingsSummary" />
-                    </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnAllowExactAlarm"
-                        style="@style/Widget.VitalFlow.ActionCapsule.Outline"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:insetTop="4dp"
-                        android:insetBottom="4dp"
-                        android:text="@string/settings_exact_alarm_allow" />
                 </LinearLayout>
 
                 <LinearLayout

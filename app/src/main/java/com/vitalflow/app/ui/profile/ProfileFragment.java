@@ -59,6 +59,7 @@ public class ProfileFragment extends Fragment {
     @Nullable private AccountSection account;
     @Nullable private BackupSection backup;
     @Nullable private PreferencesSection preferences;
+    @Nullable private NotificationsSection notifications;
 
     // SharedPreferences holds its listeners weakly, so this one has to be a field.
     private final SharedPreferences.OnSharedPreferenceChangeListener lockSettingListener = (changed, key) -> {
@@ -101,6 +102,7 @@ public class ProfileFragment extends Fragment {
         account = new AccountSection(this, binding, syncRepository, localAccountData, dataTransfer);
         backup = new BackupSection(this, binding, syncRepository);
         preferences = new PreferencesSection(this, binding, crashReporting);
+        notifications = new NotificationsSection(this, binding);
     }
 
     @Override
@@ -124,9 +126,11 @@ public class ProfileFragment extends Fragment {
         if (account != null) account.release();
         if (backup != null) backup.release();
         if (preferences != null) preferences.release();
+        if (notifications != null) notifications.release();
         account = null;
         backup = null;
         preferences = null;
+        notifications = null;
         binding = null;
     }
 

@@ -57,7 +57,10 @@ public final class NotificationChannels {
     public static final Spec REPORTS = new Spec("report_reminders", "Report reminders",
             "Weekly and monthly reminders to look at your health report", NotificationManager.IMPORTANCE_DEFAULT, false);
 
-    public static final List<Spec> ALL = List.of(MEDS, DOWNLOADS, WATER, BACKUP, REPORTS);
+    public static final Spec HEALTH = new Spec("health_nudges", "Health reminders",
+            "Period coming, doses left today and reading check-ins", NotificationManager.IMPORTANCE_DEFAULT, true);
+
+    public static final List<Spec> ALL = List.of(MEDS, DOWNLOADS, WATER, BACKUP, REPORTS, HEALTH);
 
     /** Earlier ids of MEDS and WATER, created without vibration. */
     public static final List<String> RETIRED_IDS = List.of("med_inventory_channel", "health_reminders");

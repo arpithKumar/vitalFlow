@@ -19,6 +19,7 @@ import android.app.Application;
 import com.vitalflow.app.data.repair.StoredDateRepairJob;
 import com.vitalflow.app.ai.safety.AiRemoteConfig;
 import com.vitalflow.app.backup.BackupScheduler;
+import com.vitalflow.app.reminders.HealthReminders;
 import com.vitalflow.app.reminders.ReportReminderWorker;
 import com.vitalflow.app.diagnostics.CrashReporting;
 
@@ -69,6 +70,7 @@ public class VitalFlowApp extends Application {
         // Automatic backups at the time chosen in Settings (moves older schedules over).
         BackupScheduler.ensureScheduled(this);
         ReportReminderWorker.ensureScheduled(this);
+        HealthReminders.ensureScheduled(this);
 
         // Light, dark or the phone's setting, applied before any screen opens (no flash).
         ThemeMode.applySaved(this);

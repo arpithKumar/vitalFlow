@@ -171,7 +171,7 @@ final class AccountSection extends ProfileSection {
                 .show();
     }
 
-    // --- Log out: back up, then erase this phone's copy of the account ---
+    // --- Log out: back up, then sign out; the data stays on this phone (only Delete account erases it) ---
 
     private void confirmLogOut() {
         new MaterialAlertDialogBuilder(requireContext())
@@ -207,19 +207,15 @@ final class AccountSection extends ProfileSection {
                 .show();
     }
 
+    /**
+     * Signs out and keeps this phone's data (owner's decision, 16 Dec 2026): logging in again carries
+     * on, and changes not yet backed up go up then. Its owner stays recorded, so another account
+     * signing in here is asked before the data is removed. Only Delete account erases it.
+     */
     private void logOut() {
-        disposables.add(Completable.fromAction(localData::wipe)
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(() -> {
-                    FirebaseAuth.getInstance().signOut();
-                    if (binding == null) return;
-                    Navigation.findNavController(binding.getRoot()).navigate(R.id.action_profile_to_login);
-                }, error -> {
-                    if (binding == null) return;
-                    showLoggingOut(false);
-                    Toast.makeText(requireContext(), R.string.logout_failed, Toast.LENGTH_LONG).show();
-                }));
+        FirebaseAuth.getInstance().signOut();
+        if (binding == null) return;
+        Navigation.findNavController(binding.getRoot()).navigate(R.id.action_profile_to_login);
     }
 
     private void showLoggingOut(boolean busy) {

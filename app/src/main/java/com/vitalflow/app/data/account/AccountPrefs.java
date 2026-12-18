@@ -21,6 +21,21 @@ public final class AccountPrefs {
     private AccountPrefs() {
     }
 
+    /**
+     * Answered on onboarding, before the first sign-in. That sign-in erases leftovers whose owner is
+     * unknown, but these were just chosen by the person signing in, so they stay (still erased on log
+     * out or when another account signs in).
+     */
+    private static final Set<String> ONBOARDING_KEYS = Set.of(
+            "onboard_name", "daily_water_goal_ml", "sleep_goal_hours");
+
+    /** What the first sign-in on this phone erases: as on log out, but keeping the onboarding answers. */
+    public static Set<String> keysToRemoveBeforeFirstSignIn(Set<String> stored) {
+        Set<String> remove = keysToRemove(stored);
+        remove.removeAll(ONBOARDING_KEYS);
+        return remove;
+    }
+
     public static Set<String> keysToRemove(Set<String> stored) {
         Set<String> remove = new HashSet<>(stored);
         remove.removeAll(PHONE_KEYS);

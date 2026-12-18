@@ -105,8 +105,10 @@ records. You can turn them off again at any time.
 
 ## Keeping and deleting your data
 
-- **Log out** backs up your data to your account, then erases it from the phone. Logging in again
-  restores it.
+- **Log out** backs up your data to your account and keeps it on the phone, so logging in again
+  carries on where you left off. If a different account signs in on the same phone, the app asks
+  first and then removes the earlier account's data from the phone (it stays in that account's
+  backup); two accounts' data are never mixed.
 - **Export My Data** gives you a copy of your records as an Excel file.
 - **Settings > Privacy & account > Delete account** deletes your cloud backup, your sign-in and
   everything VitalFlow stores on the phone, straight away. You confirm with your password or Google

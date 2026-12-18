@@ -24,7 +24,6 @@
     <string name="settings_oled_needs_dark">Turn on Dark theme to use true black.</string>
     <string name="settings_crash_reports_title">Share crash reports</string>
     <string name="settings_crash_reports_summary">Anonymous. Sends details of crashes and errors (never your health data), device model and Android version to help fix bugs. Off by default.</string>
-    <string name="daily_reminders">Daily reminders</string>
 
     <!-- App lock -->
     <string name="app_lock_title">VitalFlow is locked</string>
@@ -124,14 +123,16 @@
     <string name="profile_name_empty">Enter a name first</string>
     <string name="profile_name_not_saved">Your name wasn\'t saved. Check your connection and try again.</string>
     <string name="logout_title">Log out?</string>
-    <string name="logout_message">Your data is backed up to your account first, then removed from this phone. Log in again to get it back.</string>
-    <string name="logout_confirm">Back up and log out</string>
+    <string name="logout_message">Your data is backed up to your account and stays on this phone. Log in again to carry on where you left off. To remove it, use Delete account.</string>
+    <string name="logout_confirm">Log out</string>
     <string name="logout_in_progress">Backing up…</string>
     <string name="logout_backup_failed_title">Couldn\'t back up</string>
-    <string name="logout_backup_failed_message">Check your internet connection. If you log out now, changes since your last backup will be lost.</string>
+    <string name="logout_backup_failed_message">Check your internet connection. Your changes stay on this phone and are backed up the next time you log in.</string>
     <string name="logout_anyway">Log out anyway</string>
     <string name="logout_stay">Stay logged in</string>
-    <string name="logout_failed">Couldn\'t log out. Try again.</string>
+    <string name="auth_other_account_title">Data from another account</string>
+    <string name="auth_other_account_message">This phone has data from another account, kept when it logged out. It\'s in that account\'s backup. To sign in with this account, it will be removed from this phone (never mixed with yours).</string>
+    <string name="auth_other_account_continue">Remove and continue</string>
 
     <!-- Sign-in and sign-up -->
     <string name="auth_email_hint">Email address</string>
@@ -222,7 +223,6 @@
     <string name="exact_alarm_allow">Allow on-time reminders</string>
     <string name="exact_alarm_not_now">Not now</string>
     <string name="exact_alarm_footer">Change this any time in Settings.</string>
-    <string name="settings_exact_alarm_title">On-time reminders</string>
     <string name="settings_exact_alarm_on">On</string>
     <string name="settings_exact_alarm_off">Off · reminders can be up to an hour late</string>
     <string name="settings_exact_alarm_allow">Allow</string>
@@ -957,7 +957,6 @@
     <string name="settings_persona_set">Coach: %1$s</string>
     <string name="settings_oled">OLED true black</string>
     <string name="settings_oled_summary">Pure black background for OLED screens</string>
-    <string name="settings_reminders_summary">A daily nudge to log water and meds</string>
     <string name="settings_app_lock">App lock</string>
     <string name="settings_app_lock_summary">Fingerprint, face or screen lock to open</string>
     <string name="settings_health_data_row">Your health data</string>
@@ -1174,6 +1173,32 @@
     <string name="notif_report_ready_title">Health report saved</string>
     <string name="notif_report_ready_body">It\'s in your Downloads folder</string>
     <string name="notif_report_open">Open</string>
+    <string name="notif_private_title">Reminder</string>
+    <string name="notif_private_body">Unlock to see it</string>
+    <string name="notif_cycle_coming_title">Your period may start in 2 days</string>
+    <string name="notif_cycle_coming_body">Expected around %1$s, from your last cycles.</string>
+    <string name="notif_cycle_today_title">Your period is expected today</string>
+    <string name="notif_cycle_today_body">Log it when it starts, so the next prediction stays right.</string>
+    <string name="notif_cycle_late_title">Did your period start?</string>
+    <string name="notif_cycle_late_body">It was expected 3 days ago. Logging it keeps predictions right.</string>
+    <string name="notif_cycle_fertile_title">Your fertile window starts today</string>
+    <string name="notif_cycle_fertile_body">Based on your cycle; predictions can be off by a few days.</string>
+    <string name="notif_cycle_log">Log period</string>
+    <string name="notif_cycle_started">It started</string>
+    <string name="notif_cycle_open">Open Cycle</string>
+    <string name="notif_not_yet">Not yet</string>
+    <string name="notif_cycle_logged">Period logged for today</string>
+    <plurals name="notif_doses_left_title">
+        <item quantity="one">%d dose still to take today</item>
+        <item quantity="other">%d doses still to take today</item>
+    </plurals>
+    <string name="notif_doses_open">Open Meds</string>
+    <!-- "Blood pressure" or "blood pressure and weight" -->
+    <string name="notif_reading_title">Time to check your %1$s</string>
+    <string name="notif_reading_body">Your last reading was a week or more ago.</string>
+    <string name="notif_reading_and">%1$s and %2$s</string>
+    <string name="notif_reading_log">Log reading</string>
+    <string name="notif_later">Later</string>
     <string name="notif_refill_title">Refill %1$s soon</string>
     <plurals name="notif_refill_body">
         <item quantity="one">Only %1$d left</item>
@@ -1262,6 +1287,26 @@
     <string name="export_mood">%1$s (%2$d)</string>
 
     <!-- Report reminders -->
+    <string name="settings_group_notifications">Notifications</string>
+    <string name="settings_notif_water">Water</string>
+    <string name="settings_notif_meds">Medicines</string>
+    <string name="settings_notif_cycle">Cycle</string>
+    <string name="settings_notif_readings">Readings</string>
+    <string name="settings_notif_report">Report</string>
+    <string name="settings_notif_water_title">Once a day</string>
+    <string name="settings_notif_water_summary">A nudge to log water if you haven\'t in a while</string>
+    <string name="settings_notif_exact_title">Exact times</string>
+    <string name="settings_notif_report_title">Weekly and monthly</string>
+    <string name="settings_doses_left">Evening summary</string>
+    <string name="settings_doses_left_summary">Lists the doses still to take today, if there are any</string>
+    <string name="settings_period_coming">Before my period</string>
+    <string name="settings_period_coming_summary">2 days before, on the day, and if it\'s late. Needs 2 periods logged.</string>
+    <string name="settings_fertile">Fertile window</string>
+    <string name="settings_fertile_summary">The day it starts, at the same time</string>
+    <string name="settings_reading_check">After a week without one</string>
+    <string name="settings_reading_check_summary">A nudge at 6 PM to log the readings you pick</string>
+    <string name="settings_remind_at">At %1$s</string>
+    <string name="settings_remind_time_title">Remind me at</string>
     <string name="settings_report_reminders">Report reminders</string>
     <string name="settings_report_reminders_summary">Sunday evening for the week, the 1st for the month</string>
     <string name="report_reminders_off">Off</string>

@@ -75,9 +75,19 @@ public class AddVitalBottomSheet extends BottomSheetDialogFragment {
         }
         binding.chipGroupType.setOnCheckedStateChangeListener((group, ids) -> showType());
         // Logging these is fine, but if they are happening now the person may need help first.
-        binding.chipGroupSymptoms.setOnCheckedStateChangeListener((group, ids) ->
-                binding.tvUrgentNote.setVisibility(binding.chipShortOfBreath.isChecked()
-                        || binding.chipChestDiscomfort.isChecked() ? View.VISIBLE : View.GONE));
+        binding.chipGroupSymptoms.setOnCheckedStateChangeListener((group, ids) -> {
+            boolean urgent = binding.chipShortOfBreath.isChecked() || binding.chipChestDiscomfort.isChecked();
+            boolean appeared = urgent && binding.tvUrgentNote.getVisibility() != View.VISIBLE;
+            binding.tvUrgentNote.setVisibility(urgent ? View.VISIBLE : View.GONE);
+            // It sits below the symptoms; on a short screen that's out of view, so bring it up.
+            if (appeared) {
+                binding.tvUrgentNote.post(() -> {
+                    if (binding == null) return;
+                    int bottom = binding.tvUrgentNote.getBottom() - binding.scrollContainer.getHeight();
+                    if (bottom > binding.scrollContainer.getScrollY()) binding.scrollContainer.smoothScrollTo(0, bottom);
+                });
+            }
+        });
         showType();
         binding.btnSaveVital.setOnClickListener(v -> saveVital());
         binding.btnCloseSheet.setOnClickListener(v -> dismiss());
