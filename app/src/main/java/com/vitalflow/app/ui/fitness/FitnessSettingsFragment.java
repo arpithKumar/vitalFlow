@@ -25,6 +25,7 @@ import com.vitalflow.app.data.fitness.Units;
 import com.vitalflow.app.data.fitness.WorkoutReminderRule;
 import com.vitalflow.app.databinding.FragmentFitnessSettingsBinding;
 import com.vitalflow.app.reminders.WorkoutReminders;
+import com.vitalflow.app.ui.meds.ExactAlarmSheet;
 import com.vitalflow.app.ui.lumen.LumenPickers;
 import com.vitalflow.app.ui.lumen.Motion;
 import com.vitalflow.app.ui.profile.SwitchRow;
@@ -94,7 +95,7 @@ public class FitnessSettingsFragment extends Fragment {
             LumenPickers.time(requireContext(), getChildFragmentManager(), TAG_TIME, R.string.fitness_reminder_time,
                     LocalTime.of(m / 60, m % 60), t -> {
                         settings.setReminderTime(t.getHour() * 60 + t.getMinute());
-                        WorkoutReminders.schedule(requireContext(), true);
+                        WorkoutReminders.changed(requireContext());
                         render();
                     });
         });
@@ -133,7 +134,9 @@ public class FitnessSettingsFragment extends Fragment {
     private void setReminder(boolean on) {
         settings.setReminderOn(on);
         if (binding != null && binding.switchReminder.isChecked() != on) binding.switchReminder.setChecked(on);
-        WorkoutReminders.schedule(requireContext(), true);
+        WorkoutReminders.changed(requireContext());
+        // On time only with "Alarms & reminders" (Android 12+): asked once.
+        if (on) ExactAlarmSheet.askOnce(getChildFragmentManager(), requireContext());
         render();
     }
 
@@ -232,7 +235,7 @@ public class FitnessSettingsFragment extends Fragment {
                     for (int i = 0; i < all.length; i++) if (checked[i]) picked.add(all[i]);
                     if (picked.isEmpty()) return; // at least one day; turn the reminder off instead
                     settings.setReminderDays(WorkoutReminderRule.store(picked));
-                    WorkoutReminders.schedule(requireContext(), true);
+                    WorkoutReminders.changed(requireContext());
                     render();
                 })
                 .show();

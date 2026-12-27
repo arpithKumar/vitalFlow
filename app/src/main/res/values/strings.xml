@@ -219,8 +219,8 @@
 
     <!-- Exact medication reminders -->
     <string name="exact_alarm_title">Get reminders on time?</string>
-    <string name="exact_alarm_intro">Android needs your OK for VitalFlow to ring at the exact minute of each dose.</string>
-    <string name="exact_alarm_point_only_meds">Only used for medication reminders</string>
+    <string name="exact_alarm_intro">Android needs your OK for VitalFlow to ring at the exact minute of each reminder, even while the app is closed.</string>
+    <string name="exact_alarm_point_only_meds">Only used for your reminders: medicines, water, health and workouts</string>
     <string name="exact_alarm_point_late">Without it, Android may deliver reminders up to an hour late</string>
     <string name="exact_alarm_allow">Allow on-time reminders</string>
     <string name="exact_alarm_not_now">Not now</string>
@@ -228,6 +228,9 @@
     <string name="settings_exact_alarm_on">On</string>
     <string name="settings_exact_alarm_off">Off · reminders can be up to an hour late</string>
     <string name="settings_exact_alarm_allow">Allow</string>
+    <string name="settings_battery_title">Reminders late or missing?</string>
+    <string name="settings_battery_body">Some phones\' battery savers stop apps\' reminders. If yours does, set VitalFlow\'s battery use to Unrestricted in the app\'s settings.</string>
+    <string name="settings_battery_open">App settings</string>
 
     <!-- Vitals -->
     <string name="add_vital_devices_hint">Readings from your watch, blood pressure cuff or scale appear automatically when its app saves them to Health Connect.</string>
@@ -541,7 +544,7 @@
     <string name="home_reminders_120">Every 2 hours</string>
     <string name="home_reminders_custom">Custom…</string>
     <string name="home_reminders_off">Water reminders turned off</string>
-    <string name="home_reminding_every">Reminding every %s</string>
+    <string name="home_reminding_every">Reminding every %s, quiet 10 pm to 7 am</string>
     <string name="home_reminder_custom_title">Custom interval</string>
     <string name="home_reminder_custom_message">Remind me to drink water every:</string>
     <string name="home_reminder_hours_unit">h</string>

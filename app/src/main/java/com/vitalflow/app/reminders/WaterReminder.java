@@ -1,34 +1,22 @@
-package com.vitalflow.app.utils;
+package com.vitalflow.app.reminders;
 
-import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 
-import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
-import androidx.work.Worker;
-import androidx.work.WorkerParameters;
 
 import com.vitalflow.app.R;
 import com.vitalflow.app.receivers.WaterActionReceiver;
+import com.vitalflow.app.utils.NotificationHelper;
 
-public class ReminderWorker extends Worker {
+/** "Time for water" with a "+250 ml" button, every chosen interval except overnight ({@link ReminderAlarms}). */
+final class WaterReminder {
 
-    public ReminderWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
-        super(context, workerParams);
+    private WaterReminder() {
     }
 
-    @NonNull
-    @Override
-    public Result doWork() {
-        sendNotification();
-        return Result.success();
-    }
-
-    private void sendNotification() {
-        Context context = getApplicationContext();
-        NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+    static void show(Context context) {
         int notificationId = 1;
 
         PendingIntent appPendingIntent = NotificationHelper.getDeepLinkIntent(
@@ -55,6 +43,6 @@ public class ReminderWorker extends Worker {
                 .setContentIntent(appPendingIntent)
                 .addAction(R.drawable.ic_tb_droplet, context.getString(R.string.notif_water_add), actionPendingIntent);
 
-        manager.notify(notificationId, builder.build());
+        NotificationHelper.post(context, notificationId, builder);
     }
 }

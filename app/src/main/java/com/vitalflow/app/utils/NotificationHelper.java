@@ -12,10 +12,7 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 import androidx.annotation.ColorRes;
 import androidx.core.app.NotificationManagerCompat;
-import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.OneTimeWorkRequest;
-import androidx.work.PeriodicWorkRequest;
-import androidx.work.WorkManager;
 
 import com.vitalflow.app.MainActivity;
 import com.vitalflow.app.R;
@@ -34,21 +31,6 @@ public class NotificationHelper {
     public static final String CHANNEL_ID_WATER = NotificationChannels.WATER.id;
     private static final int DOWNLOAD_NOTIF_ID = 999; // Unique ID for updating
 
-
-    public static void scheduleDailyReminder(Context context, int intervalHours) {
-        PeriodicWorkRequest request = new PeriodicWorkRequest.Builder(ReminderWorker.class,
-                intervalHours,
-                TimeUnit.MINUTES)
-                .build();
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                "daily_health_reminder",
-                ExistingPeriodicWorkPolicy.UPDATE,
-                request);
-    }
-
-    public static void cancelReminders(Context context) {
-        WorkManager.getInstance(context).cancelUniqueWork("daily_health_reminder");
-    }
 
     public static void createNotificationChannel(Context context) {
         NotificationManager notificationManager = context.getSystemService(NotificationManager.class);

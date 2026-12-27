@@ -30,8 +30,8 @@
 
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
-    <!-- Medication reminders ring at the exact minute when the user allows it (Android 12+:
-         "Alarms & reminders"); they are set again after a reboot. -->
+    <!-- Reminders (medicines, water, health, report, workout) ring at the exact minute when the user
+         allows it (Android 12+: "Alarms & reminders"); they are set again after a reboot. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
@@ -178,6 +178,11 @@
         <!-- The rest timer's notification buttons and its "rest over" alarm (ui/fitness/RestTimer). -->
         <receiver
             android:name=".ui.fitness.RestActionReceiver"
+            android:exported="false" />
+
+        <!-- A water, health, report or workout reminder's alarm; only this app's own PendingIntents reach it. -->
+        <receiver
+            android:name=".reminders.ReminderAlarmReceiver"
             android:exported="false" />
 
         <!-- Buttons on backup notifications (Back up now, Try again, Later). -->
