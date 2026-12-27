@@ -47,13 +47,21 @@ public final class WorkoutPlan {
         return out;
     }
 
-    /** The exercises done (ticked) differ from the routine's. */
+    /** Exercises were added (and ticked) or taken out, compared with the routine. */
     public static boolean routineChanged(List<RoutineStep> steps, List<WorkoutSet> sets) {
         Set<String> planned = new LinkedHashSet<>();
         for (RoutineStep s : steps) planned.add(s.exerciseId());
         Set<String> done = new LinkedHashSet<>();
-        for (WorkoutSet s : sets) if (s.done) done.add(s.exerciseId);
-        return !done.isEmpty() && !planned.equals(done);
+        Set<String> listed = new LinkedHashSet<>();
+        for (WorkoutSet s : sets) {
+            listed.add(s.exerciseId);
+            if (s.done) done.add(s.exerciseId);
+        }
+        if (done.isEmpty()) return false;
+        // Added: ticked but not planned. Removed: planned but taken out of the workout (left unticked is not removed).
+        for (String id : done) if (!planned.contains(id)) return true;
+        for (String id : planned) if (!listed.contains(id)) return true;
+        return false;
     }
 
     /**

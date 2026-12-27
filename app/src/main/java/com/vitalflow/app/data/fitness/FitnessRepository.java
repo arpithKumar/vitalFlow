@@ -193,7 +193,8 @@ public class FitnessRepository {
             dao.saveWorkout(workout).blockingAwait();
             WorkoutSummary summary = WorkoutSummary.of(workout, kept, bests);
             Routine routine = workout.routineId == null ? null : dao.getRoutine(workout.routineId).blockingGet();
-            boolean changed = routine != null && WorkoutPlan.routineChanged(RoutineStep.decode(routine.steps), kept);
+            // Judged on every set listed (before unticked ones were dropped), so stopping early isn't a change.
+            boolean changed = routine != null && WorkoutPlan.routineChanged(RoutineStep.decode(routine.steps), sets);
             return new Finished(workout, summary, kept, changed ? routine : null);
         }).subscribeOn(Schedulers.io());
     }

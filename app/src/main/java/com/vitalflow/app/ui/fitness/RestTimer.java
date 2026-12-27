@@ -37,7 +37,12 @@ public final class RestTimer {
 
     /** What to show: the workout and what comes next ("Squat, set 3"). */
     public record State(String workoutId, String workoutName, long startedAt, @Nullable RestClock rest,
-                        String nextExercise, int nextSet) {
+                        String nextExercise, int nextSet, long totalMs, long pausedMs) {
+
+        /** A rest paused in the focus view (the clock stands still until it's resumed). */
+        public boolean paused() {
+            return pausedMs > 0;
+        }
     }
 
     private static SharedPreferences prefs(Context c) {
@@ -51,7 +56,7 @@ public final class RestTimer {
         if (id == null) return null;
         long ends = p.getLong("ends", 0);
         return new State(id, p.getString("name", ""), p.getLong("started", 0), ends > 0 ? new RestClock(ends) : null,
-                p.getString("next", ""), p.getInt("next_set", 1));
+                p.getString("next", ""), p.getInt("next_set", 1), p.getLong("total", 0), p.getLong("paused", 0));
     }
 
     /** The workout the timer belongs to (called when the workout screen opens). */
@@ -63,18 +68,39 @@ public final class RestTimer {
 
     public static void start(Context c, int seconds, String nextExercise, int nextSet) {
         prefs(c).edit().putLong("ends", RestClock.start(seconds, System.currentTimeMillis()).endsAt())
+                .putLong("total", seconds * 1000L).putLong("paused", 0)
                 .putString("next", nextExercise).putInt("next_set", nextSet).apply();
     }
 
     public static void plus30(Context c) {
         State s = state(c);
         long now = System.currentTimeMillis();
+        if (s != null && s.paused()) {
+            prefs(c).edit().putLong("paused", s.pausedMs() + 30_000).putLong("total", s.totalMs() + 30_000).apply();
+            return;
+        }
         RestClock clock = s != null && s.rest() != null ? s.rest() : RestClock.start(0, now);
-        prefs(c).edit().putLong("ends", clock.plus(30, now).endsAt()).apply();
+        long left = Math.max(0, clock.endsAt() - now);
+        long total = s != null && clock.running(now) ? s.totalMs() : left;
+        prefs(c).edit().putLong("ends", clock.plus(30, now).endsAt()).putLong("total", total + 30_000).apply();
     }
 
     public static void skip(Context c) {
-        prefs(c).edit().putLong("ends", 0).apply();
+        prefs(c).edit().putLong("ends", 0).putLong("paused", 0).apply();
+    }
+
+    /** Stops the rest clock where it is (focus view); {@link #resume} starts it again. */
+    public static void pause(Context c) {
+        State s = state(c);
+        long now = System.currentTimeMillis();
+        if (s == null || s.rest() == null || !s.rest().running(now)) return;
+        prefs(c).edit().putLong("paused", s.rest().endsAt() - now).putLong("ends", 0).apply();
+    }
+
+    public static void resume(Context c) {
+        State s = state(c);
+        if (s == null || !s.paused()) return;
+        prefs(c).edit().putLong("ends", System.currentTimeMillis() + s.pausedMs()).putLong("paused", 0).apply();
     }
 
     /** The workout ended or was thrown away. */

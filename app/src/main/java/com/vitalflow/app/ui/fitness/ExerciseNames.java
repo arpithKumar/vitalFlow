@@ -78,4 +78,16 @@ public final class ExerciseNames {
         for (Item i : all()) if (i.id().equals(id)) return i;
         return null;
     }
+
+    @Nullable private java.util.Map<String, String> muscleById;
+
+    /** The stored muscle group of an exercise, or null for one deleted since. */
+    @Nullable
+    public String muscleOf(String id) {
+        if (muscleById == null) {
+            muscleById = new java.util.HashMap<>();
+            for (Item i : all()) muscleById.put(i.id(), i.muscle());
+        }
+        return muscleById.get(id);
+    }
 }

@@ -40,7 +40,7 @@ public final class SettingsBackup {
             "sync_frequency", "backup_time", "cycle_history_view", "hydration_trend_view",
             MedicalId.KEY, MedicalId.KEY_LOCK_SCREEN, FocusAreas.KEY, FocusAreas.KEY_ASKED, FocusAreas.KEY_FITNESS_ASKED,
             "fitness_week_goal", "fitness_units", "fitness_rest_seconds", "fitness_hc_workouts",
-            "fitness_reminder_on", "fitness_reminder_days", "fitness_reminder_time");
+            "fitness_reminder_on", "fitness_reminder_days", "fitness_reminder_time", "fitness_focus_view");
     private static final Set<String> THEME_KEYS = Set.of("theme_mode", "oled_mode");
 
     private SettingsBackup() {

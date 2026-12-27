@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Training progress (docs/design/lumen-v5-fitness-redesign.html part 5): Week / Month / Year, the total
+     with the change from the period before, bars (the weekly goal as a line on Month), time and weight
+     lifted, and the exercises done (each opens its own chart). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/vfPaper"
+    tools:ignore="Overdraw">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:id="@+id/progressContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="32dp">
+
+            <include
+                android:id="@+id/header"
+                layout="@layout/include_fitness_header" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/periodGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_segmented"
+                android:padding="3dp"
+                app:checkedButton="@id/periodWeek"
+                app:innerCornerSize="50%"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/periodWeek"
+                    style="@style/Widget.VitalFlow.Segment"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/fitness_period_week"
+                    app:icon="@drawable/ic_tb_calendar_week" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/periodMonth"
+                    style="@style/Widget.VitalFlow.Segment"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/fitness_period_month"
+                    app:icon="@drawable/ic_tb_calendar_month" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/periodYear"
+                    style="@style/Widget.VitalFlow.Segment"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/fitness_period_year"
+                    app:icon="@drawable/ic_tb_calendar" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <TextView
+                android:id="@+id/tvTotal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:fontFamily="@font/fraunces"
+                android:textColor="@color/lumen_ink"
+                android:textSize="34sp"
+                tools:text="3 workouts" />
+
+            <TextView
+                android:id="@+id/tvDelta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/lumen_muted"
+                android:textSize="14sp"
+                tools:text="1 more than the week before" />
+
+            <com.vitalflow.app.ui.lumen.GoalBarsView
+                android:id="@+id/chartTraining"
+                android:layout_width="match_parent"
+                android:layout_height="190dp"
+                android:layout_marginTop="12dp" />
+
+            <TextView
+                android:id="@+id/tvBarDetail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:accessibilityLiveRegion="polite"
+                android:textColor="@color/lumen_muted"
+                android:textSize="13sp"
+                android:visibility="gone"
+                tools:text="Mon 21 Dec: 2 workouts" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/tileTime"
+                    style="@style/Widget.VitalFlow.FitnessTile"
+                    android:layout_marginEnd="6dp">
+
+                    <TextView
+                        android:id="@+id/tvTime"
+                        style="@style/Widget.VitalFlow.FitnessTileValue"
+                        tools:text="2 h 5 min" />
+
+                    <TextView
+                        style="@style/Widget.VitalFlow.FitnessTileLabel"
+                        android:text="@string/fitness_tile_time" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/tileLifted"
+                    style="@style/Widget.VitalFlow.FitnessTile"
+                    android:layout_marginStart="6dp">
+
+                    <TextView
+                        android:id="@+id/tvLifted"
+                        style="@style/Widget.VitalFlow.FitnessTileValue"
+                        tools:text="8,240 kg" />
+
+                    <TextView
+                        style="@style/Widget.VitalFlow.FitnessTileLabel"
+                        android:text="@string/fitness_tile_lifted" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/headExercises"
+                style="@style/Widget.VitalFlow.HomeSectionTitle"
+                android:layout_width="wrap_content"
+                android:layout_marginTop="28dp"
+                android:accessibilityHeading="true"
+                tools:targetApi="p"
+                android:text="@string/fitness_exercises_head" />
+
+            <LinearLayout
+                android:id="@+id/listExercises"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/tvNoTraining"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/fitness_no_training_period"
+                android:textColor="@color/lumen_muted"
+                android:textSize="14sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>

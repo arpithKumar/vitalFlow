@@ -1549,6 +1549,7 @@
     <plurals name="focus_logged_meds"><item quantity="one">You have %d medicine</item><item quantity="other">You have %d medicines</item></plurals>
     <plurals name="focus_logged_days"><item quantity="one">%d logged day</item><item quantity="other">%d logged days</item></plurals>
     <plurals name="focus_logged_readings"><item quantity="one">%d reading</item><item quantity="other">%d readings</item></plurals>
+    <plurals name="focus_logged_workouts"><item quantity="one">%d workout</item><item quantity="other">%d workouts</item></plurals>
     <plurals name="focus_logged_nights"><item quantity="one">%d night</item><item quantity="other">%d nights</item></plurals>
     <string name="focus_off_title">Turn off %1$s?</string>
     <string name="focus_off_body">%1$s goes away from Home and its reminders stop. %2$s. Turn it back on any time to see them again.</string>
@@ -1753,6 +1754,12 @@
         <item>Jump rope</item>
         <item>Burpees</item>
         <item>Kettlebell swing</item>
+        <item>Cat-cow</item>
+        <item>Hip flexor stretch</item>
+        <item>Hamstring stretch</item>
+        <item>World\'s greatest stretch</item>
+        <item>Thoracic rotation</item>
+        <item>Child\'s pose</item>
     </string-array>
     <!-- Same order as ExerciseLibrary.MUSCLES / EQUIPMENT. -->
     <string-array name="fitness_muscles">
@@ -1763,6 +1770,7 @@
         <item>Arms</item>
         <item>Core</item>
         <item>Cardio</item>
+        <item>Mobility</item>
     </string-array>
     <string-array name="fitness_equipment">
         <item>Barbell</item>

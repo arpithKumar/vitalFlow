@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A routine on the Fitness tab: tap to edit, Start to begin it. -->
+<!-- A routine on the Fitness tab: tap to open it, Start to begin it. Tinted by its kind (TrainingArt). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.VitalFlow.SettingsRow">
 
     <com.vitalflow.app.ui.lumen.RingView
+        android:id="@+id/ringRoutine"
         style="@style/Widget.VitalFlow.GlanceRing"
         app:ringColor="@color/lumen_hue_green"
         app:ringFill="@color/lumen_wash_green">
 
         <ImageView
+            android:id="@+id/imgRoutine"
             style="@style/Widget.VitalFlow.GlanceIcon"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_tb_barbell"
@@ -33,7 +35,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnRoutineStart"
-        style="@style/Widget.VitalFlow.ActionCapsule"
+        style="@style/Widget.VitalFlow.ActionCapsule.Outline"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/fitness_start"

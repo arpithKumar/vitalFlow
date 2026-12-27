@@ -66,6 +66,18 @@ public class WorkoutPlanTest {
     }
 
     @Test
+    public void routineChanged_notWhenAPlannedExerciseWasOnlyLeftUnticked() {
+        Workout w = Workout.start("", "Legs", "r", 0);
+        List<RoutineStep> steps = Arrays.asList(new RoutineStep("b:squat", "Squat", 3, 8, 120),
+                new RoutineStep("b:lunge", "Lunge", 3, 10, 90));
+        // Stopped early: lunges still in the list, never ticked. The routine is unchanged.
+        assertFalse(WorkoutPlan.routineChanged(steps, Arrays.asList(done(w, "b:squat", 0, 0, 8, 70),
+                WorkoutSet.plan(w, "b:lunge", "Lunge", 1, 0, 10, 0))));
+        // Lunges taken out of the workout: that is a change.
+        assertTrue(WorkoutPlan.routineChanged(steps, Collections.singletonList(done(w, "b:squat", 0, 0, 8, 70))));
+    }
+
+    @Test
     public void routineChanged_whenExercisesDifferFromTheRoutine() {
         Workout w = Workout.start("", "Legs", "r", 0);
         List<RoutineStep> steps = Arrays.asList(new RoutineStep("b:squat", "Squat", 3, 8, 120));

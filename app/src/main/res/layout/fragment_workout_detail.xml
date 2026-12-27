@@ -27,6 +27,42 @@
                 android:id="@+id/header"
                 layout="@layout/include_fitness_header" />
 
+            <!-- Just finished: a trophy that wiggles once and confetti for a few seconds -->
+            <FrameLayout
+                android:id="@+id/celebrate"
+                android:layout_width="match_parent"
+                android:layout_height="150dp"
+                android:importantForAccessibility="noHideDescendants"
+                android:visibility="gone">
+
+                <!-- Behind the trophy: the confetti file ends on its own badge, which the trophy covers -->
+                <com.airbnb.lottie.LottieAnimationView
+                    android:id="@+id/lottieConfetti"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    app:lottie_autoPlay="false"
+                    app:lottie_loop="false"
+                    app:lottie_rawRes="@raw/confetti" />
+
+                <FrameLayout
+                    android:layout_width="104dp"
+                    android:layout_height="104dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_lumen_circle"
+                    android:backgroundTint="@color/lumen_wash_amber">
+
+                    <com.vitalflow.app.ui.lumen.MotionImageView
+                        android:id="@+id/imgTrophy"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_tb_trophy"
+                        app:tint="@color/lumen_hue_amber"
+                        tools:ignore="ContentDescription" />
+                </FrameLayout>
+
+            </FrameLayout>
+
             <TextView
                 android:id="@+id/tvDetailWhen"
                 android:layout_width="match_parent"
@@ -93,6 +129,25 @@
                     <TextView
                         style="@style/Widget.VitalFlow.FitnessStatLabel"
                         android:text="@string/fitness_done_lifted" />
+                </LinearLayout>
+
+                <!-- Average heart rate from Health Connect, only when there is one -->
+                <LinearLayout
+                    android:id="@+id/colBpm"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tvStatBpm"
+                        style="@style/Widget.VitalFlow.FitnessStat"
+                        tools:text="128" />
+
+                    <TextView
+                        style="@style/Widget.VitalFlow.FitnessStatLabel"
+                        android:text="@string/fitness_avg_bpm" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -201,6 +256,44 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
+
+            <!-- Just finished: this week against the goal -->
+            <LinearLayout
+                android:id="@+id/blockWeekGoal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_card_soft"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:padding="14dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvWeekGoal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:importantForAccessibility="no"
+                    android:textColor="@color/lumen_ink"
+                    android:textSize="15sp"
+                    tools:text="2 of 3 workouts this week" />
+
+                <com.vitalflow.app.ui.fitness.FocusSegmentsView
+                    android:id="@+id/segWeekGoal"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:layout_marginTop="10dp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSaveAsRoutine"
+                style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/fitness_save_as_routine"
+                android:visibility="gone"
+                app:icon="@drawable/ic_tb_plus" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDone"

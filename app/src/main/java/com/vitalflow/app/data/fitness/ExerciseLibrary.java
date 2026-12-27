@@ -10,7 +10,7 @@ import java.util.List;
 public final class ExerciseLibrary {
 
     /** Muscle groups, stored by these English names (the picker's chips, in order). */
-    public static final List<String> MUSCLES = Arrays.asList("Chest", "Back", "Legs", "Shoulders", "Arms", "Core", "Cardio");
+    public static final List<String> MUSCLES = Arrays.asList("Chest", "Back", "Legs", "Shoulders", "Arms", "Core", "Cardio", "Mobility");
     public static final List<String> EQUIPMENT = Arrays.asList("Barbell", "Dumbbell", "Machine", "Cable", "Body weight", "Kettlebell", "Other");
 
     public record Exercise(String id, String name, String muscle, String equipment) {
@@ -77,7 +77,13 @@ public final class ExerciseLibrary {
             new Exercise("b:elliptical", "Elliptical", "Cardio", "Machine"),
             new Exercise("b:jump_rope", "Jump rope", "Cardio", "Other"),
             new Exercise("b:burpee", "Burpees", "Cardio", "Body weight"),
-            new Exercise("b:kettlebell_swing", "Kettlebell swing", "Cardio", "Kettlebell"));
+            new Exercise("b:kettlebell_swing", "Kettlebell swing", "Cardio", "Kettlebell"),
+            new Exercise("b:cat_cow", "Cat-cow", "Mobility", "Body weight"),
+            new Exercise("b:hip_flexor_stretch", "Hip flexor stretch", "Mobility", "Body weight"),
+            new Exercise("b:hamstring_stretch", "Hamstring stretch", "Mobility", "Body weight"),
+            new Exercise("b:worlds_greatest_stretch", "World's greatest stretch", "Mobility", "Body weight"),
+            new Exercise("b:thoracic_rotation", "Thoracic rotation", "Mobility", "Body weight"),
+            new Exercise("b:childs_pose", "Child's pose", "Mobility", "Body weight"));
 
     private ExerciseLibrary() {
     }

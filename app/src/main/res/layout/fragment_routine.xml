@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A routine (docs/design/lumen-v5-fitness-redesign.html part 2): drawn hero, kind and when last done,
+     about how long / sets / lifted last time, the exercises (each opens its chart) and Start at the
+     bottom. Edit is in the ⋯ menu. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/vfPaper"
+    tools:ignore="Overdraw">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:id="@+id/routineContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="112dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <include
+                    android:id="@+id/header"
+                    layout="@layout/include_fitness_header"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnRoutineMenu"
+                    style="@style/Widget.VitalFlow.RoundButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/fitness_routine_menu"
+                    app:icon="@drawable/ic_tb_dots" />
+            </LinearLayout>
+
+            <!-- Drawn hero: the kind's wash with its icon (no photos) -->
+            <FrameLayout
+                android:id="@+id/heroTile"
+                android:layout_width="match_parent"
+                android:layout_height="150dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_card_soft"
+                android:importantForAccessibility="noHideDescendants">
+
+                <ImageView
+                    android:id="@+id/imgHero"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_tb_barbell"
+                    tools:ignore="ContentDescription" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tvEyebrow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:letterSpacing="0.08"
+                android:textAllCaps="true"
+                android:textColor="@color/lumen_muted"
+                android:textSize="12sp"
+                tools:text="Strength · last done Tue" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/tileMinutes"
+                    style="@style/Widget.VitalFlow.FitnessTile"
+                    android:layout_marginEnd="6dp">
+
+                    <TextView
+                        android:id="@+id/tvMinutes"
+                        style="@style/Widget.VitalFlow.FitnessTileValue"
+                        tools:text="45 min" />
+
+                    <TextView
+                        style="@style/Widget.VitalFlow.FitnessTileLabel"
+                        android:text="@string/fitness_tile_about" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/tileSets"
+                    style="@style/Widget.VitalFlow.FitnessTile"
+                    android:layout_marginHorizontal="6dp">
+
+                    <TextView
+                        android:id="@+id/tvSets"
+                        style="@style/Widget.VitalFlow.FitnessTileValue"
+                        tools:text="15" />
+
+                    <TextView
+                        style="@style/Widget.VitalFlow.FitnessTileLabel"
+                        android:text="@string/fitness_tile_sets" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/tileLast"
+                    style="@style/Widget.VitalFlow.FitnessTile"
+                    android:layout_marginStart="6dp">
+
+                    <TextView
+                        android:id="@+id/tvLast"
+                        style="@style/Widget.VitalFlow.FitnessTileValue"
+                        tools:text="3,120 kg" />
+
+                    <TextView
+                        style="@style/Widget.VitalFlow.FitnessTileLabel"
+                        android:text="@string/fitness_tile_last" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Widget.VitalFlow.HomeSectionTitle"
+                android:layout_width="wrap_content"
+                android:layout_marginTop="24dp"
+                android:accessibilityHeading="true"
+                tools:targetApi="p"
+                android:text="@string/fitness_routine_exercises" />
+
+            <LinearLayout
+                android:id="@+id/listSteps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Start stays at the bottom -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnStartRoutine"
+        style="@style/Widget.VitalFlow.ActionCapsule"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="20dp"
+        android:text="@string/dock_start_workout"
+        app:icon="@drawable/ic_tb_player_play" />
+</FrameLayout>

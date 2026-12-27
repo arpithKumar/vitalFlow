@@ -165,6 +165,23 @@
     </fragment>
 
     <fragment
+        android:id="@+id/routineFragment"
+        android:name="com.vitalflow.app.ui.fitness.RoutineFragment"
+        android:label="Routine"
+        tools:layout="@layout/fragment_routine">
+        <argument
+            android:name="routineId"
+            android:defaultValue=""
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/trainingProgressFragment"
+        android:name="com.vitalflow.app.ui.fitness.TrainingProgressFragment"
+        android:label="Progress"
+        tools:layout="@layout/fragment_training_progress" />
+
+    <fragment
         android:id="@+id/routineEditFragment"
         android:name="com.vitalflow.app.ui.fitness.RoutineEditFragment"
         android:label="Edit routine"

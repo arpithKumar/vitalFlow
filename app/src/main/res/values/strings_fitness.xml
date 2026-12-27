@@ -7,20 +7,12 @@
     <string name="fitness_settings_open">Fitness settings</string>
     <string name="fitness_going_title">Workout in progress</string>
     <string name="fitness_going_line">%1$s · started %2$s</string>
-    <string name="fitness_week_count">%1$d/%2$d</string>
-    <plurals name="fitness_week_title">
-        <item quantity="one">%1$d of %2$d workout</item>
-        <item quantity="other">%1$d of %2$d workouts</item>
-    </plurals>
     <string name="fitness_week_note">This week</string>
     <plurals name="fitness_week_note_streak">
         <item quantity="one">This week · %d week in a row at your goal</item>
         <item quantity="other">This week · %d weeks in a row at your goal</item>
     </plurals>
     <string name="fitness_week_met">Goal met this week</string>
-    <string name="fitness_week_change_goal">Change your weekly goal</string>
-    <string name="fitness_day_done">%1$s: worked out</string>
-    <string name="fitness_day_none">%1$s: no workout</string>
     <string name="fitness_coach_title">Coach</string>
     <string name="fitness_coach_prompt">Tap for a word on your training this week</string>
     <string name="fitness_coach_making">Looking at your week…</string>
@@ -109,7 +101,7 @@
     <string name="fitness_elapsed_desc">%s so far</string>
 
     <!-- Workout done / details -->
-    <string name="fitness_done_title">Workout done</string>
+    <string name="fitness_done_title">Workout complete!</string>
     <string name="fitness_done_minutes">min · %s</string>
     <string name="fitness_done_sets">sets</string>
     <string name="fitness_done_lifted">lifted</string>
@@ -283,4 +275,94 @@
     <string name="fitness_drag_any">Drag to reorder</string>
     <string name="dock_resume_workout">Resume workout</string>
     <string name="fitness_minutes_short">min</string>
+    <!-- Fitness redesign (docs/design/lumen-v5-fitness-redesign.html) -->
+    <string name="fitness_progress_open">Progress</string>
+    <plurals name="fitness_ring_workouts">
+        <item quantity="one">%1$d of %2$d workout</item>
+        <item quantity="other">%1$d of %2$d workouts</item>
+    </plurals>
+    <string name="fitness_ring_minutes">%1$d of %2$d min</string>
+    <plurals name="fitness_ring_sets">
+        <item quantity="one">%1$d set · %2$d last week</item>
+        <item quantity="other">%1$d sets · %2$d last week</item>
+    </plurals>
+    <string name="fitness_rings_desc">This week: %1$s, %2$s, %3$s. Opens your progress.</string>
+    <string name="fitness_today_nothing">Nothing yet today</string>
+    <string name="fitness_today_due">%1$s is next</string>
+    <string name="fitness_today_done_desc">Done: %1$s</string>
+    <string name="fitness_kind_all">All</string>
+    <string name="fitness_kind_strength">Strength</string>
+    <string name="fitness_kind_cardio">Cardio</string>
+    <string name="fitness_kind_mobility">Mobility</string>
+    <string name="fitness_next_up">Next up</string>
+    <string name="fitness_next_kind">%1$s · %2$s</string>
+    <string name="fitness_about_minutes">About %1$s</string>
+    <string name="fitness_never_done">Not done yet</string>
+    <string name="fitness_start_named">Start %1$s</string>
+    <string name="fitness_no_routines_kind">No routines of this kind yet</string>
+    <string name="fitness_progress_title">Progress</string>
+    <string name="fitness_period_week">Week</string>
+    <string name="fitness_period_month">Month</string>
+    <string name="fitness_period_year">Year</string>
+    <plurals name="fitness_workouts_total">
+        <item quantity="one">%d workout</item>
+        <item quantity="other">%d workouts</item>
+    </plurals>
+    <plurals name="fitness_delta_more">
+        <item quantity="one">%1$d workout more than %2$s</item>
+        <item quantity="other">%1$d workouts more than %2$s</item>
+    </plurals>
+    <plurals name="fitness_delta_fewer">
+        <item quantity="one">%1$d workout fewer than %2$s</item>
+        <item quantity="other">%1$d workouts fewer than %2$s</item>
+    </plurals>
+    <string name="fitness_delta_same">Same as %1$s</string>
+    <string name="fitness_before_week">the 7 days before</string>
+    <string name="fitness_before_month">last month</string>
+    <string name="fitness_before_year">the year before</string>
+    <string name="fitness_goal_line">Goal %d</string>
+    <string name="fitness_bar_detail">%1$s: %2$s</string>
+    <string name="fitness_tile_time">Time trained</string>
+    <string name="fitness_tile_lifted">Lifted</string>
+    <string name="fitness_tile_desc">%1$s: %2$s</string>
+    <string name="fitness_exercises_head">Exercises</string>
+    <string name="fitness_no_training_period">No workouts in this time</string>
+    <string name="fitness_routine_menu">More for this routine</string>
+    <string name="fitness_edit_routine">Edit routine</string>
+    <string name="fitness_tile_about">About</string>
+    <string name="fitness_tile_sets">Sets</string>
+    <string name="fitness_tile_last">Lifted last time</string>
+    <string name="fitness_eyebrow_last">%1$s · last done %2$s</string>
+    <string name="fitness_eyebrow_never">%1$s · not done yet</string>
+    <string name="fitness_routine_step">%1$s · rest %2$s</string>
+    <string name="fitness_routine_step_desc">%1$s, %2$s. Opens its progress.</string>
+    <string name="fitness_no_value">—</string>
+    <string name="fitness_view_list">Show all exercises</string>
+    <string name="fitness_view_focus">Show one exercise at a time</string>
+    <string name="fitness_focus_step">Exercise %1$d of %2$d</string>
+    <string name="fitness_focus_set_of">Set %1$d of %2$d</string>
+    <string name="fitness_focus_set_next">Next: set %1$d of %2$d</string>
+    <string name="fitness_focus_rest_left">rest left</string>
+    <string name="fitness_focus_get_ready">get ready</string>
+    <string name="fitness_focus_paused">paused</string>
+    <string name="fitness_focus_ring_desc">Rest: %1$s left</string>
+    <string name="fitness_focus_ring_paused_desc">Rest paused: %1$s left</string>
+    <string name="fitness_focus_pause">Pause rest</string>
+    <string name="fitness_focus_resume">Resume rest</string>
+    <string name="fitness_focus_skip">Skip rest</string>
+    <string name="fitness_focus_prev">Previous exercise</string>
+    <string name="fitness_focus_next">Next exercise</string>
+    <string name="fitness_focus_done">Done · set %d</string>
+    <string name="fitness_focus_hint">Tap reps or weight to change them</string>
+    <string name="fitness_focus_up_next">Up next: %s</string>
+    <string name="fitness_focus_all_done">Every set is done. Finish when you\'re ready.</string>
+    <string name="fitness_focus_exercise_done">Every set of this exercise is done</string>
+    <string name="fitness_focus_tile_desc">%1$s: %2$s. Tap to change.</string>
+    <plurals name="fitness_week_goal_line">
+        <item quantity="one">%1$d of %2$d workout this week</item>
+        <item quantity="other">%1$d of %2$d workouts this week</item>
+    </plurals>
+    <string name="fitness_save_as_routine">Save as a routine</string>
+    <string name="fitness_saved_as_routine">Saved as the routine %s</string>
+    <string name="fitness_avg_bpm">Average bpm</string>
 </resources>

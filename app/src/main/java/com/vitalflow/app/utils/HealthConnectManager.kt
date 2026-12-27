@@ -174,6 +174,33 @@ class HealthConnectManager(
     }
 
     // --- 2. READ HEART RATE ---
+    /**
+     * Average heart rate between two times (a workout you just finished), 0 when there's none, Health
+     * Connect isn't there or heart rate isn't allowed. Called back on the main thread.
+     */
+    fun readAvgHeartRateBetween(
+        startMs: Long,
+        endMs: Long,
+        callback: (Long) -> Unit,
+    ) {
+        scope.launch {
+            val bpm =
+                try {
+                    client
+                        ?.aggregate(
+                            AggregateRequest(
+                                metrics = setOf(HeartRateRecord.BPM_AVG),
+                                timeRangeFilter =
+                                    TimeRangeFilter.between(Instant.ofEpochMilli(startMs), Instant.ofEpochMilli(endMs)),
+                            ),
+                        )?.get(HeartRateRecord.BPM_AVG) ?: 0L
+                } catch (e: Exception) {
+                    0L
+                }
+            withContext(Dispatchers.Main) { callback(bpm) }
+        }
+    }
+
     fun readAvgHeartRate(callback: (Long) -> Unit) {
         scope.launch {
             if (client == null) {

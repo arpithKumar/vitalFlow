@@ -60,6 +60,15 @@
                             android:textSize="30sp" />
 
                         <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnFitnessProgress"
+                            style="@style/Widget.VitalFlow.RoundButton"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:layout_marginEnd="8dp"
+                            android:contentDescription="@string/fitness_progress_open"
+                            app:icon="@drawable/ic_tb_chart_bar" />
+
+                        <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnFitnessSettings"
                             style="@style/Widget.VitalFlow.RoundButton"
                             android:layout_width="48dp"
@@ -78,7 +87,7 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
 
-                        <!-- A workout still going: back to it -->
+                        <!-- A workout still going: back to it (a soft heartbeat ring while it runs) -->
                         <LinearLayout
                             android:id="@+id/cardGoing"
                             style="@style/Widget.VitalFlow.Bubble"
@@ -89,11 +98,28 @@
                             android:foreground="?attr/selectableItemBackground"
                             android:visibility="gone">
 
-                            <ImageView
-                                style="@style/Widget.VitalFlow.BubbleIcon"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_tb_barbell"
-                                app:tint="@color/lumen_hue_green" />
+                            <FrameLayout
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:layout_gravity="center_vertical"
+                                android:importantForAccessibility="noHideDescendants">
+
+                                <com.vitalflow.app.ui.lumen.PulseRingView
+                                    android:id="@+id/pulseGoing"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent" />
+
+                                <ImageView
+                                    android:layout_width="36dp"
+                                    android:layout_height="36dp"
+                                    android:layout_gravity="center"
+                                    android:background="@drawable/bg_lumen_circle"
+                                    android:backgroundTint="@color/lumen_card"
+                                    android:importantForAccessibility="no"
+                                    android:padding="8dp"
+                                    android:src="@drawable/ic_tb_barbell"
+                                    app:tint="@color/lumen_hue_green" />
+                            </FrameLayout>
 
                             <LinearLayout style="@style/Widget.VitalFlow.BubbleText">
 
@@ -116,73 +142,87 @@
                                 app:tint="@color/lumen_muted" />
                         </LinearLayout>
 
-                        <!-- This week against the goal -->
+                        <!-- This week: three rings (workouts / minutes / sets); opens Progress -->
                         <LinearLayout
-                            android:id="@+id/rowWeek"
+                            android:id="@+id/cardWeek"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="16dp"
-                            android:background="@drawable/ripple_rounded"
+                            android:background="@drawable/bg_card_soft"
                             android:clickable="true"
                             android:focusable="true"
+                            android:foreground="@drawable/ripple_rounded"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:paddingVertical="8dp">
+                            android:padding="16dp">
 
-                            <com.vitalflow.app.ui.lumen.RingView
-                                android:id="@+id/ringWeek"
-                                android:layout_width="88dp"
-                                android:layout_height="88dp"
-                                app:ringColor="@color/lumen_hue_green"
-                                app:ringFill="@color/lumen_wash_green">
-
-                                <TextView
-                                    android:id="@+id/tvWeekCount"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_gravity="center"
-                                    android:fontFamily="@font/fraunces"
-                                    android:importantForAccessibility="no"
-                                    android:maxLines="1"
-                                    android:textColor="@color/lumen_ink"
-                                    android:textSize="24sp"
-                                    tools:text="3/4" />
-                            </com.vitalflow.app.ui.lumen.RingView>
+                            <com.vitalflow.app.ui.fitness.WeekRingsView
+                                android:id="@+id/ringsWeek"
+                                android:layout_width="112dp"
+                                android:layout_height="112dp" />
 
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="16dp"
                                 android:layout_weight="1"
+                                android:importantForAccessibility="noHideDescendants"
                                 android:orientation="vertical">
 
                                 <TextView
-                                    android:id="@+id/tvWeekTitle"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:fontFamily="@font/fraunces"
-                                    android:textColor="@color/lumen_ink"
-                                    android:textSize="20sp"
-                                    tools:text="3 of 4 workouts" />
+                                    android:id="@+id/tvRingWorkouts"
+                                    style="@style/Widget.VitalFlow.FitnessRingLine"
+                                    app:drawableStartCompat="@drawable/dot_ring_green"
+                                    tools:text="2 of 3 workouts" />
+
+                                <TextView
+                                    android:id="@+id/tvRingMinutes"
+                                    style="@style/Widget.VitalFlow.FitnessRingLine"
+                                    app:drawableStartCompat="@drawable/dot_ring_amber"
+                                    tools:text="96 of 150 min" />
+
+                                <TextView
+                                    android:id="@+id/tvRingSets"
+                                    style="@style/Widget.VitalFlow.FitnessRingLine"
+                                    app:drawableStartCompat="@drawable/dot_ring_blue"
+                                    tools:text="34 sets · 30 last week" />
 
                                 <TextView
                                     android:id="@+id/tvWeekNote"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginTop="2dp"
+                                    android:layout_marginTop="6dp"
                                     android:textColor="@color/lumen_muted"
-                                    android:textSize="14sp"
+                                    android:textSize="13sp"
                                     tools:text="This week · 2 weeks in a row" />
                             </LinearLayout>
                         </LinearLayout>
 
-                        <!-- Monday to Sunday: a filled day had a workout -->
+                        <!-- Today: what's done (yours and Health Connect's) and the routine due -->
                         <LinearLayout
-                            android:id="@+id/weekStrip"
+                            android:id="@+id/sectionToday"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:orientation="horizontal" />
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.HomeSectionTitle"
+                                android:layout_width="wrap_content"
+                                android:layout_marginTop="24dp"
+                                android:accessibilityHeading="true"
+                                tools:targetApi="p"
+                                android:text="@string/fitness_today" />
+
+                            <LinearLayout
+                                android:id="@+id/listToday"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:background="@drawable/bg_card_soft"
+                                android:orientation="vertical"
+                                android:paddingHorizontal="14dp"
+                                android:paddingVertical="4dp" />
+                        </LinearLayout>
 
                         <!-- The coach (AI; yours only): made only when tapped, kept for the day -->
                         <LinearLayout
@@ -213,7 +253,7 @@
                             </LinearLayout>
                         </LinearLayout>
 
-                        <!-- Routines -->
+                        <!-- Routines: kind chips, the one next in the rotation, then the rest -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -237,6 +277,32 @@
                                 android:text="@string/fitness_new_routine"
                                 app:icon="@drawable/ic_tb_plus" />
                         </LinearLayout>
+
+                        <HorizontalScrollView
+                            android:id="@+id/scrollKinds"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:clipToPadding="false"
+                            android:scrollbars="none"
+                            android:visibility="gone">
+
+                            <com.google.android.material.chip.ChipGroup
+                                android:id="@+id/chipsKind"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                app:selectionRequired="true"
+                                app:singleLine="true"
+                                app:singleSelection="true" />
+                        </HorizontalScrollView>
+
+                        <include
+                            android:id="@+id/cardNext"
+                            layout="@layout/include_fitness_next"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:visibility="gone" />
 
                         <LinearLayout
                             android:id="@+id/listRoutines"

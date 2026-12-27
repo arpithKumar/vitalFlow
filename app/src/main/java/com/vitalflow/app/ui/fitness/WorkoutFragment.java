@@ -73,6 +73,8 @@ public class WorkoutFragment extends Fragment {
     private List<Workout> workouts = new ArrayList<>();
     @Nullable private List<CustomExercise> custom;
     private boolean restWasRunning;
+    /** The exercise picked with previous / next in the focus view; null = the first with a set to do. */
+    @Nullable private Integer focusIndex;
 
     private final Runnable tick = new Runnable() {
         @Override
@@ -127,6 +129,30 @@ public class WorkoutFragment extends Fragment {
             RestTimer.skip(requireContext());
             showClock();
         });
+        b.btnViewToggle.setOnClickListener(v -> {
+            settings.setFocusView(!settings.focusView());
+            RestTimer.resume(requireContext()); // the list view has no pause
+            com.vitalflow.app.ui.lumen.Motion.swap(b.workoutContent);
+            render();
+            showClock();
+        });
+        b.btnFocusMore.setOnClickListener(v -> {
+            RestTimer.plus30(requireContext());
+            showClock();
+        });
+        b.btnFocusSkip.setOnClickListener(v -> {
+            RestTimer.skip(requireContext());
+            showClock();
+            render();
+        });
+        b.btnRestPause.setOnClickListener(v -> {
+            RestTimer.State st = RestTimer.state(requireContext());
+            if (st != null && st.paused()) RestTimer.resume(requireContext());
+            else RestTimer.pause(requireContext());
+            showClock();
+        });
+        b.btnFocusPrev.setOnClickListener(v -> moveFocus(-1));
+        b.btnFocusNext.setOnClickListener(v -> moveFocus(1));
         getChildFragmentManager().setFragmentResultListener(AddExerciseSheet.RESULT, getViewLifecycleOwner(), (k, r) -> {
             ArrayList<String> ids = r.getStringArrayList(AddExerciseSheet.KEY_IDS);
             if (ids == null || ids.isEmpty() || workout == null) return;
@@ -147,7 +173,7 @@ public class WorkoutFragment extends Fragment {
                 disposables.add(fitness.routine(w.routineId).observeOn(AndroidSchedulers.mainThread())
                         .subscribe(r -> routine = r, e -> AppLog.warn("WorkoutFragment", "Routine not read", e)));
             }
-            if (!w.isGoing()) openDetail(); // finished on another screen or phone
+            if (!w.isGoing()) openDetail(false); // finished on another screen or phone
             render();
         });
         fitness.sets(workoutId).observe(getViewLifecycleOwner(), list -> {
@@ -201,6 +227,13 @@ public class WorkoutFragment extends Fragment {
 
         Map<Integer, List<WorkoutSet>> byExercise = new LinkedHashMap<>();
         for (WorkoutSet s : sets) byExercise.computeIfAbsent(s.position, k -> new ArrayList<>()).add(s);
+
+        boolean focus = settings.focusView();
+        b.focusPanel.setVisibility(focus ? View.VISIBLE : View.GONE);
+        b.listExercises.setVisibility(focus ? View.GONE : View.VISIBLE);
+        b.btnViewToggle.setIconResource(focus ? R.drawable.ic_tb_list : R.drawable.ic_tb_stack_2);
+        b.btnViewToggle.setContentDescription(getString(focus ? R.string.fitness_view_list : R.string.fitness_view_focus));
+        if (focus) renderFocus(b, names, units, bests);
 
         int scroll = b.workoutScroll.getScrollY();
         b.listExercises.removeAllViews();
@@ -312,14 +345,126 @@ public class WorkoutFragment extends Fragment {
         RestTimer.State state = RestTimer.state(requireContext());
         RestClock rest = state != null && state.workoutId().equals(workoutId) ? state.rest() : null;
         boolean running = rest != null && rest.running(now);
-        b.restBar.setVisibility(running ? View.VISIBLE : View.GONE);
+        boolean focus = settings.focusView();
+        b.restBar.setVisibility(running && !focus ? View.VISIBLE : View.GONE);
+        if (focus) showRestRing(b, state, rest, now);
         if (running) b.tvRest.setText(getString(R.string.fitness_rest, FitnessFormat.clock(rest.secondsLeft(now))));
         if (restWasRunning && !running && rest != null) {
             // Rest is over while the screen is in view: a buzz, like the notification would.
             b.getRoot().performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
             RestTimer.skip(requireContext());
+            if (focus) render();
         }
         restWasRunning = running;
+    }
+
+    // ---- Focus view ----
+    private void moveFocus(int step) {
+        int count = com.vitalflow.app.data.fitness.FocusSpot.groups(sets).size();
+        if (count == 0) return;
+        int now = focusIndex != null ? focusIndex : com.vitalflow.app.data.fitness.FocusSpot.of(sets).exercise();
+        focusIndex = Math.max(0, Math.min(count - 1, now + step));
+        render();
+        showClock();
+    }
+
+    private com.vitalflow.app.data.fitness.FocusSpot focusSpot() {
+        return focusIndex != null ? com.vitalflow.app.data.fitness.FocusSpot.at(sets, focusIndex)
+                : com.vitalflow.app.data.fitness.FocusSpot.of(sets);
+    }
+
+    private void renderFocus(FragmentWorkoutBinding b, ExerciseNames names, String units, Map<String, Double> bests) {
+        Context c = requireContext();
+        List<List<WorkoutSet>> groups = com.vitalflow.app.data.fitness.FocusSpot.groups(sets);
+        com.vitalflow.app.data.fitness.FocusSpot spot = focusSpot();
+        if (groups.isEmpty()) {
+            b.focusPanel.setVisibility(View.GONE);
+            return;
+        }
+        float[] fill = new float[groups.size()];
+        boolean allDone = true;
+        for (int i = 0; i < groups.size(); i++) {
+            int done = 0;
+            for (WorkoutSet s : groups.get(i)) if (s.done) done++;
+            fill[i] = done / (float) groups.get(i).size();
+            allDone &= done == groups.get(i).size();
+        }
+        b.segFocus.setFill(fill);
+        b.tvFocusStep.setText(getString(R.string.fitness_focus_step, spot.exercise() + 1, spot.exercises()));
+        List<WorkoutSet> group = groups.get(spot.exercise());
+        WorkoutSet first = group.get(0);
+        String name = names.name(first.exerciseId, first.exerciseName);
+        com.vitalflow.app.data.fitness.TrainingKind kind = com.vitalflow.app.data.fitness.TrainingKind.ofMuscle(names.muscleOf(first.exerciseId));
+        TrainingArt.paint(b.imgFocus, b.focusTile, kind, 0);
+        b.tvFocusName.setText(name);
+        b.tvFocusName.setOnClickListener(v -> openProgress(first.exerciseId));
+
+        WorkoutSet cur = spot.current();
+        RestTimer.State st = RestTimer.state(c);
+        long now = System.currentTimeMillis();
+        boolean resting = st != null && st.workoutId().equals(workoutId)
+                && (st.paused() || (st.rest() != null && st.rest().running(now)));
+        if (cur != null) {
+            String head = getString(resting ? R.string.fitness_focus_set_next : R.string.fitness_focus_set_of,
+                    spot.setNumber(), spot.setsInExercise());
+            String reps = getResources().getQuantityString(R.plurals.fitness_reps, cur.reps, cur.reps);
+            String line = getString(R.string.fitness_next_kind, head, reps);
+            if (cur.weightKg > 0) line = getString(R.string.fitness_next_kind, line, FitnessFormat.weight(c, cur.weightKg, units));
+            b.tvFocusSet.setText(line);
+            String weight = FitnessFormat.weight(c, cur.weightKg, units);
+            b.tvFocusReps.setText(String.valueOf(cur.reps));
+            b.tvFocusWeight.setText(weight);
+            b.tileReps.setContentDescription(getString(R.string.fitness_focus_tile_desc, getString(R.string.fitness_edit_reps), reps));
+            b.tileWeight.setContentDescription(getString(R.string.fitness_focus_tile_desc, getString(R.string.fitness_weight_label), weight));
+            b.tileReps.setOnClickListener(v -> editSet(cur, false));
+            b.tileWeight.setOnClickListener(v -> editSet(cur, true));
+            b.btnFocusDone.setText(getString(R.string.fitness_focus_done, spot.setNumber()));
+            b.btnFocusDone.setOnClickListener(v -> {
+                // Done with this exercise: back to following the first set still to do.
+                int left = 0;
+                for (WorkoutSet s : group) if (!s.done && !s.id.equals(cur.id)) left++;
+                if (left == 0) focusIndex = null;
+                toggle(v, cur);
+            });
+        } else {
+            b.tvFocusSet.setText(allDone ? getString(R.string.fitness_next_kind,
+                    getResources().getQuantityString(R.plurals.fitness_sets, group.size(), group.size()), getString(R.string.fitness_focus_exercise_done))
+                    : getString(R.string.fitness_focus_exercise_done));
+        }
+        b.focusWork.setVisibility(cur != null && !resting ? View.VISIBLE : View.GONE);
+        b.btnFocusDone.setVisibility(cur != null && !resting ? View.VISIBLE : View.GONE);
+        b.focusRest.setVisibility(resting ? View.VISIBLE : View.GONE);
+        b.btnRestPause.setVisibility(resting ? View.VISIBLE : View.GONE);
+        b.rowRestActions.setVisibility(resting ? View.VISIBLE : View.GONE);
+        b.tvFocusAllDone.setVisibility(allDone && !resting ? View.VISIBLE : View.GONE);
+        b.btnFocusPrev.setEnabled(spot.exercise() > 0);
+        b.btnFocusNext.setEnabled(spot.exercise() < spot.exercises() - 1);
+
+        if (spot.exercise() + 1 < groups.size()) {
+            List<WorkoutSet> next = groups.get(spot.exercise() + 1);
+            String nextName = names.name(next.get(0).exerciseId, next.get(0).exerciseName);
+            b.tvUpNext.setText(getString(R.string.fitness_focus_up_next, getString(R.string.fitness_next_kind, nextName,
+                    getString(R.string.fitness_sets_reps, next.size(), next.get(0).reps))));
+            b.tvUpNext.setVisibility(View.VISIBLE);
+        } else {
+            b.tvUpNext.setVisibility(View.GONE);
+        }
+    }
+
+    /** The big ring: time left (paused or counting); in the last 3 seconds "get ready". */
+    private void showRestRing(FragmentWorkoutBinding b, @Nullable RestTimer.State st, @Nullable RestClock rest, long now) {
+        boolean paused = st != null && st.workoutId().equals(workoutId) && st.paused();
+        boolean running = rest != null && rest.running(now);
+        if (b.focusRest.getVisibility() != ((paused || running) ? View.VISIBLE : View.GONE)) render();
+        if (!paused && !running) return;
+        long leftMs = paused ? st.pausedMs() : rest.endsAt() - now;
+        String clock = FitnessFormat.clock((leftMs + 999) / 1000);
+        String label = getString(paused ? R.string.fitness_focus_paused
+                : rest.finalSeconds(now) ? R.string.fitness_focus_get_ready : R.string.fitness_focus_rest_left);
+        b.ringRest.setRest(paused ? 0 : rest.endsAt(), st != null ? st.totalMs() : 0, paused ? st.pausedMs() : 0, clock, label);
+        b.focusRest.setContentDescription(getString(paused ? R.string.fitness_focus_ring_paused_desc : R.string.fitness_focus_ring_desc, clock));
+        b.btnRestPause.setIconResource(paused ? R.drawable.ic_tb_player_play : R.drawable.ic_tb_player_pause);
+        b.btnRestPause.setContentDescription(getString(paused ? R.string.fitness_focus_resume : R.string.fitness_focus_pause));
     }
 
     // ---- Changing sets ----
@@ -418,16 +563,17 @@ public class WorkoutFragment extends Fragment {
         disposables.add(fitness.finish(workout).observeOn(AndroidSchedulers.mainThread())
                 .subscribe(done -> {
                     RestTimer.clear(app);
-                    openDetail();
+                    openDetail(done.routineToUpdate() != null);
                 }, e -> AppLog.error("WorkoutFragment", "Workout not finished", e)));
     }
 
-    private void openDetail() {
+    private void openDetail(boolean routineChanged) {
         if (binding == null || !isAdded()) return;
         RestTimer.clear(requireContext());
         Bundle args = new Bundle();
         args.putString("workoutId", workoutId);
         args.putBoolean("justFinished", true);
+        args.putBoolean("routineChanged", routineChanged);
         NavHostFragment.findNavController(this).navigate(R.id.workoutDetailFragment, args,
                 new NavOptions.Builder().setPopUpTo(R.id.workoutFragment, true).build());
     }

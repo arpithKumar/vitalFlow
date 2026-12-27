@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An exercise on the routine page: sets × reps and rest; tap opens its progress chart. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.VitalFlow.SettingsRow">
+
+    <TextView
+        android:id="@+id/tvStepNumber"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="center_vertical"
+        android:background="@drawable/bg_lumen_circle"
+        android:backgroundTint="@color/lumen_wash_green"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:textColor="@color/lumen_ink"
+        android:textSize="14sp"
+        app:autoSizeMaxTextSize="14sp"
+        app:autoSizeMinTextSize="8sp"
+        app:autoSizeTextType="uniform"
+        tools:text="1" />
+
+    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+        <TextView
+            android:id="@+id/tvStepName"
+            style="@style/Widget.VitalFlow.SettingsTitle"
+            tools:text="Bench press" />
+
+        <TextView
+            android:id="@+id/tvStepLine"
+            style="@style/Widget.VitalFlow.SettingsSummary"
+            tools:text="3 × 10 · rest 1:30" />
+    </LinearLayout>
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_gravity="center_vertical"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_tb_chart_bar"
+        app:tint="@color/lumen_muted" />
+</LinearLayout>

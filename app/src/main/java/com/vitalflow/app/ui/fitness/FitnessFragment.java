@@ -22,7 +22,11 @@ import com.vitalflow.app.data.fitness.FitnessSettings;
 import com.vitalflow.app.data.fitness.Routine;
 import com.vitalflow.app.data.fitness.RoutineStep;
 import com.vitalflow.app.data.fitness.Rotation;
+import com.vitalflow.app.data.fitness.RoutineEstimate;
+import com.vitalflow.app.data.fitness.TodayPlan;
+import com.vitalflow.app.data.fitness.TrainingKind;
 import com.vitalflow.app.data.fitness.WeekGoal;
+import com.vitalflow.app.data.fitness.WeekRings;
 import com.vitalflow.app.data.fitness.Workout;
 import com.vitalflow.app.data.fitness.WorkoutSet;
 import com.vitalflow.app.data.people.CurrentPerson;
@@ -42,16 +46,12 @@ import com.vitalflow.app.ui.privacy.AiConsentSheet;
 import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.utils.UiUtils;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -87,6 +87,8 @@ public class FitnessFragment extends Fragment implements DockActions {
     @Nullable private List<CustomExercise> custom;
     @Nullable private Workout going;
     private boolean coachBusy;
+    /** The routine chip chosen; null = All. */
+    @Nullable private TrainingKind kind;
 
     public static void openGoingWorkout() {
         openGoing = true;
@@ -120,7 +122,13 @@ public class FitnessFragment extends Fragment implements DockActions {
         });
 
         b.btnFitnessSettings.setOnClickListener(v -> nav().navigate(R.id.fitnessSettingsFragment));
-        b.rowWeek.setOnClickListener(v -> nav().navigate(R.id.fitnessSettingsFragment));
+        b.btnFitnessProgress.setOnClickListener(v -> nav().navigate(R.id.trainingProgressFragment));
+        b.cardWeek.setOnClickListener(v -> nav().navigate(R.id.trainingProgressFragment));
+        b.chipsKind.setOnCheckedStateChangeListener((g, ids) -> {
+            Object tag = ids.isEmpty() ? null : g.findViewById(ids.get(0)).getTag();
+            kind = tag instanceof TrainingKind k ? k : null;
+            render();
+        });
         b.btnNewRoutine.setOnClickListener(v -> editRoutine(""));
         b.btnAllWorkouts.setOnClickListener(v -> nav().navigate(R.id.allWorkoutsFragment));
         b.cardGoing.setOnClickListener(v -> {
@@ -191,6 +199,13 @@ public class FitnessFragment extends Fragment implements DockActions {
         nav().navigate(R.id.workoutFragment, args);
     }
 
+    /** The routine page (start, see its exercises; Edit is in its menu). */
+    private void openRoutine(String id) {
+        Bundle args = new Bundle();
+        args.putString("routineId", id);
+        nav().navigate(R.id.routineFragment, args);
+    }
+
     private void editRoutine(String id) {
         Bundle args = new Bundle();
         args.putString("routineId", id);
@@ -210,6 +225,9 @@ public class FitnessFragment extends Fragment implements DockActions {
         String units = settings.units();
 
         b.cardGoing.setVisibility(going != null ? View.VISIBLE : View.GONE);
+        // A soft heartbeat while a workout runs (drawn; stays still with animations off).
+        if (going != null) b.pulseGoing.start();
+        else b.pulseGoing.stop();
         // The dock's capsule opens the workout going, so it says so.
         android.widget.TextView dock = requireActivity().findViewById(R.id.btnDockPrimary);
         if (dock != null) dock.setText(going != null ? R.string.dock_resume_workout : R.string.dock_start_workout);
@@ -217,44 +235,70 @@ public class FitnessFragment extends Fragment implements DockActions {
             b.tvGoing.setText(getString(R.string.fitness_going_line, going.name, FitnessFormat.time(c, going.startedAt)));
         }
 
-        // This week
+        // This week: three rings
         ZoneId zone = ZoneId.systemDefault();
         LocalDate today = LocalDate.now();
         int goal = settings.weekGoal();
-        int done = WeekGoal.thisWeek(workouts, today, zone);
+        WeekRings rings = WeekRings.of(workouts, sets, goal, today, zone);
         int streak = WeekGoal.weeksInARow(workouts, goal, today, zone);
-        b.tvWeekCount.setText(getString(R.string.fitness_week_count, done, goal));
-        b.ringWeek.setProgress(Math.min(1f, done / (float) goal));
-        b.tvWeekTitle.setText(getResources().getQuantityString(R.plurals.fitness_week_title, goal, done, goal));
-        b.tvWeekNote.setText(done >= goal && streak <= 1 ? getString(R.string.fitness_week_met)
+        b.ringsWeek.setShares(rings.workoutsShare(), rings.minutesShare(), rings.setsShare());
+        b.tvRingWorkouts.setText(getResources().getQuantityString(R.plurals.fitness_ring_workouts, goal, rings.workouts(), goal));
+        b.tvRingMinutes.setText(getString(R.string.fitness_ring_minutes, (int) rings.minutes(), (int) rings.minutesGoal()));
+        b.tvRingSets.setText(getResources().getQuantityString(R.plurals.fitness_ring_sets, rings.sets(), rings.sets(),
+                rings.setsLastWeek()));
+        b.tvWeekNote.setText(rings.workouts() >= goal && streak <= 1 ? getString(R.string.fitness_week_met)
                 : streak > 0 ? getResources().getQuantityString(R.plurals.fitness_week_note_streak, streak, streak)
                 : getString(R.string.fitness_week_note));
-        b.rowWeek.setContentDescription(b.tvWeekTitle.getText() + ", " + b.tvWeekNote.getText() + ". "
-                + getString(R.string.fitness_week_change_goal));
-        showWeekStrip(b, today, zone);
+        b.cardWeek.setContentDescription(getString(R.string.fitness_rings_desc, b.tvRingWorkouts.getText(),
+                b.tvRingMinutes.getText(), b.tvRingSets.getText()) + " " + b.tvWeekNote.getText());
 
-        // Routines
-        Map<String, Long> last = Rotation.lastDone(workouts);
-        b.listRoutines.removeAllViews();
-        for (Routine r : routines) {
-            ItemFitnessRoutineBinding row = ItemFitnessRoutineBinding.inflate(getLayoutInflater(), b.listRoutines, false);
-            int n = RoutineStep.decode(r.steps).size();
-            String count = getResources().getQuantityString(R.plurals.fitness_exercises, n, n);
-            Long at = last.get(r.id);
-            row.tvRoutineName.setText(r.name);
-            row.tvRoutineLine.setText(at == null ? getString(R.string.fitness_routine_never, count)
-                    : getString(R.string.fitness_routine_line, count, FitnessFormat.when(c, at)));
-            row.btnRoutineStart.setContentDescription(getString(R.string.fitness_start_routine, r.name));
-            row.btnRoutineStart.setEnabled(going == null);
-            row.btnRoutineStart.setOnClickListener(v -> start(r));
-            row.getRoot().setOnClickListener(v -> editRoutine(r.id));
-            b.listRoutines.addView(row.getRoot());
-        }
-        b.tvNoRoutines.setVisibility(routines.isEmpty() ? View.VISIBLE : View.GONE);
-
-        // Recent
         Map<String, Integer> setCount = new HashMap<>();
         for (WorkoutSet s : sets) if (s.counts()) setCount.merge(s.workoutId, 1, Integer::sum);
+        Map<String, Long> last = Rotation.lastDone(workouts);
+
+        // Today: what's done (Health Connect's too), then the routine due
+        TodayPlan plan = TodayPlan.of(workouts, routines, today, zone);
+        b.listToday.removeAllViews();
+        for (Workout w : plan.done()) {
+            View row = workoutRow(getLayoutInflater(), b.listToday, w, setCount.getOrDefault(w.id, 0), v -> openDetail(w.id));
+            row.setContentDescription(getString(R.string.fitness_today_done_desc, w.name));
+            b.listToday.addView(row);
+        }
+        if (plan.due() != null) {
+            b.listToday.addView(routineRow(b.listToday, plan.due(), names, last, true));
+        } else if (plan.done().isEmpty()) {
+            TextView none = new TextView(c);
+            none.setText(R.string.fitness_today_nothing);
+            none.setTextColor(ContextCompat.getColor(c, R.color.lumen_muted));
+            none.setTextSize(14);
+            int pad = getResources().getDimensionPixelSize(R.dimen.fitness_day_dot) / 3;
+            none.setPadding(0, pad, 0, pad);
+            b.listToday.addView(none);
+        }
+
+        // Routines: kind chips (only when there's more than one kind), the next one, then the rest
+        Map<String, TrainingKind> kinds = new HashMap<>();
+        java.util.EnumSet<TrainingKind> present = java.util.EnumSet.noneOf(TrainingKind.class);
+        for (Routine r : routines) {
+            TrainingKind k = TrainingArt.of(r, names);
+            kinds.put(r.id, k);
+            present.add(k);
+        }
+        if (kind != null && !present.contains(kind)) kind = null;
+        showKindChips(b, present);
+        List<Routine> shownRoutines = new ArrayList<>();
+        for (Routine r : routines) if (kind == null || kinds.get(r.id) == kind) shownRoutines.add(r);
+        Routine next = shownRoutines.isEmpty() ? null : Rotation.next(shownRoutines, workouts);
+        showNext(b, next, next != null ? kinds.get(next.id) : TrainingKind.STRENGTH, last);
+        b.listRoutines.removeAllViews();
+        for (Routine r : shownRoutines) {
+            if (next != null && r.id.equals(next.id)) continue;
+            b.listRoutines.addView(routineRow(b.listRoutines, r, names, last, false));
+        }
+        b.tvNoRoutines.setText(routines.isEmpty() ? R.string.fitness_no_routines : R.string.fitness_no_routines_kind);
+        b.tvNoRoutines.setVisibility(shownRoutines.isEmpty() ? View.VISIBLE : View.GONE);
+
+        // Recent
         b.listRecent.removeAllViews();
         int shown = 0;
         for (Workout w : workouts) {
@@ -320,43 +364,71 @@ public class FitnessFragment extends Fragment implements DockActions {
         return row.getRoot();
     }
 
-    private void showWeekStrip(FragmentFitnessBinding b, LocalDate today, ZoneId zone) {
+    /** A routine row: its kind's tile, name, exercises and when last done; tap opens it, Start begins it. */
+    private View routineRow(ViewGroup parent, Routine r, ExerciseNames names, Map<String, Long> last, boolean due) {
         Context c = requireContext();
-        Set<LocalDate> trained = new HashSet<>();
-        for (Workout w : workouts) if (!w.isGoing()) trained.add(FitnessFormat.day(w.startedAt));
-        b.weekStrip.removeAllViews();
-        LocalDate monday = WeekGoal.weekStart(today);
-        int hue = ContextCompat.getColor(c, R.color.lumen_hue_green);
-        int wash = ContextCompat.getColor(c, R.color.lumen_wash_green);
-        int ink = ContextCompat.getColor(c, R.color.lumen_ink);
-        int muted = ContextCompat.getColor(c, R.color.lumen_muted);
-        int size = getResources().getDimensionPixelSize(R.dimen.fitness_day_dot);
-        for (int i = 0; i < 7; i++) {
-            LocalDate d = monday.plusDays(i);
-            DayOfWeek dow = d.getDayOfWeek();
-            boolean done = trained.contains(d);
-            TextView day = new TextView(c);
-            day.setGravity(android.view.Gravity.CENTER);
-            day.setText(dow.getDisplayName(TextStyle.NARROW, Locale.getDefault()));
-            day.setMaxLines(1);
-            // A fixed circle: the letter shrinks to fit at large font sizes.
-            androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(day, 8, 13, 1,
-                    android.util.TypedValue.COMPLEX_UNIT_SP);
-            day.setBackgroundResource(R.drawable.bg_lumen_circle);
-            day.setBackgroundTintList(android.content.res.ColorStateList.valueOf(done ? hue : wash));
-            day.setTextColor(done ? ContextCompat.getColor(c, R.color.lumen_paper) : d.isAfter(today) ? muted : ink);
-            if (d.equals(today)) day.setTypeface(day.getTypeface(), android.graphics.Typeface.BOLD);
-            String full = dow.getDisplayName(TextStyle.FULL, Locale.getDefault());
-            day.setContentDescription(getString(done ? R.string.fitness_day_done : R.string.fitness_day_none, full));
-            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(0, size, 1f);
-            lp.setMarginStart(4);
-            lp.setMarginEnd(4);
-            android.widget.FrameLayout cell = new android.widget.FrameLayout(c);
-            cell.setLayoutParams(lp);
-            android.widget.FrameLayout.LayoutParams dp = new android.widget.FrameLayout.LayoutParams(size, size, android.view.Gravity.CENTER);
-            cell.addView(day, dp);
-            b.weekStrip.addView(cell);
+        ItemFitnessRoutineBinding row = ItemFitnessRoutineBinding.inflate(getLayoutInflater(), parent, false);
+        TrainingKind k = TrainingArt.of(r, names);
+        row.imgRoutine.setImageResource(TrainingArt.icon(k));
+        row.imgRoutine.setImageTintList(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(c, TrainingArt.hue(k))));
+        row.ringRoutine.setColors(ContextCompat.getColor(c, TrainingArt.hue(k)), ContextCompat.getColor(c, TrainingArt.wash(k)));
+        List<RoutineStep> steps = RoutineStep.decode(r.steps);
+        String count = getResources().getQuantityString(R.plurals.fitness_exercises, steps.size(), steps.size());
+        Long at = last.get(r.id);
+        row.tvRoutineName.setText(due ? getString(R.string.fitness_today_due, r.name) : r.name);
+        row.tvRoutineLine.setText(at == null ? getString(R.string.fitness_routine_never, count)
+                : getString(R.string.fitness_routine_line, count, FitnessFormat.when(c, at)));
+        row.btnRoutineStart.setContentDescription(getString(R.string.fitness_start_routine, r.name));
+        row.btnRoutineStart.setEnabled(going == null);
+        row.btnRoutineStart.setOnClickListener(v -> start(r));
+        row.getRoot().setOnClickListener(v -> openRoutine(r.id));
+        return row.getRoot();
+    }
+
+    private void showKindChips(FragmentFitnessBinding b, java.util.Set<TrainingKind> present) {
+        b.scrollKinds.setVisibility(present.size() > 1 ? View.VISIBLE : View.GONE);
+        if (present.size() <= 1) return;
+        if (b.chipsKind.getChildCount() != present.size() + 1) {
+            b.chipsKind.removeAllViews();
+            addKindChip(b, null, R.string.fitness_kind_all);
+            for (TrainingKind k : TrainingKind.values()) if (present.contains(k)) addKindChip(b, k, TrainingArt.label(k));
         }
+        for (int i = 0; i < b.chipsKind.getChildCount(); i++) {
+            com.google.android.material.chip.Chip chip = (com.google.android.material.chip.Chip) b.chipsKind.getChildAt(i);
+            boolean on = chip.getTag() == kind;
+            if (chip.isChecked() != on) chip.setChecked(on);
+        }
+    }
+
+    private void addKindChip(FragmentFitnessBinding b, @Nullable TrainingKind k, int label) {
+        com.google.android.material.chip.Chip chip = (com.google.android.material.chip.Chip) getLayoutInflater()
+                .inflate(R.layout.item_fitness_kind_chip, b.chipsKind, false);
+        chip.setId(View.generateViewId());
+        chip.setTag(k);
+        chip.setText(label);
+        if (k != null) chip.setChipIconResource(TrainingArt.icon(k));
+        b.chipsKind.addView(chip);
+    }
+
+    private void showNext(FragmentFitnessBinding b, @Nullable Routine next, TrainingKind k, Map<String, Long> last) {
+        b.cardNext.getRoot().setVisibility(next == null ? View.GONE : View.VISIBLE);
+        if (next == null) return;
+        Context c = requireContext();
+        TrainingArt.paint(b.cardNext.imgNext, b.cardNext.nextTile, k, 0);
+        List<RoutineStep> steps = RoutineStep.decode(next.steps);
+        String count = getResources().getQuantityString(R.plurals.fitness_exercises, steps.size(), steps.size());
+        int minutes = RoutineEstimate.minutes(steps);
+        String line = minutes > 0 ? getString(R.string.fitness_next_kind, count, getString(R.string.fitness_about_minutes,
+                com.vitalflow.app.utils.Bidi.wrap(FitnessFormat.duration(c, minutes)))) : count;
+        b.cardNext.tvNextEyebrow.setText(getString(R.string.fitness_next_kind, getString(R.string.fitness_next_up), getString(TrainingArt.label(k))));
+        b.cardNext.tvNextName.setText(next.name);
+        Long at = last.get(next.id);
+        b.cardNext.tvNextLine.setText(at == null ? getString(R.string.fitness_next_kind, line, getString(R.string.fitness_never_done))
+                : getString(R.string.fitness_routine_line, line, FitnessFormat.when(c, at)));
+        b.cardNext.getRoot().setOnClickListener(v -> openRoutine(next.id));
+        b.cardNext.btnNextStart.setContentDescription(getString(R.string.fitness_start_named, next.name));
+        b.cardNext.btnNextStart.setEnabled(going == null);
+        b.cardNext.btnNextStart.setOnClickListener(v -> start(next));
     }
 
     // ---- Coach (AI; yours only) ----

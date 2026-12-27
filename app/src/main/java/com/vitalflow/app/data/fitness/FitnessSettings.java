@@ -19,6 +19,7 @@ public class FitnessSettings {
     public static final String KEY_UNITS = "fitness_units";
     public static final String KEY_REST = "fitness_rest_seconds";
     public static final String KEY_HC = "fitness_hc_workouts";
+    public static final String KEY_FOCUS_VIEW = "fitness_focus_view";
     public static final String KEY_REMINDER_ON = "fitness_reminder_on";
     public static final String KEY_REMINDER_DAYS = "fitness_reminder_days";
     public static final String KEY_REMINDER_TIME = "fitness_reminder_time";
@@ -95,5 +96,14 @@ public class FitnessSettings {
 
     public void setReminderTime(int minutes) {
         prefs.edit().putInt(KEY_REMINDER_TIME, minutes).apply();
+    }
+
+    /** The workout screen shows one exercise at a time (true, the default) or every exercise. */
+    public boolean focusView() {
+        return prefs.getBoolean(KEY_FOCUS_VIEW, true);
+    }
+
+    public void setFocusView(boolean on) {
+        prefs.edit().putBoolean(KEY_FOCUS_VIEW, on).apply();
     }
 }

@@ -56,6 +56,7 @@ public class WorkoutDetailFragment extends Fragment {
     @Nullable private FragmentWorkoutDetailBinding binding;
     private String workoutId = "";
     private boolean justFinished;
+    private boolean routineSaved;
     @Nullable private Workout workout;
     private List<WorkoutSet> sets = new ArrayList<>();
     private List<WorkoutSet> allSets = new ArrayList<>();
@@ -90,6 +91,9 @@ public class WorkoutDetailFragment extends Fragment {
             NavHostFragment.findNavController(this).popBackStack();
         });
         b.btnDone.setVisibility(justFinished ? View.VISIBLE : View.GONE);
+        b.btnSaveAsRoutine.setOnClickListener(v -> saveAsRoutine());
+        if (justFinished && savedInstanceState == null) celebrate(b);
+        else b.celebrate.setVisibility(justFinished ? View.VISIBLE : View.GONE);
         b.btnDeleteWorkout.setOnClickListener(v -> askDelete());
         b.btnKeepRoutine.setOnClickListener(v -> {
             routineAsked = true;
@@ -105,7 +109,10 @@ public class WorkoutDetailFragment extends Fragment {
             workout = w;
             if (first && binding != null && w.note != null) binding.etNote.setText(w.note);
             render();
-            if (first) offerRoutineUpdate();
+            if (first) {
+                offerRoutineUpdate();
+                if (justFinished) readHeartRate(w);
+            }
         });
         fitness.sets(workoutId).observe(getViewLifecycleOwner(), list -> {
             sets = list != null ? list : new ArrayList<>();
@@ -179,6 +186,11 @@ public class WorkoutDetailFragment extends Fragment {
         b.labelNote.setVisibility(hc && (w.note == null || w.note.isEmpty()) ? View.GONE : View.VISIBLE);
         b.layoutNote.setVisibility(b.labelNote.getVisibility());
         b.btnDeleteWorkout.setVisibility(hc ? View.GONE : View.VISIBLE);
+        showWeekGoal(b);
+        boolean ticked = false;
+        for (WorkoutSet s : sets) ticked |= s.done;
+        b.btnSaveAsRoutine.setVisibility(justFinished && !hc && w.routineId == null && !routineSaved && ticked
+                ? View.VISIBLE : View.GONE);
 
         // Sets, per exercise in order
         Map<Integer, List<WorkoutSet>> groups = new LinkedHashMap<>();
@@ -205,14 +217,87 @@ public class WorkoutDetailFragment extends Fragment {
         b.labelSets.setVisibility(groups.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
-    /** Right after finishing: if the exercises differ from the routine, offer to update it. */
+    // ---- Workout complete ----
+    /** The trophy wiggles once and confetti falls (both still with animations off). */
+    private void celebrate(FragmentWorkoutDetailBinding b) {
+        b.celebrate.setVisibility(View.VISIBLE);
+        // Under the trophy, the date line is centred like it.
+        b.tvDetailWhen.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        ((android.view.ViewGroup.MarginLayoutParams) b.tvDetailWhen.getLayoutParams()).setMarginStart(0);
+        b.lottieConfetti.setVisibility(View.GONE);
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return;
+        // The confetti file ends on a badge that would cover the trophy: hide it when it has fallen.
+        b.lottieConfetti.setVisibility(View.VISIBLE);
+        b.lottieConfetti.addAnimatorListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                b.lottieConfetti.setVisibility(View.GONE);
+            }
+        });
+        b.lottieConfetti.playAnimation();
+        android.animation.ObjectAnimator wiggle = android.animation.ObjectAnimator.ofFloat(b.imgTrophy,
+                com.vitalflow.app.ui.lumen.MotionImageView.ROTATION, 0f, -14f, 12f, -8f, 5f, 0f);
+        wiggle.setDuration(900);
+        wiggle.setStartDelay(150);
+        wiggle.start();
+        b.getRoot().performHapticFeedback(android.os.Build.VERSION.SDK_INT >= 30
+                ? android.view.HapticFeedbackConstants.CONFIRM : android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+    }
+
+    /** Your own app workout: average heart rate from Health Connect over its time, when there is one. */
+    private void readHeartRate(Workout w) {
+        if (w.fromHealthConnect() || !w.personId.isEmpty() || w.endedAt <= w.startedAt) return;
+        new com.vitalflow.app.utils.HealthConnectManager(requireContext().getApplicationContext())
+                .readAvgHeartRateBetween(w.startedAt, w.endedAt, bpm -> {
+                    if (binding != null && bpm > 0) {
+                        binding.colBpm.setVisibility(View.VISIBLE);
+                        binding.tvStatBpm.setText(String.valueOf(bpm));
+                    }
+                    return kotlin.Unit.INSTANCE;
+                });
+    }
+
+    private void showWeekGoal(FragmentWorkoutDetailBinding b) {
+        if (!justFinished) return;
+        int goal = settings.weekGoal();
+        int done = com.vitalflow.app.data.fitness.WeekGoal.thisWeek(workouts, java.time.LocalDate.now(), java.time.ZoneId.systemDefault());
+        String line = getResources().getQuantityString(R.plurals.fitness_week_goal_line, goal, done, goal);
+        b.tvWeekGoal.setText(line);
+        b.blockWeekGoal.setContentDescription(line);
+        float[] fill = new float[goal];
+        for (int i = 0; i < goal; i++) fill[i] = i < done ? 1f : 0f;
+        b.segWeekGoal.setFill(fill);
+        b.blockWeekGoal.setVisibility(View.VISIBLE);
+    }
+
+    /** A workout started empty can become a routine (what was ticked, in order). */
+    private void saveAsRoutine() {
+        Workout w = workout;
+        if (w == null) return;
+        List<RoutineStep> steps =
+                WorkoutPlan.stepsFrom(sets, new ArrayList<>(), settings.restSeconds());
+        if (steps.isEmpty()) return;
+        Routine r = fitness.newRoutine(w.name);
+        r.steps = RoutineStep.encode(steps);
+        disposables.add(fitness.saveRoutine(r).observeOn(AndroidSchedulers.mainThread()).subscribe(() -> {
+            if (binding == null) return;
+            routineSaved = true;
+            binding.btnSaveAsRoutine.setVisibility(View.GONE);
+            UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(), getString(R.string.fitness_saved_as_routine, r.name),
+                    ContextCompat.getColor(requireContext(), R.color.lumen_ink),
+                    ContextCompat.getColor(requireContext(), R.color.lumen_paper), R.drawable.ic_tb_check, null, null);
+        }, e -> AppLog.error("WorkoutDetailFragment", "Routine not saved", e)));
+    }
+
+    /** Right after finishing: if exercises were added or taken out, offer to update the routine. */
     private void offerRoutineUpdate() {
         Workout w = workout;
-        if (!justFinished || routineAsked || w == null || w.routineId == null) return;
+        // Whether it changed was decided on finishing, while unticked sets still existed.
+        if (!justFinished || routineAsked || w == null || w.routineId == null
+                || !requireArguments().getBoolean("routineChanged", false)) return;
         disposables.add(fitness.routine(w.routineId).observeOn(AndroidSchedulers.mainThread())
                 .subscribe(r -> fitness.setsNow(w.id).observeOn(AndroidSchedulers.mainThread()).subscribe(done -> {
                     if (binding == null || routineAsked) return;
-                    if (!WorkoutPlan.routineChanged(RoutineStep.decode(r.steps), done)) return;
                     binding.cardUpdateRoutine.setVisibility(View.VISIBLE);
                     binding.tvUpdateRoutine.setText(getString(R.string.fitness_update_routine, r.name));
                     binding.btnUpdateRoutine.setOnClickListener(v -> updateRoutine(r, done));

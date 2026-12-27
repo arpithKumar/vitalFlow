@@ -20,4 +20,15 @@ public record RestClock(long endsAt) {
     public RestClock plus(int seconds, long now) {
         return new RestClock(Math.max(endsAt, now) + seconds * 1000L);
     }
+
+    /** How much of the rest is left, 0–1, out of {@code totalMs} (unknown total: full). */
+    public float shareLeft(long totalMs, long now) {
+        if (totalMs <= 0) return 1f;
+        return Math.max(0f, Math.min(1f, (endsAt - now) / (float) totalMs));
+    }
+
+    /** The last 3 seconds: the ring turns coral and pulses. */
+    public boolean finalSeconds(long now) {
+        return running(now) && endsAt - now <= 3000;
+    }
 }
