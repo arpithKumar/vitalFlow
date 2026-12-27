@@ -87,9 +87,11 @@ public final class ProfilePhoto {
         image.setVisibility(photo ? View.VISIBLE : View.GONE);
         initial.setVisibility(photo ? View.INVISIBLE : View.VISIBLE);
         if (mode == Mode.CUSTOM) {
-            Glide.with(image).load(file(c)).signature(new ObjectKey(prefs(c).getLong(KEY_UPDATED, 0))).into(image);
+            // Cut round in the picture itself: the view's circle mask can be skipped while a page slides in.
+            Glide.with(image).load(file(c)).signature(new ObjectKey(prefs(c).getLong(KEY_UPDATED, 0)))
+                    .circleCrop().into(image);
         } else if (mode == Mode.GOOGLE) {
-            Glide.with(image).load(googlePhoto()).into(image);
+            Glide.with(image).load(googlePhoto()).circleCrop().into(image);
         } else {
             Glide.with(image).clear(image);
         }

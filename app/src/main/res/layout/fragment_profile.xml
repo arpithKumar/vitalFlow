@@ -118,8 +118,6 @@
                             android:layout_width="40dp"
                             android:layout_height="40dp"
                             android:layout_gravity="end|bottom"
-                            android:layout_marginEnd="-6dp"
-                            android:layout_marginBottom="-4dp"
                             android:contentDescription="@string/photo_change"
                             android:padding="10dp"
                             app:icon="@drawable/ic_tb_camera"
