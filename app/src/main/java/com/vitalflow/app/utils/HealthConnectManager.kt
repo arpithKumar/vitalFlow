@@ -19,6 +19,7 @@ import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.request.AggregateGroupByDurationRequest
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -231,6 +232,77 @@ class HealthConnectManager(
                 withContext(Dispatchers.Main) { callback(sleepStr) }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) { callback("0h 0m") }
+            }
+        }
+    }
+
+    /**
+     * Steps in each hour of a day (24 values, midnight first), or null without Health Connect or
+     * its steps permission (the phone's own counter keeps only a daily total).
+     */
+    fun readStepsByHour(
+        date: LocalDate,
+        callback: (LongArray?) -> Unit,
+    ) {
+        scope.launch {
+            val hours = readStepsByHourOrNull(date)
+            withContext(Dispatchers.Main) { callback(hours) }
+        }
+    }
+
+    private suspend fun readStepsByHourOrNull(date: LocalDate): LongArray? {
+        val c = client ?: return null
+        return try {
+            val allowed = c.permissionController.getGrantedPermissions()
+            if (HealthPermission.getReadPermission(StepsRecord::class) !in allowed) return null
+            val zone = ZoneId.systemDefault()
+            val start = date.atStartOfDay(zone).toInstant()
+            val end = date.plusDays(1).atStartOfDay(zone).toInstant()
+            val groups =
+                c.aggregateGroupByDuration(
+                    AggregateGroupByDurationRequest(
+                        metrics = setOf(StepsRecord.COUNT_TOTAL),
+                        timeRangeFilter = TimeRangeFilter.between(start, end),
+                        timeRangeSlicer = Duration.ofHours(1),
+                    ),
+                )
+            val hours = LongArray(24)
+            for (group in groups) {
+                val hour = group.startTime.atZone(zone).hour
+                hours[hour] += group.result[StepsRecord.COUNT_TOTAL] ?: 0L
+            }
+            hours
+        } catch (e: Exception) {
+            AppLog.error("HealthConnect", "Hourly steps not read", e)
+            null
+        }
+    }
+
+    /**
+     * Minutes of sleep Health Connect has between two moments, or null without Health Connect, its
+     * sleep permission, or on an error. For background checks only (blocks).
+     */
+    @WorkerThread
+    fun readSleepMinutesBlocking(
+        start: Instant,
+        end: Instant,
+    ): Long? {
+        val c = client ?: return null
+        return runBlocking {
+            try {
+                val allowed = c.permissionController.getGrantedPermissions()
+                if (HealthPermission.getReadPermission(SleepSessionRecord::class) !in allowed) return@runBlocking null
+                val records =
+                    c.readRecords(
+                        ReadRecordsRequest(
+                            recordType = SleepSessionRecord::class,
+                            timeRangeFilter = TimeRangeFilter.between(start, end),
+                        ),
+                    ).records
+                records.sumOf { Duration.between(it.startTime, it.endTime).toMinutes() }
+            } catch (e: Exception) {
+                AppLog.warn("HealthConnect", "Sleep not read for the reminder")
+                null
             }
         }
     }

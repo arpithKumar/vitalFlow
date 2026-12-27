@@ -42,8 +42,9 @@ final class CycleHistoryAdapter extends RecyclerView.Adapter<CycleHistoryAdapter
 
             @Override
             public boolean areContentsTheSame(int o, int n) {
-                CyclePrediction.Cycle a = old.get(o), b = cycles.get(n);
-                return a.equals(b);
+                // A row also shows the next cycle's start, through its length.
+                return old.get(o).equals(cycles.get(n))
+                        && CycleLengths.lengthOf(old, o) == CycleLengths.lengthOf(cycles, n);
             }
         });
         data = new ArrayList<>(cycles);
@@ -62,7 +63,8 @@ final class CycleHistoryAdapter extends RecyclerView.Adapter<CycleHistoryAdapter
         Context ctx = holder.itemView.getContext();
         DateTimeFormatter day = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault());
         String range = ctx.getString(R.string.cycle_previous_range, c.start().format(day), c.end().format(day));
-        String length = c.lengthDays() > 0 ? String.valueOf(c.lengthDays()) : ctx.getString(R.string.cycle_stat_none);
+        int days = CycleLengths.lengthOf(data, position);
+        String length = days > 0 ? String.valueOf(days) : ctx.getString(R.string.cycle_stat_none);
         holder.binding.tvDateRange.setText(range);
         holder.binding.tvYear.setText(String.valueOf(c.start().getYear()));
         holder.binding.tvDuration.setText(String.valueOf(c.durationDays()));

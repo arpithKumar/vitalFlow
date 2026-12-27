@@ -14,12 +14,12 @@ import com.google.android.material.materialswitch.MaterialSwitch;
  * A settings row with a switch on the right: tapping anywhere on the row flips the switch, and
  * screen readers hear the row (title and summary) as one switch with its state.
  */
-final class SwitchRow {
+public final class SwitchRow {
 
     private SwitchRow() {
     }
 
-    static void bind(View row, MaterialSwitch toggle) {
+    public static void bind(View row, MaterialSwitch toggle) {
         row.setOnClickListener(v -> {
             if (toggle.isEnabled()) toggle.toggle();
         });

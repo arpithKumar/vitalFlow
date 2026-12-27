@@ -24,7 +24,9 @@ public final class HealthReminders {
     public enum Slot {
         CYCLE("health_cycle", "nudge_cycle_on", true, "nudge_cycle_time", 9 * 60),
         DOSES("health_doses", "nudge_doses_on", true, "nudge_doses_time", 20 * 60),
-        READINGS("health_readings", "nudge_readings_on", false, null, 18 * 60);
+        READINGS("health_readings", "nudge_readings_on", false, null, 18 * 60),
+        /** "How did you sleep?" in the morning, only when last night isn't logged (on for everyone). */
+        SLEEP("health_sleep", "nudge_sleep_on", true, "nudge_sleep_time", 8 * 60);
 
         final String work;
         public final String onKey;
@@ -48,6 +50,7 @@ public final class HealthReminders {
     static final String KEY_CYCLE_LAST = "nudge_cycle_last";
     static final String KEY_DOSES_LAST = "nudge_doses_last";
     static final String KEY_READINGS_LAST = "nudge_readings_last";
+    static final String KEY_SLEEP_LAST = "nudge_sleep_last";
     static final String SLOT = "slot";
     /** Blood pressure, until the person picks others. */
     static final Set<String> DEFAULT_READING_TYPES = Set.of("Blood Pressure");

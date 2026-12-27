@@ -51,6 +51,21 @@ public class DailyHealthRepository {
         return dao.getDailyHealthForMonthSync(monthPrefix);
     }
 
+    /** Every day from {@code from} to {@code to} (ISO keys, both included) that has a row, oldest first. */
+    public LiveData<List<DailyHealth>> between(String from, String to) {
+        return dao.getDaysBetween(from, to);
+    }
+
+    /** A night the person logged, on the morning they woke up ({@code date}). */
+    public Completable logSleep(String date, String duration, String start, String end, int goalMl) {
+        return dao.logSleep(date, duration, start, end, goalMl, System.currentTimeMillis());
+    }
+
+    /** Removes the person's own entry for a night. */
+    public Completable clearSleep(String date) {
+        return dao.clearSleepOfDay(date, System.currentTimeMillis());
+    }
+
     public Completable save(DailyHealth day) {
         return dao.insertDailyHealth(day);
     }

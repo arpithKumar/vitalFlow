@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Log sleep (docs/design/lumen-v5-steps-sleep-cycle.html): which night, bedtime and wake-up time.
+     Lumen v5 sheet: closes by ✕, Back, a swipe down or a tap outside. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet_top">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="20dp">
+
+        <View
+            android:layout_width="38dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/shape_drag_handle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                style="@style/Widget.VitalFlow.SheetIcon"
+                android:backgroundTint="@color/lumen_wash_amber"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_tb_moon"
+                app:tint="@color/lumen_hue_amber" />
+
+            <TextView
+                style="@style/Widget.VitalFlow.SheetTitle"
+                android:text="@string/sleep_log_title" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCloseSheet"
+                style="@style/Widget.VitalFlow.RoundButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/sheet_close"
+                app:icon="@drawable/ic_tb_x" />
+        </LinearLayout>
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupNight"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipLastNight"
+                style="@style/Widget.VitalFlow.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                app:chipIcon="@drawable/ic_tb_moon"
+                app:chipIconVisible="true"
+                tools:text="Last night · Sat, Dec 26" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipAnotherNight"
+                style="@style/Widget.VitalFlow.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/sleep_log_another_night"
+                app:chipIcon="@drawable/ic_tb_calendar"
+                app:chipIconVisible="true" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <TextView
+            android:id="@+id/tvNightError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:text="@string/sleep_log_future"
+            android:textColor="@color/lumen_signal_text"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/boxBedtime"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_time_field"
+                android:foreground="@drawable/ripple_field"
+                android:minHeight="72dp"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="6dp"
+                    android:gravity="center_vertical"
+                    android:text="@string/sleep_log_bed"
+                    android:textColor="@color/lumen_muted"
+                    android:textSize="12sp"
+                    app:drawableStartCompat="@drawable/ic_tb_clock_small"
+                    app:drawableTint="@color/lumen_muted" />
+
+                <TextView
+                    android:id="@+id/tvBedtime"
+                    android:layout_width="match_parent"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    app:drawableEndCompat="@drawable/ic_tb_pencil"
+                    app:drawableTint="@color/lumen_hue_amber"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fraunces"
+                    android:textColor="@color/lumen_ink"
+                    android:textSize="24sp"
+                    tools:text="11:15 PM" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/boxWakeUp"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_time_field"
+                android:foreground="@drawable/ripple_field"
+                android:minHeight="72dp"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="6dp"
+                    android:gravity="center_vertical"
+                    android:text="@string/sleep_log_woke"
+                    android:textColor="@color/lumen_muted"
+                    android:textSize="12sp"
+                    app:drawableStartCompat="@drawable/ic_tb_clock_small"
+                    app:drawableTint="@color/lumen_muted" />
+
+                <TextView
+                    android:id="@+id/tvWakeUp"
+                    android:layout_width="match_parent"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    app:drawableEndCompat="@drawable/ic_tb_pencil"
+                    app:drawableTint="@color/lumen_hue_amber"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fraunces"
+                    android:textColor="@color/lumen_ink"
+                    android:textSize="24sp"
+                    tools:text="6:35 AM" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvSleepTotal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:accessibilityLiveRegion="polite"
+            android:fontFamily="@font/fraunces"
+            android:textColor="@color/lumen_ink"
+            android:textSize="30sp"
+            tools:text="7h 20m asleep" />
+
+        <TextView
+            android:id="@+id/tvSleepHcNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card_soft"
+            android:padding="12dp"
+            android:textColor="@color/lumen_muted"
+            android:textSize="13sp"
+            android:visibility="gone"
+            tools:text="Health Connect has 6h 58m for this night. Saving uses yours instead, for this night only." />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaveSleep"
+            style="@style/Widget.VitalFlow.ActionCapsule"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:minHeight="52dp"
+            android:text="@string/sleep_log_save"
+            app:icon="@drawable/ic_tb_check" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRemoveSleep"
+            style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/sleep_log_remove"
+            android:visibility="gone"
+            app:icon="@drawable/ic_tb_trash" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

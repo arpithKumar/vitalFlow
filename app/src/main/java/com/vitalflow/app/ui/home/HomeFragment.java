@@ -259,6 +259,13 @@ public class HomeFragment extends Fragment implements SensorEventListener {
     @Nullable
     DailyHealth today() { return currentDay; }
 
+    /** Opens a page that sits over Home (Steps, Sleep). */
+    void openPage(int destinationId) {
+        androidx.navigation.NavController nav = androidx.navigation.fragment.NavHostFragment.findNavController(this);
+        androidx.navigation.NavDestination here = nav.getCurrentDestination();
+        if (here != null && here.getId() == R.id.homeFragment) nav.navigate(destinationId);
+    }
+
     void saveDay() {
         if (currentDay == null) return;
         Context app = requireContext().getApplicationContext();

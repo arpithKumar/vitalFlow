@@ -103,10 +103,12 @@ public final class ExcelBackup {
         }
 
         XlsxWriter.Sheet days = workbook.sheet(DAILY).tab(look.tab(DAILY))
-                .row("Date", "Steps", "Water (ml)", "Sleep", "Mood (1-5)", "Water goal (ml)");
+                .row("Date", "Steps", "Water (ml)", "Sleep", "Mood (1-5)", "Water goal (ml)",
+                        "Bedtime", "Woke up", "Sleep logged by you");
         for (DailyHealth day : d.days) {
             days.row(day.getDate(), day.getStepCount(), day.getWaterIntakeMl(), orEmpty(day.getSleepDuration()),
-                    day.getMoodRating() > 0 ? look.mood(day.getMoodRating()) : "", day.getWaterGoalMl());
+                    day.getMoodRating() > 0 ? look.mood(day.getMoodRating()) : "", day.getWaterGoalMl(),
+                    orEmpty(day.getSleepStart()), orEmpty(day.getSleepEnd()), day.isSleepByUser() ? "Yes" : "");
         }
 
         XlsxWriter.Sheet cycle = workbook.sheet(CYCLE).tab(look.tab(CYCLE)).row("Date", "Flow?", "Intensity", "Symptoms");
@@ -222,8 +224,13 @@ public final class ExcelBackup {
         String date = cell(row, 0);
         if (DateKeys.parseDay(date) == null) return null;
         int goal = number(cell(row, 5), 0);
-        return new DailyHealth(date, number(cell(row, 2), 0), goal > 0 ? goal : Goals.DEFAULT_WATER_ML,
+        DailyHealth day = new DailyHealth(date, number(cell(row, 2), 0), goal > 0 ? goal : Goals.DEFAULT_WATER_ML,
                 number(cell(row, 1), 0), cell(row, 3), mood(cell(row, 4)));
+        // Files from before these columns leave them empty.
+        if (!cell(row, 6).isEmpty()) day.setSleepStart(cell(row, 6));
+        if (!cell(row, 7).isEmpty()) day.setSleepEnd(cell(row, 7));
+        day.setSleepByUser("Yes".equalsIgnoreCase(cell(row, 8)));
+        return day;
     }
 
     @Nullable

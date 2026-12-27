@@ -1,11 +1,15 @@
 package com.vitalflow.app.ui.lumen;
 
+import android.view.ViewGroup;
 import android.view.animation.Interpolator;
 
 import androidx.core.view.animation.PathInterpolatorCompat;
 import androidx.fragment.app.Fragment;
 import androidx.transition.Fade;
+import androidx.transition.ChangeBounds;
 import androidx.transition.Transition;
+import androidx.transition.TransitionManager;
+import androidx.transition.TransitionSet;
 
 /**
  * Motion tokens and screen transitions (plan §10.2–10.3), in one place: no ad-hoc durations.
@@ -74,5 +78,20 @@ public final class Motion {
         t.setStartDelay(delay);
         t.setInterpolator(easing);
         return t;
+    }
+
+    /**
+     * Call just before swapping what part of a page shows (a chart for another): what appears fades
+     * in, what goes fades out, and everything below glides to its new place instead of jumping.
+     */
+    public static void swap(ViewGroup root) {
+        TransitionSet set = new TransitionSet()
+                .addTransition(new Fade(Fade.OUT))
+                .addTransition(new ChangeBounds())
+                .addTransition(new Fade(Fade.IN))
+                .setOrdering(TransitionSet.ORDERING_TOGETHER);
+        set.setDuration(STANDARD);
+        set.setInterpolator(STANDARD_EASE);
+        TransitionManager.beginDelayedTransition(root, set);
     }
 }

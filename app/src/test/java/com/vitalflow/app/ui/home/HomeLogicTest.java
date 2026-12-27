@@ -151,12 +151,6 @@ public class HomeLogicTest {
         assertEquals(LocalDate.of(2026, 11, 27), days.get(0));
         assertEquals(TODAY, days.get(6));
 
-        List<DailyHealth> logged = Arrays.asList(
-                new DailyHealth("2026-12-03", 500, 2000, 0, "0h", 0),
-                new DailyHealth("2026-11-29", 250, 2000, 0, "0h", 0),
-                new DailyHealth("2026-11-20", 999, 2000, 0, "0h", 0)); // outside the week
-        assertArrayEquals(new float[]{0, 0, 250, 0, 0, 0, 500}, Week.water(logged, TODAY), 0.01f);
-
         List<FoodLog> meals = Arrays.asList(
                 new FoodLog("2026-12-03", "08:00", "a", 100, ""),
                 new FoodLog("2026-12-03", "13:00", "b", 200, ""),

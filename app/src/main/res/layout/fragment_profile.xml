@@ -825,6 +825,57 @@
 
                 <TextView
                     style="@style/Widget.VitalFlow.SettingsSubhead"
+                    android:text="@string/settings_group_sleep" />
+
+                <LinearLayout
+                    android:id="@+id/rowSleepReminder"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_amber"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_moon"
+                        app:tint="@color/lumen_hue_amber" />
+
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/settings_sleep_reminder"
+                            android:textColor="@color/lumen_ink" />
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsSummary"
+                            android:text="@string/settings_sleep_reminder_summary" />
+                    </LinearLayout>
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchSleepReminder"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:importantForAccessibility="no" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSleepReminderTime"
+                    style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="50dp"
+                    android:layout_marginBottom="6dp"
+                    android:minHeight="48dp"
+                    android:insetTop="4dp"
+                    android:insetBottom="4dp"
+                    app:icon="@drawable/ic_tb_clock"
+                    tools:text="At 8:00 AM" />
+
+                <TextView
+                    style="@style/Widget.VitalFlow.SettingsSubhead"
                     android:text="@string/settings_notif_cycle" />
 
                 <LinearLayout

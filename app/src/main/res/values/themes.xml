@@ -452,7 +452,7 @@
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingVertical">10dp</item>
         <item name="android:background">@drawable/bg_row_divider_top</item>
-        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:foreground">@drawable/ripple_rounded</item>
     </style>
 
     <style name="Widget.VitalFlow.GlanceRing" parent="">
@@ -954,4 +954,24 @@
         <item name="android:textColor">@color/lumen_ink</item>
         <item name="android:textSize">16sp</item>
     </style>
+    <!-- Steps and Sleep history: a figure and its label in a small card -->
+    <style name="Widget.VitalFlow.HistoryStatValue" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/fraunces</item>
+        <item name="android:textColor">@color/lumen_ink</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">12sp</item>
+        <item name="autoSizeMaxTextSize">19sp</item>
+    </style>
+
+    <style name="Widget.VitalFlow.HistoryStatLabel" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/lumen_muted</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
 </resources>

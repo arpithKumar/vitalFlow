@@ -23,16 +23,16 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 import com.vitalflow.app.R;
 
-/** The dialog to set one of Home's daily goals: water, sleep or steps. */
-final class GoalDialog {
+/** The dialog to set a daily goal: water (Home), sleep or steps (their history pages). */
+public final class GoalDialog {
 
     /** Reads what was typed; null when it is not an acceptable goal. */
-    interface Reader<T> {
+    public interface Reader<T> {
         @Nullable
         T read(CharSequence text);
     }
 
-    interface OnSaved<T> {
+    public interface OnSaved<T> {
         void saved(T goal);
     }
 
@@ -46,7 +46,7 @@ final class GoalDialog {
      * @param invalid  shown under the field when the input is refused
      */
     @SuppressLint("InflateParams")
-    static <T> void show(Context context, @StringRes int title, @StringRes int hint, @DrawableRes int icon,
+    public static <T> void show(Context context, @StringRes int title, @StringRes int hint, @DrawableRes int icon,
                          @ColorRes int hue, @ColorRes int wash, String current, boolean decimal,
                          @StringRes int invalid, Reader<T> reader, OnSaved<T> onSaved) {
         View view = LayoutInflater.from(context).inflate(R.layout.dialog_set_goal, null);

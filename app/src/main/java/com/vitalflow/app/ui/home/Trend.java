@@ -7,7 +7,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** A change against yesterday, as Home's glance rows show it: a direction and a short label. */
-final class Trend {
+public final class Trend {
 
     private static final Pattern SLEEP = Pattern.compile("(\\d+)h (\\d+)m");
 
@@ -43,7 +43,7 @@ final class Trend {
     }
 
     /** Minutes of sleep in the stored form "7h 10m", or -1 if the text is not in that form. */
-    static int sleepMinutes(@Nullable String stored) {
+    public static int sleepMinutes(@Nullable String stored) {
         if (stored == null) return -1;
         Matcher m = SLEEP.matcher(stored.trim());
         if (!m.matches()) return -1;

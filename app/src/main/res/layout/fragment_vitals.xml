@@ -274,7 +274,8 @@
                         android:padding="3dp"
                         app:checkedButton="@id/range1W"
                         app:selectionRequired="true"
-                        app:singleSelection="true">
+                        app:innerCornerSize="50%"
+                app:singleSelection="true">
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/range1W"

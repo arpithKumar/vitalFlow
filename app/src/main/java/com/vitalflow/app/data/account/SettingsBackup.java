@@ -33,11 +33,11 @@ public final class SettingsBackup {
             "onboard_name", "daily_water_goal_ml", "sleep_goal_hours", "step_goal",
             "water_reminder_interval", "notifications",
             "nudge_cycle_on", "nudge_cycle_time", "nudge_doses_on", "nudge_doses_time",
-            "nudge_readings_on", "nudge_fertile_on", "nudge_readings_types",
+            "nudge_readings_on", "nudge_fertile_on", "nudge_readings_types", "nudge_sleep_on", "nudge_sleep_time",
             "report_reminder_weekly", "report_reminder_monthly",
             "ai_persona", "user_gemini_model",
             "streak_count", "last_streak_date",
-            "sync_frequency", "backup_time");
+            "sync_frequency", "backup_time", "cycle_history_view", "hydration_trend_view");
     private static final Set<String> THEME_KEYS = Set.of("theme_mode", "oled_mode");
 
     private SettingsBackup() {

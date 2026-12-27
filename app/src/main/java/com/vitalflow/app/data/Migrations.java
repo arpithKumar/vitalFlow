@@ -148,4 +148,14 @@ public final class Migrations {
                     + "ON `medication_history` (`syncId`)");
         }
     };
+
+    /** A night's bedtime and wake-up time, and whether the person logged it themselves. */
+    public static final Migration MIGRATION_14_15 = new Migration(14, 15) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE `daily_health` ADD COLUMN `sleepStart` TEXT");
+            database.execSQL("ALTER TABLE `daily_health` ADD COLUMN `sleepEnd` TEXT");
+            database.execSQL("ALTER TABLE `daily_health` ADD COLUMN `sleepByUser` INTEGER NOT NULL DEFAULT 0");
+        }
+    };
 }

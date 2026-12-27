@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.chip.Chip;
 import com.vitalflow.app.R;
+import com.vitalflow.app.ui.lumen.Motion;
 import com.vitalflow.app.data.entity.PeriodLog;
 import com.vitalflow.app.databinding.FragmentPeriodBinding;
 import com.vitalflow.app.utils.DateKeys;
@@ -60,7 +61,7 @@ final class SummarySection extends CycleSection {
         history.setData(p.cycles);
         showWheel(p);
         showFigures(p);
-        showLengths(p);
+        showHistory(p);
         showSymptoms(p);
     }
 
@@ -153,43 +154,138 @@ final class SummarySection extends CycleSection {
         return date.format(DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()));
     }
 
-    // --- Cycle length: the latest cycles against the usual range ---
+    // --- Cycle history: a timeline or a trend, from two finished cycles ---
 
-    private void showLengths(CyclePrediction p) {
-        List<CycleLengths.Bar> bars = CycleLengths.of(p.cycles);
-        boolean any = !bars.isEmpty();
-        binding.chartCycleLength.setVisibility(any ? View.VISIBLE : View.GONE);
-        binding.tvCycleLengthDetail.setVisibility(any ? View.VISIBLE : View.GONE);
-        binding.keyCycleLength.setVisibility(any ? View.VISIBLE : View.GONE);
-        binding.tvCycleLengthEmpty.setVisibility(any ? View.GONE : View.VISIBLE);
-        if (!any) return;
+    /** Phone setting: the cycle history view last chosen (timeline or trend). */
+    private static final String KEY_HISTORY_VIEW = "cycle_history_view";
+    private static final String VIEW_TREND = "trend";
+
+    @Nullable private CycleHistory cycleHistory;
+    private List<CycleLengths.Bar> timelineBars = new ArrayList<>();
+
+    private void showHistory(CyclePrediction p) {
+        CycleHistory h = CycleHistory.of(p.cycles, p.today);
+        cycleHistory = h;
+        binding.layoutCycleHistoryEmpty.setVisibility(h.enough() ? View.GONE : View.VISIBLE);
+        binding.tvCycleHistorySummary.setVisibility(h.enough() ? View.VISIBLE : View.GONE);
+        binding.cycleHistoryView.setVisibility(h.enough() ? View.VISIBLE : View.GONE);
+        if (!h.enough()) {
+            for (View v : new View[]{binding.timelineCycles, binding.trendCycles, binding.tvCycleTrendNotYet,
+                    binding.keyCycleTimeline, binding.keyCycleTrend, binding.tvCycleHistoryDetail}) {
+                v.setVisibility(View.GONE);
+            }
+            int done = h.progress();
+            binding.dotCycle1.setBackgroundTintList(ColorStateList.valueOf(color(done >= 1
+                    ? R.color.lumen_hue_magenta : R.color.lumen_wash_magenta)));
+            binding.dotCycle2.setBackgroundTintList(ColorStateList.valueOf(color(R.color.lumen_wash_magenta)));
+            binding.tvCycleHistoryProgress.setText(getString(R.string.cycle_history_progress, done));
+            return;
+        }
+        String range = h.usualLow() == h.usualHigh() ? null
+                : getString(R.string.cycle_history_range, h.usualLow(), h.usualHigh());
+        binding.tvCycleHistorySummary.setText(range == null
+                ? requireContext().getResources().getQuantityString(R.plurals.cycle_history_summary_same, h.average(), h.average())
+                : requireContext().getResources().getQuantityString(R.plurals.cycle_history_summary, h.average(), h.average(), range));
+        showTimeline(h);
+        showTrend(h, range);
+        binding.cycleHistoryView.clearOnButtonCheckedListeners();
+        binding.cycleHistoryView.check(VIEW_TREND.equals(prefs().getString(KEY_HISTORY_VIEW, ""))
+                ? R.id.btnCycleTrend : R.id.btnCycleTimeline);
+        binding.cycleHistoryView.addOnButtonCheckedListener((group, id, checked) -> {
+            if (!checked) return;
+            prefs().edit().putString(KEY_HISTORY_VIEW, id == R.id.btnCycleTrend ? VIEW_TREND : "timeline").apply();
+            Motion.swap(binding.cycleContent);
+            showChosenView();
+            if (id == R.id.btnCycleTrend) binding.trendCycles.playIn();
+            else binding.timelineCycles.playIn();
+        });
+        showChosenView();
+    }
+
+    private android.content.SharedPreferences prefs() {
+        return requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
+    }
+
+    private void showChosenView() {
+        if (binding == null || cycleHistory == null) return;
+        boolean trend = binding.cycleHistoryView.getCheckedButtonId() == R.id.btnCycleTrend;
+        boolean ready = cycleHistory.trendReady();
+        binding.timelineCycles.setVisibility(trend ? View.GONE : View.VISIBLE);
+        binding.keyCycleTimeline.setVisibility(trend ? View.GONE : View.VISIBLE);
+        binding.trendCycles.setVisibility(trend && ready ? View.VISIBLE : View.GONE);
+        binding.keyCycleTrend.setVisibility(trend && ready ? View.VISIBLE : View.GONE);
+        binding.tvCycleTrendNotYet.setVisibility(trend && !ready ? View.VISIBLE : View.GONE);
+        binding.tvCycleHistoryDetail.setVisibility(View.GONE);
+    }
+
+    private void showTimeline(CycleHistory h) {
         DateTimeFormatter dayMonth = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault());
-        String[] dates = new String[bars.size()];
+        List<CycleTimelineView.Row> rows = new ArrayList<>();
         List<String> spoken = new ArrayList<>();
+        timelineBars = h.newestFirst();
+        CycleHistory.Current now = h.current();
+        boolean anyDiffers = false;
+        if (now != null) {
+            rows.add(new CycleTimelineView.Row(getString(R.string.cycle_history_now, now.start().format(dayMonth)),
+                    now.day(), now.periodDays(), getString(R.string.cycle_history_day_now, now.day()), true, false));
+            spoken.add(currentDetail(now));
+        }
+        for (CycleLengths.Bar b : timelineBars) {
+            boolean differs = h.differs(b.lengthDays());
+            anyDiffers |= differs;
+            rows.add(new CycleTimelineView.Row(b.start().format(dayMonth), b.lengthDays(), b.periodDays(),
+                    getString(R.string.cycle_history_days, b.lengthDays()), false, differs));
+            spoken.add(detail(b, differs));
+        }
+        binding.keyCycleTimelineDiffers.setVisibility(anyDiffers ? View.VISIBLE : View.GONE);
+        binding.timelineCycles.setData(rows, h.average(), spoken);
+        binding.timelineCycles.setContentDescription(getString(R.string.cycle_history_described, String.join("; ", spoken)));
+        binding.timelineCycles.setOnRowSelected(i -> showDetail(spoken.get(i)));
+    }
+
+    private void showTrend(CycleHistory h, @Nullable String range) {
+        if (!h.trendReady()) return;
+        DateTimeFormatter month = DateTimeFormatter.ofPattern("MMM", Locale.getDefault());
+        List<CycleLengths.Bar> bars = h.finished();
+        String[] dates = new String[bars.size()];
+        List<Boolean> differs = new ArrayList<>();
+        List<String> spoken = new ArrayList<>();
+        boolean anyDiffers = false;
         for (int i = 0; i < bars.size(); i++) {
             CycleLengths.Bar b = bars.get(i);
-            dates[i] = b.start().format(dayMonth);
-            spoken.add(detail(b));
+            dates[i] = b.start().format(month);
+            boolean off = h.differs(b.lengthDays());
+            anyDiffers |= off;
+            differs.add(off);
+            spoken.add(detail(b, off));
         }
-        binding.chartCycleLength.setData(bars, dates, p.ownAverage ? p.averageLength : Float.NaN);
-        binding.chartCycleLength.setContentDescription(getString(R.string.cycle_length_described, String.join("; ", spoken)));
-        binding.chartCycleLength.setOnBarSelected(i -> showLengthDetail(bars.get(i)));
-        showLengthDetail(bars.get(bars.size() - 1));
+        binding.keyCycleTrendDiffers.setVisibility(anyDiffers ? View.VISIBLE : View.GONE);
+        binding.trendCycles.setData(bars, dates, differs, h.usualLow(), h.usualHigh(),
+                range != null ? getString(R.string.cycle_history_usual_band) : null, spoken);
+        binding.trendCycles.setContentDescription(getString(R.string.cycle_history_described, String.join("; ", spoken)));
+        binding.trendCycles.setOnDotSelected(i -> showDetail(spoken.get(i)));
     }
 
-    /** "Oct 14 – Nov 10 · 28 days · period 5 days", and a note when it is outside the usual range. */
-    private void showLengthDetail(CycleLengths.Bar b) {
+    private void showDetail(String text) {
         if (binding == null) return;
-        String text = detail(b);
-        if (!CycleLengths.isUsual(b.lengthDays())) text += " · " + getString(R.string.cycle_length_outside);
-        binding.tvCycleLengthDetail.setText(text);
+        binding.tvCycleHistoryDetail.setText(text);
+        binding.tvCycleHistoryDetail.setVisibility(View.VISIBLE);
     }
 
-    private String detail(CycleLengths.Bar b) {
+    /** "Oct 14 – Nov 10 · 28 days · period 5 days", and a note when it is off the usual range. */
+    private String detail(CycleLengths.Bar b, boolean differs) {
         DateTimeFormatter dayMonth = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault());
         String period = requireContext().getResources().getQuantityString(R.plurals.cycle_length_period, b.periodDays(), b.periodDays());
-        return requireContext().getResources().getQuantityString(R.plurals.cycle_length_detail, b.lengthDays(),
+        String text = requireContext().getResources().getQuantityString(R.plurals.cycle_length_detail, b.lengthDays(),
                 b.start().format(dayMonth), b.end().format(dayMonth), b.lengthDays(), period);
+        return differs ? text + " · " + getString(R.string.cycle_history_differs) : text;
+    }
+
+    private String currentDetail(CycleHistory.Current now) {
+        DateTimeFormatter dayMonth = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault());
+        String period = requireContext().getResources().getQuantityString(R.plurals.cycle_length_period,
+                now.periodDays(), now.periodDays());
+        return getString(R.string.cycle_history_current_detail, now.start().format(dayMonth), now.day(), period);
     }
 
     // --- Symptom trends: most logged first ---

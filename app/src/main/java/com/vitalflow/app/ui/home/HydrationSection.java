@@ -61,6 +61,7 @@ final class HydrationSection extends HomeSection {
         binding.chipGoal.setOnClickListener(v -> showSetGoalDialog());
         binding.btnResetHydration.setOnClickListener(v -> resetHydration());
         binding.btnWaterReminder.setOnClickListener(v -> showReminderChoices());
+        setUpWeekView();
     }
 
     /**
@@ -331,8 +332,56 @@ final class HydrationSection extends HomeSection {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(history -> {
                     if (binding == null) return;
-                    LocalDate today = LocalDate.now();
-                    binding.chartWeekly.setData(Week.water(history, today), Week.initials(today), 6);
+                    showWeek(WaterWeek.of(history, LocalDate.now(), com.vitalflow.app.utils.Goals.water(requireContext())));
                 }, e -> AppLog.error("HydrationSection", "Week not loaded", e)));
+    }
+
+    /** Which hydration view the person chose (vital_prefs, kept in backups). */
+    private static final String KEY_TREND_VIEW = "hydration_trend_view";
+
+    private void setUpWeekView() {
+        android.content.SharedPreferences prefs = requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
+        boolean line = "line".equals(prefs.getString(KEY_TREND_VIEW, "drops"));
+        binding.hydrationTrendView.check(line ? R.id.btnHydrationLine : R.id.btnHydrationDrops);
+        binding.chartWeekly.setStyle(line ? com.vitalflow.app.ui.lumen.HydrationTrendView.Style.LINE
+                : com.vitalflow.app.ui.lumen.HydrationTrendView.Style.DROPS);
+        binding.hydrationTrendView.addOnButtonCheckedListener((group, id, checked) -> {
+            if (!checked || binding == null) return;
+            boolean isLine = id == R.id.btnHydrationLine;
+            prefs.edit().putString(KEY_TREND_VIEW, isLine ? "line" : "drops").apply();
+            binding.chartWeekly.setStyle(isLine ? com.vitalflow.app.ui.lumen.HydrationTrendView.Style.LINE
+                    : com.vitalflow.app.ui.lumen.HydrationTrendView.Style.DROPS);
+        });
+    }
+
+    private void showWeek(WaterWeek week) {
+        Context c = requireContext();
+        java.time.format.DateTimeFormatter weekday = java.time.format.DateTimeFormatter.ofPattern("EEE", java.util.Locale.getDefault());
+        java.time.format.DateTimeFormatter longDay = java.time.format.DateTimeFormatter.ofPattern("EEE, MMM d", java.util.Locale.getDefault());
+        java.util.List<com.vitalflow.app.ui.lumen.HydrationTrendView.Day> days = new java.util.ArrayList<>();
+        java.util.List<String> spoken = new java.util.ArrayList<>();
+        for (WaterWeek.Day d : week.days()) {
+            String label = d.today() ? c.getString(R.string.history_today_short) : d.date().format(weekday);
+            days.add(new com.vitalflow.app.ui.lumen.HydrationTrendView.Day(d.percent(), d.reached(), d.today(), label));
+            spoken.add(c.getString(R.string.home_hydration_day, d.date().format(longDay), litres(c, d.ml()),
+                    litres(c, d.goalMl()), d.percent()));
+        }
+        binding.chartWeekly.setSpoken(spoken::get);
+        binding.chartWeekly.setOnDaySelected(i -> {
+            if (binding == null) return;
+            binding.tvHydrationDay.setText(spoken.get(i));
+            binding.tvHydrationDay.setVisibility(View.VISIBLE);
+        });
+        binding.chartWeekly.setData(days, c.getString(R.string.home_hydration_goal));
+        binding.tvHydrationTrendSub.setText(week.average() == 0 ? c.getString(R.string.home_hydration_sub_none)
+                : c.getResources().getQuantityString(R.plurals.home_hydration_sub, week.counted(), week.reached(), week.counted(),
+                        litres(c, week.average())));
+    }
+
+    private static String litres(Context c, int ml) {
+        java.text.NumberFormat f = java.text.NumberFormat.getNumberInstance(java.util.Locale.getDefault());
+        f.setMinimumFractionDigits(1);
+        f.setMaximumFractionDigits(1);
+        return c.getString(R.string.home_hydration_litres, f.format(ml / 1000f));
     }
 }
