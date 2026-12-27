@@ -32,7 +32,17 @@
         <action
             android:id="@+id/action_profile_to_report"
             app:destination="@id/reportFragment" />
+
+        <action
+            android:id="@+id/action_profile_to_medicalId"
+            app:destination="@id/medicalIdFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/medicalIdFragment"
+        android:name="com.vitalflow.app.ui.profile.MedicalIdFragment"
+        android:label="Medical ID"
+        tools:layout="@layout/fragment_medical_id" />
 
     <fragment
         android:id="@+id/reportFragment"

@@ -10,6 +10,8 @@ import com.vitalflow.app.data.AppDatabase;
 import androidx.work.WorkManager;
 import androidx.room.InvalidationTracker;
 
+import com.vitalflow.app.ui.safety.MedicalIdNotification;
+
 import com.vitalflow.app.utils.WidgetUpdateHelper;
 import androidx.annotation.NonNull;
 import android.annotation.SuppressLint;
@@ -72,6 +74,9 @@ public class VitalFlowApp extends Application {
         ReportReminderWorker.ensureScheduled(this);
         HealthReminders.ensureScheduled(this);
 
+        // The lock-screen Medical ID, when turned on (it isn't kept over an app update or a crash).
+        MedicalIdNotification.refresh(this);
+
         // Light, dark or the phone's setting, applied before any screen opens (no flash).
         ThemeMode.applySaved(this);
 
@@ -93,6 +98,8 @@ public class VitalFlowApp extends Application {
                 Completable.fromAction(reminders::rescheduleAll)
                         .subscribeOn(Schedulers.io())
                         .subscribe(() -> { }, e -> AppLog.error("VitalFlowApp", "Reminders not updated", e));
+                // The lock-screen Medical ID lists current medicines.
+                MedicalIdNotification.refresh(VitalFlowApp.this);
             }
         });
 

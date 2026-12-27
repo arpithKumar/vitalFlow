@@ -222,6 +222,13 @@ public final class MainNavigation implements DefaultLifecycleObserver {
                     navController.navigate(R.id.sleepFragment, args);
                 }
             }
+            case NotificationHelper.DEST_MEDICAL_ID -> {
+                // The Medical ID page sits over Home, like Settings.
+                binding.bottomNav.setSelectedItemId(R.id.homeFragment);
+                if (navController != null && currentDestinationId() != R.id.medicalIdFragment) {
+                    navController.navigate(R.id.medicalIdFragment);
+                }
+            }
             default -> binding.bottomNav.setSelectedItemId(R.id.homeFragment);
         }
     }

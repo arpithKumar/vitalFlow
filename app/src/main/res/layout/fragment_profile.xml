@@ -690,6 +690,47 @@
                         app:tint="@color/lumen_muted" />
                 </LinearLayout>
 
+                <!-- Medical ID (docs/design/lumen-v5-family-emergency-fitness.html) -->
+                <TextView
+                    android:id="@+id/lblEmergency"
+                    style="@style/Widget.VitalFlow.SettingsGroup"
+                    android:text="@string/settings_group_emergency" />
+
+                <LinearLayout
+                    android:id="@+id/rowMedicalId"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_rose"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_medical_cross"
+                        app:tint="@color/lumen_hue_rose" />
+
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/medical_id_title"
+                            android:textColor="@color/lumen_ink" />
+
+                        <TextView
+                            android:id="@+id/tvMedicalIdSummary"
+                            style="@style/Widget.VitalFlow.SettingsSummary"
+                            android:text="@string/medical_id_row_empty" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_tb_chevron_right"
+                        app:tint="@color/lumen_muted" />
+                </LinearLayout>
+
                 <!-- Every reminder in one place (docs/design/lumen-v5-health-notifications.html) -->
                 <TextView
                     android:id="@+id/lblNotifications"

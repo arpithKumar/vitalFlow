@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import com.vitalflow.app.backup.BackupScheduler;
 import com.vitalflow.app.reminders.HealthReminders;
 import com.vitalflow.app.reminders.ReportReminderWorker;
+import com.vitalflow.app.ui.safety.MedicalIdNotification;
 import com.vitalflow.app.ui.theme.ThemeMode;
 import com.vitalflow.app.utils.NotificationHelper;
 
@@ -25,6 +26,7 @@ public final class RestoredSettings {
         if (waterInterval > 0 && prefs.getBoolean("notifications", true)) {
             NotificationHelper.scheduleDailyReminder(context, waterInterval);
         }
+        MedicalIdNotification.refresh(context);
         ThemeMode.applySaved(context);
     }
 }

@@ -20,6 +20,7 @@ import androidx.navigation.Navigation;
 
 import com.vitalflow.app.R;
 import com.vitalflow.app.ui.lumen.Motion;
+import com.vitalflow.app.data.account.MedicalId;
 import com.vitalflow.app.data.account.LocalAccountData;
 import com.vitalflow.app.data.repository.DataTransfer;
 import com.vitalflow.app.data.repository.SyncRepository;
@@ -105,7 +106,7 @@ public class ProfileFragment extends Fragment {
         prefs.registerOnSharedPreferenceChangeListener(lockSettingListener);
 
         StatusBarFit.apply(binding.getRoot(), binding.settingsContent, binding.statusScrim, binding.scrollSettings, null);
-        for (View heading : new View[]{binding.lblCloud, binding.lblReports, binding.lblAi, binding.lblNotifications, binding.lblPref,
+        for (View heading : new View[]{binding.lblCloud, binding.lblReports, binding.lblAi, binding.lblEmergency, binding.lblNotifications, binding.lblPref,
                 binding.lblPrivacy}) {
             ViewCompat.setAccessibilityHeading(heading, true);
         }
@@ -117,6 +118,8 @@ public class ProfileFragment extends Fragment {
         binding.cardViewReport.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.action_profile_to_report));
         binding.cardImport.setOnClickListener(v -> restoreLauncher.launch(EXCEL_TYPE));
+        binding.rowMedicalId.setOnClickListener(v ->
+                Navigation.findNavController(v).navigate(R.id.action_profile_to_medicalId));
 
         account = new AccountSection(this, binding, syncRepository, localAccountData, dataTransfer);
         backup = new BackupSection(this, binding, syncRepository);
@@ -137,6 +140,22 @@ public class ProfileFragment extends Fragment {
         super.onResume();
         if (backup != null) backup.resume();
         if (preferences != null) preferences.resume();
+        showMedicalIdSummary();
+    }
+
+    /** "2 emergency contacts · B+", or what the page is for while it's empty. */
+    private void showMedicalIdSummary() {
+        if (binding == null) return;
+        MedicalId id = MedicalId.load(requireContext());
+        String text;
+        if (id.contacts().isEmpty() && id.bloodType().isEmpty()) {
+            text = getString(R.string.medical_id_row_empty);
+        } else {
+            String contacts = getResources().getQuantityString(R.plurals.medical_id_row_contacts,
+                    id.contacts().size(), id.contacts().size());
+            text = id.bloodType().isEmpty() ? contacts : getString(R.string.medical_id_row_with_blood, contacts, id.bloodType());
+        }
+        binding.tvMedicalIdSummary.setText(text);
     }
 
     @Override

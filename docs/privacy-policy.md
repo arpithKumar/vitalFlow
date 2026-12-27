@@ -29,6 +29,9 @@ changes first.
   storage so you can see them again.
 - A profile photo, if you choose one (taken or picked by you), kept in the app's private storage.
 - Readings from Health Connect, if you allow it (see below).
+- Your Medical ID, if you fill it in: up to three emergency contacts (name, relationship, phone
+  number), blood type, allergies and conditions. You can pick a contact from your phone's contacts;
+  only the one you pick is read, and VitalFlow never reads your contact list.
 - Settings such as goals, reminders and theme. Your Gemini API key is stored encrypted with the Android
   Keystore.
 
@@ -43,7 +46,8 @@ profile photo. VitalFlow never sees your password.
 **Cloud backup**
 
 When you sync, your medications, vitals, daily stats, cycle logs, food logs and a small copy of your
-profile photo (if you chose one) are copied to Google Cloud Firestore under your account, so you can restore them on this or another phone. Only your
+profile photo (if you chose one) are copied to Google Cloud Firestore under your account, along
+with your settings and Medical ID, so you can restore them on this or another phone. Only your
 signed-in account can read or change them.
 
 ## Health Connect
@@ -73,7 +77,7 @@ The app does not send your name or account details with AI requests. If a chat m
 log looks like it describes an emergency (for example chest pain, an overdose or thoughts of
 self-harm), the app sends nothing to Gemini and shows emergency numbers instead. To pick the right
 numbers it reads which country the phone's mobile network or SIM is from (or the phone's language
-region); this stays on the phone, and VitalFlow does not access your location.
+region); this stays on the phone.
 
 If you rate an AI reply or report a problem with it, VitalFlow saves the rating, the reason, the
 feature, the AI model and the date in your own cloud account. Your question is never saved. The
@@ -82,6 +86,18 @@ to find and fix unsafe answers, and is deleted with your account.
 
 AI answers can be wrong and are not medical advice. Talk to a health professional about decisions
 that affect your health.
+
+## Medical ID and emergency contacts
+
+Your Medical ID appears on the emergency card, and on the lock screen only if you turn that on in
+Settings. On the lock screen anyone holding your phone can read it, including your contacts' numbers;
+the setting says so.
+
+The emergency card can call your contacts or open your messaging app with "I need help" and a map
+link to where you are. Your location is read only when you tap that button, once, on the phone; the
+app asks for location permission the first time. VitalFlow never sends the message itself: your
+messaging app opens and you press Send. Your location is not stored, not sent to VitalFlow or to
+Gemini, and never read in the background.
 
 ## App settings from Firebase
 
@@ -102,7 +118,9 @@ records. You can turn them off again at any time.
 - No advertising and no advertising IDs.
 - No selling or renting of your data.
 - No analytics or tracking libraries.
-- No access to your location, contacts, photos you did not choose, or other apps' data.
+- No access to your contact list, photos you did not choose, or other apps' data.
+- No location tracking: location is read only when you tap "Text … my location" on the emergency
+  card.
 
 ## Keeping and deleting your data
 

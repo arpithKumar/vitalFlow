@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One emergency contact on the Medical ID page: tap the row to edit, the phone to call. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.VitalFlow.SettingsRow">
+
+    <TextView
+        android:id="@+id/tvContactInitial"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:background="@drawable/bg_lumen_circle"
+        android:backgroundTint="@color/lumen_wash_rose"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:textColor="@color/lumen_hue_rose"
+        android:maxLines="1"
+        android:textStyle="bold"
+        app:autoSizeMaxTextSize="16sp"
+        app:autoSizeMinTextSize="10sp"
+        app:autoSizeTextType="uniform"
+        tools:text="M" />
+
+    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+        <TextView
+            android:id="@+id/tvContactName"
+            style="@style/Widget.VitalFlow.SettingsTitle"
+            android:textColor="@color/lumen_ink"
+            tools:text="Mum" />
+
+        <TextView
+            android:id="@+id/tvContactLine"
+            style="@style/Widget.VitalFlow.SettingsSummary"
+            android:textDirection="locale"
+            tools:text="Parent · +91 98765 44410" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCallContact"
+        style="@style/Widget.VitalFlow.RoundButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        app:icon="@drawable/ic_tb_phone"
+        app:iconTint="@color/lumen_hue_rose"
+        tools:contentDescription="Call Mum" />
+</LinearLayout>

@@ -15,7 +15,7 @@ import java.util.Set;
 
 /**
  * The person's settings in the cloud backup ({@code users/{uid}/settings/prefs}): goals, reminders,
- * coach personality, AI model, streak, backup schedule and theme. Only the keys listed here are
+ * coach personality, AI model, streak, backup schedule, theme and the Medical ID. Only the keys listed here are
  * backed up or restored; things about one phone (app lock, Gemini key, crash reports, caches) never are.
  */
 public final class SettingsBackup {
@@ -37,7 +37,8 @@ public final class SettingsBackup {
             "report_reminder_weekly", "report_reminder_monthly",
             "ai_persona", "user_gemini_model",
             "streak_count", "last_streak_date",
-            "sync_frequency", "backup_time", "cycle_history_view", "hydration_trend_view");
+            "sync_frequency", "backup_time", "cycle_history_view", "hydration_trend_view",
+            MedicalId.KEY, MedicalId.KEY_LOCK_SCREEN);
     private static final Set<String> THEME_KEYS = Set.of("theme_mode", "oled_mode");
 
     private SettingsBackup() {
