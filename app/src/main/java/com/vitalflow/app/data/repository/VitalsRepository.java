@@ -1,5 +1,7 @@
 package com.vitalflow.app.data.repository;
 
+import androidx.lifecycle.Transformations;
+import com.vitalflow.app.data.people.CurrentPerson;
 import androidx.lifecycle.LiveData;
 
 import com.vitalflow.app.data.dao.AppDao;
@@ -18,22 +20,28 @@ import io.reactivex.rxjava3.core.Single;
 public class VitalsRepository {
 
     private final AppDao dao;
+    private final CurrentPerson person;
 
     @Inject
-    public VitalsRepository(AppDao dao) {
+    public VitalsRepository(AppDao dao, CurrentPerson person) {
         this.dao = dao;
+        this.person = person;
     }
 
     public LiveData<List<Vital>> all() {
-        return dao.getAllVitals();
+        return Transformations.switchMap(person.id(), dao::getAllVitals);
     }
 
     public Single<List<Vital>> allOnce() {
-        return dao.getAllVitalsSync();
+        return dao.getVitalsSync(person.get());
+    }
+
+    public Single<List<Vital>> allOnceOf(String personId) {
+        return dao.getVitalsSync(personId);
     }
 
     public LiveData<Vital> latest(String type) {
-        return dao.getLatestVital(type);
+        return Transformations.switchMap(person.id(), p -> dao.getLatestVital(p, type));
     }
 
     public Completable save(Vital vital) {

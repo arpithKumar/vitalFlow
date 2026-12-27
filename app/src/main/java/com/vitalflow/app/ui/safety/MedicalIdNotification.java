@@ -1,5 +1,6 @@
 package com.vitalflow.app.ui.safety;
 
+import com.vitalflow.app.data.people.Person;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
@@ -63,7 +64,7 @@ public final class MedicalIdNotification {
         }
         List<String> medicines = MedicalIdText.currentMedicines(
                 EntryPointAccessors.fromApplication(context, WidgetEntryPoint.class).getAppDao()
-                        .getAllMedicationsSync().blockingGet(), LocalDate.now());
+                        .getMedicationsSync(Person.YOU).blockingGet(), LocalDate.now());
         NotificationHelper.post(context, ID, build(context, id, medicines));
     }
 

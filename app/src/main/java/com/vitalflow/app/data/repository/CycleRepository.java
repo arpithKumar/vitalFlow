@@ -1,5 +1,7 @@
 package com.vitalflow.app.data.repository;
 
+import androidx.lifecycle.Transformations;
+import com.vitalflow.app.data.people.CurrentPerson;
 import androidx.lifecycle.LiveData;
 
 import com.vitalflow.app.data.dao.AppDao;
@@ -18,27 +20,34 @@ import io.reactivex.rxjava3.core.Single;
 public class CycleRepository {
 
     private final AppDao dao;
+    private final CurrentPerson person;
 
     @Inject
-    public CycleRepository(AppDao dao) {
+    public CycleRepository(AppDao dao, CurrentPerson person) {
         this.dao = dao;
+        this.person = person;
     }
 
     /** All logs, newest first; follows every change. */
     public LiveData<List<PeriodLog>> all() {
-        return dao.observeAllLogs();
+        return Transformations.switchMap(person.id(), dao::observeAllLogs);
     }
 
     public Single<List<PeriodLog>> allOnce() {
-        return dao.getAllLogsSync();
+        return dao.getAllLogsSync(person.get());
+    }
+
+    public Single<List<PeriodLog>> allOnceOf(String personId) {
+        return dao.getAllLogsSync(personId);
     }
 
     public Completable save(PeriodLog log) {
+        log.personId = person.get();
         return dao.insertPeriodLog(log);
     }
 
     /** Removes a day's log (also from the cloud backup at the next sync). */
     public Completable delete(String date) {
-        return dao.deletePeriodLog(date);
+        return dao.deletePeriodLog(person.get(), date);
     }
 }

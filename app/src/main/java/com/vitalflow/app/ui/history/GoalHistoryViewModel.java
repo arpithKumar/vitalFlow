@@ -24,7 +24,7 @@ public class GoalHistoryViewModel extends ViewModel {
 
     @Inject
     public GoalHistoryViewModel(DailyHealthRepository repository) {
-        days = Transformations.switchMap(range, r -> repository.between(r[0].toString(), r[1].toString()));
+        days = Transformations.switchMap(range, r -> repository.yourDaysBetween(r[0].toString(), r[1].toString()));
     }
 
     /** The days from {@code from} to {@code to}, both included. */

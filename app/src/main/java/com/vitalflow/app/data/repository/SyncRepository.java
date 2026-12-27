@@ -1,5 +1,7 @@
 package com.vitalflow.app.data.repository;
 
+import com.vitalflow.app.data.people.Person;
+import com.vitalflow.app.data.people.PersonKeys;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -118,12 +120,24 @@ public class SyncRepository {
         collections.add(new Synced<>(SyncDeletion.VITALS, Vital.class, Vital::getId,
                 Vital::getUpdatedAt, () -> appDao.getAllVitalsSync().blockingGet(),
                 appDao::putVital, appDao::removeVital, Vital::isPendingSync, appDao::markVitalUploaded));
-        collections.add(new Synced<>(SyncDeletion.DAILY_HEALTH, DailyHealth.class, DailyHealth::getDate,
+        // Day records: your own keep the date as their id (older backups still restore), someone else's
+        // are "person~date" (PersonKeys).
+        collections.add(new Synced<>(SyncDeletion.DAILY_HEALTH, DailyHealth.class,
+                d -> PersonKeys.docId(d.getPersonId(), d.getDate()),
                 DailyHealth::getUpdatedAt, () -> appDao.getAllDailyHealthSync().blockingGet(),
-                appDao::putDailyHealth, appDao::removeDailyHealth, DailyHealth::isPendingSync, appDao::markDailyHealthUploaded));
-        collections.add(new Synced<>(SyncDeletion.PERIOD_LOGS, PeriodLog.class, log -> log.date,
-                log -> log.updatedAt, () -> appDao.getAllLogsSync().blockingGet(),
-                appDao::putPeriodLog, appDao::removePeriodLog, log -> log.pendingSync, appDao::markPeriodLogUploaded));
+                appDao::putDailyHealth,
+                id -> appDao.removeDailyHealth(PersonKeys.personOf(id), PersonKeys.dateOf(id)),
+                DailyHealth::isPendingSync,
+                (id, at) -> appDao.markDailyHealthUploaded(PersonKeys.personOf(id), PersonKeys.dateOf(id), at)));
+        collections.add(new Synced<>(SyncDeletion.PERIOD_LOGS, PeriodLog.class, log -> PersonKeys.docId(log.personId, log.date),
+                log -> log.updatedAt, () -> appDao.getEveryPeriodLogSync().blockingGet(),
+                appDao::putPeriodLog,
+                id -> appDao.removePeriodLog(PersonKeys.personOf(id), PersonKeys.dateOf(id)),
+                log -> log.pendingSync,
+                (id, at) -> appDao.markPeriodLogUploaded(PersonKeys.personOf(id), PersonKeys.dateOf(id), at)));
+        collections.add(new Synced<>(SyncDeletion.PEOPLE, Person.class, p -> p.id,
+                p -> p.updatedAt, () -> appDao.getPeopleSync().blockingGet(),
+                appDao::putPerson, appDao::removePerson, p -> p.pendingSync, appDao::markPersonUploaded));
         collections.add(new Synced<>(SyncDeletion.FOOD_LOGS, FoodLog.class, log -> log.id,
                 log -> log.updatedAt, () -> appDao.getAllFoodLogsSync().blockingGet(),
                 appDao::putFoodLog, appDao::removeFoodLog, log -> log.pendingSync, appDao::markFoodLogUploaded));

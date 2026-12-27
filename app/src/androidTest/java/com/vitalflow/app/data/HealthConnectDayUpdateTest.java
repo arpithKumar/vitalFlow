@@ -1,5 +1,6 @@
 package com.vitalflow.app.data;
 
+import com.vitalflow.app.data.people.Person;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -40,7 +41,7 @@ public class HealthConnectDayUpdateTest {
     }
 
     private DailyHealth day() {
-        return dao.getDailyHealthSync(DAY).blockingGet();
+        return dao.getDailyHealthSync(Person.YOU, DAY).blockingGet();
     }
 
     @Test
@@ -86,8 +87,8 @@ public class HealthConnectDayUpdateTest {
     @Test
     public void addWater_twoQuickTaps_bothCount_andTheRestIsKept() {
         dao.insertDailyHealth(new DailyHealth(DAY, 0, 2500, 800, "6h 0m", 2)).blockingAwait();
-        dao.addWater(DAY, 250, 2000, 1L).blockingAwait();
-        dao.addWater(DAY, 250, 2000, 2L).blockingAwait();
+        dao.addWater(Person.YOU, DAY, 250, 2000, 1L).blockingAwait();
+        dao.addWater(Person.YOU, DAY, 250, 2000, 2L).blockingAwait();
         DailyHealth after = day();
         assertEquals(500, after.getWaterIntakeMl());
         assertEquals(800, after.getStepCount());
@@ -99,8 +100,8 @@ public class HealthConnectDayUpdateTest {
     @Test
     public void resetWater_andMood_changeOnlyTheirColumn() {
         dao.insertDailyHealth(new DailyHealth(DAY, 1000, 2000, 300, "7h 0m", 1)).blockingAwait();
-        dao.resetWater(DAY, 2000, 1L).blockingAwait();
-        dao.setMood(DAY, 5, 2000, 2L).blockingAwait();
+        dao.resetWater(Person.YOU, DAY, 2000, 1L).blockingAwait();
+        dao.setMood(Person.YOU, DAY, 5, 2000, 2L).blockingAwait();
         DailyHealth after = day();
         assertEquals(0, after.getWaterIntakeMl());
         assertEquals(5, after.getMoodRating());
@@ -110,8 +111,26 @@ public class HealthConnectDayUpdateTest {
 
     @Test
     public void widgetButtons_onANewDay_createTheRow() {
-        dao.addWater(DAY, 250, 2000, 1L).blockingAwait();
+        dao.addWater(Person.YOU, DAY, 250, 2000, 1L).blockingAwait();
         assertEquals(250, day().getWaterIntakeMl());
         assertEquals("0h 0m", day().getSleepDuration());
+    }
+
+    // --- Family members: their days share dates with yours but never mix ---
+
+    @Test
+    public void someoneElsesDay_isSeparate_andHealthConnectNeverTouchesIt() {
+        dao.addWater(Person.YOU, DAY, 250, 2000, 1L).blockingAwait();
+        dao.addWater("mum", DAY, 500, 1500, 2L).blockingAwait();
+        dao.applyHealthConnect(DAY, 4000L, "7h 0m", 2000, 3L).blockingAwait();
+
+        DailyHealth mine = day();
+        DailyHealth hers = dao.getDailyHealthSync("mum", DAY).blockingGet();
+        assertEquals(250, mine.getWaterIntakeMl());
+        assertEquals(4000, mine.getStepCount());
+        assertEquals(500, hers.getWaterIntakeMl());
+        assertEquals(1500, hers.getWaterGoalMl());
+        assertEquals("phone steps stay yours", 0, hers.getStepCount());
+        assertEquals("0h 0m", hers.getSleepDuration());
     }
 }

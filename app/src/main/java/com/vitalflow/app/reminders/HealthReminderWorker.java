@@ -1,5 +1,6 @@
 package com.vitalflow.app.reminders;
 
+import com.vitalflow.app.data.people.Person;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
@@ -77,7 +78,7 @@ public class HealthReminderWorker extends Worker {
     }
 
     private static void cycle(Context c, AppDao dao) {
-        HealthNudges.Cycle due = HealthNudges.cycle(LocalDate.now(), dao.getAllLogsSync().blockingGet(),
+        HealthNudges.Cycle due = HealthNudges.cycle(LocalDate.now(), dao.getAllLogsSync(Person.YOU).blockingGet(),
                 HealthReminders.fertileOn(c));
         SharedPreferences prefs = HealthReminders.prefs(c);
         if (due == null || due.key().equals(prefs.getString(HealthReminders.KEY_CYCLE_LAST, ""))) return;
@@ -109,7 +110,7 @@ public class HealthReminderWorker extends Worker {
         String today = LocalDate.now().toString();
         SharedPreferences prefs = HealthReminders.prefs(c);
         if (today.equals(prefs.getString(HealthReminders.KEY_DOSES_LAST, ""))) return;
-        List<Medication> meds = dao.getAllMedicationsSync().blockingGet();
+        List<Medication> meds = dao.getMedicationsSync(Person.YOU).blockingGet();
         List<DosesToday.Dose> left = HealthNudges.dosesLeft(DosesToday.of(meds, LocalDateTime.now()));
         if (left.isEmpty()) return;
         DateTimeFormatter clock = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT);
@@ -125,7 +126,7 @@ public class HealthReminderWorker extends Worker {
 
     private static void readings(Context c, AppDao dao) {
         LocalDate today = LocalDate.now();
-        List<String> due = HealthNudges.readingsDue(dao.getAllVitalsSync().blockingGet(),
+        List<String> due = HealthNudges.readingsDue(dao.getVitalsSync(Person.YOU).blockingGet(),
                 HealthReminders.readingTypes(c), today, ZoneId.systemDefault());
         if (due.isEmpty()) return;
         // At most once a week while a reading is missing.
@@ -155,7 +156,7 @@ public class HealthReminderWorker extends Worker {
         LocalDate today = LocalDate.now();
         SharedPreferences prefs = HealthReminders.prefs(c);
         if (today.toString().equals(prefs.getString(HealthReminders.KEY_SLEEP_LAST, ""))) return;
-        DailyHealth day = dao.getDailyHealthSync(today.toString()).blockingGet();
+        DailyHealth day = dao.getDailyHealthSync(Person.YOU, today.toString()).blockingGet();
         if (day != null && Trend.sleepMinutes(day.getSleepDuration()) > 0) return;
         // Health Connect may have the night before Home reads it.
         java.time.Instant now = java.time.Instant.now();

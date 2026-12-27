@@ -5,13 +5,15 @@ import androidx.annotation.Nullable;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
-import androidx.room.PrimaryKey;
 
 import com.google.firebase.firestore.Exclude;
 
-@Entity(tableName = "daily_health")
+@Entity(tableName = "daily_health", primaryKeys = {"personId", "date"})
 public class DailyHealth {
-    @PrimaryKey
+    /** Whose record this is: empty for you, else a {@link com.vitalflow.app.data.people.Person} id. */
+    @NonNull
+    @ColumnInfo(defaultValue = "")
+    private String personId = "";
     @NonNull
     private String date; // Format: "yyyy-MM-dd"
 
@@ -142,5 +144,14 @@ public class DailyHealth {
     @Exclude
     public void setPendingSync(boolean pendingSync) {
         this.pendingSync = pendingSync;
+    }
+
+    @NonNull
+    public String getPersonId() {
+        return personId;
+    }
+
+    public void setPersonId(@Nullable String personId) {
+        this.personId = personId == null ? "" : personId;
     }
 }

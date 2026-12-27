@@ -14,6 +14,8 @@ import com.vitalflow.app.data.entity.MedicationHistory;
 import com.vitalflow.app.data.entity.PeriodLog;
 import com.vitalflow.app.data.entity.SyncDeletion;
 import com.vitalflow.app.data.entity.Vital;
+import com.vitalflow.app.data.people.Person;
+import com.vitalflow.app.data.people.PersonKeys;
 
 import java.util.List;
 
@@ -73,12 +75,14 @@ public interface AppDao {
         return logDeletion(SyncDeletion.VITALS, vital.getId()).andThen(removeVital(vital.getId()));
     }
 
-    @Query("SELECT * FROM vitals ORDER BY timestamp DESC")
-    LiveData<List<Vital>> getAllVitals();
+    @Query("SELECT * FROM vitals WHERE personId = :personId ORDER BY timestamp DESC")
+    LiveData<List<Vital>> getAllVitals(String personId);
 
-    // Get latest vital by type (for Dashboard Cards)
-    @Query("SELECT * FROM vitals WHERE type = :type ORDER BY timestamp DESC LIMIT 1")
-    LiveData<Vital> getLatestVital(String type);
+    @Query("SELECT * FROM vitals WHERE personId = :personId AND type = :type ORDER BY timestamp DESC LIMIT 1")
+    LiveData<Vital> getLatestVital(String personId, String type);
+
+    @Query("SELECT * FROM vitals WHERE personId = :personId")
+    Single<List<Vital>> getVitalsSync(String personId);
 
     // --- MEDICATIONS ---
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -96,8 +100,11 @@ public interface AppDao {
         return clearDeletion(SyncDeletion.MEDICATIONS, medication.getId()).andThen(putMedication(medication));
     }
 
-    @Query("SELECT * FROM medications")
-    LiveData<List<Medication>> getAllMedications();
+    @Query("SELECT * FROM medications WHERE personId = :personId")
+    LiveData<List<Medication>> getAllMedications(String personId);
+
+    @Query("SELECT * FROM medications WHERE personId = :personId")
+    Single<List<Medication>> getMedicationsSync(String personId);
 
     default Completable deleteMedication(Medication medication) {
         return logDeletion(SyncDeletion.MEDICATIONS, medication.getId()).andThen(removeMedication(medication.getId()));
@@ -107,69 +114,75 @@ public interface AppDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     Completable putDailyHealth(DailyHealth health);
 
-    @Query("DELETE FROM daily_health WHERE date = :date")
-    Completable removeDailyHealth(String date);
+    @Query("DELETE FROM daily_health WHERE personId = :personId AND date = :date")
+    Completable removeDailyHealth(String personId, String date);
 
-    @Query("UPDATE daily_health SET pendingSync = 0 WHERE date = :date AND updatedAt = :updatedAt")
-    Completable markDailyHealthUploaded(String date, long updatedAt);
+    @Query("UPDATE daily_health SET pendingSync = 0 WHERE personId = :personId AND date = :date AND updatedAt = :updatedAt")
+    Completable markDailyHealthUploaded(String personId, String date, long updatedAt);
 
     default Completable insertDailyHealth(DailyHealth health) {
         health.setUpdatedAt(System.currentTimeMillis());
         health.setPendingSync(true);
-        return clearDeletion(SyncDeletion.DAILY_HEALTH, health.getDate()).andThen(putDailyHealth(health));
+        return clearDeletion(SyncDeletion.DAILY_HEALTH, PersonKeys.docId(health.getPersonId(), health.getDate()))
+                .andThen(putDailyHealth(health));
     }
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     Completable putDailyHealthIfAbsent(DailyHealth health);
 
     @Query("UPDATE daily_health SET stepCount = :steps, updatedAt = :now, pendingSync = 1 "
-            + "WHERE date = :date AND stepCount < :steps")
+            + "WHERE personId = '' AND date = :date AND stepCount < :steps")
     Completable raiseDailySteps(String date, int steps, long now);
 
     @Query("UPDATE daily_health SET sleepDuration = :sleep, updatedAt = :now, pendingSync = 1 "
-            + "WHERE date = :date AND sleepByUser = 0 AND (sleepDuration IS NULL OR sleepDuration != :sleep)")
+            + "WHERE personId = '' AND date = :date AND sleepByUser = 0 AND (sleepDuration IS NULL OR sleepDuration != :sleep)")
     Completable setDailySleep(String date, String sleep, long now);
 
     @Query("UPDATE daily_health SET sleepDuration = :sleep, sleepStart = :start, sleepEnd = :end, sleepByUser = 1, "
-            + "updatedAt = :now, pendingSync = 1 WHERE date = :date")
+            + "updatedAt = :now, pendingSync = 1 WHERE personId = '' AND date = :date")
     Completable setOwnSleep(String date, String sleep, String start, String end, long now);
 
     /** Removes the person's own entry for a night; Health Connect may fill it again. */
     @Query("UPDATE daily_health SET sleepDuration = '0h 0m', sleepStart = NULL, sleepEnd = NULL, sleepByUser = 0, "
-            + "updatedAt = :now, pendingSync = 1 WHERE date = :date")
+            + "updatedAt = :now, pendingSync = 1 WHERE personId = '' AND date = :date")
     Completable clearSleepOfDay(String date, long now);
 
-    @Query("SELECT * FROM daily_health WHERE date >= :from AND date <= :to ORDER BY date")
-    LiveData<List<DailyHealth>> getDaysBetween(String from, String to);
+    @Query("SELECT * FROM daily_health WHERE personId = :personId AND date >= :from AND date <= :to ORDER BY date")
+    LiveData<List<DailyHealth>> getDaysBetween(String personId, String from, String to);
 
-    @Query("UPDATE daily_health SET waterIntakeMl = waterIntakeMl + :ml, updatedAt = :now, pendingSync = 1 WHERE date = :date")
-    Completable addWaterToDay(String date, int ml, long now);
+    @Query("UPDATE daily_health SET waterIntakeMl = waterIntakeMl + :ml, updatedAt = :now, pendingSync = 1 "
+            + "WHERE personId = :personId AND date = :date")
+    Completable addWaterToDay(String personId, String date, int ml, long now);
 
-    @Query("UPDATE daily_health SET waterIntakeMl = 0, updatedAt = :now, pendingSync = 1 WHERE date = :date")
-    Completable resetWaterOfDay(String date, long now);
+    @Query("UPDATE daily_health SET waterIntakeMl = 0, updatedAt = :now, pendingSync = 1 "
+            + "WHERE personId = :personId AND date = :date")
+    Completable resetWaterOfDay(String personId, String date, long now);
 
-    @Query("UPDATE daily_health SET moodRating = :mood, updatedAt = :now, pendingSync = 1 WHERE date = :date")
-    Completable setMoodOfDay(String date, int mood, long now);
+    @Query("UPDATE daily_health SET moodRating = :mood, updatedAt = :now, pendingSync = 1 "
+            + "WHERE personId = :personId AND date = :date")
+    Completable setMoodOfDay(String personId, String date, int mood, long now);
 
     /**
      * Makes sure the day has a row (with the person's water goal, {@code goalMl}, when new), so
      * single-column updates have one to change.
      */
-    default Completable ensureDay(String date, int goalMl, long now) {
+    default Completable ensureDay(String personId, String date, int goalMl, long now) {
         DailyHealth empty = new DailyHealth(date, 0, goalMl, 0, "0h 0m", 0);
+        empty.setPersonId(personId);
         empty.setUpdatedAt(now);
         empty.setPendingSync(true);
-        return clearDeletion(SyncDeletion.DAILY_HEALTH, date).andThen(putDailyHealthIfAbsent(empty));
+        return clearDeletion(SyncDeletion.DAILY_HEALTH, PersonKeys.docId(personId, date))
+                .andThen(putDailyHealthIfAbsent(empty));
     }
 
     // One statement per change, so quick taps and saves from other screens all count.
 
-    default Completable addWater(String date, int ml, int goalMl, long now) {
-        return ensureDay(date, goalMl, now).andThen(addWaterToDay(date, ml, now));
+    default Completable addWater(String personId, String date, int ml, int goalMl, long now) {
+        return ensureDay(personId, date, goalMl, now).andThen(addWaterToDay(personId, date, ml, now));
     }
 
-    default Completable resetWater(String date, int goalMl, long now) {
-        return ensureDay(date, goalMl, now).andThen(resetWaterOfDay(date, now));
+    default Completable resetWater(String personId, String date, int goalMl, long now) {
+        return ensureDay(personId, date, goalMl, now).andThen(resetWaterOfDay(personId, date, now));
     }
 
     /**
@@ -177,11 +190,11 @@ public interface AppDao {
      * alone from then on.
      */
     default Completable logSleep(String date, String sleep, String start, String end, int goalMl, long now) {
-        return ensureDay(date, goalMl, now).andThen(setOwnSleep(date, sleep, start, end, now));
+        return ensureDay(Person.YOU, date, goalMl, now).andThen(setOwnSleep(date, sleep, start, end, now));
     }
 
-    default Completable setMood(String date, int mood, int goalMl, long now) {
-        return ensureDay(date, goalMl, now).andThen(setMoodOfDay(date, mood, now));
+    default Completable setMood(String personId, String date, int mood, int goalMl, long now) {
+        return ensureDay(personId, date, goalMl, now).andThen(setMoodOfDay(personId, date, mood, now));
     }
 
     /**
@@ -191,7 +204,7 @@ public interface AppDao {
      */
     default Completable applyHealthConnect(String date, @Nullable Long steps, @Nullable String sleep, int goalMl,
                                            long now) {
-        Completable result = ensureDay(date, goalMl, now);
+        Completable result = ensureDay(Person.YOU, date, goalMl, now);
         if (steps != null && steps > 0) {
             result = result.andThen(raiseDailySteps(date, (int) Math.min(steps, Integer.MAX_VALUE), now));
         }
@@ -199,12 +212,13 @@ public interface AppDao {
         return result;
     }
 
-    default Completable deleteDailyHealth(String date) {
-        return logDeletion(SyncDeletion.DAILY_HEALTH, date).andThen(removeDailyHealth(date));
+    default Completable deleteDailyHealth(String personId, String date) {
+        return logDeletion(SyncDeletion.DAILY_HEALTH, PersonKeys.docId(personId, date))
+                .andThen(removeDailyHealth(personId, date));
     }
 
-    @Query("SELECT * FROM daily_health WHERE date = :date")
-    LiveData<DailyHealth> getDailyHealth(String date);
+    @Query("SELECT * FROM daily_health WHERE personId = :personId AND date = :date")
+    LiveData<DailyHealth> getDailyHealth(String personId, String date);
 
     // --- RAW QUERIES FOR SYNC (Non-LiveData) ---
     @Query("SELECT * FROM medications")
@@ -216,43 +230,48 @@ public interface AppDao {
     @Query("SELECT * FROM daily_health")
     Single<List<DailyHealth>> getAllDailyHealthSync();
 
-    @Query("SELECT * FROM daily_health WHERE date = :date LIMIT 1")
-    Maybe<DailyHealth> getDailyHealthSync(String date);
+    @Query("SELECT * FROM daily_health WHERE personId = :personId AND date = :date LIMIT 1")
+    Maybe<DailyHealth> getDailyHealthSync(String personId, String date);
 
-    @Query("SELECT * FROM daily_health ORDER BY date DESC LIMIT 7")
-    Single<List<DailyHealth>> getLastSevenDaysSync();
+    @Query("SELECT * FROM daily_health WHERE personId = :personId ORDER BY date DESC LIMIT 7")
+    Single<List<DailyHealth>> getLastSevenDaysSync(String personId);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     Completable putPeriodLog(PeriodLog log);
 
-    @Query("DELETE FROM period_logs WHERE date = :date")
-    Completable removePeriodLog(String date);
+    @Query("DELETE FROM period_logs WHERE personId = :personId AND date = :date")
+    Completable removePeriodLog(String personId, String date);
 
-    @Query("UPDATE period_logs SET pendingSync = 0 WHERE date = :date AND updatedAt = :updatedAt")
-    Completable markPeriodLogUploaded(String date, long updatedAt);
+    @Query("UPDATE period_logs SET pendingSync = 0 WHERE personId = :personId AND date = :date AND updatedAt = :updatedAt")
+    Completable markPeriodLogUploaded(String personId, String date, long updatedAt);
 
     default Completable insertPeriodLog(PeriodLog log) {
         log.updatedAt = System.currentTimeMillis();
         log.pendingSync = true;
-        return clearDeletion(SyncDeletion.PERIOD_LOGS, log.date).andThen(putPeriodLog(log));
+        return clearDeletion(SyncDeletion.PERIOD_LOGS, PersonKeys.docId(log.personId, log.date)).andThen(putPeriodLog(log));
     }
 
-    default Completable deletePeriodLog(String date) {
-        return logDeletion(SyncDeletion.PERIOD_LOGS, date).andThen(removePeriodLog(date));
+    default Completable deletePeriodLog(String personId, String date) {
+        return logDeletion(SyncDeletion.PERIOD_LOGS, PersonKeys.docId(personId, date))
+                .andThen(removePeriodLog(personId, date));
     }
 
-    @Query("SELECT * FROM period_logs WHERE isFlow = 1 ORDER BY date DESC LIMIT 1")
-    Maybe<PeriodLog> getLastPeriodLogSync();
+    @Query("SELECT * FROM period_logs WHERE personId = :personId AND isFlow = 1 ORDER BY date DESC LIMIT 1")
+    Maybe<PeriodLog> getLastPeriodLogSync(String personId);
 
+    @Query("SELECT * FROM period_logs WHERE personId = :personId ORDER BY date DESC")
+    Single<List<PeriodLog>> getAllLogsSync(String personId);
+
+    /** Everyone's period logs (backup and export). */
     @Query("SELECT * FROM period_logs ORDER BY date DESC")
-    Single<List<PeriodLog>> getAllLogsSync();
+    Single<List<PeriodLog>> getEveryPeriodLogSync();
 
-    /** All period logs, newest first; updates on every change (also from sync or a restore). */
-    @Query("SELECT * FROM period_logs ORDER BY date DESC")
-    LiveData<List<PeriodLog>> observeAllLogs();
+    /** A person's period logs, newest first; updates on every change (also from sync or a restore). */
+    @Query("SELECT * FROM period_logs WHERE personId = :personId ORDER BY date DESC")
+    LiveData<List<PeriodLog>> observeAllLogs(String personId);
 
-    @Query("SELECT * FROM daily_health ORDER BY date DESC LIMIT 30")
-    Single<List<DailyHealth>> getLast30DaysSync();
+    @Query("SELECT * FROM daily_health WHERE personId = :personId ORDER BY date DESC LIMIT 30")
+    Single<List<DailyHealth>> getLast30DaysSync(String personId);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     Completable putFoodLog(FoodLog log);
@@ -287,8 +306,8 @@ public interface AppDao {
     @Query("SELECT * FROM food_logs WHERE date = :date")
     Single<List<FoodLog>> getFoodLogsSync(String date);
 
-    @Query("SELECT * FROM daily_health WHERE date = :date")
-    Single<List<DailyHealth>> getDailyHealthListSync(String date);
+    @Query("SELECT * FROM daily_health WHERE personId = :personId AND date = :date")
+    Single<List<DailyHealth>> getDailyHealthListSync(String personId, String date);
 
     // --- FOR SYNC ---
     @Query("SELECT * FROM food_logs")
@@ -301,11 +320,11 @@ public interface AppDao {
     @Query("SELECT * FROM medications WHERE id = :id LIMIT 1")
     Single<Medication> getMedicationById(String id);
 
-    @Query("SELECT * FROM daily_health WHERE date LIKE :monthPrefix || '%'")
-    Single<List<DailyHealth>> getDailyHealthForMonthSync(String monthPrefix);
+    @Query("SELECT * FROM daily_health WHERE personId = :personId AND date LIKE :monthPrefix || '%'")
+    Single<List<DailyHealth>> getDailyHealthForMonthSync(String personId, String monthPrefix);
 
-    @Query("SELECT * FROM period_logs WHERE date LIKE :monthPrefix || '%'")
-    Single<List<PeriodLog>> getPeriodLogsForMonthSync(String monthPrefix);
+    @Query("SELECT * FROM period_logs WHERE personId = :personId AND date LIKE :monthPrefix || '%'")
+    Single<List<PeriodLog>> getPeriodLogsForMonthSync(String personId, String monthPrefix);
 
     // --- MEDICATION HISTORY ---
     /** Saves an entry as it is (a restored one keeps its sync state); replaces one with the same syncId. */
@@ -340,13 +359,41 @@ public interface AppDao {
     @Query("SELECT * FROM medication_history WHERE medId = :medId ORDER BY timestamp DESC LIMIT 50")
     Single<List<MedicationHistory>> getHistoryForMed(String medId);
 
-    @Query("SELECT * FROM medication_history WHERE timestamp >= :since ORDER BY timestamp DESC")
-    Single<List<MedicationHistory>> getMedicationHistorySince(long since);
+    @Query("SELECT * FROM medication_history WHERE personId = :personId AND timestamp >= :since ORDER BY timestamp DESC")
+    Single<List<MedicationHistory>> getMedicationHistorySince(String personId, long since);
 
-    @Query("SELECT * FROM medication_history ORDER BY timestamp DESC LIMIT 100")
-    Single<List<MedicationHistory>> getAllMedicationHistory();
+    @Query("SELECT * FROM medication_history WHERE personId = :personId ORDER BY timestamp DESC LIMIT 100")
+    Single<List<MedicationHistory>> getAllMedicationHistory(String personId);
 
     /** Every dose ever logged, oldest first (backups need all of it, not the latest 100). */
     @Query("SELECT * FROM medication_history ORDER BY timestamp, id")
     Single<List<MedicationHistory>> getEveryMedicationHistorySync();
+
+    // --- PEOPLE (family members tracked under your account) ---
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    Completable putPerson(Person person);
+
+    @Query("DELETE FROM people WHERE id = :id")
+    Completable removePerson(String id);
+
+    @Query("UPDATE people SET pendingSync = 0 WHERE id = :id AND updatedAt = :updatedAt")
+    Completable markPersonUploaded(String id, long updatedAt);
+
+    default Completable insertPerson(Person person) {
+        person.updatedAt = System.currentTimeMillis();
+        person.pendingSync = true;
+        return clearDeletion(SyncDeletion.PEOPLE, person.id).andThen(putPerson(person));
+    }
+
+    @Query("SELECT * FROM people ORDER BY createdAt, name")
+    LiveData<List<Person>> observePeople();
+
+    @Query("SELECT * FROM people ORDER BY createdAt, name")
+    Single<List<Person>> getPeopleSync();
+
+    @Query("SELECT * FROM medication_history WHERE personId = :personId")
+    Single<List<MedicationHistory>> getEveryMedicationHistorySync(String personId);
+
+    @Query("SELECT * FROM daily_health WHERE personId = :personId")
+    Single<List<DailyHealth>> getAllDailyHealthSync(String personId);
 }

@@ -1,5 +1,6 @@
 package com.vitalflow.app.ui.story;
 
+import com.vitalflow.app.data.people.Person;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Dialog;
@@ -147,7 +148,7 @@ public class WrappedDialogFragment extends DialogFragment {
     private void load() {
         YearMonth last = YearMonth.now().minusMonths(1);
         month = last.format(DateTimeFormatter.ofPattern("MMMM", Locale.getDefault()));
-        disposables.add(days.month(last.toString())
+        disposables.add(days.monthOf(Person.YOU, last.toString())
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(list -> {

@@ -1,5 +1,6 @@
 package com.vitalflow.app.ui.chatbot;
 
+import com.vitalflow.app.data.people.Person;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.annotation.SuppressLint;
@@ -264,8 +265,8 @@ public class FloatingChatManager {
     void askWithLogs(String text, @Nullable Uri imageUri) {
         thinking();
         LocalDateTime now = LocalDateTime.now();
-        disposables.add(Single.zip(days.lastSevenDays(), medications.allOnce(), medications.history(null),
-                        vitals.allOnce(), cycle.allOnce(), (week, meds, history, readings, periods) -> {
+        disposables.add(Single.zip(days.lastSevenDaysOf(Person.YOU), medications.allOnceOf(Person.YOU),
+                        medications.historyOf(Person.YOU), vitals.allOnceOf(Person.YOU), cycle.allOnceOf(Person.YOU), (week, meds, history, readings, periods) -> {
                     ChatLogs.Data d = new ChatLogs.Data();
                     d.today = now.toLocalDate();
                     d.now = now;
@@ -324,7 +325,7 @@ public class FloatingChatManager {
     /** Today's doses from the schedule: exact, and nothing leaves the phone. */
     private void answerMedsToday() {
         show(new ChatMessage(activity.getString(R.string.chat_suggest_meds), true, UploadType.TEXT));
-        disposables.add(medications.allOnce()
+        disposables.add(medications.allOnceOf(Person.YOU)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(meds -> show(ChatMessage.fromApp(medsText(meds), R.id.medsFragment)),
@@ -353,7 +354,7 @@ public class FloatingChatManager {
     private void summariseWeek() {
         show(new ChatMessage(activity.getString(R.string.chat_suggest_week), true, UploadType.TEXT));
         LocalDate today = LocalDate.now();
-        disposables.add(Single.zip(days.lastSevenDays(), medications.allOnce(), (week, meds) -> {
+        disposables.add(Single.zip(days.lastSevenDaysOf(Person.YOU), medications.allOnceOf(Person.YOU), (week, meds) -> {
                     int taken = 0, due = 0;
                     for (DosesToday.Dose d : DosesToday.of(meds, LocalDateTime.now())) {
                         due++;

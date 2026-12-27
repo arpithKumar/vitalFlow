@@ -1,5 +1,6 @@
 package com.vitalflow.app.widget;
 
+import com.vitalflow.app.data.people.Person;
 import android.annotation.SuppressLint;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -43,8 +44,8 @@ public class TodayWidgetProvider extends AppWidgetProvider {
         AppDao dao = EntryPointAccessors.fromApplication(app, WidgetEntryPoint.class).getAppDao();
         String today = DateKeys.today();
         Single.zip(
-                        dao.getDailyHealthSync(today).defaultIfEmpty(new DailyHealth(today, 0, 2000, 0, "0h", 0)),
-                        dao.getAllMedicationsSync().map(meds -> NextDose.of(meds, LocalDateTime.now())),
+                        dao.getDailyHealthSync(Person.YOU, today).defaultIfEmpty(new DailyHealth(today, 0, 2000, 0, "0h", 0)),
+                        dao.getMedicationsSync(Person.YOU).map(meds -> NextDose.of(meds, LocalDateTime.now())),
                         Today::new)
                 .subscribeOn(Schedulers.io())
                 .doFinally(pending::finish)

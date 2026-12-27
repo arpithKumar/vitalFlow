@@ -1,5 +1,6 @@
 package com.vitalflow.app.data.repair;
 
+import com.vitalflow.app.data.people.PersonKeys;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
@@ -81,24 +82,32 @@ public class StoredDateRepairJob {
         // Daily stats and cycle logs are keyed by the date, so a repaired row moves to the new key. If a
         // row already exists under the right key, that one is kept and the old-format copy dropped.
         Set<String> dailyKeys = new HashSet<>();
-        for (DailyHealth d : dao.getAllDailyHealthSync().blockingGet()) dailyKeys.add(d.getDate());
+        for (DailyHealth d : dao.getAllDailyHealthSync().blockingGet()) {
+            dailyKeys.add(PersonKeys.docId(d.getPersonId(), d.getDate()));
+        }
         for (DailyHealth d : dao.getAllDailyHealthSync().blockingGet()) {
             String old = d.getDate();
             String key = repaired(old, StoredDateRepair::dayKey);
             if (key == null) continue;
-            if (dailyKeys.add(key)) { d.setDate(key); dao.insertDailyHealth(d).blockingAwait(); }
-            dao.deleteDailyHealth(old).blockingAwait();
+            if (dailyKeys.add(PersonKeys.docId(d.getPersonId(), key))) {
+                d.setDate(key);
+                dao.insertDailyHealth(d).blockingAwait();
+            }
+            dao.deleteDailyHealth(d.getPersonId(), old).blockingAwait();
             fixed++;
         }
 
         Set<String> cycleKeys = new HashSet<>();
-        for (PeriodLog p : dao.getAllLogsSync().blockingGet()) cycleKeys.add(p.date);
-        for (PeriodLog p : dao.getAllLogsSync().blockingGet()) {
+        for (PeriodLog p : dao.getEveryPeriodLogSync().blockingGet()) cycleKeys.add(PersonKeys.docId(p.personId, p.date));
+        for (PeriodLog p : dao.getEveryPeriodLogSync().blockingGet()) {
             String old = p.date;
             String key = repaired(old, StoredDateRepair::dayKey);
             if (key == null) continue;
-            if (cycleKeys.add(key)) { p.date = key; dao.insertPeriodLog(p).blockingAwait(); }
-            dao.deletePeriodLog(old).blockingAwait();
+            if (cycleKeys.add(PersonKeys.docId(p.personId, key))) {
+                p.date = key;
+                dao.insertPeriodLog(p).blockingAwait();
+            }
+            dao.deletePeriodLog(p.personId, old).blockingAwait();
             fixed++;
         }
 

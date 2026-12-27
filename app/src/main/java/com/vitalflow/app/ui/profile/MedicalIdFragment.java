@@ -1,5 +1,6 @@
 package com.vitalflow.app.ui.profile;
 
+import com.vitalflow.app.data.people.Person;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
@@ -99,7 +100,7 @@ public class MedicalIdFragment extends Fragment {
         saveOnEdit(b.etAllergies, (card, text) -> card.withAllergies(text));
         saveOnEdit(b.etConditions, (card, text) -> card.withConditions(text));
 
-        medications.all().observe(getViewLifecycleOwner(), meds -> {
+        medications.allOf(Person.YOU).observe(getViewLifecycleOwner(), meds -> {
             if (binding == null) return;
             List<String> names = MedicalIdText.currentMedicines(meds, LocalDate.now());
             binding.tvMedicines.setText(names.isEmpty() ? getString(R.string.medical_id_medicines_none) : String.join(" · ", names));

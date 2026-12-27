@@ -125,18 +125,63 @@ public class MigrationTest {
     }
 
     @Test
-    public void from9To15_runsEveryStep() throws Exception {
+    public void from9To16_runsEveryStep() throws Exception {
         try (SupportSQLiteDatabase db = helper.createDatabase(DB, 9)) {
             insertMedication(db);
         }
 
-        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 15, true,
+        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 16, true,
                 Migrations.MIGRATION_9_10, Migrations.MIGRATION_10_11, Migrations.MIGRATION_11_12,
-                Migrations.MIGRATION_12_13, Migrations.MIGRATION_13_14, Migrations.MIGRATION_14_15);
+                Migrations.MIGRATION_12_13, Migrations.MIGRATION_13_14, Migrations.MIGRATION_14_15,
+                Migrations.MIGRATION_15_16);
 
         try (Cursor c = db.query("SELECT COUNT(*) FROM medications")) {
             assertTrue(c.moveToFirst());
             assertEquals(1, c.getInt(0));
+        }
+    }
+
+    @Test
+    public void from15To16_keepsEverythingAsYours_andLetsSomeoneElseShareADate() throws Exception {
+        try (SupportSQLiteDatabase db = helper.createDatabase(DB, 15)) {
+            insertMedication(db);
+            db.execSQL("INSERT INTO daily_health (date, waterIntakeMl, waterGoalMl, stepCount, sleepDuration, "
+                    + "moodRating, sleepStart, sleepEnd, sleepByUser, updatedAt, pendingSync) VALUES "
+                    + "('2026-12-27', 750, 2000, 4321, '7h 0m', 4, '23:00', '06:00', 1, 99, 0)");
+            db.execSQL("INSERT INTO period_logs (date, isFlow, flowIntensity, symptoms, updatedAt, pendingSync) "
+                    + "VALUES ('2026-12-20', 1, 2, 'Cramps', 98, 0)");
+            db.execSQL("INSERT INTO vitals (id, type, value1, timestamp) VALUES ('v1', 'Heart Rate', '72', 1)");
+        }
+
+        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 16, true, Migrations.MIGRATION_15_16);
+
+        try (Cursor c = db.query("SELECT personId, waterIntakeMl, stepCount, sleepByUser, updatedAt "
+                + "FROM daily_health WHERE date = '2026-12-27'")) {
+            assertTrue(c.moveToFirst());
+            assertEquals("", c.getString(0));
+            assertEquals(750, c.getInt(1));
+            assertEquals(4321, c.getInt(2));
+            assertEquals(1, c.getInt(3));
+            assertEquals("kept as it was, so it is not uploaded again", 99, c.getLong(4));
+        }
+        try (Cursor c = db.query("SELECT personId, symptoms FROM period_logs WHERE date = '2026-12-20'")) {
+            assertTrue(c.moveToFirst());
+            assertEquals("", c.getString(0));
+            assertEquals("Cramps", c.getString(1));
+        }
+        for (String table : new String[]{"medications", "vitals"}) {
+            try (Cursor c = db.query("SELECT personId FROM " + table)) {
+                assertTrue(c.moveToFirst());
+                assertEquals(table, "", c.getString(0));
+            }
+        }
+
+        // Someone else can now have the same date.
+        db.execSQL("INSERT INTO daily_health (personId, date, waterIntakeMl, waterGoalMl, stepCount, moodRating) "
+                + "VALUES ('mum', '2026-12-27', 250, 1500, 0, 0)");
+        try (Cursor c = db.query("SELECT COUNT(*) FROM daily_health WHERE date = '2026-12-27'")) {
+            assertTrue(c.moveToFirst());
+            assertEquals(2, c.getInt(0));
         }
     }
 

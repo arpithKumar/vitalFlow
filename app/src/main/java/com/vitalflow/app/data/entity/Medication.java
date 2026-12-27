@@ -1,5 +1,7 @@
 package com.vitalflow.app.data.entity;
 
+import androidx.room.Index;
+import androidx.annotation.Nullable;
 import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
@@ -13,7 +15,7 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.UUID;
 
-@Entity(tableName = "medications")
+@Entity(tableName = "medications", indices = {@Index("personId")})
 public class Medication {
 
     @PrimaryKey
@@ -50,6 +52,10 @@ public class Medication {
     @ColumnInfo(name = "status")
     private String dbStatus;
     private String lastActionDate;
+    /** Whose record this is: empty for you, else a {@link com.vitalflow.app.data.people.Person} id. */
+    @NonNull
+    @ColumnInfo(defaultValue = "")
+    private String personId = "";
     /** When this record last changed on a phone (ms since 1970); the newer change wins when syncing. */
     @ColumnInfo(defaultValue = "0")
     private long updatedAt;
@@ -290,5 +296,14 @@ public class Medication {
     @Exclude
     public void setPendingSync(boolean pendingSync) {
         this.pendingSync = pendingSync;
+    }
+
+    @NonNull
+    public String getPersonId() {
+        return personId;
+    }
+
+    public void setPersonId(@Nullable String personId) {
+        this.personId = personId == null ? "" : personId;
     }
 }
