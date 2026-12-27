@@ -151,8 +151,8 @@ public class HomeFragment extends Fragment implements SensorEventListener {
                 public void onSuccess(int itemsRestored) {
                     dismissLoading();
                     if (getContext() == null) return;
-                    Toast.makeText(getContext(), getResources().getQuantityString(R.plurals.home_restored,
-                            itemsRestored, itemsRestored), Toast.LENGTH_LONG).show();
+                    Toast.makeText(getContext(), DataImportHelper.doneMessage(getContext(), itemsRestored),
+                            Toast.LENGTH_LONG).show();
                     WidgetUpdateHelper.updateWidgets(getContext());
                 }
 

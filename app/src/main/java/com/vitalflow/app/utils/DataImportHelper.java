@@ -4,19 +4,20 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.net.Uri;
 
+import com.vitalflow.app.R;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.repair.StoredDateRepairJob;
+import com.vitalflow.app.data.entity.DailyHealth;
+import com.vitalflow.app.data.entity.FoodLog;
 import com.vitalflow.app.data.entity.Medication;
+import com.vitalflow.app.data.entity.MedicationHistory;
 import com.vitalflow.app.data.entity.PeriodLog;
+import com.vitalflow.app.data.entity.Vital;
 
 import com.vitalflow.app.utils.xlsx.XlsxReader;
 
 import java.io.InputStream;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -24,6 +25,13 @@ import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 public class DataImportHelper {
+
+    /** What to tell the person after a restore that worked. */
+    public static String doneMessage(Context context, int itemsRestored) {
+        return itemsRestored == 0 ? context.getString(R.string.restore_nothing_new)
+                : context.getResources().getQuantityString(R.plurals.settings_restore_done,
+                itemsRestored, itemsRestored);
+    }
 
     public interface ImportCallback {
         void onSuccess(int itemsRestored);
@@ -75,116 +83,37 @@ public class DataImportHelper {
         } catch (java.io.IOException e) {
             throw new ImportProblem("This file can't be read. Choose a VitalFlow Excel export (.xlsx).", e);
         }
-        List<Medication> restoredMeds    = new ArrayList<>();
-        List<PeriodLog>  restoredPeriods = new ArrayList<>();
-
-        // ---- Medications sheet ----
-        List<List<String>> sheetMeds = workbook.get("Medications");
-        if (sheetMeds != null) {
-            for (int i = 1; i < sheetMeds.size(); i++) {
-                List<String> row = sheetMeds.get(i);
-                if (row.isEmpty()) continue;
-                try {
-                    String name = cell(row, 0);
-                    if (name.isEmpty()) continue;
-
-                    String dosage        = cell(row, 1);
-                    String type          = cell(row, 2);
-                    if (type.isEmpty()) type = "Pill";
-                    String time          = cell(row, 3);
-
-                    String freqStr = cell(row, 4).replaceAll("[^0-9]", "");
-                    int frequency  = freqStr.isEmpty() ? 1 : Integer.parseInt(freqStr);
-
-                    String scheduledDays = cell(row, 5);
-                    String startDate     = cell(row, 6);
-                    if (startDate.isEmpty()) {
-                        startDate = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT)
-                                .format(new Date());
-                    }
-                    String endDate = cell(row, 7);
-                    if (endDate.isEmpty()) endDate = "Forever";
-
-                    String doctor   = cell(row, 8);
-                    String hospital = cell(row, 9);
-
-                    String pillsStr = cell(row, 10).replaceAll("[^0-9]", "");
-                    int pillsLeft   = pillsStr.isEmpty() ? 30 : Integer.parseInt(pillsStr);
-
-                    String takenStr = cell(row, 11).replaceAll("[^0-9]", "");
-                    int takenToday  = takenStr.isEmpty() ? 0 : Integer.parseInt(takenStr);
-
-                    String status        = cell(row, 12);
-                    if (status.isEmpty()) status = "PENDING";
-                    String lastActionDate = cell(row, 13);
-                    String rxUri         = cell(row, 14);
-                    // Added in version 12; older files leave them empty and the stored-data repair fills dose times.
-                    List<Integer> doseTimes = DoseSchedule.fromText(cell(row, 15));
-                    Recurrence repeat = Recurrence.parse(cell(row, 16));
-
-                    Medication med = new Medication(
-                            name, dosage, type, time,
-                            doctor, hospital, startDate, endDate,
-                            pillsLeft, frequency, scheduledDays, rxUri);
-                    med.setTimesTakenToday(takenToday);
-                    med.setDbStatus(status);
-                    med.setLastActionDate(lastActionDate);
-                    if (!doseTimes.isEmpty()) med.setDoseTimes(DoseSchedule.format(doseTimes));
-                    if (repeat != null) med.setRepeatRule(repeat.format());
-
-                    restoredMeds.add(med);
-                } catch (Exception ignored) {
-                    // Skip corrupted rows silently
-                }
-            }
-        }
-
-        // ---- Cycle History sheet ----
-        List<List<String>> sheetCycle = workbook.get("Cycle History");
-        if (sheetCycle != null) {
-            for (int i = 1; i < sheetCycle.size(); i++) {
-                List<String> row = sheetCycle.get(i);
-                if (row.isEmpty()) continue;
-                try {
-                    String date = cell(row, 0);
-                    if (date.isEmpty()) continue;
-
-                    boolean isFlow = cell(row, 1).equalsIgnoreCase("Yes");
-
-                    String intensityStr = cell(row, 2);
-                    int intensity = 0;
-                    if (intensityStr.equalsIgnoreCase("Light"))  intensity = 1;
-                    else if (intensityStr.equalsIgnoreCase("Medium")) intensity = 2;
-                    else if (intensityStr.equalsIgnoreCase("Heavy"))  intensity = 3;
-
-                    String symptoms = cell(row, 3);
-                    restoredPeriods.add(new PeriodLog(date, isFlow, intensity, symptoms));
-                } catch (Exception ignored) {
-                    // Skip corrupted rows silently
-                }
-            }
-        }
-
-        // ---- Persist to Room (blocking is fine — we're on Schedulers.io()) ----
-        int total = 0;
-        for (Medication m : restoredMeds) {
-            appDao.insertMedication(m).blockingSubscribe();
-            total++;
-        }
-        for (PeriodLog p : restoredPeriods) {
-            appDao.insertPeriodLog(p).blockingSubscribe();
-            total++;
-        }
-
-        if (total == 0) {
+        ExcelBackup.Data file = ExcelBackup.read(workbook);
+        if (file.recordCount() == 0 && file.waterGoalMl == null && file.sleepGoalHours == null) {
             throw new ImportProblem("No valid data found to restore. Check the Excel file format.");
         }
-        return total;
-    }
 
-    /** The cell's text, or "" if the row is shorter. */
-    private static String cell(List<String> row, int column) {
-        return column < row.size() ? row.get(column) : "";
+        ExcelBackup.Data phone = new ExcelBackup.Data();
+        phone.meds.addAll(appDao.getAllMedicationsSync().blockingGet());
+        phone.vitals.addAll(appDao.getAllVitalsSync().blockingGet());
+        phone.days.addAll(appDao.getAllDailyHealthSync().blockingGet());
+        phone.periods.addAll(appDao.getAllLogsSync().blockingGet());
+        phone.food.addAll(appDao.getAllFoodLogsSync().blockingGet());
+        phone.history.addAll(appDao.getEveryMedicationHistorySync().blockingGet());
+        ExcelBackup.Data plan = RestorePlan.of(file, phone);
+
+        // ---- Persist to Room (blocking is fine: this runs on Schedulers.io()) ----
+        // Each insert marks the record for the next cloud backup too.
+        for (Medication m : plan.meds) appDao.insertMedication(m).blockingAwait();
+        for (Vital v : plan.vitals) appDao.insertVital(v).blockingAwait();
+        for (DailyHealth d : plan.days) appDao.insertDailyHealth(d).blockingAwait();
+        for (PeriodLog p : plan.periods) appDao.insertPeriodLog(p).blockingAwait();
+        for (FoodLog f : plan.food) appDao.insertFoodLog(f).blockingAwait();
+        for (MedicationHistory h : plan.history) {
+            h.id = 0; // a new row here; the file's order is kept by the timestamp
+            appDao.insertMedicationHistory(h).blockingAwait();
+        }
+        if (plan.waterGoalMl != null && plan.waterGoalMl > 0) Goals.setWater(context, plan.waterGoalMl);
+        if (plan.sleepGoalHours != null && plan.sleepGoalHours > 0) {
+            context.getSharedPreferences("vital_prefs", Context.MODE_PRIVATE).edit()
+                    .putFloat("sleep_goal_hours", plan.sleepGoalHours).apply();
+        }
+        return plan.recordCount();
     }
 
     /** A problem with the chosen file, worded for the user. */

@@ -288,13 +288,34 @@ public interface AppDao {
     Single<List<PeriodLog>> getPeriodLogsForMonthSync(String monthPrefix);
 
     // --- MEDICATION HISTORY ---
-    @Insert
-    Completable insertMedicationHistory(MedicationHistory entry);
+    /** Saves an entry as it is (a restored one keeps its sync state); replaces one with the same syncId. */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    Completable putMedicationHistory(MedicationHistory entry);
 
-    /** Removes the newest {@code action} entry of a medication (used by Undo). */
-    @Query("DELETE FROM medication_history WHERE id = (SELECT id FROM medication_history "
-            + "WHERE medId = :medId AND action = :action ORDER BY timestamp DESC, id DESC LIMIT 1)")
-    Completable removeLatestHistory(String medId, String action);
+    /** Logs a dose event made on this phone; it goes up with the next backup. */
+    default Completable insertMedicationHistory(MedicationHistory entry) {
+        if (entry.syncId.isEmpty()) entry.syncId = java.util.UUID.randomUUID().toString();
+        entry.updatedAt = System.currentTimeMillis();
+        entry.pendingSync = true;
+        return clearDeletion(SyncDeletion.MEDICATION_HISTORY, entry.syncId).andThen(putMedicationHistory(entry));
+    }
+
+    @Query("DELETE FROM medication_history WHERE syncId = :syncId")
+    Completable removeMedicationHistory(String syncId);
+
+    @Query("UPDATE medication_history SET pendingSync = 0 WHERE syncId = :syncId AND updatedAt = :updatedAt")
+    Completable markMedicationHistoryUploaded(String syncId, long updatedAt);
+
+    @Query("SELECT * FROM medication_history WHERE medId = :medId AND action = :action "
+            + "ORDER BY timestamp DESC, id DESC LIMIT 1")
+    Maybe<MedicationHistory> getLatestHistory(String medId, String action);
+
+    /** Removes the newest {@code action} entry of a medication (used by Undo), from the backup too. */
+    default Completable removeLatestHistory(String medId, String action) {
+        return getLatestHistory(medId, action).flatMapCompletable(entry ->
+                logDeletion(SyncDeletion.MEDICATION_HISTORY, entry.syncId)
+                        .andThen(removeMedicationHistory(entry.syncId)));
+    }
 
     @Query("SELECT * FROM medication_history WHERE medId = :medId ORDER BY timestamp DESC LIMIT 50")
     Single<List<MedicationHistory>> getHistoryForMed(String medId);
@@ -304,4 +325,8 @@ public interface AppDao {
 
     @Query("SELECT * FROM medication_history ORDER BY timestamp DESC LIMIT 100")
     Single<List<MedicationHistory>> getAllMedicationHistory();
+
+    /** Every dose ever logged, oldest first (backups need all of it, not the latest 100). */
+    @Query("SELECT * FROM medication_history ORDER BY timestamp, id")
+    Single<List<MedicationHistory>> getEveryMedicationHistorySync();
 }

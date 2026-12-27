@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "924609692550-f7lokdpr6i52tpn5j287snjshulk3uuu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.vitalflow.app",
+            "certificate_hash": "87774b8531d4c48230d6dfe47eedff806da40d39"
+          }
+        },
+        {
           "client_id": "924609692550-oduiohp0oo5qd7v21k1scihvsi5r1irs.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

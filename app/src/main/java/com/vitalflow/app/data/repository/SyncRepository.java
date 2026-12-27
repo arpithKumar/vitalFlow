@@ -12,6 +12,7 @@ import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -22,10 +23,13 @@ import com.google.firebase.firestore.WriteBatch;
 import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.ai.safety.AiFeedback;
 import com.vitalflow.app.data.account.ProfilePhoto;
+import com.vitalflow.app.data.account.RestoredSettings;
+import com.vitalflow.app.data.account.SettingsBackup;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.FoodLog;
 import com.vitalflow.app.data.entity.Medication;
+import com.vitalflow.app.data.entity.MedicationHistory;
 import com.vitalflow.app.data.entity.PeriodLog;
 import com.vitalflow.app.data.entity.SyncDeletion;
 import com.vitalflow.app.data.entity.Vital;
@@ -48,6 +52,7 @@ import javax.inject.Singleton;
 
 import dagger.hilt.android.qualifiers.ApplicationContext;
 import io.reactivex.rxjava3.core.Completable;
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
@@ -77,6 +82,10 @@ public class SyncRepository {
     /** Account settings (erased on log out, so signing in again starts with a full exchange). */
     private static final String PREFS = "vital_prefs";
     private static final String KEY_PULLED_PREFIX = "sync_pulled_";
+    /** Fingerprint of the settings last uploaded, so unchanged settings are not sent again. */
+    private static final String KEY_SETTINGS_UPLOADED = "sync_settings_uploaded";
+    /** The backed-up settings were brought to this phone (an account setting: erased on log out). */
+    private static final String KEY_SETTINGS_RESTORED = "sync_settings_restored";
 
     private final Context context;
     private final AppDao appDao;
@@ -115,6 +124,14 @@ public class SyncRepository {
         collections.add(new Synced<>(SyncDeletion.FOOD_LOGS, FoodLog.class, log -> log.id,
                 log -> log.updatedAt, () -> appDao.getAllFoodLogsSync().blockingGet(),
                 appDao::putFoodLog, appDao::removeFoodLog, log -> log.pendingSync, appDao::markFoodLogUploaded));
+        // Each phone numbers its own rows, so a downloaded entry gets a new row number here.
+        collections.add(new Synced<>(SyncDeletion.MEDICATION_HISTORY, MedicationHistory.class, h -> h.syncId,
+                h -> h.updatedAt, () -> appDao.getEveryMedicationHistorySync().blockingGet(),
+                h -> {
+                    h.id = 0;
+                    return appDao.putMedicationHistory(h);
+                },
+                appDao::removeMedicationHistory, h -> h.pendingSync, appDao::markMedicationHistoryUploaded));
     }
 
     // --- 1. BLOCKING SYNC (WorkManager, log out, sign-in restore) ---
@@ -122,7 +139,7 @@ public class SyncRepository {
     public boolean syncDataBlocking() {
         if (auth.getCurrentUser() == null) return false;
         try {
-            int skipped = performSync(null);
+            int skipped = performSync(null).skipped;
             // A retry cannot fix a record that does not map to the entity, so this is not a failure.
             if (skipped > 0) AppLog.warn(TAG, skipped + " cloud records could not be restored");
             markBackedUp();
@@ -148,7 +165,7 @@ public class SyncRepository {
             notifyComplete(listener, false, "User not logged in");
             return;
         }
-        Single.fromCallable(() -> performSync(listener))
+        Single.fromCallable(() -> performSync(listener).skipped)
                 .subscribeOn(Schedulers.io())
                 .subscribe(
                         skipped -> {
@@ -168,6 +185,54 @@ public class SyncRepository {
                         });
     }
 
+    // --- 2b. RESTORE FROM CLOUD (Settings) ---
+
+    /** How a restore from the cloud went. */
+    public interface OnRestoreListener {
+        void onProgress(int current, int total);
+
+        /** {@code restored}: records brought back (new on this phone, or newer than its copy). */
+        void onRestored(int restored);
+
+        void onFailed();
+    }
+
+    /**
+     * Brings back everything in the backup: downloads the whole backup again (not only what changed
+     * since the last sync), and the backed-up settings unless this phone changed its own since they
+     * were last backed up. The newer copy of each record wins, so nothing newer on this phone is lost.
+     * Then backs up as usual. Listener calls arrive on the main thread.
+     */
+    @SuppressLint("CheckResult") // runs to completion; the singleton outlives every screen
+    public void restoreFromCloud(OnRestoreListener listener) {
+        Single.fromCallable(() -> {
+                    SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+                    SharedPreferences.Editor editor = prefs.edit();
+                    for (Synced<?> c : collections) editor.remove(KEY_PULLED_PREFIX + c.name);
+                    editor.remove(KEY_SETTINGS_RESTORED).apply();
+                    return performSync(new OnSyncListener() {
+                        @Override
+                        public void onProgress(int current, int total) {
+                            listener.onProgress(current, total);
+                        }
+
+                        @Override
+                        public void onComplete(boolean success, String message) {
+                        }
+                    });
+                })
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(pulled -> {
+                    markBackedUp();
+                    if (pulled.skipped > 0) AppLog.warn(TAG, pulled.skipped + " cloud records could not be restored");
+                    listener.onRestored(pulled.saved);
+                }, e -> {
+                    AppLog.error(TAG, "Restore from cloud failed", e);
+                    listener.onFailed();
+                });
+    }
+
     /**
      * Downloads changes, applies them, uploads this phone's changes and deletions. Throws on any
      * network or write failure, so nothing is marked as uploaded that was not.
@@ -175,7 +240,7 @@ public class SyncRepository {
      * @return how many cloud documents could not be turned back into local records (0 = a clean sync)
      */
     @WorkerThread
-    private synchronized int performSync(OnSyncListener listener) throws Exception {
+    private synchronized Pulled performSync(OnSyncListener listener) throws Exception {
         if (auth.getCurrentUser() == null) throw new IllegalStateException("Not signed in");
         String uid = auth.getCurrentUser().getUid();
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -187,10 +252,10 @@ public class SyncRepository {
 
         int steps = collections.size() + 2;
         int step = 0;
-        int skipped = 0;
+        Pulled pulled = new Pulled();
         for (Synced<?> c : collections) {
             notifyProgress(listener, ++step, steps);
-            skipped += download(uid, c, prefs, pendingDeletions);
+            download(uid, c, prefs, pendingDeletions, pulled);
         }
         // The backup may hold dates written by an older version in the phone's language.
         dateRepair.run();
@@ -198,13 +263,22 @@ public class SyncRepository {
         notifyProgress(listener, ++step, steps);
         for (Synced<?> c : collections) upload(uid, c);
         uploadDeletions(uid);
+        syncSettings(uid, prefs);
         syncProfilePhoto(uid);
         notifyProgress(listener, ++step, steps);
-        return skipped;
+        return pulled;
     }
 
-    private <T> int download(String uid, Synced<T> c, SharedPreferences prefs, Map<String, Long> pendingDeletions)
-            throws Exception {
+    /** What a sync brought down from the cloud. */
+    private static final class Pulled {
+        /** Records saved on the phone from the cloud (new, or newer than the phone's copy). */
+        int saved;
+        /** Cloud records that could not be turned back into local ones. */
+        int skipped;
+    }
+
+    private <T> void download(String uid, Synced<T> c, SharedPreferences prefs, Map<String, Long> pendingDeletions,
+                              Pulled pulled) throws Exception {
         CollectionReference ref = collection(uid, c.name);
         Timestamp since = readTimestamp(prefs.getString(KEY_PULLED_PREFIX + c.name, null));
         Query query = since == null ? ref : ref.whereGreaterThan(SYNCED_AT, since);
@@ -215,7 +289,6 @@ public class SyncRepository {
         for (T item : c.all.get()) phone.put(c.id.apply(item), c.updatedAt.applyAsLong(item));
 
         Timestamp newest = since;
-        int skipped = 0;
         for (DocumentSnapshot doc : docs) {
             Timestamp syncedAt = doc.getTimestamp(SYNCED_AT);
             if (syncedAt != null && (newest == null || syncedAt.compareTo(newest) > 0)) newest = syncedAt;
@@ -231,16 +304,16 @@ public class SyncRepository {
                     if (item == null) continue;
                     // pendingSync is never uploaded, so the cloud copy arrives with it off: not sent back.
                     c.put.apply(item).blockingAwait();
+                    pulled.saved++;
                 } else if (action == SyncMerge.Action.DELETE_ON_PHONE) {
                     c.remove.apply(doc.getId()).blockingAwait();
                 }
             } catch (RuntimeException e) {
-                skipped++;
+                pulled.skipped++;
                 AppLog.error(TAG, "Could not restore a " + c.name + " record", e);
             }
         }
         if (newest != null) prefs.edit().putString(KEY_PULLED_PREFIX + c.name, writeTimestamp(newest)).apply();
-        return skipped;
     }
 
     private <T> void upload(String uid, Synced<T> c) throws Exception {
@@ -284,6 +357,34 @@ public class SyncRepository {
         }
     }
 
+    /**
+     * The person's settings ({@link SettingsBackup}). On the first backup after signing in on a phone
+     * (new phone, reinstall, signing in again) the backed-up settings come down and replace this
+     * phone's (unless this phone changed its own since they were last backed up); after that, this
+     * phone's go up whenever they changed.
+     */
+    private void syncSettings(String uid, SharedPreferences prefs) throws Exception {
+        DocumentReference doc = collection(uid, SettingsBackup.COLLECTION).document(SettingsBackup.DOCUMENT);
+        String uploaded = prefs.getString(KEY_SETTINGS_UPLOADED, null);
+        boolean phoneChanged = uploaded != null
+                && !uploaded.equals(String.valueOf(SettingsBackup.read(context).hashCode()));
+        if (!prefs.getBoolean(KEY_SETTINGS_RESTORED, false) && !phoneChanged) {
+            DocumentSnapshot saved = Tasks.await(doc.get(Source.SERVER), TIMEOUT_S, TimeUnit.SECONDS);
+            if (saved.exists()) {
+                SettingsBackup.apply(context, saved.getData());
+                mainHandler.post(() -> RestoredSettings.takeEffect(context));
+                AppLog.debug(TAG, "settings: restored");
+            }
+            prefs.edit().putBoolean(KEY_SETTINGS_RESTORED, true).apply();
+        }
+        Map<String, Object> current = SettingsBackup.read(context);
+        String fingerprint = String.valueOf(current.hashCode());
+        if (fingerprint.equals(prefs.getString(KEY_SETTINGS_UPLOADED, null))) return;
+        Tasks.await(doc.set(current), TIMEOUT_S, TimeUnit.SECONDS);
+        prefs.edit().putString(KEY_SETTINGS_UPLOADED, fingerprint).apply();
+        AppLog.debug(TAG, "settings: uploaded");
+    }
+
     // --- 3. ACCOUNT DELETION ---
     /**
      * Deletes the signed-in account's whole backup, reading from the server (not the local cache) so
@@ -297,6 +398,7 @@ public class SyncRepository {
         for (Synced<?> c : collections) names.add(c.name);
         names.add(AiFeedback.COLLECTION); // AI feedback the person sent (docs/AI_SAFETY.md §6)
         names.add(ProfilePhoto.CLOUD_COLLECTION); // the small copy of the profile photo
+        names.add(SettingsBackup.COLLECTION);      // goals, reminders and other settings
         for (String name : names) {
             List<DocumentSnapshot> docs = Tasks.await(collection(uid, name).get(Source.SERVER), TIMEOUT_S,
                     TimeUnit.SECONDS).getDocuments();
@@ -317,7 +419,7 @@ public class SyncRepository {
      * phone's change goes up; a newer one from elsewhere comes down.
      */
     private void syncProfilePhoto(String uid) throws Exception {
-        com.google.firebase.firestore.DocumentReference doc = collection(uid, ProfilePhoto.CLOUD_COLLECTION).document("photo");
+        DocumentReference doc = collection(uid, ProfilePhoto.CLOUD_COLLECTION).document("photo");
         DocumentSnapshot remote = Tasks.await(doc.get(Source.SERVER), TIMEOUT_S, TimeUnit.SECONDS);
         Long remoteUpdated = remote.exists() ? remote.getLong(UPDATED_AT) : null;
         long localUpdated = ProfilePhoto.updated(context);

@@ -9,16 +9,11 @@ import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
 import com.google.firebase.auth.FirebaseAuth;
-import com.vitalflow.app.data.repository.SyncRepository;
-
-import dagger.hilt.EntryPoint;
-import dagger.hilt.InstallIn;
-import dagger.hilt.android.EntryPointAccessors;
-import dagger.hilt.components.SingletonComponent;
 
 /**
- * Runs a backup at the scheduled time (and from "Back up now" on a notification). Offline, it says
- * so and asks again once the phone is back online; a failure is reported with "Try again".
+ * Wakes at the backup time chosen in Settings: sets the next one, then queues the backup itself
+ * ({@link BackupUploadWorker}, which waits for internet). Offline, it also tells the person the
+ * backup will run once they are back online.
  */
 public class ScheduledBackupWorker extends Worker {
 
@@ -30,22 +25,17 @@ public class ScheduledBackupWorker extends Worker {
     @Override
     public Result doWork() {
         Context context = getApplicationContext();
+        BackupScheduler.scheduleNext(context);
         boolean signedIn = FirebaseAuth.getInstance().getCurrentUser() != null;
         switch (BackupRun.next(signedIn, isOnline(context))) {
             case SKIP:
                 return Result.success();
             case WAIT_FOR_NETWORK:
                 BackupNotifications.waitingForInternet(context);
-                BackupScheduler.askWhenBackOnline(context);
+                BackupScheduler.backUpNow(context);
                 return Result.success();
             default:
-                SyncRepository sync = EntryPointAccessors.fromApplication(context, Deps.class).syncRepository();
-                if (sync.syncDataBlocking()) {
-                    BackupNotifications.clear(context);
-                } else {
-                    BackupNotifications.failed(context);
-                }
-                // Success either way: the next scheduled run tries again; no silent retry loop.
+                BackupScheduler.backUpNow(context);
                 return Result.success();
         }
     }
@@ -55,11 +45,5 @@ public class ScheduledBackupWorker extends Worker {
         if (cm == null) return false;
         NetworkCapabilities caps = cm.getNetworkCapabilities(cm.getActiveNetwork());
         return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
-    }
-
-    @EntryPoint
-    @InstallIn(SingletonComponent.class)
-    public interface Deps {
-        SyncRepository syncRepository();
     }
 }

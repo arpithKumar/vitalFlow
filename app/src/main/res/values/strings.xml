@@ -147,7 +147,8 @@
     <string name="reset_title">Reset your password</string>
     <string name="reset_body">We\'ll email you a link to choose a new one.</string>
     <string name="reset_send">Send link</string>
-    <string name="reset_sent">If an account exists for that email, a reset link is on its way. Check your spam folder too.</string>
+    <string name="reset_sent">If an account with a password exists for that email, a reset link is on its way. Check your spam folder too. Signed up with Google? Use Continue with Google instead.</string>
+    <string name="reset_failed">The reset email couldn\'t be sent. Please try again in a moment.</string>
     <string name="auth_error_wrong_credentials">Wrong email or password.</string>
     <string name="auth_error_disabled">This account has been turned off. Contact support.</string>
     <string name="auth_error_email_in_use">An account with this email already exists. Log in instead.</string>
@@ -242,6 +243,7 @@
     <string name="meds_filter_all">All</string>
     <string name="meds_filter_morning">Morning</string>
     <string name="meds_filter_afternoon">Afternoon</string>
+    <string name="meds_filter_evening">Evening</string>
     <string name="meds_filter_night">Night</string>
     <string name="meds_filter_count">%1$s (%2$d)</string>
     <string name="meds_swipe_hint">Swipe right to take · left to delete</string>
@@ -626,12 +628,8 @@
     <string name="home_pdf_failed">Couldn\'t save the report.</string>
     <string name="home_excel_generating">Making your Excel backup…</string>
     <string name="home_restore_title">Restore data</string>
-    <string name="home_restore_message">Choose a VitalFlow Excel (.xlsx) file you exported before to restore your medications.</string>
+    <string name="home_restore_message">Choose a VitalFlow Excel (.xlsx) file you exported before to restore your data: medicines, readings, water, sleep, cycle, food, dose history and goals.</string>
     <string name="home_restore_choose">Choose file</string>
-    <plurals name="home_restored">
-        <item quantity="one">Restored %d medication</item>
-        <item quantity="other">Restored %d medications</item>
-    </plurals>
     <string name="home_restore_failed">Restore failed</string>
     <string name="home_share_title">Share your health summary with…</string>
     <string name="home_share_failed">Couldn\'t gather your data</string>
@@ -658,7 +656,7 @@
     <string name="backup_weekly">Weekly</string>
     <string name="backup_monthly">Monthly</string>
     <string name="backup_time">Time</string>
-    <string name="backup_time_hint">Runs around this time when there\'s internet. If you\'re offline, you\'ll get a reminder when you\'re back online.</string>
+    <string name="backup_time_hint">Runs around this time when there\'s internet. If you\'re offline, it runs as soon as you\'re back online.</string>
     <string name="backup_set">Automatic backup: %1$s</string>
     <string name="voice_log_title">Log these?</string>
     <string name="voice_log_notice">Understood by AI. Untick anything that\'s wrong.</string>
@@ -942,6 +940,7 @@
     <string name="settings_pro_welcome">Welcome to Pro!</string>
     <string name="settings_group_cloud">Cloud and backup</string>
     <string name="settings_group_ai">AI and intelligence</string>
+    <string name="settings_group_reports">Reports</string>
     <string name="settings_group_preferences">Preferences</string>
     <string name="settings_sync_preparing">Preparing…</string>
     <string name="settings_sync_progress">Backing up: %1$d of %2$d</string>
@@ -953,6 +952,16 @@
     <string name="settings_export">Export my data</string>
     <string name="settings_export_summary">Download an Excel file</string>
     <string name="settings_export_locked">Export my data, Pro feature</string>
+    <string name="settings_restore_cloud">Restore from cloud</string>
+    <string name="settings_restore_cloud_summary">Bring back everything in your backup</string>
+    <string name="settings_restore_cloud_working">Restoring: %1$d / %2$d</string>
+    <string name="settings_restore_cloud_failed">Couldn\'t restore. Check your internet and try again.</string>
+    <plurals name="settings_restore_cloud_done">
+        <item quantity="one">Restored %d record from your backup</item>
+        <item quantity="other">Restored %d records from your backup</item>
+    </plurals>
+    <string name="settings_restore_cloud_nothing">Everything in your backup is already on this phone.</string>
+    <string name="settings_restore_cloud_signed_out">Sign in to restore your backup.</string>
     <string name="settings_restore">Restore from Excel</string>
     <string name="settings_restore_summary">Import a VitalFlow Excel backup</string>
     <string name="settings_restore_working">Importing…</string>
@@ -960,6 +969,7 @@
         <item quantity="one">Restored %d record</item>
         <item quantity="other">Restored %d records</item>
     </plurals>
+    <string name="restore_nothing_new">Everything in this file is already on your phone.</string>
     <string name="settings_restore_failed">Restore failed: %1$s</string>
     <string name="settings_gemini">Gemini AI connection</string>
     <string name="settings_gemini_connected">Connected</string>
@@ -1237,11 +1247,7 @@
     <string name="notif_water_add">\u200E+250 ml</string>
     <string name="notif_water_added">%1$d ml added</string>
     <string name="notif_backup_waiting_title">Backup waiting for internet</string>
-    <string name="notif_backup_waiting_body">Your scheduled backup didn\'t run because there was no connection. We\'ll let you know when you\'re back online.</string>
-    <string name="notif_backup_online_title">You\'re back online</string>
-    <string name="notif_backup_online_body">Your data hasn\'t been backed up since the scheduled time. Back it up now?</string>
-    <string name="notif_backup_now">Back up now</string>
-    <string name="notif_backup_later">Later</string>
+    <string name="notif_backup_waiting_body">There\'s no connection right now. Your backup will run by itself once you\'re back online.</string>
     <string name="notif_backup_failed_title">Backup didn\'t finish</string>
     <string name="notif_backup_failed_body">Something went wrong while backing up. Your data is safe on this phone.</string>
     <string name="notif_backup_retry">Try again</string>

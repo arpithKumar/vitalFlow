@@ -81,9 +81,11 @@ public class GeminiRepository {
     // ---- Features -------------------------------------------------------------------------------
 
     public void getDailyTip(String userStats, GeminiCallback callback) {
-        String prompt = "This person's data for today: [" + userStats + "].\n"
-                + "Give one short, practical tip (at most 15 words) about an everyday habit such as water, "
-                + "sleep, movement or food, based on this data. Don't mention medicines. Don't greet.";
+        String prompt = "This person's recent days (today is not included; it has only just begun): ["
+                + userStats + "].\n"
+                + "Give one short, practical tip for today (at most 15 words) about an everyday habit such as "
+                + "water, sleep, movement or food, based on these days. Don't state today's amounts. "
+                + "Don't mention medicines. Don't greet.";
         runText(AiTask.DAILY_TIP, () -> new GeminiRequest(prompt), callback);
     }
 

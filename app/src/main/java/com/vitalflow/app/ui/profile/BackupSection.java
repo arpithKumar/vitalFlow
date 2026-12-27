@@ -10,7 +10,9 @@ import android.view.View;
 import android.widget.Toast;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.firebase.auth.FirebaseAuth;
 import com.vitalflow.app.R;
+import com.vitalflow.app.utils.WidgetUpdateHelper;
 import com.vitalflow.app.ui.lumen.LumenPickers;
 import com.vitalflow.app.backup.BackupSchedule;
 import com.vitalflow.app.backup.BackupScheduler;
@@ -21,7 +23,10 @@ import com.vitalflow.app.utils.ConnectionNotice;
 import java.time.LocalTime;
 import java.util.Calendar;
 
-/** Cloud backup: the automatic schedule (Off / Daily / Weekly / Monthly at a time), Sync now, and "Last backup". */
+/**
+ * Cloud backup: the automatic schedule (Off / Daily / Weekly / Monthly at a time), Back up now with
+ * "Last backup", and Restore from cloud.
+ */
 final class BackupSection extends ProfileSection {
 
     private final SyncRepository sync;
@@ -46,6 +51,7 @@ final class BackupSection extends ProfileSection {
         binding.rowBackupSchedule.setOnClickListener(v -> chooseFrequency());
         binding.rowBackupTime.setOnClickListener(v -> pickTime());
         binding.cardSync.setOnClickListener(v -> backUpNow());
+        binding.cardRestoreCloud.setOnClickListener(v -> restoreFromCloud());
     }
 
     void resume() {
@@ -113,6 +119,7 @@ final class BackupSection extends ProfileSection {
         binding.progressSync.setVisibility(View.VISIBLE);
         binding.tvSyncStatus.setText(R.string.settings_sync_preparing);
         binding.cardSync.setClickable(false);
+        binding.cardRestoreCloud.setClickable(false);
         sync.syncDataToCloud(new SyncRepository.OnSyncListener() {
             @Override
             public void onProgress(int current, int total) {
@@ -125,6 +132,7 @@ final class BackupSection extends ProfileSection {
                 if (binding == null) return;
                 binding.progressSync.setVisibility(View.GONE);
                 binding.cardSync.setClickable(true);
+                binding.cardRestoreCloud.setClickable(true);
                 if (success) {
                     showLastBackup(); // SyncRepository saved the time of this backup
                     Toast.makeText(getContext(), R.string.settings_sync_done, Toast.LENGTH_SHORT).show();
@@ -133,6 +141,51 @@ final class BackupSection extends ProfileSection {
                 }
             }
         });
+    }
+
+    /** Brings back everything in the backup; the row shows progress, a message says how it went. */
+    private void restoreFromCloud() {
+        if (binding == null) return;
+        Context context = requireContext();
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+            Toast.makeText(context, R.string.settings_restore_cloud_signed_out, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        ConnectionNotice.internetNeeded();
+        setRestoring(true);
+        sync.restoreFromCloud(new SyncRepository.OnRestoreListener() {
+            @Override
+            public void onProgress(int current, int total) {
+                if (binding == null) return;
+                binding.tvRestoreCloudStatus.setText(getString(R.string.settings_restore_cloud_working, current, total));
+            }
+
+            @Override
+            public void onRestored(int restored) {
+                if (binding == null) return;
+                setRestoring(false);
+                showLastBackup();
+                WidgetUpdateHelper.updateWidgets(context);
+                Toast.makeText(context, restored == 0 ? getString(R.string.settings_restore_cloud_nothing)
+                        : context.getResources().getQuantityString(R.plurals.settings_restore_cloud_done, restored, restored),
+                        Toast.LENGTH_LONG).show();
+            }
+
+            @Override
+            public void onFailed() {
+                if (binding == null) return;
+                setRestoring(false);
+                Toast.makeText(context, R.string.settings_restore_cloud_failed, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void setRestoring(boolean restoring) {
+        binding.progressRestoreCloud.setVisibility(restoring ? View.VISIBLE : View.GONE);
+        binding.imgRestoreCloudArrow.setVisibility(restoring ? View.GONE : View.VISIBLE);
+        binding.cardRestoreCloud.setClickable(!restoring);
+        binding.cardSync.setClickable(!restoring);
+        if (!restoring) binding.tvRestoreCloudStatus.setText(R.string.settings_restore_cloud_summary);
     }
 
     private void showLastBackup() {

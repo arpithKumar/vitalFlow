@@ -181,6 +181,8 @@ public class MedsFragment extends Fragment implements DockActions {
         if (checkedId == R.id.chipMorning) filteredList = MedSchedule.inPartOfDay(activeMeds, DoseSchedule.MORNING);
         else if (checkedId == R.id.chipAfternoon)
             filteredList = MedSchedule.inPartOfDay(activeMeds, DoseSchedule.AFTERNOON);
+        else if (checkedId == R.id.chipEvening)
+            filteredList = MedSchedule.inPartOfDay(activeMeds, DoseSchedule.EVENING);
         else if (checkedId == R.id.chipNight) filteredList = MedSchedule.inPartOfDay(activeMeds, DoseSchedule.NIGHT);
         else {
             filteredList = new ArrayList<>(activeMeds);
@@ -220,16 +222,27 @@ public class MedsFragment extends Fragment implements DockActions {
             binding.tvSwipeHint.setVisibility(filteredList.isEmpty() ? View.GONE : View.VISIBLE);
             binding.rvMeds.setVisibility(View.VISIBLE);
             nothingDueHeader.show(filteredList.isEmpty() ? getString(R.string.meds_nothing_due) : null);
-            adapter.updateList(filteredList);
+            adapter.updateList(filteredList, partFor(checkedId));
         }
+    }
+
+    /** The part of the day a filter chip stands for; null for All. */
+    @Nullable
+    private static String partFor(int chipId) {
+        if (chipId == R.id.chipMorning) return DoseSchedule.MORNING;
+        if (chipId == R.id.chipAfternoon) return DoseSchedule.AFTERNOON;
+        if (chipId == R.id.chipEvening) return DoseSchedule.EVENING;
+        if (chipId == R.id.chipNight) return DoseSchedule.NIGHT;
+        return null;
     }
 
     /** The chosen filter shows its count ("Morning (2)"). */
     private void updateChipVisuals(int activeChipId, int count) {
         // No resize animation here: it ran while the text changed and left labels cut off ("Mornir").
-        Chip[] chips = {binding.chipAll, binding.chipMorning, binding.chipAfternoon, binding.chipNight};
+        Chip[] chips = {binding.chipAll, binding.chipMorning, binding.chipAfternoon, binding.chipEvening,
+                binding.chipNight};
         int[] names = {R.string.meds_filter_all, R.string.meds_filter_morning, R.string.meds_filter_afternoon,
-                R.string.meds_filter_night};
+                R.string.meds_filter_evening, R.string.meds_filter_night};
         for (int i = 0; i < chips.length; i++) {
             String name = getString(names[i]);
             chips[i].setText(chips[i].getId() == activeChipId ? getString(R.string.meds_filter_count, name, count) : name);

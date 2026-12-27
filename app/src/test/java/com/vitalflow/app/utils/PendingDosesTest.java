@@ -37,7 +37,8 @@ public class PendingDosesTest {
         Medication morning = med("480", 0);        // 08:00
         Medication evening = med("1200", 0);       // 20:00
         assertEquals(1, at(9, morning, evening));
-        assertEquals(1, at(21, morning, evening));
+        assertEquals(1, at(20, morning, evening));
+        assertEquals(0, at(22, morning, evening)); // 22:00 is Night; the 20:00 dose is an Evening one
         assertEquals(0, at(14, morning, evening));
     }
 

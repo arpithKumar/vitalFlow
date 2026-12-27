@@ -9,20 +9,21 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
-import com.google.firebase.FirebaseNetworkException;
-import com.google.firebase.FirebaseTooManyRequestsException;
 import com.google.firebase.auth.FirebaseAuth;
 import com.vitalflow.app.utils.UiUtils;
 import com.vitalflow.app.R;
-import com.vitalflow.app.auth.AuthProblem;
+import com.vitalflow.app.auth.ResetOutcome;
 import com.vitalflow.app.auth.CredentialRules;
 import com.vitalflow.app.databinding.BottomSheetForgotPasswordBinding;
+import com.vitalflow.app.utils.AppLog;
 
 /**
  * Sends a password-reset email. The result never says whether the email has an account, so the form
  * cannot be used to find out who uses VitalFlow.
  */
 public class ForgotPasswordBottomSheet extends BottomSheetDialogFragment {
+
+    private static final String TAG = "ForgotPassword";
 
     private static final String ARG_EMAIL = "email";
 
@@ -79,11 +80,13 @@ public class ForgotPasswordBottomSheet extends BottomSheetDialogFragment {
         binding.btnSendReset.setEnabled(false);
         FirebaseAuth.getInstance().sendPasswordResetEmail(email).addOnCompleteListener(task -> {
             if (binding == null) return;
-            Exception e = task.getException();
-            // Only problems the user can fix are reported; "no such account" looks like success.
-            if (e instanceof FirebaseNetworkException || e instanceof FirebaseTooManyRequestsException) {
+            ResetOutcome outcome = ResetOutcome.of(task.getException());
+            if (outcome == ResetOutcome.FAILED) {
+                AppLog.error(TAG, "Password reset email failed", task.getException());
+            }
+            if (outcome != ResetOutcome.SENT) {
                 binding.btnSendReset.setEnabled(true);
-                binding.layoutResetEmail.setError(getString(AuthProblem.from(e).message));
+                binding.layoutResetEmail.setError(getString(outcome.message));
                 return;
             }
             binding.tvResetBody.setText(R.string.reset_sent);

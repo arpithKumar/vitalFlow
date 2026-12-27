@@ -103,6 +103,13 @@
                     android:text="@string/meds_filter_afternoon" />
 
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEvening"
+                    style="@style/Widget.VitalFlow.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/meds_filter_evening" />
+
+                <com.google.android.material.chip.Chip
                     android:id="@+id/chipNight"
                     style="@style/Widget.VitalFlow.Chip.Filter"
                     android:layout_width="wrap_content"

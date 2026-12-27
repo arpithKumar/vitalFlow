@@ -32,16 +32,6 @@ final class BackupNotifications {
     }
 
     /** Back online after a missed backup: ask first, as the person asked for. */
-    static void backOnline(Context context) {
-        post(context, base(context)
-                .setContentTitle(context.getString(R.string.notif_backup_online_title))
-                .setStyle(new NotificationCompat.BigTextStyle().bigText(
-                        context.getString(R.string.notif_backup_online_body)))
-                .addAction(R.drawable.ic_tb_cloud, context.getString(R.string.notif_backup_now), action(context, BackupActionReceiver.ACTION_BACK_UP_NOW))
-                .addAction(0, context.getString(R.string.notif_backup_later), action(context, BackupActionReceiver.ACTION_LATER)));
-    }
-
-    /** The backup started but didn't finish. */
     static void failed(Context context) {
         post(context, base(context)
                 .setContentTitle(context.getString(R.string.notif_backup_failed_title))

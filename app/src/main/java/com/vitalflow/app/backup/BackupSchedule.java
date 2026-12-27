@@ -44,6 +44,20 @@ public final class BackupSchedule {
         return Duration.between(now, next);
     }
 
+    /**
+     * When the next automatic backup is due: the chosen time of day, so a late run never shifts the
+     * schedule. Weekly and monthly backups count from the last backup (one made by hand counts too).
+     */
+    public static LocalDateTime nextRun(LocalDateTime now, LocalTime at, Frequency frequency,
+                                        @Nullable LocalDateTime lastBackup) {
+        LocalDateTime next = now.plus(untilNext(now, at));
+        if (lastBackup != null && frequency.days > 1) {
+            LocalDateTime due = lastBackup.toLocalDate().plusDays(frequency.days).atTime(at);
+            if (due.isAfter(next)) next = due;
+        }
+        return next;
+    }
+
     /** A saved "HH:mm" time, or 2:00 AM. */
     public static LocalTime parseTime(@Nullable String saved) {
         if (saved == null) return DEFAULT_TIME;

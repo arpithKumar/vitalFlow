@@ -1,6 +1,7 @@
 package com.vitalflow.app.utils;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 import org.junit.Test;
 
@@ -79,12 +80,24 @@ public class DoseScheduleTest {
 
     @Test
     public void timeOfDay_coversEveryDose() {
-        // 8 AM and 8 PM: listed under Morning and Night.
-        assertEquals(new java.util.LinkedHashSet<>(Arrays.asList("Morning", "Night")),
-                DoseSchedule.timesOfDay(Arrays.asList(480, 1200)));
+        // 8 AM, 5 PM and 10 PM: listed under Morning, Evening and Night.
+        assertEquals(new java.util.LinkedHashSet<>(Arrays.asList("Morning", "Evening", "Night")),
+                DoseSchedule.timesOfDay(Arrays.asList(480, 1020, 1320)));
+        assertEquals(Collections.singleton("Morning"), DoseSchedule.timesOfDay(Arrays.asList(240)));     // 04:00
         assertEquals(Collections.singleton("Afternoon"), DoseSchedule.timesOfDay(Arrays.asList(720)));   // 12:00
         assertEquals(Collections.singleton("Afternoon"), DoseSchedule.timesOfDay(Arrays.asList(1019)));  // 16:59
-        assertEquals(Collections.singleton("Night"), DoseSchedule.timesOfDay(Arrays.asList(1020)));      // 17:00
-        assertEquals(Collections.singleton("Morning"), DoseSchedule.timesOfDay(Arrays.asList(0)));       // midnight
+        assertEquals(Collections.singleton("Evening"), DoseSchedule.timesOfDay(Arrays.asList(1020)));    // 17:00
+        assertEquals(Collections.singleton("Evening"), DoseSchedule.timesOfDay(Arrays.asList(1259)));    // 20:59
+        assertEquals(Collections.singleton("Night"), DoseSchedule.timesOfDay(Arrays.asList(1260)));      // 21:00
+        assertEquals(Collections.singleton("Night"), DoseSchedule.timesOfDay(Arrays.asList(0)));         // midnight
+        assertEquals(Collections.singleton("Night"), DoseSchedule.timesOfDay(Arrays.asList(239)));       // 03:59
+    }
+
+    @Test
+    public void doseIn_findsTheDoseOfAPartOfTheDay() {
+        // 9 AM and 5 PM: the Evening dose is the second one; there is none at Night.
+        assertEquals(Integer.valueOf(1), DoseSchedule.doseIn(Arrays.asList(540, 1020), "Evening"));
+        assertEquals(Integer.valueOf(0), DoseSchedule.doseIn(Arrays.asList(540, 1020), "Morning"));
+        assertNull(DoseSchedule.doseIn(Arrays.asList(540, 1020), "Night"));
     }
 }
