@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An exercise's progress (docs/design/lumen-v5-fitness.html part 3): best, change, the chart with its
+     key, estimated 1-rep max, body weight from Vitals and every session. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/vfPaper"
+    tools:ignore="Overdraw">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:id="@+id/progressContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="32dp">
+
+            <include
+                android:id="@+id/header"
+                layout="@layout/include_fitness_header" />
+
+            <TextView
+                android:id="@+id/tvProgressBest"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/fraunces"
+                android:textColor="@color/lumen_ink"
+                android:textSize="30sp"
+                tools:text="75 kg × 6" />
+
+            <TextView
+                android:id="@+id/tvProgressChange"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/lumen_muted"
+                android:textSize="14sp"
+                tools:text="+5 kg since 27 Nov" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/rangeGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_segmented"
+                android:padding="3dp"
+                app:checkedButton="@id/range3M"
+                app:innerCornerSize="50%"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/range1M"
+                    style="@style/Widget.VitalFlow.Segment"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/fitness_range_1m" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/range3M"
+                    style="@style/Widget.VitalFlow.Segment"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/fitness_range_3m" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/rangeAll"
+                    style="@style/Widget.VitalFlow.Segment"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/fitness_range_all" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <com.vitalflow.app.ui.fitness.ProgressChartView
+                android:id="@+id/chartProgress"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:layout_marginTop="8dp" />
+
+            <TextView
+                android:id="@+id/tvProgressEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/fitness_progress_empty"
+                android:textColor="@color/lumen_muted"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
+            <!-- The chart's key -->
+            <LinearLayout
+                android:id="@+id/rowKey"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="6dp"
+                    android:text="@string/fitness_key_heaviest"
+                    android:textColor="@color/lumen_muted"
+                    android:textSize="13sp"
+                    app:drawableStartCompat="@drawable/dot_legend"
+                    app:drawableTint="@color/lumen_hue_green" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:drawablePadding="6dp"
+                    android:text="@string/fitness_key_best"
+                    android:textColor="@color/lumen_muted"
+                    android:textSize="13sp"
+                    app:drawableStartCompat="@drawable/dot_legend"
+                    app:drawableTint="@color/lumen_hue_amber" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvOneRepMax"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:textColor="@color/lumen_ink"
+                android:textSize="15sp"
+                tools:text="Estimated 1-rep max 89 kg" />
+
+            <!-- Body weight from Vitals (opens Vitals) -->
+            <LinearLayout
+                android:id="@+id/rowBodyWeight"
+                style="@style/Widget.VitalFlow.SettingsRow"
+                android:layout_marginTop="8dp">
+
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_lumen_circle"
+                    android:backgroundTint="@color/lumen_wash_blue"
+                    android:importantForAccessibility="no"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_tb_scale"
+                    app:tint="@color/lumen_hue_blue" />
+
+                <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                    <TextView
+                        style="@style/Widget.VitalFlow.SettingsTitle"
+                        android:text="@string/fitness_body_weight"
+                        android:textColor="@color/lumen_ink" />
+
+                    <TextView
+                        android:id="@+id/tvBodyWeight"
+                        style="@style/Widget.VitalFlow.SettingsSummary"
+                        tools:text="78.4 kg · from Vitals" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_tb_chevron_right"
+                    app:tint="@color/lumen_muted" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/headSessions"
+                style="@style/Widget.VitalFlow.SettingsGroup"
+                android:layout_marginTop="20dp"
+                android:text="@string/fitness_sessions" />
+
+            <LinearLayout
+                android:id="@+id/listSessions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>

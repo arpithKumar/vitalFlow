@@ -17,6 +17,6 @@ public class AiTaskTest {
             if (task.isStartedByUser()) byUser.add(task);
         }
         assertEquals(EnumSet.of(AiTask.CHAT, AiTask.FOOD_PHOTO, AiTask.LABEL_SCAN,
-                AiTask.VOICE_LOG, AiTask.INTERACTION_CHECK), byUser);
+                AiTask.VOICE_LOG, AiTask.INTERACTION_CHECK, AiTask.FITNESS_COACH), byUser);
     }
 }

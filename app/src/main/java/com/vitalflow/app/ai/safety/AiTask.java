@@ -18,7 +18,9 @@ public enum AiTask {
     FOOD_PHOTO("food_photo", 0.2, 1024, "minimal", Schemas.food()),
     LABEL_SCAN("label_scan", 0.2, 1024, "minimal", Schemas.label()),
     VOICE_LOG("voice_log", 0.2, 1024, "minimal", Schemas.voice()),
-    INTERACTION_CHECK("interaction_check", 0.2, 1024, "low", Schemas.interaction());
+    INTERACTION_CHECK("interaction_check", 0.2, 1024, "low", Schemas.interaction()),
+    /** The Fitness coach line: one short line on your training week, made when tapped. */
+    FITNESS_COACH("fitness_coach", 0.4, 1024, "low", null);
 
     /** Name used by the remote off switch ({@code ai_off_features}). */
     public final String key;

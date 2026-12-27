@@ -62,6 +62,12 @@ public class DataExportHelper {
         data.periods.addAll(appDao.getAllLogsSync(Person.YOU).blockingGet());
         data.food.addAll(appDao.getAllFoodLogsSync().blockingGet());
         data.history.addAll(appDao.getEveryMedicationHistorySync(Person.YOU).blockingGet());
+        com.vitalflow.app.data.fitness.FitnessDao fitness = dagger.hilt.android.EntryPointAccessors
+                .fromApplication(context.getApplicationContext(), com.vitalflow.app.widget.WidgetEntryPoint.class).getFitnessDao();
+        for (com.vitalflow.app.data.fitness.Workout w : fitness.getWorkoutsSync(Person.YOU).blockingGet()) {
+            if (!w.isGoing()) data.workouts.add(w); // a workout still going is saved once it's finished
+        }
+        data.sets.addAll(fitness.getAllSetsSync(Person.YOU).blockingGet());
         data.waterGoalMl = Goals.water(context);
         android.content.SharedPreferences prefs = context.getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
         if (prefs.contains(SLEEP_GOAL)) data.sleepGoalHours = prefs.getFloat(SLEEP_GOAL, 8f);
@@ -77,7 +83,7 @@ public class DataExportHelper {
                     case ExcelBackup.MEDICATIONS, ExcelBackup.DOSE_HISTORY -> R.color.lumen_hue_violet;
                     case ExcelBackup.VITALS -> R.color.lumen_hue_rose;
                     case ExcelBackup.CYCLE -> R.color.lumen_hue_magenta;
-                    case ExcelBackup.NUTRITION -> R.color.lumen_hue_green;
+                    case ExcelBackup.NUTRITION, ExcelBackup.WORKOUTS, ExcelBackup.SETS -> R.color.lumen_hue_green;
                     default -> R.color.lumen_hue_blue;
                 });
             }

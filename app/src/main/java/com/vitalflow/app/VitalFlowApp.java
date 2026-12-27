@@ -75,6 +75,7 @@ public class VitalFlowApp extends Application {
         BackupScheduler.ensureScheduled(this);
         ReportReminderWorker.ensureScheduled(this);
         HealthReminders.ensureScheduled(this);
+        com.vitalflow.app.reminders.WorkoutReminders.ensureScheduled(this);
 
         // The lock-screen Medical ID, when turned on (it isn't kept over an app update or a crash).
         MedicalIdNotification.refresh(this);

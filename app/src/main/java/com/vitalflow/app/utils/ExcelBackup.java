@@ -39,6 +39,8 @@ public final class ExcelBackup {
     public static final String NUTRITION = "Nutrition";
     public static final String DOSE_HISTORY = "Dose History";
     public static final String GOALS = "Goals";
+    public static final String WORKOUTS = "Workouts";
+    public static final String SETS = "Sets";
 
     private static final String GOAL_WATER = "Water goal (ml)";
     private static final String GOAL_SLEEP = "Sleep goal (hours)";
@@ -57,13 +59,16 @@ public final class ExcelBackup {
         public final List<PeriodLog> periods = new ArrayList<>();
         public final List<FoodLog> food = new ArrayList<>();
         public final List<MedicationHistory> history = new ArrayList<>();
+        public final List<com.vitalflow.app.data.fitness.Workout> workouts = new ArrayList<>();
+        public final List<com.vitalflow.app.data.fitness.WorkoutSet> sets = new ArrayList<>();
         @Nullable
         public Integer waterGoalMl;
         @Nullable
         public Float sleepGoalHours;
 
         public int recordCount() {
-            return meds.size() + vitals.size() + days.size() + periods.size() + food.size() + history.size();
+            return meds.size() + vitals.size() + days.size() + periods.size() + food.size() + history.size()
+                    + workouts.size() + sets.size();
         }
     }
 
@@ -129,6 +134,20 @@ public final class ExcelBackup {
                     .format(STAMP), orEmpty(h.medName), orEmpty(h.action), orEmpty(h.medId), orEmpty(h.syncId));
         }
 
+        // Workouts (gym ones and those read from Health Connect) and their sets; weights in kg, as stored.
+        XlsxWriter.Sheet workouts = workbook.sheet(WORKOUTS).tab(look.tab(WORKOUTS))
+                .row("Started", "Ended", "Name", "Activity", "Source", "Note", "Routine ID", "ID");
+        for (com.vitalflow.app.data.fitness.Workout w : d.workouts) {
+            workouts.row(stamp(w.startedAt), w.endedAt > 0 ? stamp(w.endedAt) : "", w.name, orEmpty(w.activity),
+                    w.source, orEmpty(w.note), orEmpty(w.routineId), w.id);
+        }
+        XlsxWriter.Sheet sets = workbook.sheet(SETS).tab(look.tab(SETS))
+                .row("Workout ID", "Exercise", "Exercise ID", "Order", "Set", "Reps", "Weight (kg)", "Warm-up", "Done", "ID");
+        for (com.vitalflow.app.data.fitness.WorkoutSet set : d.sets) {
+            sets.row(set.workoutId, set.exerciseName, set.exerciseId, set.position, set.setIndex, set.reps, set.weightKg,
+                    set.warmup ? "Yes" : "", set.done ? "Yes" : "", set.id);
+        }
+
         XlsxWriter.Sheet goals = workbook.sheet(GOALS).tab(look.tab(GOALS)).row("Setting", "Value");
         if (d.waterGoalMl != null) goals.row(GOAL_WATER, d.waterGoalMl);
         if (d.sleepGoalHours != null) goals.row(GOAL_SLEEP, d.sleepGoalHours);
@@ -163,6 +182,14 @@ public final class ExcelBackup {
         for (List<String> row : rows(workbook, DOSE_HISTORY)) {
             MedicationHistory h = history(row);
             if (h != null) d.history.add(h);
+        }
+        for (List<String> row : rows(workbook, WORKOUTS)) {
+            com.vitalflow.app.data.fitness.Workout w = workout(row);
+            if (w != null) d.workouts.add(w);
+        }
+        for (List<String> row : rows(workbook, SETS)) {
+            com.vitalflow.app.data.fitness.WorkoutSet set = set(row);
+            if (set != null) d.sets.add(set);
         }
         for (List<String> row : rows(workbook, GOALS)) {
             String name = cell(row, 0);
@@ -256,6 +283,51 @@ public final class ExcelBackup {
     }
 
     /** The number in a mood cell: "Good (4)" as exported, or a plain "4". 0 when there is none. */
+    @Nullable
+    private static com.vitalflow.app.data.fitness.Workout workout(List<String> row) {
+        LocalDateTime started = stamp(cell(row, 0));
+        String id = cell(row, 7);
+        if (started == null || id.isEmpty() || cell(row, 2).isEmpty()) return null;
+        com.vitalflow.app.data.fitness.Workout w = new com.vitalflow.app.data.fitness.Workout(id, com.vitalflow.app.data.people.Person.YOU, cell(row, 2));
+        w.startedAt = millis(started);
+        LocalDateTime ended = stamp(cell(row, 1));
+        // A workout still going when the file was made is restored as ended where it started.
+        w.endedAt = ended != null ? millis(ended) : w.startedAt;
+        w.activity = cell(row, 3).isEmpty() ? null : cell(row, 3);
+        w.source = com.vitalflow.app.data.fitness.Workout.SOURCE_HEALTH_CONNECT.equals(cell(row, 4))
+                ? com.vitalflow.app.data.fitness.Workout.SOURCE_HEALTH_CONNECT : com.vitalflow.app.data.fitness.Workout.SOURCE_APP;
+        w.note = cell(row, 5).isEmpty() ? null : cell(row, 5);
+        w.routineId = cell(row, 6).isEmpty() ? null : cell(row, 6);
+        return w;
+    }
+
+    @Nullable
+    private static com.vitalflow.app.data.fitness.WorkoutSet set(List<String> row) {
+        String id = cell(row, 9);
+        if (id.isEmpty() || cell(row, 0).isEmpty() || cell(row, 2).isEmpty()) return null;
+        com.vitalflow.app.data.fitness.WorkoutSet set = new com.vitalflow.app.data.fitness.WorkoutSet(id, cell(row, 0),
+                com.vitalflow.app.data.people.Person.YOU, cell(row, 2), cell(row, 1));
+        set.position = number(cell(row, 3), 0);
+        set.setIndex = number(cell(row, 4), 1);
+        set.reps = number(cell(row, 5), 0);
+        try {
+            set.weightKg = Math.max(0, Double.parseDouble(cell(row, 6)));
+        } catch (NumberFormatException e) {
+            set.weightKg = 0;
+        }
+        set.warmup = "Yes".equalsIgnoreCase(cell(row, 7));
+        set.done = "Yes".equalsIgnoreCase(cell(row, 8));
+        return set;
+    }
+
+    private static String stamp(long millis) {
+        return LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(millis), ZoneId.systemDefault()).format(STAMP);
+    }
+
+    private static long millis(LocalDateTime time) {
+        return time.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+    }
+
     static int mood(String cell) {
         Matcher m = MOOD.matcher(cell);
         if (!m.find()) return 0;

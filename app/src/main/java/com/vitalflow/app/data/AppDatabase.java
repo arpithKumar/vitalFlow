@@ -13,7 +13,11 @@ import com.vitalflow.app.data.entity.PeriodLog;
 import com.vitalflow.app.data.entity.SyncDeletion;
 import com.vitalflow.app.data.entity.Vital;
 
-@Database(entities = {Vital.class, Medication.class, DailyHealth.class, PeriodLog.class, FoodLog.class, MedicationHistory.class, SyncDeletion.class, Person.class}, version = 16)
+@Database(entities = {Vital.class, Medication.class, DailyHealth.class, PeriodLog.class, FoodLog.class, MedicationHistory.class, SyncDeletion.class, Person.class,
+        com.vitalflow.app.data.fitness.Workout.class, com.vitalflow.app.data.fitness.WorkoutSet.class,
+        com.vitalflow.app.data.fitness.Routine.class, com.vitalflow.app.data.fitness.CustomExercise.class}, version = 17)
 public abstract class AppDatabase extends RoomDatabase {
     public abstract AppDao appDao();
+
+    public abstract com.vitalflow.app.data.fitness.FitnessDao fitnessDao();
 }

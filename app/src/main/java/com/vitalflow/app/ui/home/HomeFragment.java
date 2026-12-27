@@ -86,6 +86,12 @@ public class HomeFragment extends Fragment implements SensorEventListener {
     @Inject
     com.vitalflow.app.data.account.FocusAreas focusAreas;
 
+    @Inject
+    com.vitalflow.app.data.fitness.FitnessRepository fitness;
+
+    @Inject
+    com.vitalflow.app.data.fitness.FitnessSettings fitnessSettings;
+
     @androidx.annotation.Nullable
     private com.vitalflow.app.data.people.Person shownPerson;
     private com.vitalflow.app.data.account.FocusChoice focus = com.vitalflow.app.data.account.FocusChoice.ALL;
@@ -201,6 +207,16 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         focusAreas.choice().observe(getViewLifecycleOwner(), choice -> {
             focus = choice;
             showWhatsTracked();
+        });
+        // Workouts this week, for whoever is shown (opens the Fitness tab).
+        binding.cardWorkouts.setOnClickListener(v ->
+                com.vitalflow.app.ui.main.TabSwitcher.open(this, R.id.fitnessFragment));
+        fitness.workouts().observe(getViewLifecycleOwner(), list -> {
+            if (binding == null || list == null) return;
+            int goal = fitnessSettings.weekGoal();
+            int done = com.vitalflow.app.data.fitness.WeekGoal.thisWeek(list, java.time.LocalDate.now(), java.time.ZoneId.systemDefault());
+            binding.tvWorkoutsValue.setText(getString(R.string.home_workouts_value, done, goal));
+            binding.ringWorkouts.setProgress(Math.min(1f, done / (float) goal));
         });
         viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
         reportViewModel = new ViewModelProvider(this).get(ReportViewModel.class);
@@ -372,6 +388,8 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         AppLockOfferSheet.showIfDue(requireActivity().getSupportFragmentManager(), requireContext());
         // Used the app before focus areas: ask once what it's for (ticked from what was logged).
         com.vitalflow.app.ui.focus.ChooseFocusSheet.showIfDue(requireActivity().getSupportFragmentManager(), focusAreas);
+        // Chose areas before Fitness existed: offer it once.
+        com.vitalflow.app.ui.fitness.NewFitnessSheet.showIfDue(requireActivity().getSupportFragmentManager(), focusAreas);
         if (stepSensor != null) sensorManager.registerListener(this, stepSensor, SensorManager.SENSOR_DELAY_UI);
     }
 
@@ -464,6 +482,9 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         hideFor(binding.cardVitals, !readings);
         hideFor(binding.cardSleep, shown != null || !you.has(com.vitalflow.app.data.account.FocusChoice.SLEEP));
         hideFor(binding.cardSteps, shown != null || !you.has(com.vitalflow.app.data.account.FocusChoice.STEPS));
+        // The Fitness tab is there only while Fitness is one of your areas; for someone else, only if tracked.
+        boolean fitnessTab = you.has(com.vitalflow.app.data.account.FocusChoice.FITNESS);
+        binding.cardWorkouts.setVisibility(fitnessTab && (shown == null || shown.tracks("Fitness")) ? View.VISIBLE : View.GONE);
     }
 
     /** Hides a part, keeping how it was; shows it again as it was once {@code hide} is false. */

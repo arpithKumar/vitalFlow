@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fitness (docs/design/lumen-v5-fitness.html, approved 27 Dec 2026). -->
+<resources>
+    <!-- Tab -->
+    <string name="fitness_title">Fitness</string>
+    <string name="fitness_today">Today</string>
+    <string name="fitness_settings_open">Fitness settings</string>
+    <string name="fitness_going_title">Workout in progress</string>
+    <string name="fitness_going_line">%1$s · started %2$s</string>
+    <string name="fitness_week_count">%1$d/%2$d</string>
+    <plurals name="fitness_week_title">
+        <item quantity="one">%1$d of %2$d workout</item>
+        <item quantity="other">%1$d of %2$d workouts</item>
+    </plurals>
+    <string name="fitness_week_note">This week</string>
+    <plurals name="fitness_week_note_streak">
+        <item quantity="one">This week · %d week in a row at your goal</item>
+        <item quantity="other">This week · %d weeks in a row at your goal</item>
+    </plurals>
+    <string name="fitness_week_met">Goal met this week</string>
+    <string name="fitness_week_change_goal">Change your weekly goal</string>
+    <string name="fitness_day_done">%1$s: worked out</string>
+    <string name="fitness_day_none">%1$s: no workout</string>
+    <string name="fitness_coach_title">Coach</string>
+    <string name="fitness_coach_prompt">Tap for a word on your training this week</string>
+    <string name="fitness_coach_making">Looking at your week…</string>
+    <string name="fitness_coach_off">Turn on the assistant to hear from the coach</string>
+    <string name="fitness_coach_key">Connect Gemini to hear from the coach</string>
+    <string name="fitness_routines">Routines</string>
+    <string name="fitness_new_routine">New</string>
+    <string name="fitness_no_routines">No routines yet. Make one to start a workout in one tap.</string>
+    <plurals name="fitness_exercises">
+        <item quantity="one">%d exercise</item>
+        <item quantity="other">%d exercises</item>
+    </plurals>
+    <string name="fitness_routine_line">%1$s · last %2$s</string>
+    <string name="fitness_routine_never">%1$s · not done yet</string>
+    <string name="fitness_start">Start</string>
+    <string name="fitness_start_routine">Start %s</string>
+    <string name="fitness_recent">Recent</string>
+    <string name="fitness_show_all">Show all</string>
+    <string name="fitness_no_workouts">Your workouts will show here.</string>
+    <string name="fitness_from_hc">Health Connect</string>
+    <string name="fitness_line">%1$s · %2$s</string>
+    <string name="fitness_minutes">%d min</string>
+    <plurals name="fitness_sets">
+        <item quantity="one">%d set</item>
+        <item quantity="other">%d sets</item>
+    </plurals>
+    <string name="fitness_km">%s km</string>
+    <string name="fitness_bests">Personal bests</string>
+    <string name="fitness_best_line">%1$s × %2$d · %3$s</string>
+    <string name="fitness_kg">%s kg</string>
+    <string name="fitness_lb">%s lb</string>
+
+    <!-- Start sheet -->
+    <string name="fitness_start_title">Start a workout</string>
+    <string name="fitness_start_next">Up next: %s</string>
+    <string name="fitness_start_next_line">The routine you did longest ago</string>
+    <string name="fitness_start_empty">Empty workout</string>
+    <string name="fitness_start_empty_line">Add exercises as you go</string>
+    <string name="fitness_start_new_routine">New routine</string>
+    <string name="fitness_start_new_routine_line">Plan the exercises once, start in one tap</string>
+    <string name="fitness_empty_workout_name">Workout</string>
+
+    <!-- Workout -->
+    <string name="fitness_workout_back">Back to Fitness, the workout keeps going</string>
+    <string name="fitness_last_time">last time %s</string>
+    <string name="fitness_last_time_none">first time</string>
+    <plurals name="fitness_reps">
+        <item quantity="one">%d rep</item>
+        <item quantity="other">%d reps</item>
+    </plurals>
+    <string name="fitness_warmup_short">W</string>
+    <string name="fitness_best_badge">BEST</string>
+    <string name="fitness_add_set">Add set</string>
+    <string name="fitness_rest">Rest %s</string>
+    <string name="fitness_rest_more">+30 s</string>
+    <string name="fitness_rest_skip">Skip</string>
+    <string name="fitness_add_exercise">Add exercise</string>
+    <string name="fitness_finish">Finish workout</string>
+    <string name="fitness_discard">Discard workout</string>
+    <string name="fitness_discard_title">Discard this workout?</string>
+    <string name="fitness_discard_body">Nothing from it is kept.</string>
+    <string name="fitness_discard_yes">Discard</string>
+    <string name="fitness_finish_none">Tick at least one set to finish, or discard the workout.</string>
+    <plurals name="fitness_set_desc">
+        <item quantity="one">Set %1$d, %2$d rep, %3$s</item>
+        <item quantity="other">Set %1$d, %2$d reps, %3$s</item>
+    </plurals>
+    <plurals name="fitness_set_warmup_desc">
+        <item quantity="one">Warm-up set, %1$d rep, %2$s</item>
+        <item quantity="other">Warm-up set, %1$d reps, %2$s</item>
+    </plurals>
+    <string name="fitness_set_tick">Mark as done: set %d</string>
+    <string name="fitness_set_untick">Mark as not done: set %d</string>
+    <string name="fitness_set_reps_edit">Change reps of set %d</string>
+    <string name="fitness_set_weight_edit">Change weight of set %d</string>
+    <string name="fitness_set_warmup">Make it a warm-up set</string>
+    <string name="fitness_set_work">Make it a work set</string>
+    <string name="fitness_set_delete">Delete set</string>
+    <string name="fitness_exercise_options">%s options</string>
+    <string name="fitness_exercise_progress">See progress</string>
+    <string name="fitness_exercise_remove">Remove from this workout</string>
+    <string name="fitness_edit_reps">Reps</string>
+    <string name="fitness_edit_weight">Weight (%s)</string>
+    <string name="fitness_save">Save</string>
+    <string name="fitness_cancel">Cancel</string>
+    <string name="fitness_elapsed_desc">%s so far</string>
+
+    <!-- Workout done / details -->
+    <string name="fitness_done_title">Workout done</string>
+    <string name="fitness_done_minutes">min · %s</string>
+    <string name="fitness_done_sets">sets</string>
+    <string name="fitness_done_lifted">lifted</string>
+    <plurals name="fitness_new_bests">
+        <item quantity="one">%d new best</item>
+        <item quantity="other">%d new bests</item>
+    </plurals>
+    <string name="fitness_note">Note</string>
+    <string name="fitness_note_hint">How it felt, anything to remember</string>
+    <string name="fitness_update_routine">You changed the exercises. Update the %s routine to match?</string>
+    <string name="fitness_update_yes">Update routine</string>
+    <string name="fitness_keep_routine">Keep routine as it was</string>
+    <string name="fitness_routine_updated">%s routine updated</string>
+    <string name="fitness_done_save">Done</string>
+    <string name="fitness_delete_workout">Delete workout</string>
+    <string name="fitness_delete_workout_title">Delete this workout?</string>
+    <string name="fitness_delete_workout_body">Its sets go too. Your routines are kept.</string>
+    <string name="fitness_delete_yes">Delete</string>
+    <string name="fitness_hc_readonly">Recorded by another app and read from Health Connect. Change it there.</string>
+    <string name="fitness_detail_sets">Sets</string>
+    <string name="fitness_set_line">%2$s × %1$d</string>
+
+    <!-- Routine -->
+    <string name="fitness_routine_new">New routine</string>
+    <string name="fitness_routine_edit">Edit routine</string>
+    <string name="fitness_routine_name">Name</string>
+    <string name="fitness_routine_name_hint">Legs</string>
+    <string name="fitness_routine_exercises">Exercises</string>
+    <string name="fitness_sets_reps">%1$d × %2$d</string>
+    <string name="fitness_more_sets">One more set of %s</string>
+    <string name="fitness_fewer_sets">One set fewer of %s</string>
+    <string name="fitness_step_edit">Change reps and rest for %s</string>
+    <string name="fitness_step_reps">Reps per set</string>
+    <string name="fitness_step_rest">Rest (seconds)</string>
+    <string name="fitness_drag">Drag %s to reorder</string>
+    <string name="fitness_remove_step">Remove %s</string>
+    <string name="fitness_move_up">Move up</string>
+    <string name="fitness_move_down">Move down</string>
+    <plurals name="fitness_step_line">
+        <item quantity="one">%1$d rep · rest %2$s</item>
+        <item quantity="other">%1$d reps · rest %2$s</item>
+    </plurals>
+    <string name="fitness_delete_routine">Delete routine</string>
+    <string name="fitness_delete_routine_title">Delete %s?</string>
+    <string name="fitness_delete_routine_body">Workouts you did from it are kept.</string>
+    <string name="fitness_routine_needs_name">Give the routine a name</string>
+    <string name="fitness_routine_needs_exercise">Add at least one exercise</string>
+
+    <!-- Add exercise -->
+    <string name="fitness_add_exercise_title">Add exercise</string>
+    <string name="fitness_search_hint">Search exercises</string>
+    <string name="fitness_muscle_all">All</string>
+    <string name="fitness_recently_done">Recent</string>
+    <string name="fitness_yours">Yours</string>
+    <plurals name="fitness_add_n">
+        <item quantity="one">Add %d</item>
+        <item quantity="other">Add %d</item>
+    </plurals>
+    <string name="fitness_pick_some">Pick exercises to add</string>
+    <string name="fitness_picked">Picked</string>
+    <string name="fitness_create_named">Create “%s”</string>
+    <string name="fitness_create_line">Your own exercise · pick a muscle group</string>
+    <string name="fitness_create_title">New exercise</string>
+    <string name="fitness_create_name">Name</string>
+    <string name="fitness_create_muscle">Muscle group</string>
+    <string name="fitness_create_save">Create</string>
+    <string name="fitness_exercise_line">%1$s · %2$s</string>
+
+    <!-- Progress -->
+    <string name="fitness_range_1m">1M</string>
+    <string name="fitness_range_3m">3M</string>
+    <string name="fitness_range_all">All</string>
+    <string name="fitness_progress_best">best · %s</string>
+    <string name="fitness_progress_change_up">+%1$s since %2$s</string>
+    <string name="fitness_progress_change_same">Same as %s</string>
+    <string name="fitness_progress_change_down">−%1$s since %2$s</string>
+    <string name="fitness_progress_1rm">Estimated 1-rep max %s</string>
+    <string name="fitness_key_heaviest">Heaviest set each session</string>
+    <string name="fitness_key_best">New best</string>
+    <string name="fitness_progress_empty">Do this exercise in a workout to see your progress.</string>
+    <string name="fitness_body_weight">Body weight</string>
+    <string name="fitness_body_weight_line">%s · from Vitals</string>
+    <string name="fitness_body_weight_none">Not logged yet · log it in Vitals</string>
+    <string name="fitness_sessions">Sessions</string>
+    <string name="fitness_chart_desc">Heaviest set each session for %s</string>
+    <string name="fitness_chart_point">%1$s, %2$s</string>
+
+    <!-- All workouts -->
+    <string name="fitness_all_title">All workouts</string>
+    <string name="fitness_week_of">Week of %s</string>
+
+    <!-- Settings › Fitness -->
+    <string name="fitness_settings_title">Fitness</string>
+    <string name="fitness_goal">Weekly goal</string>
+    <plurals name="fitness_goal_summary">
+        <item quantity="one">%d workout a week</item>
+        <item quantity="other">%d workouts a week</item>
+    </plurals>
+    <string name="fitness_units">Weights in</string>
+    <string name="fitness_unit_kg">kg</string>
+    <string name="fitness_unit_lb">lb</string>
+    <string name="fitness_rest_default">Rest between sets</string>
+    <string name="fitness_rest_summary">%s, starts when you tick a set</string>
+    <string name="fitness_hc_title">Workouts from Health Connect</string>
+    <string name="fitness_hc_summary">Runs, rides and more recorded by other apps count toward your goal</string>
+    <string name="fitness_reminder_title">Workout reminder</string>
+    <string name="fitness_reminder_summary">%1$s at %2$s, skipped on days you trained</string>
+    <string name="fitness_reminder_off">Off</string>
+    <string name="fitness_reminder_days">Days</string>
+    <string name="fitness_reminder_time">Time</string>
+    <string name="fitness_reminder_needs_notifications">Allow notifications for VitalFlow to get the workout reminder.</string>
+    <string name="fitness_settings_more">Fitness is one of your focus areas. Turn it off in Settings › Focus areas.</string>
+    <string name="fitness_settings_focus">Focus areas</string>
+
+    <!-- New: Fitness (once, for a focus choice made before Fitness) -->
+    <string name="fitness_new_title">New: Fitness</string>
+    <string name="fitness_new_body">Log gym workouts with routines, a rest timer and personal bests. Runs and rides from Health Connect count too.</string>
+    <string name="fitness_new_add">Add Fitness</string>
+    <string name="fitness_new_not_now">Not now</string>
+    <string name="fitness_new_where">You can change this any time in Settings › Focus areas.</string>
+
+    <!-- Home -->
+    <string name="home_workouts">Workouts this week</string>
+    <string name="home_workouts_value">%1$d of %2$d</string>
+
+    <!-- Notifications -->
+    <string name="notif_workout_going">Workout in progress</string>
+    <string name="notif_rest_title">Resting</string>
+    <string name="notif_rest_next">Next: %1$s, set %2$d</string>
+    <string name="notif_rest_over">Rest over</string>
+    <string name="notif_rest_over_text">Next: %1$s, set %2$d</string>
+    <string name="notif_rest_more">+30 s</string>
+    <string name="notif_rest_skip">Skip</string>
+    <string name="notif_workout_open">Open</string>
+    <string name="notif_workout_reminder_title">Time to train</string>
+    <string name="notif_workout_reminder_next">%s is up next.</string>
+    <string name="notif_workout_reminder_plain">A workout today keeps your week on track.</string>
+    <!-- Report and PDF -->
+    <string name="report_workouts">Workouts · last 30 days</string>
+    <plurals name="report_workouts_count">
+        <item quantity="one">%1$d workout · %2$s</item>
+        <item quantity="other">%1$d workouts · %2$s</item>
+    </plurals>
+    <string name="report_workouts_none">No workouts in the last 30 days</string>
+    <plurals name="report_workouts_streak">
+        <item quantity="one">%d week in a row at your goal</item>
+        <item quantity="other">%d weeks in a row at your goal</item>
+    </plurals>
+    <string name="report_workouts_bests">new bests: %s</string>
+    <string name="report_hours_minutes">%1$d h %2$d min</string>
+    <string name="pdf_training">Training · last 30 days</string>
+    <string name="pdf_training_workouts">Workouts</string>
+    <string name="pdf_training_time">Time training</string>
+    <string name="pdf_training_sets">Work sets</string>
+    <string name="pdf_training_volume">Weight lifted</string>
+    <string name="pdf_training_kg">%d kg</string>
+    <string name="pdf_training_goal">Weeks in a row at goal</string>
+    <plurals name="pdf_training_weeks">
+        <item quantity="one">%1$d week (goal: %2$d workouts a week)</item>
+        <item quantity="other">%1$d weeks (goal: %2$d workouts a week)</item>
+    </plurals>
+    <string name="pdf_training_bests">New bests</string>
+    <!-- Monthly recap -->
+    <plurals name="recap_workouts_title">
+        <item quantity="one">workout</item>
+        <item quantity="other">workouts</item>
+    </plurals>
+    <string name="recap_workouts_body">%1$s of training</string>
+    <string name="fitness_join">%1$s · %2$s</string>
+    <string name="fitness_weight_label">Weight</string>
+    <string name="fitness_drag_any">Drag to reorder</string>
+    <string name="dock_resume_workout">Resume workout</string>
+    <string name="fitness_minutes_short">min</string>
+</resources>

@@ -28,6 +28,11 @@ import com.vitalflow.app.data.account.ProfilePhoto;
 import com.vitalflow.app.data.account.RestoredSettings;
 import com.vitalflow.app.data.account.SettingsBackup;
 import com.vitalflow.app.data.dao.AppDao;
+import com.vitalflow.app.data.fitness.CustomExercise;
+import com.vitalflow.app.data.fitness.FitnessDao;
+import com.vitalflow.app.data.fitness.Routine;
+import com.vitalflow.app.data.fitness.Workout;
+import com.vitalflow.app.data.fitness.WorkoutSet;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.data.entity.FoodLog;
 import com.vitalflow.app.data.entity.Medication;
@@ -107,7 +112,8 @@ public class SyncRepository {
     }
 
     @Inject
-    public SyncRepository(@ApplicationContext Context context, AppDao appDao, StoredDateRepairJob dateRepair) {
+    public SyncRepository(@ApplicationContext Context context, AppDao appDao, FitnessDao fitnessDao,
+                          StoredDateRepairJob dateRepair) {
         this.context = context;
         this.appDao = appDao;
         this.dateRepair = dateRepair;
@@ -149,6 +155,19 @@ public class SyncRepository {
                     return appDao.putMedicationHistory(h);
                 },
                 appDao::removeMedicationHistory, h -> h.pendingSync, appDao::markMedicationHistoryUploaded));
+        // Fitness: under your account like everything else, family members' included (personId).
+        collections.add(new Synced<>(SyncDeletion.WORKOUTS, Workout.class, w -> w.id, w -> w.updatedAt,
+                () -> fitnessDao.getEveryWorkoutSync().blockingGet(), fitnessDao::putWorkout, fitnessDao::removeWorkout,
+                w -> w.pendingSync, fitnessDao::markWorkoutUploaded));
+        collections.add(new Synced<>(SyncDeletion.WORKOUT_SETS, WorkoutSet.class, s -> s.id, s -> s.updatedAt,
+                () -> fitnessDao.getEverySetSync().blockingGet(), fitnessDao::putSet, fitnessDao::removeSet,
+                s -> s.pendingSync, fitnessDao::markSetUploaded));
+        collections.add(new Synced<>(SyncDeletion.ROUTINES, Routine.class, r -> r.id, r -> r.updatedAt,
+                () -> fitnessDao.getEveryRoutineSync().blockingGet(), fitnessDao::putRoutine, fitnessDao::removeRoutine,
+                r -> r.pendingSync, fitnessDao::markRoutineUploaded));
+        collections.add(new Synced<>(SyncDeletion.EXERCISES, CustomExercise.class, e -> e.id, e -> e.updatedAt,
+                () -> fitnessDao.getExercisesSync().blockingGet(), fitnessDao::putExercise, fitnessDao::removeExercise,
+                e -> e.pendingSync, fitnessDao::markExerciseUploaded));
     }
 
     // --- 1. BLOCKING SYNC (WorkManager, log out, sign-in restore) ---

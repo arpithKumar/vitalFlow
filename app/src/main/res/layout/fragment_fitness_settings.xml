@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fitness settings: weekly goal, kg or lb, rest between sets, Health Connect workouts, the workout
+     reminder (off by default) and where to turn Fitness off. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/vfPaper"
+    tools:ignore="Overdraw">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:id="@+id/settingsContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="32dp">
+
+            <include
+                android:id="@+id/header"
+                layout="@layout/include_fitness_header" />
+
+                <LinearLayout
+                    android:id="@+id/rowGoal"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+            
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_green"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_target"
+                        app:tint="@color/lumen_hue_green" />
+            
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+            
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/fitness_goal"
+                            android:textColor="@color/lumen_ink" />
+            
+                        <TextView
+                            android:id="@+id/tvGoal"
+                            style="@style/Widget.VitalFlow.SettingsSummary" />
+                    </LinearLayout>
+            
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_tb_chevron_right"
+                        app:tint="@color/lumen_muted" />
+                </LinearLayout>
+            
+                <LinearLayout
+                    android:id="@+id/rowUnits"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+            
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_green"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_barbell"
+                        app:tint="@color/lumen_hue_green" />
+            
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+            
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/fitness_units"
+                            android:textColor="@color/lumen_ink" />
+            
+                        <TextView
+                            android:id="@+id/tvUnits"
+                            style="@style/Widget.VitalFlow.SettingsSummary" />
+                    </LinearLayout>
+            
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_tb_chevron_right"
+                        app:tint="@color/lumen_muted" />
+                </LinearLayout>
+            
+                <LinearLayout
+                    android:id="@+id/rowRest"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+            
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_green"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_stopwatch"
+                        app:tint="@color/lumen_hue_green" />
+            
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+            
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/fitness_rest_default"
+                            android:textColor="@color/lumen_ink" />
+            
+                        <TextView
+                            android:id="@+id/tvRest"
+                            style="@style/Widget.VitalFlow.SettingsSummary" />
+                    </LinearLayout>
+            
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_tb_chevron_right"
+                        app:tint="@color/lumen_muted" />
+                </LinearLayout>
+            
+                <LinearLayout
+                    android:id="@+id/rowHc"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+            
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_green"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_heartbeat"
+                        app:tint="@color/lumen_hue_green" />
+            
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+            
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/fitness_hc_title"
+                            android:textColor="@color/lumen_ink" />
+            
+                        <TextView
+                            android:id="@+id/tvHc"
+                            style="@style/Widget.VitalFlow.SettingsSummary" />
+                    </LinearLayout>
+            
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchHc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:importantForAccessibility="no" />
+                </LinearLayout>
+            
+                <LinearLayout
+                    android:id="@+id/rowReminder"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+            
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_green"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_bell"
+                        app:tint="@color/lumen_hue_green" />
+            
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+            
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/fitness_reminder_title"
+                            android:textColor="@color/lumen_ink" />
+            
+                        <TextView
+                            android:id="@+id/tvReminder"
+                            style="@style/Widget.VitalFlow.SettingsSummary" />
+                    </LinearLayout>
+            
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchReminder"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:importantForAccessibility="no" />
+                </LinearLayout>
+            
+                <LinearLayout
+                    android:id="@+id/rowReminderDays"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+            
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_green"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_calendar"
+                        app:tint="@color/lumen_hue_green" />
+            
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+            
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/fitness_reminder_days"
+                            android:textColor="@color/lumen_ink" />
+            
+                        <TextView
+                            android:id="@+id/tvReminderDays"
+                            style="@style/Widget.VitalFlow.SettingsSummary" />
+                    </LinearLayout>
+            
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_tb_chevron_right"
+                        app:tint="@color/lumen_muted" />
+                </LinearLayout>
+            
+                <LinearLayout
+                    android:id="@+id/rowReminderTime"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+            
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_green"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_clock"
+                        app:tint="@color/lumen_hue_green" />
+            
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+            
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/fitness_reminder_time"
+                            android:textColor="@color/lumen_ink" />
+            
+                        <TextView
+                            android:id="@+id/tvReminderTime"
+                            style="@style/Widget.VitalFlow.SettingsSummary" />
+                    </LinearLayout>
+            
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_tb_chevron_right"
+                        app:tint="@color/lumen_muted" />
+                </LinearLayout>
+            
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/fitness_settings_more"
+                android:textColor="@color/lumen_muted"
+                android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFocusAreas"
+                style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/fitness_settings_focus"
+                app:icon="@drawable/ic_tb_toggle_right" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>

@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fitness in Lumen v5 (docs/design/lumen-v5-fitness.html part 1): this week against the goal, the
+     coach line, routines with one-tap Start, recent workouts and personal bests. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/vfPaper"
+    tools:ignore="Overdraw">
+
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefresh"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/fitnessScroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="300dp"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/bg_hero_waves_green" />
+
+                <!-- paddingTop gets the status bar's height added in FitnessFragment -->
+                <LinearLayout
+                    android:id="@+id/fitnessContent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="20dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="@dimen/tab_content_end_space">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:accessibilityHeading="true"
+                            tools:targetApi="p"
+                            android:fontFamily="@font/fraunces"
+                            android:text="@string/fitness_title"
+                            android:textColor="@color/lumen_ink"
+                            android:textSize="30sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnFitnessSettings"
+                            style="@style/Widget.VitalFlow.RoundButton"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:contentDescription="@string/fitness_settings_open"
+                            app:icon="@drawable/ic_tb_settings" />
+                    </LinearLayout>
+
+                    <include
+                        android:id="@+id/whose"
+                        layout="@layout/layout_whose_banner" />
+
+                    <LinearLayout
+                        android:id="@+id/fitnessBody"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <!-- A workout still going: back to it -->
+                        <LinearLayout
+                            android:id="@+id/cardGoing"
+                            style="@style/Widget.VitalFlow.Bubble"
+                            android:layout_marginTop="16dp"
+                            android:backgroundTint="@color/lumen_wash_green"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground"
+                            android:visibility="gone">
+
+                            <ImageView
+                                style="@style/Widget.VitalFlow.BubbleIcon"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_tb_barbell"
+                                app:tint="@color/lumen_hue_green" />
+
+                            <LinearLayout style="@style/Widget.VitalFlow.BubbleText">
+
+                                <TextView
+                                    style="@style/Widget.VitalFlow.BubbleTitle"
+                                    android:text="@string/fitness_going_title" />
+
+                                <TextView
+                                    android:id="@+id/tvGoing"
+                                    style="@style/Widget.VitalFlow.BubbleBody"
+                                    tools:text="Legs · started 18:04" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center_vertical"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_tb_chevron_right"
+                                app:tint="@color/lumen_muted" />
+                        </LinearLayout>
+
+                        <!-- This week against the goal -->
+                        <LinearLayout
+                            android:id="@+id/rowWeek"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:background="@drawable/ripple_rounded"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingVertical="8dp">
+
+                            <com.vitalflow.app.ui.lumen.RingView
+                                android:id="@+id/ringWeek"
+                                android:layout_width="88dp"
+                                android:layout_height="88dp"
+                                app:ringColor="@color/lumen_hue_green"
+                                app:ringFill="@color/lumen_wash_green">
+
+                                <TextView
+                                    android:id="@+id/tvWeekCount"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center"
+                                    android:fontFamily="@font/fraunces"
+                                    android:importantForAccessibility="no"
+                                    android:maxLines="1"
+                                    android:textColor="@color/lumen_ink"
+                                    android:textSize="24sp"
+                                    tools:text="3/4" />
+                            </com.vitalflow.app.ui.lumen.RingView>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="16dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tvWeekTitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/fraunces"
+                                    android:textColor="@color/lumen_ink"
+                                    android:textSize="20sp"
+                                    tools:text="3 of 4 workouts" />
+
+                                <TextView
+                                    android:id="@+id/tvWeekNote"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:textColor="@color/lumen_muted"
+                                    android:textSize="14sp"
+                                    tools:text="This week · 2 weeks in a row" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <!-- Monday to Sunday: a filled day had a workout -->
+                        <LinearLayout
+                            android:id="@+id/weekStrip"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="horizontal" />
+
+                        <!-- The coach (AI; yours only): made only when tapped, kept for the day -->
+                        <LinearLayout
+                            android:id="@+id/cardCoach"
+                            style="@style/Widget.VitalFlow.Bubble"
+                            android:layout_marginTop="20dp"
+                            android:backgroundTint="@color/lumen_wash_green"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground">
+
+                            <ImageView
+                                style="@style/Widget.VitalFlow.BubbleIcon"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_tb_sparkles"
+                                app:tint="@color/lumen_hue_green" />
+
+                            <LinearLayout style="@style/Widget.VitalFlow.BubbleText">
+
+                                <TextView
+                                    style="@style/Widget.VitalFlow.BubbleTitle"
+                                    android:text="@string/fitness_coach_title" />
+
+                                <TextView
+                                    android:id="@+id/tvCoach"
+                                    style="@style/Widget.VitalFlow.BubbleBody"
+                                    android:text="@string/fitness_coach_prompt" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <!-- Routines -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="24dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.HomeSectionTitle"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:accessibilityHeading="true"
+                                tools:targetApi="p"
+                                android:text="@string/fitness_routines" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnNewRoutine"
+                                style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/fitness_new_routine"
+                                app:icon="@drawable/ic_tb_plus" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/listRoutines"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="vertical" />
+
+                        <TextView
+                            android:id="@+id/tvNoRoutines"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/fitness_no_routines"
+                            android:textColor="@color/lumen_muted"
+                            android:textSize="14sp"
+                            android:visibility="gone" />
+
+                        <!-- Recent workouts -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="28dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.HomeSectionTitle"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:accessibilityHeading="true"
+                                tools:targetApi="p"
+                                android:text="@string/fitness_recent" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnAllWorkouts"
+                                style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/fitness_show_all"
+                                app:icon="@drawable/ic_tb_list" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/listRecent"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="vertical" />
+
+                        <TextView
+                            android:id="@+id/tvNoWorkouts"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/fitness_no_workouts"
+                            android:textColor="@color/lumen_muted"
+                            android:textSize="14sp"
+                            android:visibility="gone" />
+
+                        <!-- Personal bests: each opens the exercise's progress -->
+                        <TextView
+                            android:id="@+id/headBests"
+                            style="@style/Widget.VitalFlow.HomeSectionTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_marginTop="28dp"
+                            android:accessibilityHeading="true"
+                            tools:targetApi="p"
+                            android:text="@string/fitness_bests" />
+
+                        <LinearLayout
+                            android:id="@+id/listBests"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="vertical" />
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
+        </androidx.core.widget.NestedScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <!-- Behind the status bar: fades in once the page scrolls -->
+    <View
+        android:id="@+id/statusScrim"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:alpha="0"
+        android:background="?attr/vfPaper"
+        android:importantForAccessibility="no" />
+</FrameLayout>

@@ -133,4 +133,68 @@
         android:label="Cycle"
         tools:layout="@layout/fragment_period" />
 
+    <!-- Fitness (docs/design/lumen-v5-fitness.html) -->
+    <fragment
+        android:id="@+id/fitnessFragment"
+        android:name="com.vitalflow.app.ui.fitness.FitnessFragment"
+        android:label="Fitness"
+        tools:layout="@layout/fragment_fitness" />
+
+    <fragment
+        android:id="@+id/workoutFragment"
+        android:name="com.vitalflow.app.ui.fitness.WorkoutFragment"
+        android:label="Workout"
+        tools:layout="@layout/fragment_workout">
+        <argument
+            android:name="workoutId"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/workoutDetailFragment"
+        android:name="com.vitalflow.app.ui.fitness.WorkoutDetailFragment"
+        android:label="Workout done"
+        tools:layout="@layout/fragment_workout_detail">
+        <argument
+            android:name="workoutId"
+            app:argType="string" />
+        <argument
+            android:name="justFinished"
+            android:defaultValue="false"
+            app:argType="boolean" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/routineEditFragment"
+        android:name="com.vitalflow.app.ui.fitness.RoutineEditFragment"
+        android:label="Edit routine"
+        tools:layout="@layout/fragment_routine_edit">
+        <argument
+            android:name="routineId"
+            android:defaultValue=""
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/exerciseProgressFragment"
+        android:name="com.vitalflow.app.ui.fitness.ExerciseProgressFragment"
+        android:label="Exercise"
+        tools:layout="@layout/fragment_exercise_progress">
+        <argument
+            android:name="exerciseId"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/allWorkoutsFragment"
+        android:name="com.vitalflow.app.ui.fitness.AllWorkoutsFragment"
+        android:label="All workouts"
+        tools:layout="@layout/fragment_all_workouts" />
+
+    <fragment
+        android:id="@+id/fitnessSettingsFragment"
+        android:name="com.vitalflow.app.ui.fitness.FitnessSettingsFragment"
+        android:label="Fitness settings"
+        tools:layout="@layout/fragment_fitness_settings" />
+
 </navigation>

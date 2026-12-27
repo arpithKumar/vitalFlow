@@ -36,7 +36,8 @@ public class DatabaseModule {
                         Migrations.MIGRATION_12_13,
                         Migrations.MIGRATION_13_14,
                         Migrations.MIGRATION_14_15,
-                        Migrations.MIGRATION_15_16
+                        Migrations.MIGRATION_15_16,
+                        Migrations.MIGRATION_16_17
                 )
                 .fallbackToDestructiveMigration(false) // Crash > silent data wipe
                 .build();
@@ -45,5 +46,10 @@ public class DatabaseModule {
     @Provides
     public AppDao provideAppDao(AppDatabase database) {
         return database.appDao();
+    }
+
+    @Provides
+    public com.vitalflow.app.data.fitness.FitnessDao provideFitnessDao(AppDatabase database) {
+        return database.fitnessDao();
     }
 }

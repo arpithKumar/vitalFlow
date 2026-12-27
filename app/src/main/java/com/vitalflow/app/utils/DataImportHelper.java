@@ -96,6 +96,10 @@ public class DataImportHelper {
         phone.periods.addAll(appDao.getAllLogsSync(Person.YOU).blockingGet());
         phone.food.addAll(appDao.getAllFoodLogsSync().blockingGet());
         phone.history.addAll(appDao.getEveryMedicationHistorySync().blockingGet());
+        com.vitalflow.app.data.fitness.FitnessDao fitness = dagger.hilt.android.EntryPointAccessors
+                .fromApplication(context.getApplicationContext(), com.vitalflow.app.widget.WidgetEntryPoint.class).getFitnessDao();
+        phone.workouts.addAll(fitness.getWorkoutsSync(Person.YOU).blockingGet());
+        phone.sets.addAll(fitness.getAllSetsSync(Person.YOU).blockingGet());
         ExcelBackup.Data plan = RestorePlan.of(file, phone);
 
         // ---- Persist to Room (blocking is fine: this runs on Schedulers.io()) ----
@@ -109,6 +113,8 @@ public class DataImportHelper {
             h.id = 0; // a new row here; the file's order is kept by the timestamp
             appDao.insertMedicationHistory(h).blockingAwait();
         }
+        for (com.vitalflow.app.data.fitness.Workout w : plan.workouts) fitness.saveWorkout(w).blockingAwait();
+        for (com.vitalflow.app.data.fitness.WorkoutSet set : plan.sets) fitness.saveSet(set).blockingAwait();
         if (plan.waterGoalMl != null && plan.waterGoalMl > 0) Goals.setWater(context, plan.waterGoalMl);
         if (plan.sleepGoalHours != null && plan.sleepGoalHours > 0) {
             context.getSharedPreferences("vital_prefs", Context.MODE_PRIVATE).edit()

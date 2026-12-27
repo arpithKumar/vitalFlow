@@ -191,4 +191,24 @@ public class MigrationTest {
                 + "('m1', 'Metformin', '500mg', 'Pill', '08:00 AM', 2, 0, '2026-11-01', 'Forever', "
                 + "'Everyday', 30, 'PENDING', '2026-12-01')");
     }
+
+    @Test
+    public void from16To17_addsFitness_andKeepsEverything() throws Exception {
+        try (SupportSQLiteDatabase db = helper.createDatabase(DB, 16)) {
+            insertMedication(db);
+        }
+
+        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 17, true, Migrations.MIGRATION_16_17);
+
+        try (Cursor c = db.query("SELECT COUNT(*) FROM medications")) {
+            assertTrue(c.moveToFirst());
+            assertEquals(1, c.getInt(0));
+        }
+        db.execSQL("INSERT INTO workouts (id, name, startedAt, endedAt, distanceM) VALUES ('w1', 'Legs', 1, 0, 0)");
+        try (Cursor c = db.query("SELECT personId, source FROM workouts WHERE id = 'w1'")) {
+            assertTrue(c.moveToFirst());
+            assertEquals("", c.getString(0));
+            assertEquals("app", c.getString(1));
+        }
+    }
 }

@@ -69,6 +69,10 @@ public class NotificationHelper {
     public static final String DEST_MEDICAL_ID = "medical_id";
     /** Settings › Focus areas (a widget or link for an area that's turned off). */
     public static final String DEST_FOCUS = "focus";
+    /** The Fitness tab (Focus areas when Fitness is off). */
+    public static final String DEST_FITNESS = "fitness";
+    /** The workout still going (the ongoing workout notification). */
+    public static final String DEST_WORKOUT = "workout";
 
     private static PendingIntent getOpenAppIntent(Context context) {
         Intent intent = new Intent(context, MainActivity.class);

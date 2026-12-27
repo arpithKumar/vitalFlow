@@ -20,7 +20,9 @@ public enum FocusLook {
     SLEEP(FocusChoice.SLEEP, R.string.focus_sleep, R.string.focus_sleep_note,
             R.string.focus_sleep_does, R.drawable.ic_tb_moon, R.color.lumen_hue_amber, R.color.lumen_wash_amber),
     STEPS(FocusChoice.STEPS, R.string.focus_steps, R.string.focus_steps_note,
-            R.string.focus_steps_does, R.drawable.ic_tb_walk, R.color.lumen_hue_green, R.color.lumen_wash_green);
+            R.string.focus_steps_does, R.drawable.ic_tb_walk, R.color.lumen_hue_green, R.color.lumen_wash_green),
+    FITNESS(FocusChoice.FITNESS, R.string.focus_fitness, R.string.focus_fitness_note,
+            R.string.focus_fitness_does, R.drawable.ic_tb_barbell, R.color.lumen_hue_green, R.color.lumen_wash_green);
 
     public final String area;
     @StringRes public final int label;

@@ -24,7 +24,8 @@ changes first.
 **On your phone**
 
 - Health entries you add: water, medications and doses taken, vitals (heart rate, blood pressure,
-  oxygen, weight), sleep, mood, menstrual cycle and symptoms, and food logs.
+  oxygen, weight), sleep, mood, menstrual cycle and symptoms, food logs, and workouts (exercises,
+  sets, reps and weights, your routines and any exercises you add).
 - Photos you choose to scan (meals, prescriptions). Prescription photos are kept in the app's private
   storage so you can see them again.
 - A profile photo, if you choose one (taken or picked by you), kept in the app's private storage.
@@ -34,7 +35,7 @@ changes first.
   only the one you pick is read, and VitalFlow never reads your contact list.
 - People you look after, if you add any (for example a parent or child): their name, relationship,
   year of birth and colour, and the medicines, readings, water, mood and cycle days you log for
-  them. They don't use VitalFlow themselves and need no account; you enter everything. Steps and
+  them, including workouts. They don't use VitalFlow themselves and need no account; you enter everything. Steps and
   sleep from your phone or watch are always recorded as yours.
 - Settings such as goals, reminders and theme. Your Gemini API key is stored encrypted with the Android
   Keystore.
@@ -49,7 +50,7 @@ profile photo. VitalFlow never sees your password.
 
 **Cloud backup**
 
-When you sync, your medications, vitals, daily stats, cycle logs, food logs, the people you look
+When you sync, your medications, vitals, daily stats, cycle logs, food logs, workouts and routines, the people you look
 after and what you logged for them, and a small copy of your profile photo (if you chose one) are
 copied to Google Cloud Firestore under your account, along
 with your settings and Medical ID, so you can restore them on this or another phone. Only your
@@ -59,7 +60,9 @@ signed-in account can read or change them.
 
 If you allow it, VitalFlow **reads** your steps, heart rate and sleep from Health
 Connect, to show your day and keep your trends, and your blood pressure, blood oxygen (SpO2) and weight
-readings, which it adds to your Vitals (readings from the last 30 days, then new ones as they arrive). It never writes to Health Connect. You can allow or
+readings, which it adds to your Vitals (readings from the last 30 days, then new ones as they arrive), and
+your exercise sessions recorded by other apps (runs, rides, yoga…), which it shows in Fitness (you can turn
+this off in Fitness settings). It never writes to Health Connect. You can allow or
 revoke each type at any time in Health Connect. Where your phone supports it, VitalFlow also asks to
 read in the background, so your summary stays current; this is optional.
 
@@ -70,12 +73,12 @@ policy, including the Limited Use requirements.
 
 ## AI features
 
-Tips, the chat assistant (VitalFlow Assistant), meal and prescription scans, voice logging and health reports use
+Tips, the chat assistant (VitalFlow Assistant), the training coach in Fitness, meal and prescription scans, voice logging and health reports use
 Google's Gemini API, with an API key that you create and enter yourself. Nothing is sent until you say
 yes: the app asks before the first AI feature runs, and **Settings > Privacy & account > AI features**
 turns them off again at any time. Without AI, tips come from the app itself. When one of these features runs, the
-app sends Google what it needs: for example your recent stats, cycle logs, medications, your message,
-or the photo you chose. Google processes it under the terms that apply to your API key. VitalFlow
+app sends Google what it needs: for example your recent stats, cycle logs, medications, workouts (exercise names, sets
+and weights), your message, or the photo you chose. Google processes it under the terms that apply to your API key. VitalFlow
 keeps no copy on any server of its own. Only the areas you track in **Settings > Focus areas** are
 sent: an area you turned off (for example Cycle or Medicines) is never included, though its logs stay on
 your phone.

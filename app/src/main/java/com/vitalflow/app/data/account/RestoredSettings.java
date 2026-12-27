@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import com.vitalflow.app.backup.BackupScheduler;
 import com.vitalflow.app.reminders.HealthReminders;
 import com.vitalflow.app.reminders.ReportReminderWorker;
+import com.vitalflow.app.reminders.WorkoutReminders;
 import com.vitalflow.app.ui.safety.MedicalIdNotification;
 import com.vitalflow.app.ui.theme.ThemeMode;
 import com.vitalflow.app.utils.NotificationHelper;
@@ -20,6 +21,7 @@ public final class RestoredSettings {
     public static void takeEffect(Context context) {
         BackupScheduler.set(context, BackupScheduler.frequency(context), BackupScheduler.time(context));
         HealthReminders.ensureScheduled(context);
+        WorkoutReminders.schedule(context, true);
         ReportReminderWorker.ensureScheduled(context);
         SharedPreferences prefs = context.getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
         int waterInterval = prefs.getInt("water_reminder_interval", 0);

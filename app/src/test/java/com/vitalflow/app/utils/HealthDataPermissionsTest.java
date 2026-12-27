@@ -14,14 +14,15 @@ public class HealthDataPermissionsTest {
     private static final String BACKGROUND = "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND";
 
     @Test
-    public void read_isDayStatsPlusBloodPressureOxygenAndWeight() {
+    public void read_isDayStatsPlusBloodPressureOxygenWeightAndWorkouts() {
         assertEquals(Set.of(
                 "android.permission.health.READ_STEPS",
                 "android.permission.health.READ_HEART_RATE",
                 "android.permission.health.READ_SLEEP",
                 "android.permission.health.READ_BLOOD_PRESSURE",
                 "android.permission.health.READ_OXYGEN_SATURATION",
-                "android.permission.health.READ_WEIGHT"), HealthDataPermissions.READ);
+                "android.permission.health.READ_WEIGHT",
+                "android.permission.health.READ_EXERCISE"), HealthDataPermissions.READ);
     }
 
     @Test

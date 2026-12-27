@@ -21,8 +21,9 @@ public final class FocusChoice {
     public static final String WEIGHT = "Weight";
     public static final String SLEEP = "Sleep";
     public static final String STEPS = "Steps";
+    public static final String FITNESS = "Fitness";
     /** In the order they are listed everywhere. */
-    public static final List<String> AREAS = List.of(MEDICINES, CYCLE, HEART, WEIGHT, SLEEP, STEPS);
+    public static final List<String> AREAS = List.of(MEDICINES, CYCLE, HEART, WEIGHT, SLEEP, STEPS, FITNESS);
 
     /** Everything on: nothing has been chosen yet. */
     public static final FocusChoice ALL = new FocusChoice(null);
@@ -45,7 +46,12 @@ public final class FocusChoice {
     /** Ticked from what was already logged (people who used the app before focus areas). */
     public static FocusChoice fromLogs(boolean meds, boolean cycle, boolean heart, boolean weight,
                                        boolean sleep, boolean steps) {
-        boolean[] logged = {meds, cycle, heart, weight, sleep, steps};
+        return fromLogs(meds, cycle, heart, weight, sleep, steps, false);
+    }
+
+    public static FocusChoice fromLogs(boolean meds, boolean cycle, boolean heart, boolean weight,
+                                       boolean sleep, boolean steps, boolean fitness) {
+        boolean[] logged = {meds, cycle, heart, weight, sleep, steps, fitness};
         Set<String> picked = new LinkedHashSet<>();
         for (int i = 0; i < AREAS.size(); i++) if (logged[i]) picked.add(AREAS.get(i));
         return of(picked);
@@ -60,6 +66,14 @@ public final class FocusChoice {
     /** False until the person has chosen (then everything counts as on). */
     public boolean chosen() {
         return areas != null;
+    }
+
+    /**
+     * The one-time "New: Fitness" offer: for a choice made before Fitness existed (so it isn't in
+     * it), until it has been answered. With nothing chosen everything is on already.
+     */
+    public boolean offerFitness(boolean answered) {
+        return chosen() && !has(FITNESS) && !answered;
     }
 
     public boolean has(String area) {

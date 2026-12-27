@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A choice in a Fitness sheet: icon, title and a line under it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.VitalFlow.SettingsRow">
+
+    <com.vitalflow.app.ui.lumen.RingView
+        android:id="@+id/ringOption"
+        style="@style/Widget.VitalFlow.GlanceRing"
+        app:ringColor="@color/lumen_hue_green"
+        app:ringFill="@color/lumen_wash_green">
+
+        <ImageView
+            android:id="@+id/imgOption"
+            style="@style/Widget.VitalFlow.GlanceIcon"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_tb_barbell"
+            app:tint="@color/lumen_hue_green" />
+    </com.vitalflow.app.ui.lumen.RingView>
+
+    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+        <TextView
+            android:id="@+id/tvOptionTitle"
+            style="@style/Widget.VitalFlow.SettingsTitle"
+            android:textColor="@color/lumen_ink"
+            tools:text="Up next: Legs" />
+
+        <TextView
+            android:id="@+id/tvOptionLine"
+            style="@style/Widget.VitalFlow.SettingsSummary"
+            tools:text="The routine you did longest ago" />
+    </LinearLayout>
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_tb_chevron_right"
+        app:tint="@color/lumen_muted" />
+</LinearLayout>

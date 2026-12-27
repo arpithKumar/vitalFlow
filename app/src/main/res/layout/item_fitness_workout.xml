@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A finished workout: opens its details. Health Connect ones carry a small badge. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.VitalFlow.SettingsRow">
+
+    <com.vitalflow.app.ui.lumen.RingView
+        android:id="@+id/ringWorkout"
+        style="@style/Widget.VitalFlow.GlanceRing"
+        app:ringColor="@color/lumen_hue_green"
+        app:ringFill="@color/lumen_wash_green">
+
+        <ImageView
+            android:id="@+id/imgWorkout"
+            style="@style/Widget.VitalFlow.GlanceIcon"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_tb_barbell"
+            app:tint="@color/lumen_hue_green" />
+    </com.vitalflow.app.ui.lumen.RingView>
+
+    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+        <TextView
+            android:id="@+id/tvWorkoutName"
+            style="@style/Widget.VitalFlow.SettingsTitle"
+            android:textColor="@color/lumen_ink"
+            tools:text="Legs" />
+
+        <TextView
+            android:id="@+id/tvWorkoutLine"
+            style="@style/Widget.VitalFlow.SettingsSummary"
+            tools:text="Fri · 52 min · 18 sets" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvWorkoutBadge"
+        style="@style/Widget.VitalFlow.TrendCapsule"
+        android:backgroundTint="@color/lumen_wash_blue"
+        android:text="@string/fitness_from_hc"
+        android:textColor="@color/lumen_ink" />
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginStart="6dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_tb_chevron_right"
+        app:tint="@color/lumen_muted" />
+</LinearLayout>

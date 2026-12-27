@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A routine on the Fitness tab: tap to edit, Start to begin it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.VitalFlow.SettingsRow">
+
+    <com.vitalflow.app.ui.lumen.RingView
+        style="@style/Widget.VitalFlow.GlanceRing"
+        app:ringColor="@color/lumen_hue_green"
+        app:ringFill="@color/lumen_wash_green">
+
+        <ImageView
+            style="@style/Widget.VitalFlow.GlanceIcon"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_tb_barbell"
+            app:tint="@color/lumen_hue_green" />
+    </com.vitalflow.app.ui.lumen.RingView>
+
+    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+        <TextView
+            android:id="@+id/tvRoutineName"
+            style="@style/Widget.VitalFlow.SettingsTitle"
+            android:textColor="@color/lumen_ink"
+            tools:text="Legs" />
+
+        <TextView
+            android:id="@+id/tvRoutineLine"
+            style="@style/Widget.VitalFlow.SettingsSummary"
+            tools:text="5 exercises · last Fri" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnRoutineStart"
+        style="@style/Widget.VitalFlow.ActionCapsule"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/fitness_start"
+        app:icon="@drawable/ic_tb_player_play" />
+</LinearLayout>

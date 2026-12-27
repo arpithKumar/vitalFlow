@@ -125,6 +125,12 @@ last 7 days' taken/skipped counts **by medicine name**; up to three readings per
 30 days; and the cycle day (`ui/chatbot/ChatLogs`). Still no name, email or account id. The
 emergency check runs on the typed words before anything is gathered or sent.
 
+Fitness (27 Dec 2026): the training coach (`AiTask.FITNESS_COACH`, owner only) gets your
+training as plain lines (`data/fitness/FitnessForAi`: this week and the 4 before against the
+weekly goal, recent workouts, each exercise's best and last set in kg); no name, no body weight.
+The same lines go with chat messages and "Summarise my week", and into the report summary, only
+while Fitness is one of your focus areas. Workouts logged for family members are never sent.
+
 Voice (16 Dec 2026): the spoken words and the medicine list (names, and which have a dose still due
 today) are sent. Besides water, food and doses, voice can log mood, a reading (heart rate, blood
 pressure, SpO2, weight; checked with the same bounds as typing) and "period started"; nothing is

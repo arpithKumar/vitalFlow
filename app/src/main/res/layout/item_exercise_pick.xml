@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An exercise in the Add exercise sheet: tap to pick (a tick shows), several at once. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.VitalFlow.SettingsRow">
+
+    <com.vitalflow.app.ui.lumen.RingView
+        android:id="@+id/ringPick"
+        style="@style/Widget.VitalFlow.GlanceRing"
+        app:ringColor="@color/lumen_hue_green"
+        app:ringFill="@color/lumen_wash_green">
+
+        <ImageView
+            android:id="@+id/imgPick"
+            style="@style/Widget.VitalFlow.GlanceIcon"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_tb_barbell"
+            app:tint="@color/lumen_hue_green" />
+    </com.vitalflow.app.ui.lumen.RingView>
+
+    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+        <TextView
+            android:id="@+id/tvPickName"
+            style="@style/Widget.VitalFlow.SettingsTitle"
+            android:textColor="@color/lumen_ink"
+            tools:text="Leg press" />
+
+        <TextView
+            android:id="@+id/tvPickLine"
+            style="@style/Widget.VitalFlow.SettingsSummary"
+            tools:text="Legs · Machine" />
+    </LinearLayout>
+
+    <CheckBox
+        android:id="@+id/checkPick"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:clickable="false"
+        android:focusable="false"
+        android:importantForAccessibility="no"
+        app:buttonTint="@color/lumen_hue_green" />
+</LinearLayout>

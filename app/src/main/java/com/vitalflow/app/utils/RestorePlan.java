@@ -99,6 +99,18 @@ public final class RestorePlan {
             historyKeys.add(key(h));
         }
 
+        // Workouts and sets by ID; a set comes back only with its workout (on the phone or in this restore).
+        Set<String> workoutIds = new HashSet<>();
+        for (com.vitalflow.app.data.fitness.Workout w : phone.workouts) workoutIds.add(w.id);
+        for (com.vitalflow.app.data.fitness.Workout w : file.workouts) {
+            if (workoutIds.add(w.id)) plan.workouts.add(w);
+        }
+        Set<String> setIds = new HashSet<>();
+        for (com.vitalflow.app.data.fitness.WorkoutSet set : phone.sets) setIds.add(set.id);
+        for (com.vitalflow.app.data.fitness.WorkoutSet set : file.sets) {
+            if (workoutIds.contains(set.workoutId) && setIds.add(set.id)) plan.sets.add(set);
+        }
+
         plan.waterGoalMl = file.waterGoalMl;
         plan.sleepGoalHours = file.sleepGoalHours;
         return plan;

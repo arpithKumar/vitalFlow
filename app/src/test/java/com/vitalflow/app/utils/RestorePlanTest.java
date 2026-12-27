@@ -164,4 +164,24 @@ public class RestorePlanTest {
         assertEquals("23:15", d.getSleepStart());
         assertTrue(d.isSleepByUser());
     }
+
+    @Test
+    public void workouts_onlyNewOnesAreAdded_andSetsOnlyWithTheirWorkout() {
+        ExcelBackup.Data phone = new ExcelBackup.Data();
+        phone.workouts.add(new com.vitalflow.app.data.fitness.Workout("w1", "", "Legs (edited)"));
+        phone.sets.add(new com.vitalflow.app.data.fitness.WorkoutSet("s1", "w1", "", "squat", "Squat"));
+        ExcelBackup.Data file = new ExcelBackup.Data();
+        file.workouts.add(new com.vitalflow.app.data.fitness.Workout("w1", "", "Legs"));
+        file.workouts.add(new com.vitalflow.app.data.fitness.Workout("w2", "", "Push"));
+        file.sets.add(new com.vitalflow.app.data.fitness.WorkoutSet("s1", "w1", "", "squat", "Squat"));
+        file.sets.add(new com.vitalflow.app.data.fitness.WorkoutSet("s2", "w2", "", "bench", "Bench"));
+        file.sets.add(new com.vitalflow.app.data.fitness.WorkoutSet("s3", "gone", "", "row", "Row"));
+
+        ExcelBackup.Data plan = RestorePlan.of(file, phone);
+
+        assertEquals(1, plan.workouts.size());
+        assertEquals("w2", plan.workouts.get(0).id);
+        assertEquals(1, plan.sets.size());
+        assertEquals("s2", plan.sets.get(0).id);
+    }
 }

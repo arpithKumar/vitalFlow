@@ -60,6 +60,7 @@ public class ReportViewModel extends ViewModel {
     /** How regular the cycle is, from all period logs (the report itself lists the latest three). */
     private final MutableLiveData<CycleRegularity.Level> regularity = new MutableLiveData<>(CycleRegularity.Level.UNKNOWN);
     private final com.vitalflow.app.data.people.PeopleRepository people;
+    private final com.vitalflow.app.data.fitness.FitnessRepository fitness;
     private final OnlyOnce<Report> exported = new OnlyOnce<>();
     private final OnlyOnce<String> reportedErrors = new OnlyOnce<>();
 
@@ -67,8 +68,10 @@ public class ReportViewModel extends ViewModel {
     public ReportViewModel(@ApplicationContext Context app, DailyHealthRepository days, CycleRepository cycle,
                            MedicationRepository medications, VitalsRepository vitals, DataTransfer dataTransfer,
                            GeminiRepository geminiRepository,
-                           com.vitalflow.app.data.people.PeopleRepository people) {
+                           com.vitalflow.app.data.people.PeopleRepository people,
+                           com.vitalflow.app.data.fitness.FitnessRepository fitness) {
         this.people = people;
+        this.fitness = fitness;
         this.app = app;
         this.days = days;
         this.cycle = cycle;
@@ -143,27 +146,48 @@ public class ReportViewModel extends ViewModel {
                 .map(list -> list.stream()
                         .sorted((v1, v2) -> Long.compare(v2.getTimestamp(), v1.getTimestamp()))
                         .collect(Collectors.toList()));
+        // Training: the shown person's, when Fitness is shown for them (your focus areas, or what's tracked for them).
+        String whose = shown != null ? shown.id : com.vitalflow.app.data.people.Person.YOU;
+        boolean withFitness = shown != null ? shown.tracks("Fitness")
+                : com.vitalflow.app.data.account.FocusAreas.read(app).has(com.vitalflow.app.data.account.FocusChoice.FITNESS);
+        Single<List<com.vitalflow.app.data.fitness.Workout>> workoutSource = withFitness
+                ? fitness.workoutsOf(whose) : Single.just(new java.util.ArrayList<>());
+        Single<List<com.vitalflow.app.data.fitness.WorkoutSet>> setSource = withFitness
+                ? fitness.setsOf(whose) : Single.just(new java.util.ArrayList<>());
         disposables.add(cycle.allOnce().subscribeOn(Schedulers.io())
                 .map(CycleRegularity::level)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(regularity::setValue, e -> AppLog.warn("ReportViewModel", "Cycle regularity not worked out", e)));
 
         disposables.add(
-                Single.zip(healthSource, cycleSource, medSource, vitalSource, historySource,
-                                (health, cycles, meds, all, history) -> new RawData(health, cycles, meds,
-                                        all.subList(0, Math.min(10, all.size())), LatestVitals.of(all), history))
+                Single.zip(healthSource, cycleSource, medSource, vitalSource, historySource, workoutSource, setSource,
+                                (health, cycles, meds, all, history, workouts, sets) -> {
+                                    RawData raw = new RawData(health, cycles, meds,
+                                            all.subList(0, Math.min(10, all.size())), LatestVitals.of(all), history);
+                                    if (withFitness) {
+                                        raw.workouts = workouts;
+                                        raw.sets = sets;
+                                        raw.fitness = com.vitalflow.app.data.fitness.FitnessFigures.of(workouts, sets,
+                                                com.vitalflow.app.data.fitness.FitnessSettings.of(app).weekGoal(),
+                                                LocalDate.now(), java.time.ZoneId.systemDefault());
+                                    }
+                                    return raw;
+                                })
                         .flatMap(data -> {
                             if (shown != null) {
                                 Report report = new Report(userName, data.cycles, data.health, data.vitals, data.meds,
                                         app.getString(R.string.report_summary_family, shown.firstName()));
                                 report.latestVitals = data.latest;
                                 report.medicineHistory = data.history;
+                                report.fitness = data.fitness;
                                 return Single.just(report);
                             }
                             // The AI gets the logged numbers only: no name or account details.
                             LocalDate today = LocalDate.now();
                             LocalDate start = AiNotice.last30DaysStart(today);
-                            String loggedData = buildLoggedData(data.health, data.cycles, data.vitals, data.meds);
+                            String loggedData = buildLoggedData(data.health, data.cycles, data.vitals, data.meds)
+                                    + (data.fitness != null ? "Training:\n" + com.vitalflow.app.data.fitness.FitnessForAi.text(
+                                    data.workouts, data.sets, data.fitness.weekGoal(), today, java.time.ZoneId.systemDefault()) : "");
                             String period = start + " to " + today;
 
                             return Single.<Report>create(emitter ->
@@ -174,6 +198,7 @@ public class ReportViewModel extends ViewModel {
                                             report.aiNotice = AiNotice.report(start, today, Locale.getDefault());
                                             report.latestVitals = data.latest;
                                             report.medicineHistory = data.history;
+                                report.fitness = data.fitness;
                                             emitter.onSuccess(report);
                                         }
 
@@ -186,6 +211,7 @@ public class ReportViewModel extends ViewModel {
                                             Report report = new Report(userName, data.cycles, data.health, data.vitals, data.meds, summary);
                                             report.latestVitals = data.latest;
                                             report.medicineHistory = data.history;
+                                report.fitness = data.fitness;
                                             emitter.onSuccess(report);
                                         }
                                     }));
@@ -212,6 +238,9 @@ public class ReportViewModel extends ViewModel {
         List<Vital> vitals;
         List<Vital> latest;
         List<MedicationHistory> history;
+        @androidx.annotation.Nullable com.vitalflow.app.data.fitness.FitnessFigures fitness;
+        List<com.vitalflow.app.data.fitness.Workout> workouts = new java.util.ArrayList<>();
+        List<com.vitalflow.app.data.fitness.WorkoutSet> sets = new java.util.ArrayList<>();
 
         RawData(List<DailyHealth> h, List<PeriodLog> c, List<Medication> m, List<Vital> v, List<Vital> latest,
                 List<MedicationHistory> history) {

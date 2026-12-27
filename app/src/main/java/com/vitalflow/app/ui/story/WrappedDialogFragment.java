@@ -58,6 +58,8 @@ public class WrappedDialogFragment extends DialogFragment {
     @Inject
     DailyHealthRepository days;
     @Inject
+    com.vitalflow.app.data.fitness.FitnessRepository fitness;
+    @Inject
     GeminiRepository geminiRepository;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
@@ -110,7 +112,7 @@ public class WrappedDialogFragment extends DialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        bars = new LinearProgressIndicator[]{binding.progress1, binding.progress2, binding.progress3};
+        bars = new LinearProgressIndicator[]{binding.progress1, binding.progress2, binding.progress3, binding.progress4};
         binding.btnClose.setOnClickListener(v -> dismiss());
         int basePadding = binding.recapTop.getPaddingTop();
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
@@ -156,18 +158,26 @@ public class WrappedDialogFragment extends DialogFragment {
     private void load() {
         YearMonth last = YearMonth.now().minusMonths(1);
         month = last.format(DateTimeFormatter.ofPattern("MMMM", Locale.getDefault()));
-        disposables.add(days.monthOf(Person.YOU, last.toString())
+        // Your workouts too, while Fitness is one of your focus areas (the recap is yours only).
+        boolean withFitness = com.vitalflow.app.data.account.FocusAreas.read(requireContext())
+                .has(com.vitalflow.app.data.account.FocusChoice.FITNESS);
+        io.reactivex.rxjava3.core.Single<java.util.List<com.vitalflow.app.data.fitness.Workout>> workouts = withFitness
+                ? fitness.workoutsOf(Person.YOU) : io.reactivex.rxjava3.core.Single.just(new java.util.ArrayList<>());
+        disposables.add(io.reactivex.rxjava3.core.Single.zip(days.monthOf(Person.YOU, last.toString()), workouts,
+                        (list, all) -> new Object[]{RecapFigures.of(list),
+                                com.vitalflow.app.data.fitness.MonthTraining.of(all, last, java.time.ZoneId.systemDefault())})
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(list -> {
+                .subscribe(both -> {
                     if (binding == null) return;
-                    RecapFigures figures = RecapFigures.of(list);
-                    if (!figures.hasData()) showNothing();
-                    else build(figures);
+                    RecapFigures figures = (RecapFigures) both[0];
+                    com.vitalflow.app.data.fitness.MonthTraining training = (com.vitalflow.app.data.fitness.MonthTraining) both[1];
+                    if (!figures.hasData() && !training.any()) showNothing();
+                    else build(figures, training);
                 }, e -> AppLog.error("Wrapped", "Month summary not loaded", e)));
     }
 
-    private void build(RecapFigures f) {
+    private void build(RecapFigures f, com.vitalflow.app.data.fitness.MonthTraining training) {
         Context c = requireContext();
         Locale locale = Locale.getDefault();
         NumberFormat number = NumberFormat.getIntegerInstance(locale);
@@ -182,6 +192,11 @@ public class WrappedDialogFragment extends DialogFragment {
             pages.add(new Page(R.color.lumen_wash_green, R.color.lumen_hue_green, R.drawable.ic_tb_walk,
                     number.format(f.steps()), c.getString(R.string.recap_steps_title),
                     c.getString(R.string.recap_steps_body, number.format(f.stepsPerDay())), false));
+        if (training.any())
+            pages.add(new Page(R.color.lumen_wash_green, R.color.lumen_hue_green, R.drawable.ic_tb_barbell,
+                    number.format(training.workouts()),
+                    c.getResources().getQuantityString(R.plurals.recap_workouts_title, training.workouts()),
+                    c.getString(R.string.recap_workouts_body, com.vitalflow.app.ui.fitness.FitnessFormat.duration(c, training.minutes())), false));
         pages.add(new Page(R.color.lumen_wash_violet, R.color.lumen_hue_violet, R.drawable.ic_tb_sparkles,
                 "", c.getString(R.string.recap_ai_title), c.getString(R.string.recap_ai_waiting), true));
         // One bar per page.
@@ -189,18 +204,19 @@ public class WrappedDialogFragment extends DialogFragment {
             bars[i].setVisibility(i < pages.size() ? View.VISIBLE : View.GONE);
         ready = true;
         show(0);
-        askForSummary(f);
+        askForSummary(f, training);
     }
 
     /**
      * The last page's sentence; the plain message if the AI is off or can't answer.
      */
-    private void askForSummary(RecapFigures f) {
+    private void askForSummary(RecapFigures f, com.vitalflow.app.data.fitness.MonthTraining training) {
         // Only your focus areas go to the AI: steps only when Steps is one.
         boolean steps = com.vitalflow.app.data.account.FocusAreas.read(requireContext())
                 .has(com.vitalflow.app.data.account.FocusChoice.STEPS);
         String stats = "Month: " + month + "." + (steps ? " Total steps: " + f.steps() + "." : "")
-                + " Total water: " + f.waterMl() + " ml.";
+                + " Total water: " + f.waterMl() + " ml."
+                + (training.any() ? " Workouts: " + training.workouts() + ", " + training.minutes() + " minutes in all." : "");
         geminiRepository.getDailyTip(stats, new GeminiRepository.GeminiCallback() {
             @Override
             public void onSuccess(String tip) {

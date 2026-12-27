@@ -22,6 +22,9 @@ public class Report {
     /** Summary of the logs: written by the AI, or a message saying why there is none. */
     public String aiSummary;
 
+    /** Training in the last 30 days; null when Fitness isn't shown for this person. */
+    public com.vitalflow.app.data.fitness.FitnessFigures fitness;
+
     /** "AI-generated from your own logs, … Not medical advice."; null when the AI didn't write the summary. */
     public String aiNotice;
 

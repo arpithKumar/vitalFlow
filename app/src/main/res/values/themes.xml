@@ -442,6 +442,35 @@
 
     <!-- ═══════════════ Home (Lumen v5) ═══════════════ -->
     <!-- Section title on the page: Fraunces, no card around it -->
+    <!-- A big number and its label on Workout done -->
+    <style name="Widget.VitalFlow.FitnessStat" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/fraunces</item>
+        <item name="android:textColor">@color/lumen_ink</item>
+        <item name="android:textSize">26sp</item>
+    </style>
+
+    <style name="Widget.VitalFlow.FitnessStatLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/lumen_muted</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- +30 s and Skip on the rest timer's ink bar -->
+    <style name="Widget.VitalFlow.RestButton" parent="Widget.Material3.Button.OutlinedButton.Icon">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textColor">@color/lumen_paper</item>
+        <item name="iconTint">@color/lumen_paper</item>
+        <item name="iconSize">16dp</item>
+        <item name="strokeColor">@color/lumen_paper</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.VitalFlow.Capsule</item>
+        <item name="android:stateListAnimator">@animator/lumen_press</item>
+    </style>
+
     <style name="Widget.VitalFlow.HomeSectionTitle" parent="">
         <item name="android:layout_height">wrap_content</item>
         <item name="android:fontFamily">@font/fraunces</item>

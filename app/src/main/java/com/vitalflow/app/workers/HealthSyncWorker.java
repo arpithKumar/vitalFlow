@@ -20,6 +20,12 @@ import com.vitalflow.app.data.entity.Vital;
 import com.vitalflow.app.utils.HealthConnectManager;
 import com.vitalflow.app.utils.HealthConnectVitals;
 import com.vitalflow.app.utils.DateKeys;
+import com.vitalflow.app.data.account.FocusAreas;
+import com.vitalflow.app.data.account.FocusChoice;
+import com.vitalflow.app.data.fitness.FitnessDao;
+import com.vitalflow.app.data.fitness.FitnessSettings;
+import com.vitalflow.app.data.fitness.Workout;
+import com.vitalflow.app.widget.WidgetEntryPoint;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -45,6 +51,7 @@ public class HealthSyncWorker extends Worker {
 
     /** Account setting (erased on log out): Health Connect changes up to this time are imported. */
     private static final String KEY_VITALS_CHANGED_AFTER = "hc_vitals_changed_after";
+    private static final String KEY_WORKOUTS_CHANGED_AFTER = "hc_workouts_changed_after";
 
     public HealthSyncWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);
@@ -92,6 +99,7 @@ public class HealthSyncWorker extends Worker {
                         .dailyHeartRate(LocalDate.now(), avgBpm.get(), Instant.now())).blockingAwait();
             }
             importVitals(hcManager, appDao);
+            importWorkouts(hcManager);
             return Result.success();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -125,6 +133,22 @@ public class HealthSyncWorker extends Worker {
             appDao.insertVital(vital).blockingAwait();
         }
         prefs.edit().putLong(KEY_VITALS_CHANGED_AFTER, startedAt.toEpochMilli()).apply();
+    }
+
+    /**
+     * Runs, rides and other sessions from Health Connect, as your workouts (read-only), while Fitness
+     * is one of your areas and "Workouts from Health Connect" is on. Count toward the weekly goal.
+     */
+    private void importWorkouts(HealthConnectManager hcManager) throws Exception {
+        Context c = getApplicationContext();
+        if (!hcManager.hasHealthConnect() || !FitnessSettings.of(c).healthConnectWorkouts()
+                || !FocusAreas.read(c).has(FocusChoice.FITNESS)) return;
+        SharedPreferences prefs = c.getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
+        Instant startedAt = Instant.now();
+        Instant changedAfter = Instant.ofEpochMilli(prefs.getLong(KEY_WORKOUTS_CHANGED_AFTER, 0));
+        FitnessDao dao = EntryPointAccessors.fromApplication(c, WidgetEntryPoint.class).getFitnessDao();
+        for (Workout w : hcManager.readNewWorkoutsBlocking(changedAfter)) dao.saveWorkout(w).blockingAwait();
+        prefs.edit().putLong(KEY_WORKOUTS_CHANGED_AFTER, startedAt.toEpochMilli()).apply();
     }
 
     @EntryPoint
