@@ -2,6 +2,9 @@ package com.vitalflow.app.data.sync;
 
 import androidx.annotation.Nullable;
 
+import java.util.HashSet;
+import java.util.Set;
+
 /**
  * Decides what happens to one record downloaded from the cloud: the newer change wins, whichever
  * phone made it. A deletion counts as a change at the time it was made.
@@ -37,5 +40,15 @@ public final class SyncMerge {
         }
         if (phoneUpdatedAt == null) return Action.SAVE_CLOUD_COPY;
         return cloudUpdatedAt > phoneUpdatedAt ? Action.SAVE_CLOUD_COPY : Action.KEEP_PHONE_COPY;
+    }
+
+    /**
+     * After downloading the whole backup: records on this phone that the backup does not have at all
+     * (not even as a deletion marker). They were lost from the backup, so they go up again.
+     */
+    public static Set<String> missingInCloud(Set<String> phoneIds, Set<String> cloudIds) {
+        Set<String> missing = new HashSet<>(phoneIds);
+        missing.removeAll(cloudIds);
+        return missing;
     }
 }

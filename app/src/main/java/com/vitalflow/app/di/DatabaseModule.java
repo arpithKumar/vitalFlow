@@ -33,7 +33,8 @@ public class DatabaseModule {
                         Migrations.MIGRATION_9_10,
                         Migrations.MIGRATION_10_11,
                         Migrations.MIGRATION_11_12,
-                        Migrations.MIGRATION_12_13
+                        Migrations.MIGRATION_12_13,
+                        Migrations.MIGRATION_13_14
                 )
                 .fallbackToDestructiveMigration(false) // Crash > silent data wipe
                 .build();

@@ -129,12 +129,27 @@ public final class DoseSchedule {
 
     public static final String MORNING = "Morning";
     public static final String AFTERNOON = "Afternoon";
+    public static final String EVENING = "Evening";
     public static final String NIGHT = "Night";
 
-    /** The Meds filter a dose time belongs to: before noon, noon to 4:59 PM, or 5 PM onwards. */
+    /**
+     * The Meds filter a dose time belongs to: Morning 4:00–11:59, Afternoon 12:00–4:59 PM,
+     * Evening 5:00–8:59 PM, Night 9:00 PM–3:59 (so a 1 AM dose is a night dose).
+     */
     public static String timeOfDay(int minutes) {
+        if (minutes < 4 * 60) return NIGHT;
         if (minutes < 12 * 60) return MORNING;
-        return minutes < 17 * 60 ? AFTERNOON : NIGHT;
+        if (minutes < 17 * 60) return AFTERNOON;
+        return minutes < 21 * 60 ? EVENING : NIGHT;
+    }
+
+    /** The position of the first dose in this part of the day, or null if none falls in it. */
+    @Nullable
+    public static Integer doseIn(List<Integer> doses, String part) {
+        for (int i = 0; i < doses.size(); i++) {
+            if (timeOfDay(doses.get(i)).equals(part)) return i;
+        }
+        return null;
     }
 
     /** Every filter any of these doses belongs to, so a medication shows under each of its times. */

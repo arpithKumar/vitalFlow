@@ -2,6 +2,7 @@ package com.vitalflow.app.ui.home;
 
 import com.vitalflow.app.ui.profile.ProfileFragment;
 import com.vitalflow.app.data.account.ProfilePhoto;
+import androidx.annotation.Nullable;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.core.view.ViewCompat;
 import android.os.Bundle;
@@ -262,6 +263,13 @@ final class HeaderSection extends HomeSection {
      * Today's tip: the AI tip when AI is on (fetched once a day and kept), otherwise the app's own
      * tip from the last week. One source per day, so the text no longer flips between the two.
      */
+    /** The day an AI tip was asked for and has not arrived yet (or failed), so it is asked once. */
+    @Nullable
+    private String tipRequestedFor;
+    /** The day asking for an AI tip failed; the app's own tip is shown for the rest of it. */
+    @Nullable
+    private String tipFailedFor;
+
     void showTip(DailyHealth day) {
         if (binding == null) return;
         Context context = requireContext();
@@ -285,18 +293,38 @@ final class HeaderSection extends HomeSection {
             binding.tvTipText.setText(saved);
             return;
         }
+        // Today's data changes often (each glass of water): ask once while a tip is on its way,
+        // and after a failure keep the app's own tip (which follows today's numbers) for the day.
+        if (today.equals(tipFailedFor)) {
+            showLocalTip(day);
+            return;
+        }
+        if (today.equals(tipRequestedFor)) return;
+        tipRequestedFor = today;
         binding.tvTipText.setText(R.string.home_tip_asking);
-        String stats = String.format(Locale.US, "Water: %dml/%dml, Steps: %d, Sleep: %s, Mood: %d/5",
-                day.getWaterIntakeMl(), day.getWaterGoalMl(), day.getStepCount(), day.getSleepDuration(), day.getMoodRating());
-        viewModel.getGeminiRepository().getDailyTip(stats, new GeminiRepository.GeminiCallback() {
+        // Based on yesterday and the week, not today: the tip is kept all day (TipStats).
+        disposables.add(viewModel.getLastSevenDaysSync()
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(history -> askForTip(prefs, today, day, TipStats.recent(history, today)),
+                        e -> askForTip(prefs, today, day, TipStats.recent(null, today))));
+    }
+
+    private void askForTip(SharedPreferences prefs, String today, DailyHealth day, String recentDays) {
+        if (binding == null) return;
+        viewModel.getGeminiRepository().getDailyTip(recentDays, new GeminiRepository.GeminiCallback() {
             @Override
             public void onSuccess(String tip) {
+                tipRequestedFor = null;
                 prefs.edit().putString("daily_tip_date", today).putString("daily_tip_content", tip).apply();
                 if (binding != null) binding.tvTipText.setText(tip);
             }
 
             @Override
             public void onError(Throwable t) {
+                // Not asked again today after a failure: the app's own tip stands in.
+                tipRequestedFor = null;
+                tipFailedFor = today;
                 if (binding != null) showLocalTip(day);
             }
         });

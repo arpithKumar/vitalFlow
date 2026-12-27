@@ -127,4 +127,25 @@ public final class Migrations {
             database.execSQL("CREATE INDEX IF NOT EXISTS `index_medication_history_timestamp` ON `medication_history` (`timestamp`)");
         }
     };
+
+    // -------------------------------------------------------------------------
+    // v13 → v14
+    // -------------------------------------------------------------------------
+    /**
+     * Dose history joins the cloud backup: each entry gets {@code syncId} (its id in the backup, the
+     * same on every phone), {@code updatedAt} and {@code pendingSync}. Entries already on the phone
+     * get an id made from their row and time, and are uploaded by the next backup.
+     */
+    public static final Migration MIGRATION_13_14 = new Migration(13, 14) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE `medication_history` ADD COLUMN `syncId` TEXT NOT NULL DEFAULT ''");
+            database.execSQL("ALTER TABLE `medication_history` ADD COLUMN `updatedAt` INTEGER NOT NULL DEFAULT 0");
+            database.execSQL("ALTER TABLE `medication_history` ADD COLUMN `pendingSync` INTEGER NOT NULL DEFAULT 0");
+            database.execSQL("UPDATE `medication_history` SET `syncId` = 'h' || `id` || '-' || `timestamp`, "
+                    + "`updatedAt` = `timestamp`, `pendingSync` = 1");
+            database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_medication_history_syncId` "
+                    + "ON `medication_history` (`syncId`)");
+        }
+    };
 }

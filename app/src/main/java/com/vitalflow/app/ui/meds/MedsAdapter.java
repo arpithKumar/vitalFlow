@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 import androidx.annotation.ColorRes;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
@@ -18,9 +19,9 @@ import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.Medication;
 import com.google.android.material.chip.Chip;
 import com.vitalflow.app.databinding.ItemMedicationBinding;
-import com.vitalflow.app.ui.home.NextDose;
 import com.vitalflow.app.utils.DoseSchedule;
 import com.vitalflow.app.utils.NotificationHelper;
+import com.vitalflow.app.utils.RowDose;
 
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
@@ -53,6 +54,18 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
     private List<String> shownContent = new ArrayList<>();
 
     // Database-Driven Update: Just replace the list
+    /** The chosen part of the day ({@code DoseSchedule.MORNING} etc.), or null for All. */
+    @Nullable
+    private String partOfDay;
+
+    public void updateList(List<Medication> newList, @Nullable String part) {
+        boolean partChanged = !java.util.Objects.equals(partOfDay, part);
+        partOfDay = part;
+        updateList(newList);
+        // Rows that stayed show another dose under the new filter.
+        if (partChanged && !list.isEmpty()) notifyItemRangeChanged(0, list.size());
+    }
+
     public void updateList(List<Medication> newList) {
         List<String> oldIds = shownIds;
         List<String> oldContent = shownContent;
@@ -126,7 +139,7 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
         b.imgIcon.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(c, form.wash)));
 
         b.tvMedName.setText(med.getName());
-        showNextDose(b, c, med);
+        showNextDose(b, c, med, partOfDay);
         String dosage = med.getDosage() == null ? "" : med.getDosage().trim();
         b.tvDosage.setText(dosage.isEmpty() ? c.getString(form.label)
                 : c.getString(R.string.meds_dosage_form, dosage, c.getString(form.label)));
@@ -268,24 +281,21 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.MedViewHolder>
                 : date.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM));
     }
 
-    /** The next dose's time; "Overdue · 8:00 AM" in the signal colour once its time has passed. */
-    private static void showNextDose(ItemMedicationBinding b, Context c, Medication med) {
-        String label = nextDoseLabel(med);
-        boolean pending = !"TAKEN".equals(med.getStatus()) && !"SKIPPED".equals(med.getStatus());
-        NextDose.Result next = NextDose.of(java.util.Collections.singletonList(med), java.time.LocalDateTime.now());
-        boolean overdue = pending && next.kind() == NextDose.Kind.OVERDUE;
-        b.tvTime.setText(overdue ? c.getString(R.string.home_overdue, label) : label);
-        b.tvTime.setTextColor(ContextCompat.getColor(c, overdue ? R.color.lumen_signal_text : R.color.lumen_muted));
-    }
-
-    /** The next dose not taken yet today (the last one once all are taken), in the phone's time format. */
-    private static String nextDoseLabel(Medication med) {
-        java.util.List<Integer> doses = com.vitalflow.app.utils.DoseSchedule.forMedication(
+    /**
+     * The dose this row is about and its time; "Overdue · 8:00 AM" in the signal colour once that
+     * dose's time has passed. Under a part of the day it is that part's dose ({@link RowDose}).
+     */
+    private static void showNextDose(ItemMedicationBinding b, Context c, Medication med, @Nullable String part) {
+        java.util.List<Integer> doses = DoseSchedule.forMedication(
                 med.getDoseTimes(), med.getTime(), med.getFrequencyPerDay());
         boolean today = com.vitalflow.app.utils.DateKeys.today().equals(med.getLastActionDate());
-        Integer next = com.vitalflow.app.utils.DoseSchedule.nextDose(doses, today ? med.getTimesTakenToday() : 0);
-        int minutes = next != null ? next : doses.get(doses.size() - 1);
-        return com.vitalflow.app.utils.DoseSchedule.time(minutes)
+        int now = DoseSchedule.minutes(java.time.LocalTime.now());
+        RowDose dose = RowDose.of(doses, today ? med.getTimesTakenToday() : 0, part, now);
+        boolean skipped = today && "SKIPPED".equals(med.getDbStatus());
+        boolean overdue = dose.overdue() && !skipped;
+        String label = DoseSchedule.time(dose.minutes())
                 .format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT));
+        b.tvTime.setText(overdue ? c.getString(R.string.home_overdue, label) : label);
+        b.tvTime.setTextColor(ContextCompat.getColor(c, overdue ? R.color.lumen_signal_text : R.color.lumen_muted));
     }
 }

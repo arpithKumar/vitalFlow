@@ -105,7 +105,7 @@ public class ProfileFragment extends Fragment {
         prefs.registerOnSharedPreferenceChangeListener(lockSettingListener);
 
         StatusBarFit.apply(binding.getRoot(), binding.settingsContent, binding.statusScrim, binding.scrollSettings, null);
-        for (View heading : new View[]{binding.lblCloud, binding.lblAi, binding.lblNotifications, binding.lblPref,
+        for (View heading : new View[]{binding.lblCloud, binding.lblReports, binding.lblAi, binding.lblNotifications, binding.lblPref,
                 binding.lblPrivacy}) {
             ViewCompat.setAccessibilityHeading(heading, true);
         }
@@ -178,8 +178,8 @@ public class ProfileFragment extends Fragment {
             @Override
             public void onSuccess(int itemsRestored) {
                 if (!isAdded()) return;
-                requireActivity().runOnUiThread(() -> Toast.makeText(requireContext(), getResources()
-                        .getQuantityString(R.plurals.settings_restore_done, itemsRestored, itemsRestored), Toast.LENGTH_LONG).show());
+                requireActivity().runOnUiThread(() -> Toast.makeText(requireContext(),
+                        DataImportHelper.doneMessage(requireContext(), itemsRestored), Toast.LENGTH_LONG).show());
             }
 
             @Override

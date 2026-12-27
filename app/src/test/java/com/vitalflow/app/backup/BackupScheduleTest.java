@@ -53,4 +53,33 @@ public class BackupScheduleTest {
         assertEquals(LocalTime.of(2, 0), BackupSchedule.parseTime("bad"));
         assertEquals(LocalTime.of(23, 15), BackupSchedule.parseTime("23:15"));
     }
+
+    private static final LocalTime AT = LocalTime.of(2, 0);
+    private static LocalDateTime dec(int day, int hour, int minute) {
+        return LocalDateTime.of(2026, 12, day, hour, minute);
+    }
+
+    @Test
+    public void nextRun_isTheNextChosenTime() {
+        assertEquals(dec(27, 2, 0), BackupSchedule.nextRun(dec(26, 23, 0), AT, BackupSchedule.Frequency.DAILY, null));
+        assertEquals(dec(28, 2, 0), BackupSchedule.nextRun(dec(27, 2, 0), AT, BackupSchedule.Frequency.DAILY, null));
+    }
+
+    @Test
+    public void nextRun_staysOnTheChosenTime_evenWhenARunWasLate() {
+        // The 02:00 run only got to go at 09:40: the next one is still at 02:00, not 09:40.
+        assertEquals(dec(28, 2, 0), BackupSchedule.nextRun(dec(27, 9, 40), AT, BackupSchedule.Frequency.DAILY, dec(27, 9, 41)));
+    }
+
+    @Test
+    public void nextRun_weekly_countsFromTheLastBackup() {
+        assertEquals(dec(27, 2, 0).plusDays(7),
+                BackupSchedule.nextRun(dec(27, 2, 1), AT, BackupSchedule.Frequency.WEEKLY, dec(27, 2, 1)));
+        // Backed up by hand two days ago: the weekly one comes five days later, not tonight.
+        assertEquals(dec(30, 2, 0),
+                BackupSchedule.nextRun(dec(25, 12, 0), AT, BackupSchedule.Frequency.WEEKLY, dec(23, 12, 0)));
+        // A week has passed since the last one: tonight.
+        assertEquals(dec(27, 2, 0),
+                BackupSchedule.nextRun(dec(26, 12, 0), AT, BackupSchedule.Frequency.WEEKLY, dec(10, 12, 0)));
+    }
 }

@@ -88,14 +88,33 @@ public class MigrationTest {
     }
 
     @Test
-    public void from9To13_runsEveryStep() throws Exception {
+    public void from13To14_givesDoseHistoryBackupIds() throws Exception {
+        try (SupportSQLiteDatabase db = helper.createDatabase(DB, 13)) {
+            db.execSQL("INSERT INTO medication_history (id, medId, medName, action, timestamp) "
+                    + "VALUES (1, 'm1', 'Metformin', 'TAKEN', 1000), (2, 'm1', 'Metformin', 'SKIPPED', 2000)");
+        }
+
+        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 14, true, Migrations.MIGRATION_13_14);
+
+        try (Cursor c = db.query("SELECT syncId, updatedAt, pendingSync FROM medication_history ORDER BY id")) {
+            assertTrue(c.moveToFirst());
+            assertEquals("h1-1000", c.getString(0));
+            assertEquals(1000, c.getLong(1));
+            assertEquals("uploaded by the next backup", 1, c.getInt(2));
+            assertTrue(c.moveToNext());
+            assertEquals("h2-2000", c.getString(0));
+        }
+    }
+
+    @Test
+    public void from9To14_runsEveryStep() throws Exception {
         try (SupportSQLiteDatabase db = helper.createDatabase(DB, 9)) {
             insertMedication(db);
         }
 
-        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 13, true,
+        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 14, true,
                 Migrations.MIGRATION_9_10, Migrations.MIGRATION_10_11, Migrations.MIGRATION_11_12,
-                Migrations.MIGRATION_12_13);
+                Migrations.MIGRATION_12_13, Migrations.MIGRATION_13_14);
 
         try (Cursor c = db.query("SELECT COUNT(*) FROM medications")) {
             assertTrue(c.moveToFirst());

@@ -13,11 +13,6 @@ import android.net.Uri;
 import android.widget.Toast;
 
 import com.vitalflow.app.data.dao.AppDao;
-import com.vitalflow.app.data.entity.DailyHealth;
-import com.vitalflow.app.data.entity.FoodLog;
-import com.vitalflow.app.data.entity.Medication;
-import com.vitalflow.app.data.entity.PeriodLog;
-import com.vitalflow.app.data.entity.Vital;
 
 import com.vitalflow.app.utils.xlsx.XlsxWriter;
 
@@ -26,7 +21,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.List;
 import java.util.Locale;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -34,6 +28,9 @@ import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 public class DataExportHelper {
+
+    /** Settings key of the sleep goal in hours (a float), as set on onboarding and Home. */
+    private static final String SLEEP_GOAL = "sleep_goal_hours";
 
     // Fire and forget: the export should finish and share even if the user leaves the screen.
     @SuppressLint("CheckResult")
@@ -57,69 +54,38 @@ public class DataExportHelper {
     }
 
     private static Uri writeReport(Context context, AppDao appDao) throws IOException {
-        List<Medication> meds = appDao.getAllMedicationsSync().blockingGet();
-        List<Vital> vitals = appDao.getAllVitalsSync().blockingGet();
-        List<DailyHealth> daily = appDao.getAllDailyHealthSync().blockingGet();
-        List<PeriodLog> cycles = appDao.getAllLogsSync().blockingGet();
-        List<FoodLog> food = appDao.getAllFoodLogsSync().blockingGet();
+        ExcelBackup.Data data = new ExcelBackup.Data();
+        data.meds.addAll(appDao.getAllMedicationsSync().blockingGet());
+        data.vitals.addAll(appDao.getAllVitalsSync().blockingGet());
+        data.days.addAll(appDao.getAllDailyHealthSync().blockingGet());
+        data.periods.addAll(appDao.getAllLogsSync().blockingGet());
+        data.food.addAll(appDao.getAllFoodLogsSync().blockingGet());
+        data.history.addAll(appDao.getEveryMedicationHistorySync().blockingGet());
+        data.waterGoalMl = Goals.water(context);
+        android.content.SharedPreferences prefs = context.getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
+        if (prefs.contains(SLEEP_GOAL)) data.sleepGoalHours = prefs.getFloat(SLEEP_GOAL, 8f);
 
         // Lumen look: a soft header row with a hairline, each sheet's tab in its area's colour.
         Context light = PrintColors.light(context);
         XlsxWriter workbook = new XlsxWriter().look(argb(light, R.color.lumen_paper_alt),
                 argb(light, R.color.lumen_ink), argb(light, R.color.lumen_hairline));
+        ExcelBackup.write(data, workbook, new ExcelBackup.Look() {
+            @Override
+            public int tab(String sheet) {
+                return argb(light, switch (sheet) {
+                    case ExcelBackup.MEDICATIONS, ExcelBackup.DOSE_HISTORY -> R.color.lumen_hue_violet;
+                    case ExcelBackup.VITALS -> R.color.lumen_hue_rose;
+                    case ExcelBackup.CYCLE -> R.color.lumen_hue_magenta;
+                    case ExcelBackup.NUTRITION -> R.color.lumen_hue_green;
+                    default -> R.color.lumen_hue_blue;
+                });
+            }
 
-        // Sheet and column names are read back by DataImportHelper: keep them as they are.
-        XlsxWriter.Sheet sheetMeds = workbook.sheet("Medications").tab(argb(light, R.color.lumen_hue_violet)).row(
-                "Name", "Dosage", "Type", "Time", "Frequency/Day",
-                "Scheduled Days", "Start Date", "End Date", "Doctor Name",
-                "Hospital Name", "Pills Left", "Times Taken Today", "Status",
-                "Last Action Date", "Prescription URI (Rx)", "Dose Times", "Repeats");
-        for (Medication m : meds) {
-            sheetMeds.row(
-                    m.getName(),
-                    m.getDosage(),
-                    m.getType() != null ? m.getType() : "Pill",
-                    m.getTime(),
-                    m.getFrequencyPerDay(),
-                    m.getSelectedDays(),
-                    m.getStartDate(),
-                    m.getEndDate(),
-                    m.getDoctorName() != null ? m.getDoctorName() : "",
-                    m.getHospitalName() != null ? m.getHospitalName() : "",
-                    m.getPillsLeft(),
-                    m.getTimesTakenToday(),
-                    m.getDbStatus() != null ? m.getDbStatus() : "PENDING",
-                    m.getLastActionDate() != null ? m.getLastActionDate() : "",
-                    m.getPrescriptionUri() != null ? m.getPrescriptionUri() : "",
-                    DoseSchedule.toText(DoseSchedule.forMedication(m.getDoseTimes(), m.getTime(), m.getFrequencyPerDay())),
-                    m.getRepeatRule() != null ? m.getRepeatRule() : "");
-        }
-
-        XlsxWriter.Sheet sheetVitals = workbook.sheet("Vitals").tab(argb(light, R.color.lumen_hue_rose)).row("Date", "Type", "Value", "Unit", "Context/Notes");
-        for (Vital v : vitals) {
-            sheetVitals.row(
-                    v.getDate(),
-                    v.getType(),
-                    v.getValue1() + (v.getValue2() != null ? "/" + v.getValue2() : ""),
-                    v.getUnit(),
-                    v.getContextTags() + " " + v.getSymptoms());
-        }
-
-        XlsxWriter.Sheet sheetDaily = workbook.sheet("Daily Stats").tab(argb(light, R.color.lumen_hue_blue)).row("Date", "Steps", "Water (ml)", "Sleep", "Mood (1-5)");
-        for (DailyHealth d : daily) {
-            sheetDaily.row(d.getDate(), d.getStepCount(), d.getWaterIntakeMl(), d.getSleepDuration(),
-                    moodName(light, d.getMoodRating()));
-        }
-
-        XlsxWriter.Sheet sheetCycle = workbook.sheet("Cycle History").tab(argb(light, R.color.lumen_hue_magenta)).row("Date", "Flow?", "Intensity", "Symptoms");
-        for (PeriodLog p : cycles) {
-            sheetCycle.row(p.date, p.isFlow ? "Yes" : "No", getIntensityString(p.flowIntensity), p.symptoms);
-        }
-
-        XlsxWriter.Sheet sheetFood = workbook.sheet("Nutrition").tab(argb(light, R.color.lumen_hue_green)).row("Date", "Time", "Food", "Calories", "Macros");
-        for (FoodLog f : food) {
-            sheetFood.row(f.date, f.time, f.foodName, f.calories, f.macros);
-        }
+            @Override
+            public String mood(int rating) {
+                return moodName(light, rating);
+            }
+        });
 
         String fileName = "VitalFlow_Report_" + new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date()) + ".xlsx";
         // Into Downloads from Android 10; before that into the app's exports folder, to be shared.
@@ -131,13 +97,6 @@ public class DataExportHelper {
             workbook.write(out);
         }
         return FileShareUtils.uriFor(context, file);
-    }
-
-    private static String getIntensityString(int intensity) {
-        if (intensity == 1) return "Light";
-        if (intensity == 2) return "Medium";
-        if (intensity == 3) return "Heavy";
-        return "-";
     }
 
     /** The mood as on Home ("Good"), with its number; nothing when none was logged. */

@@ -21,4 +21,12 @@ public class BackupRunTest {
     public void onlineBacksUp() {
         assertEquals(BackupRun.Step.BACK_UP, BackupRun.next(true, true));
     }
+
+    @Test
+    public void aFailedBackup_isTriedTwiceMore_thenReported() {
+        assertEquals(BackupRun.AfterFailure.RETRY, BackupRun.afterFailure(0));
+        assertEquals(BackupRun.AfterFailure.RETRY, BackupRun.afterFailure(1));
+        assertEquals(BackupRun.AfterFailure.REPORT, BackupRun.afterFailure(2));
+        assertEquals(BackupRun.AfterFailure.REPORT, BackupRun.afterFailure(5));
+    }
 }

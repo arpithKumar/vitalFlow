@@ -396,6 +396,89 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/cardRestoreCloud"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_blue"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_cloud_download"
+                        app:tint="@color/lumen_hue_blue" />
+
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/settings_restore_cloud"
+                            android:textColor="@color/lumen_ink" />
+
+                        <TextView
+                            android:id="@+id/tvRestoreCloudStatus"
+                            style="@style/Widget.VitalFlow.SettingsSummary"
+                            android:text="@string/settings_restore_cloud_summary" />
+                    </LinearLayout>
+
+                    <ProgressBar
+                        android:id="@+id/progressRestoreCloud"
+                        style="?android:attr/progressBarStyleSmall"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:indeterminateTint="@color/lumen_hue_blue"
+                        android:visibility="gone" />
+
+                    <ImageView
+                        android:id="@+id/imgRestoreCloudArrow"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_tb_chevron_right"
+                        app:tint="@color/lumen_muted" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/cardImport"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_green"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_upload"
+                        app:tint="@color/lumen_hue_green" />
+
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/settings_restore"
+                            android:textColor="@color/lumen_ink" />
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsSummary"
+                            android:text="@string/settings_restore_summary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_tb_chevron_right"
+                        app:tint="@color/lumen_muted" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/lblReports"
+                    style="@style/Widget.VitalFlow.SettingsGroup"
+                    android:text="@string/settings_group_reports" />
+
+                <LinearLayout
                     android:id="@+id/cardViewReport"
                     style="@style/Widget.VitalFlow.SettingsRow">
 
@@ -457,40 +540,6 @@
 
                     <ImageView
                         android:id="@+id/imgExportArrow"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_tb_chevron_right"
-                        app:tint="@color/lumen_muted" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/cardImport"
-                    style="@style/Widget.VitalFlow.SettingsRow">
-
-                    <ImageView
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:background="@drawable/bg_lumen_circle"
-                        android:backgroundTint="@color/lumen_wash_green"
-                        android:importantForAccessibility="no"
-                        android:padding="9dp"
-                        android:src="@drawable/ic_tb_upload"
-                        app:tint="@color/lumen_hue_green" />
-
-                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
-
-                        <TextView
-                            style="@style/Widget.VitalFlow.SettingsTitle"
-                            android:text="@string/settings_restore"
-                            android:textColor="@color/lumen_ink" />
-
-                        <TextView
-                            style="@style/Widget.VitalFlow.SettingsSummary"
-                            android:text="@string/settings_restore_summary" />
-                    </LinearLayout>
-
-                    <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:importantForAccessibility="no"
