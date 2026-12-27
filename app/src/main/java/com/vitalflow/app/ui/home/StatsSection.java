@@ -59,7 +59,8 @@ final class StatsSection extends HomeSection {
                 DailyHealth day = host.today();
                 if (day != null) {
                     day.setMoodRating(rating);
-                    host.saveDay();
+                    show(day);
+                    host.write(viewModel.setMood(day.getDate(), rating, day.getWaterGoalMl()));
                 }
             });
         }
@@ -111,15 +112,16 @@ final class StatsSection extends HomeSection {
         return Goals.sleepHours(requireContext());
     }
 
-    /** A step count from the sensor or Health Connect; kept when higher (or within a few steps). */
+    /**
+     * A step count from the sensor or Health Connect. Always yours (kept when higher); shown only
+     * while your own Home is shown.
+     */
     void steps(int count) {
+        if (count <= 0) return;
+        host.write(viewModel.yourSteps(requireContext(), host.todayKey(), count));
         DailyHealth day = host.today();
-        if (day == null) return;
-        if (count > day.getStepCount()) {
-            day.setStepCount(count);
-            show(day);
-            host.saveDay();
-        } else if (Math.abs(count - day.getStepCount()) < 5) {
+        if (day == null || !day.getPersonId().isEmpty()) return;
+        if (count > day.getStepCount() || Math.abs(count - day.getStepCount()) < 5) {
             day.setStepCount(count);
             show(day);
         }
@@ -247,13 +249,9 @@ final class StatsSection extends HomeSection {
         });
         healthConnect.readSleep(sleep -> {
             if (getActivity() != null) getActivity().runOnUiThread(() -> {
-                DailyHealth day = host.today();
-                if (day == null) return;
-                // A night the person logged themselves stays theirs.
-                if (sleep.equals("0h 0m") || day.isSleepByUser() || sleep.equals(day.getSleepDuration())) return;
-                day.setSleepDuration(sleep);
-                host.saveDay();
-                show(day);
+                if (sleep.equals("0h 0m") || binding == null) return;
+                // Always yours; a night you logged yourself stays as you logged it (checked in the write).
+                host.write(viewModel.yourSleep(requireContext(), host.todayKey(), sleep));
             });
             return null;
         });

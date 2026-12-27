@@ -59,6 +59,13 @@ public final class MainNavigation implements DefaultLifecycleObserver {
     @Nullable private NavController navController;
     @Nullable private List<Medication> meds;
     private int currentTab = R.id.homeFragment;
+    /** A tab whose dock action runs once it opens (0 = none). */
+    private int pendingAction = 0;
+    /** The waiting action is the dock's second button (scan) rather than its main one. */
+    private boolean pendingSecondary;
+    /** First name of the person shown, or null for you. */
+    @Nullable
+    private String shownName;
     /** A deep link that arrived before the main tabs were reached (cold start); used on reaching Home. */
     @Nullable private String pendingDestination;
 
@@ -82,6 +89,20 @@ public final class MainNavigation implements DefaultLifecycleObserver {
                 .findFragmentById(R.id.nav_host_fragment);
         if (host == null) return;
         navController = host.getNavController();
+        // A tab opened with its action waiting (openTabAndAct): run it once the screen is ready.
+        host.getChildFragmentManager().registerFragmentLifecycleCallbacks(
+                new androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
+                    @Override
+                    public void onFragmentResumed(@NonNull androidx.fragment.app.FragmentManager fm, @NonNull Fragment f) {
+                        if (pendingAction != 0 && f instanceof DockActions && currentDestinationId() == pendingAction) {
+                            pendingAction = 0;
+                            View view = f.getView();
+                            DockActions screen = (DockActions) f;
+                            boolean secondary = pendingSecondary;
+                            if (view != null) view.post(() -> act(screen, secondary));
+                        }
+                    }
+                }, false);
         styleBar();
         binding.screenFrame.setListener(this::onScreenScrolled);
         binding.bottomNav.setOnItemSelectedListener(item -> selectTab(item.getItemId()));
@@ -189,7 +210,33 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         });
     }
 
-    /** Opens a main tab as a tap on the bar would (used by shortcuts on the screens). */
+    /**
+     * Opens a tab and then a dock action: the main one ("Add Mum's first medicine") or, with
+     * {@code secondary}, the second one ("Scan Mum's prescription").
+     */
+    public void openTabAndAct(int tabId, boolean secondary) {
+        if (!isTab(tabId)) return;
+        if (currentDestinationId() == tabId) {
+            DockActions screen = currentScreen();
+            if (screen != null) act(screen, secondary);
+            return;
+        }
+        pendingAction = tabId;
+        pendingSecondary = secondary;
+        openTab(tabId);
+    }
+
+    private static void act(DockActions screen, boolean secondary) {
+        if (secondary) screen.onDockSecondary();
+        else screen.onDockPrimary();
+    }
+
+    /** Whose data is shown ({@code null} = you), for the dock's labels ("Add for Mum"). */
+    public void setShownName(@Nullable String firstName) {
+        shownName = firstName;
+        if (isTab(currentTab)) showDock(currentTab);
+    }
+
     public void openTab(int tabId) {
         if (!isTab(tabId)) return;
         // Already that tab, but a screen opened from it is showing (Settings → Report from Home):
@@ -272,7 +319,8 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         primary.setVisibility(View.VISIBLE);
         secondary.setVisibility(View.GONE);
         if (tabId == R.id.medsFragment) {
-            primary.setText(R.string.dock_add_medication);
+            if (shownName != null) primary.setText(activity.getString(R.string.meds_add_for, shownName));
+            else primary.setText(R.string.dock_add_medication);
             secondary.setIconResource(R.drawable.ic_tb_camera);
             secondary.setContentDescription(activity.getString(R.string.dock_scan_prescription));
             secondary.setVisibility(View.VISIBLE);

@@ -68,6 +68,8 @@ public class MainActivity extends AppCompatActivity
     AppLock appLock;
     @Inject
     LocalAccountData localAccountData;
+    @Inject
+    com.vitalflow.app.data.people.PeopleRepository people;
 
     private ActivityMainBinding binding;
     private MainNavigation navigation;
@@ -100,7 +102,12 @@ public class MainActivity extends AppCompatActivity
         lockPrompt = createLockPrompt();
 
         navigation = new MainNavigation(this, binding, medications.all(), this::onScreenChanged);
-        binding.aiOrb.setOnClickListener(v -> chatManager.open(binding.aiOrb));
+        binding.aiOrb.setOnClickListener(v -> {
+            if (!showAssistantIsYours()) chatManager.open(binding.aiOrb);
+        });
+        // The dock names whoever is shown ("Add for Mum"); nobody added: as before.
+        people.shown().observe(this, shown -> navigation.setShownName(
+                shown.person() != null ? shown.person().firstName() : null));
         new ConnectionStatusBar(this, binding.bannerOffline);
 
         // A notification tapped while the app was closed. If the activity is recreated before
@@ -146,7 +153,7 @@ public class MainActivity extends AppCompatActivity
 
     /** Opens the assistant with a question, as if it had been typed in the chat (Home's voice button). */
     public void askAssistant(String question) {
-        if (chatManager != null) chatManager.openAndAsk(binding.aiOrb, question);
+        if (chatManager != null && !showAssistantIsYours()) chatManager.openAndAsk(binding.aiOrb, question);
     }
 
     private void onScreenChanged(int destinationId) {
@@ -275,7 +282,23 @@ public class MainActivity extends AppCompatActivity
     }
 
     @Override
+    public void openTabAndAct(int tabId, boolean secondary) {
+        if (navigation != null) navigation.openTabAndAct(tabId, secondary);
+    }
+
+    @Override
     public void showBarsNow() {
         if (navigation != null) navigation.showBarsNow();
+    }
+
+    /**
+     * While someone else is shown the assistant stays closed (it only helps with your own health) and
+     * a sheet says so, with "Switch to you". Returns whether it was shown.
+     */
+    private boolean showAssistantIsYours() {
+        com.vitalflow.app.data.people.Person shown = people.shownNow();
+        if (shown == null) return false;
+        com.vitalflow.app.ui.people.AssistantYoursSheet.showFor(getSupportFragmentManager(), shown.firstName());
+        return true;
     }
 }

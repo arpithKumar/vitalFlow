@@ -11,8 +11,17 @@ public interface TabSwitcher {
 
     void openTab(@IdRes int tabId);
 
+    /** Opens the tab, then its main (or second) dock action, as if the button was tapped (Add for Mum). */
+    default void openTabAndAct(@IdRes int tabId, boolean secondary) {
+        openTab(tabId);
+    }
+
     /** Opens the tab from a screen inside the main activity; does nothing elsewhere. */
     static void open(Fragment from, @IdRes int tabId) {
         if (from.getActivity() instanceof TabSwitcher) ((TabSwitcher) from.getActivity()).openTab(tabId);
+    }
+
+    static void openAndAct(Fragment from, @IdRes int tabId) {
+        if (from.getActivity() instanceof TabSwitcher) ((TabSwitcher) from.getActivity()).openTabAndAct(tabId, false);
     }
 }

@@ -45,6 +45,12 @@ import dagger.hilt.android.AndroidEntryPoint;
 @AndroidEntryPoint
 public class MedsFragment extends Fragment implements DockActions {
 
+    @javax.inject.Inject
+    com.vitalflow.app.data.people.PeopleRepository people;
+
+    @javax.inject.Inject
+    com.vitalflow.app.data.people.CurrentPerson currentPerson;
+
     private MedsViewModel viewModel;
     private GeminiRepository geminiRepository;
 
@@ -86,6 +92,8 @@ public class MedsFragment extends Fragment implements DockActions {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        com.vitalflow.app.ui.people.WhoseBanner.bind(getViewLifecycleOwner(), binding.whose, people, currentPerson,
+                com.vitalflow.app.R.string.whose_meds, "Medicines");
         viewModel = new ViewModelProvider(this).get(MedsViewModel.class);
         geminiRepository = viewModel.getGeminiRepository();
 
@@ -204,8 +212,14 @@ public class MedsFragment extends Fragment implements DockActions {
 
         if (filteredList.isEmpty() && !hasInactive) {
             if (allMeds.isEmpty()) {
-                binding.tvEmptyTitle.setText(R.string.meds_empty_title);
-                binding.tvEmptySubtitle.setText(R.string.meds_empty_hint);
+                com.vitalflow.app.data.people.Person shown = people.shownNow();
+                if (shown != null) {
+                    binding.tvEmptyTitle.setText(getString(R.string.meds_empty_for, shown.firstName()));
+                    binding.tvEmptySubtitle.setText(R.string.meds_empty_for_body);
+                } else {
+                    binding.tvEmptyTitle.setText(R.string.meds_empty_title);
+                    binding.tvEmptySubtitle.setText(R.string.meds_empty_hint);
+                }
                 binding.scrollFilters.setVisibility(View.GONE);
                 binding.tvSwipeHint.setVisibility(View.GONE);
             } else {

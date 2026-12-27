@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Whose data a screen shows, in that person's colour, while someone else is shown
+     (docs/design/lumen-v5-family-emergency-fitness.html part 2). Filled by ui/people/WhoseBanner. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/whoseBanner"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:background="@drawable/bg_bubble"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingVertical="6dp"
+    android:paddingStart="12dp"
+    android:paddingEnd="4dp"
+    android:visibility="gone"
+    tools:backgroundTint="@color/lumen_wash_rose"
+    tools:visibility="visible">
+
+    <TextView
+        android:id="@+id/tvWhoseInitial"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="@drawable/bg_lumen_circle"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:textStyle="bold"
+        app:autoSizeMaxTextSize="15sp"
+        app:autoSizeMinTextSize="9sp"
+        app:autoSizeTextType="uniform"
+        tools:backgroundTint="@color/lumen_hue_rose"
+        tools:text="M" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/tvWhoseText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:lineSpacingMultiplier="1.2"
+        android:textColor="@color/lumen_ink"
+        android:textSize="13sp"
+        tools:text="You're looking at Mum's medicines. Doses you mark here are hers." />
+
+    <!-- Shown when this area isn't tracked for them: turns it on -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnWhoseTrack"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:minWidth="48dp"
+        android:paddingStart="0dp"
+        android:paddingEnd="12dp"
+        android:textAllCaps="false"
+        android:textColor="@color/lumen_ink"
+        android:visibility="gone"
+        app:icon="@drawable/ic_tb_plus"
+        app:iconSize="16dp"
+        app:iconTint="@color/lumen_ink"
+        tools:text="Track Cycle" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnWhoseSwitch"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:minWidth="48dp"
+        android:text="@string/whose_switch_back"
+        android:textAllCaps="false"
+        android:textColor="@color/lumen_ink"
+        app:icon="@drawable/ic_tb_user"
+        app:iconSize="16dp"
+        app:iconTint="@color/lumen_ink" />
+</LinearLayout>

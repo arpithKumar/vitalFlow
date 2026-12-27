@@ -46,7 +46,7 @@ public class MedReminderReceiver extends BroadcastReceiver {
         Schedulers.io().scheduleDirect(() -> {
             try {
                 Medication med = dao.getMedicationById(medId).blockingGet();
-                remindIfDue(context, med, index);
+                remindIfDue(context, med, index, dao.personNameNow(med.getPersonId()));
                 scheduler.scheduleNext(med, index);
             } catch (Exception e) {
                 // A medication deleted since the alarm was set has nothing to remind about.
@@ -57,7 +57,7 @@ public class MedReminderReceiver extends BroadcastReceiver {
         });
     }
 
-    private static void remindIfDue(Context context, Medication med, int index) {
+    private static void remindIfDue(Context context, Medication med, int index, @androidx.annotation.Nullable String person) {
         LocalDate today = LocalDate.now();
         if (!MedSchedule.isScheduledOn(med, today)) return;
         boolean actedToday = DateKeys.day(today).equals(med.getLastActionDate());
@@ -68,9 +68,9 @@ public class MedReminderReceiver extends BroadcastReceiver {
         List<Integer> doses = MedReminderScheduler.dosesOf(med);
         if (index >= doses.size()) return;
         String at = DoseSchedule.time(doses.get(index)).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT));
-        NotificationHelper.sendMedicationReminder(context, med, at);
+        NotificationHelper.sendMedicationReminder(context, med, at, person);
         if (med.getPillsLeft() > 0 && med.getPillsLeft() <= LOW_STOCK) {
-            NotificationHelper.sendLowStockAlert(context, med.getName(), med.getPillsLeft());
+            NotificationHelper.sendLowStockAlert(context, NotificationHelper.forPerson(context, person, med.getName()), med.getPillsLeft());
         }
     }
 }

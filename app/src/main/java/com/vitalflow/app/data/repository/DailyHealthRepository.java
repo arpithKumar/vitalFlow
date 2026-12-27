@@ -92,6 +92,20 @@ public class DailyHealthRepository {
         return dao.resetWater(person.get(), date, goalMl, System.currentTimeMillis());
     }
 
+    public Completable setWaterGoal(String date, int goalMl) {
+        return dao.setWaterGoal(person.get(), date, goalMl, System.currentTimeMillis());
+    }
+
+    /** Steps from this phone (sensor or Health Connect): always yours, kept only when higher. */
+    public Completable yourSteps(String date, long steps, int yourGoalMl) {
+        return dao.applyHealthConnect(date, steps, null, yourGoalMl, System.currentTimeMillis());
+    }
+
+    /** Sleep from Health Connect: always yours; a night you logged yourself stays as you logged it. */
+    public Completable yourSleep(String date, String sleep, int yourGoalMl) {
+        return dao.applyHealthConnect(date, null, sleep, yourGoalMl, System.currentTimeMillis());
+    }
+
     public Completable setMood(String date, int mood, int goalMl) {
         return dao.setMood(person.get(), date, mood, goalMl, System.currentTimeMillis());
     }

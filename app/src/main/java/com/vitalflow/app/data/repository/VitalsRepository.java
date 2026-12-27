@@ -44,7 +44,14 @@ public class VitalsRepository {
         return Transformations.switchMap(person.id(), p -> dao.getLatestVital(p, type));
     }
 
+    /** Saves a reading as it is (Health Connect's are yours; an undone delete keeps its person). */
     public Completable save(Vital vital) {
+        return dao.insertVital(vital);
+    }
+
+    /** A new reading typed or spoken: it belongs to whoever is shown. */
+    public Completable add(Vital vital) {
+        vital.setPersonId(person.get());
         return dao.insertVital(vital);
     }
 

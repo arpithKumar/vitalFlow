@@ -24,9 +24,13 @@ public class Person {
     public static final String YOU = "";
 
     /** Who they are to you; stored by these English names, shown by label. */
-    public static final List<String> RELATIONS = Arrays.asList("Parent", "Child", "Partner", "Sibling", "Other");
+    public static final List<String> RELATIONS = Arrays.asList("Parent", "Child", "Partner", "Other");
     /** Their colour on every screen; stored by name. */
     public static final List<String> HUES = Arrays.asList("rose", "violet", "blue", "green", "amber");
+    /** What can be tracked for them; stored by these English names, comma-separated in {@link #tracks}. */
+    public static final List<String> AREAS = Arrays.asList("Medicines", "Water", "Readings", "Cycle", "Fitness");
+    public static final String DEFAULT_TRACKS = "Medicines,Water,Readings";
+    public static final int DEFAULT_WATER_ML = 2000;
 
     @PrimaryKey
     @NonNull
@@ -39,6 +43,13 @@ public class Person {
     public int birthYear;
     @NonNull
     public String hue;
+    /** What is tracked for them ({@link #AREAS}, comma-separated); the rest is hidden while they are shown. */
+    @NonNull
+    @ColumnInfo(defaultValue = DEFAULT_TRACKS)
+    public String tracks = DEFAULT_TRACKS;
+    /** Their daily water goal (yours is a setting, utils/Goals). */
+    @ColumnInfo(defaultValue = "2000")
+    public int waterGoalMl = DEFAULT_WATER_ML;
     @ColumnInfo(defaultValue = "0")
     public long createdAt;
     /** When this record last changed on a phone (ms since 1970); the newer change wins when syncing. */
@@ -67,6 +78,11 @@ public class Person {
         Person p = new Person(UUID.randomUUID().toString(), name.trim(), relation, birthYear, hue);
         p.createdAt = System.currentTimeMillis();
         return p;
+    }
+
+    public boolean tracks(String area) {
+        for (String t : tracks.split(",")) if (t.trim().equals(area)) return true;
+        return false;
     }
 
     /** First name, for buttons ("Save for Mum"). */

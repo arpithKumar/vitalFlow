@@ -1,5 +1,6 @@
 package com.vitalflow.app.ui.profile;
 
+import com.vitalflow.app.data.people.PeopleRepository;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
@@ -48,6 +49,7 @@ public class ProfileFragment extends Fragment {
 
     private static final String EXCEL_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
+    @Inject PeopleRepository people;
     @Inject SyncRepository syncRepository;
     @Inject LocalAccountData localAccountData;
     @Inject DataTransfer dataTransfer;
@@ -106,7 +108,7 @@ public class ProfileFragment extends Fragment {
         prefs.registerOnSharedPreferenceChangeListener(lockSettingListener);
 
         StatusBarFit.apply(binding.getRoot(), binding.settingsContent, binding.statusScrim, binding.scrollSettings, null);
-        for (View heading : new View[]{binding.lblCloud, binding.lblReports, binding.lblAi, binding.lblEmergency, binding.lblNotifications, binding.lblPref,
+        for (View heading : new View[]{binding.lblCloud, binding.lblReports, binding.lblAi, binding.lblFamily, binding.lblEmergency, binding.lblNotifications, binding.lblPref,
                 binding.lblPrivacy}) {
             ViewCompat.setAccessibilityHeading(heading, true);
         }
@@ -120,6 +122,15 @@ public class ProfileFragment extends Fragment {
         binding.cardImport.setOnClickListener(v -> restoreLauncher.launch(EXCEL_TYPE));
         binding.rowMedicalId.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.action_profile_to_medicalId));
+        binding.rowFamily.setOnClickListener(v ->
+                Navigation.findNavController(v).navigate(R.id.action_profile_to_family));
+        people.people().observe(getViewLifecycleOwner(), list -> {
+            if (binding == null) return;
+            java.util.List<String> names = new java.util.ArrayList<>();
+            for (com.vitalflow.app.data.people.Person p : list) names.add(p.firstName());
+            binding.tvFamilySummary.setText(names.isEmpty() ? getString(R.string.family_row_empty)
+                    : android.icu.text.ListFormatter.getInstance().format(names));
+        });
 
         account = new AccountSection(this, binding, syncRepository, localAccountData, dataTransfer);
         backup = new BackupSection(this, binding, syncRepository);

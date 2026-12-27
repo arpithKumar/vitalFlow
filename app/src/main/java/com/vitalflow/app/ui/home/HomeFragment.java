@@ -75,6 +75,12 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 public class HomeFragment extends Fragment implements SensorEventListener {
 
     @Inject
+    com.vitalflow.app.data.people.PeopleRepository people;
+
+    @Inject
+    com.vitalflow.app.data.people.CurrentPerson currentPerson;
+
+    @Inject
     DataTransfer dataTransfer;
 
     private HomeViewModel viewModel;
@@ -178,6 +184,10 @@ public class HomeFragment extends Fragment implements SensorEventListener {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        new com.vitalflow.app.ui.people.PeopleRow(this, binding.scrollPeople, binding.chipGroupPeople, people, currentPerson);
+        com.vitalflow.app.ui.people.WhoseBanner.bind(getViewLifecycleOwner(), binding.whose, people, currentPerson,
+                R.string.whose_home, null);
+        people.shown().observe(getViewLifecycleOwner(), shown -> showYoursOnly(shown.person()));
         viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
         reportViewModel = new ViewModelProvider(this).get(ReportViewModel.class);
         todayKey = DateKeys.today();
@@ -205,21 +215,18 @@ public class HomeFragment extends Fragment implements SensorEventListener {
             stopStatsShimmer();
             if (day == null) {
                 // First open today: make today's row (the observer then shows it).
-                viewModel.insertDailyHealth(new DailyHealth(todayKey, 0, Goals.water(requireContext()), 0, "0h 0m", 0));
+                viewModel.insertDailyHealth(new DailyHealth(todayKey, 0, viewModel.waterGoal(requireContext()), 0, "0h 0m", 0));
                 return;
             }
             currentDay = day;
             // Today follows the goal setting, even when its row came from elsewhere (a sync from
             // another phone, a widget tap or Health Connect before the goal was chosen).
-            int goal = Goals.water(requireContext());
+            int goal = viewModel.waterGoal(requireContext());
             if (todayKey.equals(day.getDate()) && day.getWaterGoalMl() != goal) {
-                day.setWaterGoalMl(goal);
-                saveDay();
+                write(viewModel.setWaterGoal(requireContext(), todayKey, goal));
             }
-            if (sensorStepsToday > day.getStepCount()) {
-                day.setStepCount(sensorStepsToday);
-                saveDay();
-            }
+            // Phone steps are always yours, whoever is shown.
+            if (sensorStepsToday > 0) write(viewModel.yourSteps(requireContext(), todayKey, sensorStepsToday));
             hydration.show(day);
             stats.show(day);
             header.showTip(day);
@@ -255,7 +262,7 @@ public class HomeFragment extends Fragment implements SensorEventListener {
     List<Medication> medications() { return medications; }
     String todayKey() { return todayKey; }
 
-    /** Today's data, or null until it has loaded. Sections change it, then call {@link #saveDay}. */
+    /** Today's data of whoever is shown, or null until it has loaded. Changes go through {@link #write}. */
     @Nullable
     DailyHealth today() { return currentDay; }
 
@@ -266,10 +273,13 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         if (here != null && here.getId() == R.id.homeFragment) nav.navigate(destinationId);
     }
 
-    void saveDay() {
-        if (currentDay == null) return;
+    /**
+     * Runs one change to a day (water, mood, goal, steps, sleep). Each is a single statement, so
+     * changes from widgets, notifications or Health Connect meanwhile are never overwritten.
+     */
+    void write(io.reactivex.rxjava3.core.Completable change) {
         Context app = requireContext().getApplicationContext();
-        disposables.add(viewModel.insertDailyHealthCompletable(currentDay)
+        disposables.add(change
                 .subscribeOn(Schedulers.io())
                 .subscribe(() -> WidgetUpdateHelper.updateWidgets(app),
                         e -> AppLog.error("HomeFragment", "Day not saved", e)));
@@ -414,5 +424,34 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         voiceLog = null;
         dismissLoading();
         binding = null;
+    }
+
+    /**
+     * Parts of Home that are only ever yours (steps and sleep from this phone, the companion, the
+     * streak, the AI tip, food) hide while someone else is shown, and come back as they were.
+     * Areas not tracked for the person shown hide too.
+     */
+    private void showYoursOnly(@androidx.annotation.Nullable com.vitalflow.app.data.people.Person shown) {
+        if (binding == null) return;
+        View[] yours = {binding.tvStreakCount, binding.cardHealthPet, binding.cardSleep, binding.cardSteps,
+                binding.cardWrappedTrigger, binding.cardDailyTip, binding.cardNutrition, binding.cardCalorieChart};
+        for (View v : yours) hideFor(v, shown != null);
+        // What isn't tracked for them hides too (changed in Settings › Family, or the tabs' banners).
+        hideFor(binding.cardHydration, shown != null && !shown.tracks("Water"));
+        hideFor(binding.cardMeds, shown != null && !shown.tracks("Medicines"));
+        hideFor(binding.cardAdherence, shown != null && !shown.tracks("Medicines"));
+        hideFor(binding.cardVitals, shown != null && !shown.tracks("Readings"));
+    }
+
+    /** Hides a part, keeping how it was; shows it again as it was once {@code hide} is false. */
+    private static void hideFor(View v, boolean hide) {
+        Object kept = v.getTag(R.id.tag_yours_visibility);
+        if (hide && kept == null) {
+            v.setTag(R.id.tag_yours_visibility, v.getVisibility());
+            v.setVisibility(View.GONE);
+        } else if (!hide && kept != null) {
+            v.setVisibility((Integer) kept);
+            v.setTag(R.id.tag_yours_visibility, null);
+        }
     }
 }

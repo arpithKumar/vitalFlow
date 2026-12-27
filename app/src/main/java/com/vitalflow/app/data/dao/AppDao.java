@@ -162,6 +162,14 @@ public interface AppDao {
             + "WHERE personId = :personId AND date = :date")
     Completable setMoodOfDay(String personId, String date, int mood, long now);
 
+    @Query("UPDATE daily_health SET waterGoalMl = :goalMl, updatedAt = :now, pendingSync = 1 "
+            + "WHERE personId = :personId AND date = :date AND waterGoalMl != :goalMl")
+    Completable setWaterGoalOfDay(String personId, String date, int goalMl, long now);
+
+    default Completable setWaterGoal(String personId, String date, int goalMl, long now) {
+        return ensureDay(personId, date, goalMl, now).andThen(setWaterGoalOfDay(personId, date, goalMl, now));
+    }
+
     /**
      * Makes sure the day has a row (with the person's water goal, {@code goalMl}, when new), so
      * single-column updates have one to change.
@@ -390,6 +398,11 @@ public interface AppDao {
 
     @Query("SELECT * FROM people ORDER BY createdAt, name")
     Single<List<Person>> getPeopleSync();
+
+    /** A person's name for a reminder, read on a background thread; null for you or someone removed. */
+    @Query("SELECT name FROM people WHERE id = :personId AND :personId != ''")
+    @androidx.annotation.Nullable
+    String personNameNow(String personId);
 
     @Query("SELECT * FROM medication_history WHERE personId = :personId")
     Single<List<MedicationHistory>> getEveryMedicationHistorySync(String personId);

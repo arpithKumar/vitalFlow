@@ -146,6 +146,13 @@ public class NotificationHelper {
 
     // --- Medicines ---
 
+    /** "Mum · Levothyroxine" for someone you look after; the medicine's name alone for you. */
+    public static String forPerson(Context context, @androidx.annotation.Nullable String personName, String medName) {
+        if (personName == null || personName.trim().isEmpty()) return medName;
+        String first = personName.trim().split("\\s+")[0];
+        return context.getString(R.string.notif_for_person, first, medName);
+    }
+
     public static void sendLowStockAlert(Context context, String medName, int count) {
         String body = context.getResources().getQuantityString(R.plurals.notif_refill_body, count, count);
         post(context, medName.hashCode(), privateLumen(context, CHANNEL_ID_MEDS, R.color.lumen_hue_violet)
@@ -157,11 +164,15 @@ public class NotificationHelper {
     }
 
     public static void sendMedicationReminder(Context context, Medication med) {
-        sendMedicationReminder(context, med, med.getTime());
+        sendMedicationReminder(context, med, med.getTime(), null);
     }
 
-    /** A dose is due: its name, dose and time, with Taken and Snooze (1 hour). */
-    public static void sendMedicationReminder(Context context, Medication med, String displayTime) {
+    /**
+     * A dose is due: its name, dose and time, with Taken and Snooze (1 hour). Someone else's dose is
+     * titled "Mum · Levothyroxine"; on the lock screen every dose only says "Reminder".
+     */
+    public static void sendMedicationReminder(Context context, Medication med, String displayTime,
+                                              @androidx.annotation.Nullable String personName) {
         int uniqueId = (med.getId() + displayTime).hashCode();
 
         Intent takenIntent = new Intent(context, MedicationActionReceiver.class)
@@ -175,6 +186,7 @@ public class NotificationHelper {
                 .setAction("ACTION_SNOOZE")
                 .putExtra("med_id", med.getId())
                 .putExtra("med_name", med.getName())
+                .putExtra("person_name", personName)
                 .putExtra("notif_id", uniqueId);
         PendingIntent snoozePending = PendingIntent.getBroadcast(
                 context, uniqueId + 2, snoozeIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -184,7 +196,8 @@ public class NotificationHelper {
         String body = dosage.isEmpty() ? context.getString(R.string.notif_dose_body_time, time)
                 : context.getString(R.string.notif_dose_body, dosage, time);
         post(context, uniqueId, privateLumen(context, CHANNEL_ID_MEDS, R.color.lumen_hue_violet)
-                .setContentTitle(context.getString(R.string.notif_dose_title, med.getName()))
+                .setContentTitle(personName != null ? forPerson(context, personName, med.getName())
+                        : context.getString(R.string.notif_dose_title, med.getName()))
                 .setContentText(body)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
@@ -195,10 +208,12 @@ public class NotificationHelper {
     }
 
     /** Snoozes a reminder for an hour and says when it comes back. */
-    public static void scheduleSnooze(Context context, String medId, String medName) {
+    public static void scheduleSnooze(Context context, String medId, String medName,
+                                      @androidx.annotation.Nullable String personName) {
         androidx.work.Data inputData = new androidx.work.Data.Builder()
                 .putString("med_id", medId)
                 .putString("med_name", medName)
+                .putString("person_name", personName)
                 .build();
         OneTimeWorkRequest snoozeRequest = new OneTimeWorkRequest.Builder(SnoozeWorker.class)
                 .setInitialDelay(1, TimeUnit.HOURS)

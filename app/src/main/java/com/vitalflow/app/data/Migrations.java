@@ -200,7 +200,8 @@ public final class Migrations {
 
             database.execSQL("CREATE TABLE IF NOT EXISTS `people` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, "
                     + "`relation` TEXT NOT NULL, `birthYear` INTEGER NOT NULL, `hue` TEXT NOT NULL, "
-                    + "`createdAt` INTEGER NOT NULL DEFAULT 0, `updatedAt` INTEGER NOT NULL DEFAULT 0, "
+                    + "`tracks` TEXT NOT NULL DEFAULT 'Medicines,Water,Readings', "
+                    + "`waterGoalMl` INTEGER NOT NULL DEFAULT 2000, `createdAt` INTEGER NOT NULL DEFAULT 0, `updatedAt` INTEGER NOT NULL DEFAULT 0, "
                     + "`pendingSync` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))");
         }
     };

@@ -32,6 +32,10 @@ changes first.
 - Your Medical ID, if you fill it in: up to three emergency contacts (name, relationship, phone
   number), blood type, allergies and conditions. You can pick a contact from your phone's contacts;
   only the one you pick is read, and VitalFlow never reads your contact list.
+- People you look after, if you add any (for example a parent or child): their name, relationship,
+  year of birth and colour, and the medicines, readings, water, mood and cycle days you log for
+  them. They don't use VitalFlow themselves and need no account; you enter everything. Steps and
+  sleep from your phone or watch are always recorded as yours.
 - Settings such as goals, reminders and theme. Your Gemini API key is stored encrypted with the Android
   Keystore.
 
@@ -45,8 +49,9 @@ profile photo. VitalFlow never sees your password.
 
 **Cloud backup**
 
-When you sync, your medications, vitals, daily stats, cycle logs, food logs and a small copy of your
-profile photo (if you chose one) are copied to Google Cloud Firestore under your account, along
+When you sync, your medications, vitals, daily stats, cycle logs, food logs, the people you look
+after and what you logged for them, and a small copy of your profile photo (if you chose one) are
+copied to Google Cloud Firestore under your account, along
 with your settings and Medical ID, so you can restore them on this or another phone. Only your
 signed-in account can read or change them.
 
@@ -72,6 +77,11 @@ turns them off again at any time. Without AI, tips come from the app itself. Whe
 app sends Google what it needs: for example your recent stats, cycle logs, medications, your message,
 or the photo you chose. Google processes it under the terms that apply to your API key. VitalFlow
 keeps no copy on any server of its own.
+
+AI features only ever work on your own health. Nothing you log for a family member is sent to
+Gemini: while you are looking at someone else's data the assistant stays closed and says so. The one
+exception is scanning a family member's prescription: only the photo you choose is sent, so the
+medicines on it can be filled in for you to check.
 
 The app does not send your name or account details with AI requests. If a chat message or a voice
 log looks like it describes an emergency (for example chest pain, an overdose or thoughts of
@@ -129,6 +139,8 @@ records. You can turn them off again at any time.
   first and then removes the earlier account's data from the phone (it stays in that account's
   backup); two accounts' data are never mixed.
 - **Export My Data** gives you a copy of your records as an Excel file.
+- **Settings > Family**, then a person, then **Remove** deletes that person and everything logged for
+  them from the phone and your backup. This cannot be undone.
 - **Settings > Privacy & account > Delete account** deletes your cloud backup, your sign-in and
   everything VitalFlow stores on the phone, straight away. You confirm with your password or Google
   account first. This cannot be undone.
@@ -144,8 +156,11 @@ lock in Settings.
 
 ## Children
 
-VitalFlow is not intended for children under 13, and does not knowingly collect their data. If you
-believe a child has used it, contact us and the data will be deleted.
+VitalFlow is not intended for children under 13 to use, and does not knowingly collect data from
+them. A parent or carer may record a child's medicines and readings on their own phone as someone
+they look after; that data stays under the parent's account, is never sent to the AI, and is
+deleted when the parent removes that person or deletes their account. If you believe a child has
+used VitalFlow themselves, contact us and the data will be deleted.
 
 ## Changes to this policy
 
