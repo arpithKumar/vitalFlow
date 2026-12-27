@@ -43,17 +43,23 @@ final class ChatLogs {
         @Nullable List<MedicationHistory> history;
         @Nullable List<Vital> vitals;
         @Nullable List<PeriodLog> periods;
+        /** Only your focus areas are sent (water and mood always). */
+        com.vitalflow.app.data.account.FocusChoice focus = com.vitalflow.app.data.account.FocusChoice.ALL;
     }
 
     private ChatLogs() {
     }
 
     static String text(Data d) {
-        StringBuilder out = new StringBuilder("Last 7 days:\n").append(WeekForAi.days(d.week, d.today));
-        doses(out, d.doses);
-        history(out, d);
-        readings(out, d);
-        cycle(out, d);
+        StringBuilder out = new StringBuilder("Last 7 days:\n").append(WeekForAi.days(d.week, d.today, d.focus));
+        if (d.focus.has(com.vitalflow.app.data.account.FocusChoice.MEDICINES)) {
+            doses(out, d.doses);
+            history(out, d);
+        }
+        if (d.focus.has(com.vitalflow.app.data.account.FocusChoice.HEART) || d.focus.has(com.vitalflow.app.data.account.FocusChoice.WEIGHT)) {
+            readings(out, d);
+        }
+        if (d.focus.has(com.vitalflow.app.data.account.FocusChoice.CYCLE)) cycle(out, d);
         return out.toString();
     }
 
@@ -102,7 +108,14 @@ final class ChatLogs {
         Map<String, List<Vital>> byType = new LinkedHashMap<>();
         if (d.vitals != null) {
             List<Vital> recent = new ArrayList<>();
-            for (Vital v : d.vitals) if (v.getType() != null && v.getTimestamp() >= since) recent.add(v);
+            for (Vital v : d.vitals) {
+                if (v.getType() == null || v.getTimestamp() < since) continue;
+                // Weight goes with the Weight focus area, the other readings with Heart & BP.
+                boolean weight = "Weight".equals(v.getType());
+                if (!d.focus.has(weight ? com.vitalflow.app.data.account.FocusChoice.WEIGHT
+                        : com.vitalflow.app.data.account.FocusChoice.HEART)) continue;
+                recent.add(v);
+            }
             recent.sort(Comparator.comparingLong(Vital::getTimestamp).reversed());
             for (Vital v : recent) {
                 List<Vital> list = byType.computeIfAbsent(v.getType(), k -> new ArrayList<>());

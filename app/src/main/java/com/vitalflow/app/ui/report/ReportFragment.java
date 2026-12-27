@@ -61,6 +61,10 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 @AndroidEntryPoint
 public class ReportFragment extends Fragment {
 
+    @javax.inject.Inject
+    com.vitalflow.app.data.people.CurrentPerson currentPerson;
+
+
     private static final String TAG = "ReportFragment";
     private static final int DEFAULT_WATER_GOAL_ML = 2000;
     private static final float DEFAULT_SLEEP_GOAL = 8f;
@@ -96,7 +100,9 @@ public class ReportFragment extends Fragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Motion.drillDown(this);
+        // A tab when Cycle isn't a focus area (fades like the others); otherwise a page over Home.
+        if (com.vitalflow.app.ui.main.MainNavigation.reportIsTab()) Motion.tab(this);
+        else Motion.drillDown(this);
     }
 
     @Override
@@ -116,6 +122,7 @@ public class ReportFragment extends Fragment {
         binding.avgWater.setOnClickListener(v -> openTab(R.id.homeFragment));
         binding.avgSleep.setOnClickListener(v -> openTab(R.id.homeFragment));
         binding.avgCycle.setOnClickListener(v -> openTab(R.id.periodFragment));
+        showFocusAreas();
         binding.rowAdherence.setOnClickListener(v -> openTab(R.id.medsFragment));
 
         viewModel.getIsLoading().observe(getViewLifecycleOwner(), loading -> {
@@ -230,6 +237,22 @@ public class ReportFragment extends Fragment {
             binding.tvAvgSleep.setText(R.string.report_none);
             binding.ringSleep.setProgress(0);
         }
+    }
+
+    /** Areas turned off in Settings › Focus areas leave the report (their logs are kept). */
+    private void showFocusAreas() {
+        // Your focus areas shape your own report; someone else's follows what's tracked for them.
+        com.vitalflow.app.data.account.FocusChoice focus = currentPerson.isYou()
+                ? com.vitalflow.app.data.account.FocusAreas.read(requireContext())
+                : com.vitalflow.app.data.account.FocusChoice.ALL;
+        boolean meds = focus.has(com.vitalflow.app.data.account.FocusChoice.MEDICINES);
+        binding.avgCycle.setVisibility(focus.has(com.vitalflow.app.data.account.FocusChoice.CYCLE) ? View.VISIBLE : View.GONE);
+        binding.avgSleep.setVisibility(focus.has(com.vitalflow.app.data.account.FocusChoice.SLEEP) ? View.VISIBLE : View.GONE);
+        for (View v : new View[]{binding.headAdherence, binding.rowAdherence, binding.headMeds, binding.containerMeds}) {
+            v.setVisibility(meds ? View.VISIBLE : View.GONE);
+        }
+        // As a tab (Cycle off) there is nothing to go back to.
+        binding.btnBack.setVisibility(com.vitalflow.app.ui.main.MainNavigation.reportIsTab() ? View.GONE : View.VISIBLE);
     }
 
     private void showRegularity(@Nullable CycleRegularity.Level level) {

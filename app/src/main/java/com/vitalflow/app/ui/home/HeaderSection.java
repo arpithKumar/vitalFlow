@@ -306,8 +306,13 @@ final class HeaderSection extends HomeSection {
         disposables.add(viewModel.getLastSevenDaysSync()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(history -> askForTip(prefs, today, day, TipStats.recent(history, today)),
-                        e -> askForTip(prefs, today, day, TipStats.recent(null, today))));
+                .subscribe(history -> askForTip(prefs, today, day, TipStats.recent(history, today, focus())),
+                        e -> askForTip(prefs, today, day, TipStats.recent(null, today, focus()))));
+    }
+
+    /** Only your focus areas go to the AI (Settings › Focus areas). */
+    private com.vitalflow.app.data.account.FocusChoice focus() {
+        return com.vitalflow.app.data.account.FocusAreas.read(host.requireContext());
     }
 
     private void askForTip(SharedPreferences prefs, String today, DailyHealth day, String recentDays) {

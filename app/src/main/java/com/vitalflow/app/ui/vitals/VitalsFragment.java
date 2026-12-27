@@ -115,6 +115,12 @@ public class VitalsFragment extends Fragment implements DockActions {
                 .navigate(R.id.action_vitals_to_allReadings));
 
         for (VitalType t : VitalType.values()) ChoiceChips.tint(chip(t), t.wash);
+        // Weight is a focus area and Heart & BP isn't: the chart opens on weight.
+        com.vitalflow.app.data.account.FocusChoice focus = com.vitalflow.app.data.account.FocusAreas.read(requireContext());
+        if (savedInstanceState == null && focus.has(com.vitalflow.app.data.account.FocusChoice.WEIGHT)
+                && !focus.has(com.vitalflow.app.data.account.FocusChoice.HEART)) {
+            chip(VitalType.WEIGHT).setChecked(true);
+        }
         binding.chipGroupVitalType.setOnCheckedStateChangeListener((group, ids) -> showChart());
         binding.rangeGroup.addOnButtonCheckedListener((group, id, checked) -> {
             if (checked) showChart();

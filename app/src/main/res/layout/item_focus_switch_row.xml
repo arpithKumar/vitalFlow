@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One focus area with a switch (Settings › Focus areas, the one-time sheet). Filled in code. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.VitalFlow.SettingsRow">
+
+    <ImageView
+        android:id="@+id/imgFocus"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:background="@drawable/bg_lumen_circle"
+        android:importantForAccessibility="no"
+        android:padding="9dp"
+        tools:src="@drawable/ic_tb_pill" />
+
+    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+        <TextView
+            android:id="@+id/tvFocusName"
+            style="@style/Widget.VitalFlow.SettingsTitle"
+            android:textColor="@color/lumen_ink"
+            tools:text="Medicines" />
+
+        <TextView
+            android:id="@+id/tvFocusNote"
+            style="@style/Widget.VitalFlow.SettingsSummary"
+            tools:text="Medicines on Home, dose reminders" />
+    </LinearLayout>
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchFocus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:clickable="false"
+        android:focusable="false"
+        android:importantForAccessibility="no" />
+</LinearLayout>

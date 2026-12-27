@@ -76,4 +76,21 @@ public class VoiceItemsTest {
         assertEquals(2, items.toLog.size());
         assertNull(items.question);
     }
+
+    @Test
+    public void areasTurnedOff_areNotLogged_andSaySo() {
+        com.vitalflow.app.data.account.FocusChoice waterOnly = com.vitalflow.app.data.account.FocusChoice.parse("");
+        VoiceAction water = a("WATER");
+        water.amount_ml = 250;
+        VoiceItems items = VoiceItems.of(Arrays.asList(a("PERIOD"), a("MEDICATION"), water), "period started, took my pills, a glass of water",
+                waterOnly);
+        assertEquals(1, items.toLog.size());
+        assertEquals("WATER", items.toLog.get(0).action);
+        assertEquals(Arrays.asList("Cycle", "Medicines"), items.turnedOff);
+
+        VoiceItems all = VoiceItems.of(Arrays.asList(a("PERIOD"), a("MEDICATION")), "x",
+                com.vitalflow.app.data.account.FocusChoice.ALL);
+        assertEquals(2, all.toLog.size());
+        assertTrue(all.turnedOff.isEmpty());
+    }
 }

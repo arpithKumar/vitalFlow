@@ -17,6 +17,8 @@ import java.util.List;
 final class VoiceItems {
 
     final List<VoiceAction> toLog = new ArrayList<>();
+    /** Focus areas (stored names) that were heard but are turned off, so not logged. */
+    final List<String> turnedOff = new ArrayList<>();
     @Nullable final String question;
 
     private VoiceItems(@Nullable String question) {
@@ -24,6 +26,12 @@ final class VoiceItems {
     }
 
     static VoiceItems of(@Nullable List<VoiceAction> heard, String spoken) {
+        return of(heard, spoken, com.vitalflow.app.data.account.FocusChoice.ALL);
+    }
+
+    /** A period start needs Cycle and "took my medicines" Medicines (Settings › Focus areas). */
+    static VoiceItems of(@Nullable List<VoiceAction> heard, String spoken, com.vitalflow.app.data.account.FocusChoice focus) {
+        List<String> off = new ArrayList<>();
         boolean asked = false;
         List<VoiceAction> logs = new ArrayList<>();
         if (heard != null) {
@@ -37,6 +45,14 @@ final class VoiceItems {
                     case "VITAL" -> {
                         if (checkReading(a)) logs.add(a);
                     }
+                    case "PERIOD" -> {
+                        if (focus.has(com.vitalflow.app.data.account.FocusChoice.CYCLE)) logs.add(a);
+                        else if (!off.contains(com.vitalflow.app.data.account.FocusChoice.CYCLE)) off.add(com.vitalflow.app.data.account.FocusChoice.CYCLE);
+                    }
+                    case "MEDICATION" -> {
+                        if (focus.has(com.vitalflow.app.data.account.FocusChoice.MEDICINES)) logs.add(a);
+                        else if (!off.contains(com.vitalflow.app.data.account.FocusChoice.MEDICINES)) off.add(com.vitalflow.app.data.account.FocusChoice.MEDICINES);
+                    }
                     default -> logs.add(a);
                 }
             }
@@ -44,6 +60,7 @@ final class VoiceItems {
         String question = asked ? (spoken.trim().isEmpty() ? null : spoken.trim()) : null;
         VoiceItems items = new VoiceItems(question);
         items.toLog.addAll(logs);
+        items.turnedOff.addAll(off);
         return items;
     }
 

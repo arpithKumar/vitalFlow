@@ -38,7 +38,7 @@ public final class SettingsBackup {
             "ai_persona", "user_gemini_model",
             "streak_count", "last_streak_date",
             "sync_frequency", "backup_time", "cycle_history_view", "hydration_trend_view",
-            MedicalId.KEY, MedicalId.KEY_LOCK_SCREEN);
+            MedicalId.KEY, MedicalId.KEY_LOCK_SCREEN, FocusAreas.KEY, FocusAreas.KEY_ASKED);
     private static final Set<String> THEME_KEYS = Set.of("theme_mode", "oled_mode");
 
     private SettingsBackup() {

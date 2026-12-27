@@ -81,14 +81,35 @@ final class VoiceLogSection extends HomeSection {
     /** What the person said, from the speech recogniser. */
     void heard(String spokenText) {
         host.showLoading();
-        List<Medication> meds = host.medications() != null ? host.medications() : new ArrayList<>();
+        com.vitalflow.app.data.account.FocusChoice focus = com.vitalflow.app.data.account.FocusAreas.read(requireContext());
+        // With Medicines off, no medicine names go to the AI.
+        List<Medication> meds = host.medications() != null && focus.has(com.vitalflow.app.data.account.FocusChoice.MEDICINES)
+                ? host.medications() : new ArrayList<>();
         viewModel.getGeminiRepository().analyzeVoiceCommand(spokenText, meds, dueNow(meds, LocalDate.now()),
                 new GeminiRepository.VoiceCommandCallback() {
                     @Override
                     public void onSuccess(List<GeminiRepository.VoiceAction> actions) {
                         host.dismissLoading();
                         if (binding == null || !isAdded()) return;
-                        VoiceItems items = VoiceItems.of(actions, spokenText);
+                        VoiceItems items = VoiceItems.of(actions, spokenText, focus);
+                        if (items.toLog.isEmpty() && items.question == null && !items.turnedOff.isEmpty()) {
+                            // "My period started" with Cycle off: say so, and offer Focus areas.
+                            List<String> names = new ArrayList<>();
+                            for (String area : items.turnedOff) {
+                                com.vitalflow.app.ui.focus.FocusLook look = com.vitalflow.app.ui.focus.FocusLook.of(area);
+                                if (look != null) names.add(requireContext().getString(look.label));
+                            }
+                            UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(),
+                                    requireContext().getString(R.string.home_voice_area_off,
+                                            android.icu.text.ListFormatter.getInstance().format(names)),
+                                    ContextCompat.getColor(requireContext(), R.color.lumen_ink),
+                                    ContextCompat.getColor(requireContext(), R.color.lumen_signal),
+                                    R.drawable.ic_tb_target, null,
+                                    requireContext().getString(R.string.home_voice_area_off_action),
+                                    v -> androidx.navigation.fragment.NavHostFragment.findNavController(host)
+                                            .navigate(R.id.focusAreasFragment));
+                            return;
+                        }
                         if (items.toLog.isEmpty() && items.question == null) {
                             UiUtils.showCustomSnackbar(binding.getRoot(), requireContext(),
                                     requireContext().getString(R.string.home_voice_nothing),

@@ -146,9 +146,12 @@ final class StatsSection extends HomeSection {
     }
 
     private void showPet(DailyHealth day) {
-        HealthPet pet = HealthPet.of(day.getWaterIntakeMl(), day.getWaterGoalMl(), day.getStepCount());
+        // With Steps off (Settings › Focus areas) the companion goes by water alone.
+        boolean steps = com.vitalflow.app.data.account.FocusAreas.read(requireContext())
+                .has(com.vitalflow.app.data.account.FocusChoice.STEPS);
+        HealthPet pet = HealthPet.of(day.getWaterIntakeMl(), day.getWaterGoalMl(), steps ? day.getStepCount() : 0);
         binding.imgPetIcon.setImageResource(pet.icon);
-        binding.tvPetStatus.setText(pet.status);
+        binding.tvPetStatus.setText(pet == HealthPet.WILTING && !steps ? R.string.home_pet_wilting_water : pet.status);
         if (pet == HealthPet.THRIVING) {
             binding.imgPetIcon.animate().translationY(-10f).setDuration(400)
                     .setInterpolator(new DecelerateInterpolator())

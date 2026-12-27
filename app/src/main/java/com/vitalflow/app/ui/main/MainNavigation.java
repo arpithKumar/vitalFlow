@@ -52,6 +52,9 @@ public final class MainNavigation implements DefaultLifecycleObserver {
     private static final long BADGE_REFRESH_MS = 60_000;
     private static final String STATE_PENDING = "pending_destination";
     private static final int[] TABS = {R.id.homeFragment, R.id.medsFragment, R.id.vitalsFragment, R.id.periodFragment};
+    private static final int[] TABS_REPORT = {R.id.homeFragment, R.id.medsFragment, R.id.vitalsFragment, R.id.reportFragment};
+    /** Cycle isn't a focus area: the Health report is the fourth tab instead (one activity, so static). */
+    private static boolean reportTab;
 
     private final AppCompatActivity activity;
     private final ActivityMainBinding binding;
@@ -82,7 +85,8 @@ public final class MainNavigation implements DefaultLifecycleObserver {
     private boolean steppedAside;
 
     public MainNavigation(AppCompatActivity activity, ActivityMainBinding binding,
-                          LiveData<List<Medication>> medications, Listener listener) {
+                          LiveData<List<Medication>> medications,
+                          LiveData<com.vitalflow.app.data.account.FocusChoice> focus, Listener listener) {
         this.activity = activity;
         this.binding = binding;
         NavHostFragment host = (NavHostFragment) activity.getSupportFragmentManager()
@@ -134,6 +138,7 @@ public final class MainNavigation implements DefaultLifecycleObserver {
             meds = list;
             showBadge();
         });
+        focus.observe(activity, this::applyFocus);
         activity.getLifecycle().addObserver(this);
     }
 
@@ -252,8 +257,22 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         switch (destination) {
             case NotificationHelper.DEST_MEDS -> binding.bottomNav.setSelectedItemId(R.id.medsFragment);
             case NotificationHelper.DEST_VITALS -> binding.bottomNav.setSelectedItemId(R.id.vitalsFragment);
-            case NotificationHelper.DEST_PERIOD -> binding.bottomNav.setSelectedItemId(R.id.periodFragment);
+            case NotificationHelper.DEST_PERIOD -> {
+                if (!reportTab) {
+                    binding.bottomNav.setSelectedItemId(R.id.periodFragment);
+                } else {
+                    // Cycle is turned off: open Focus areas (never a dead end), over Home.
+                    binding.bottomNav.setSelectedItemId(R.id.homeFragment);
+                    if (navController != null && currentDestinationId() != R.id.focusAreasFragment) {
+                        navController.navigate(R.id.focusAreasFragment);
+                    }
+                }
+            }
             case NotificationHelper.DEST_REPORT -> {
+                if (reportTab) {
+                    binding.bottomNav.setSelectedItemId(R.id.reportFragment);
+                    return;
+                }
                 // Report sits over Home, as when it's opened from Home or Settings.
                 binding.bottomNav.setSelectedItemId(R.id.homeFragment);
                 if (navController != null && currentDestinationId() != R.id.reportFragment) {
@@ -274,6 +293,12 @@ public final class MainNavigation implements DefaultLifecycleObserver {
                 binding.bottomNav.setSelectedItemId(R.id.homeFragment);
                 if (navController != null && currentDestinationId() != R.id.medicalIdFragment) {
                     navController.navigate(R.id.medicalIdFragment);
+                }
+            }
+            case NotificationHelper.DEST_FOCUS -> {
+                binding.bottomNav.setSelectedItemId(R.id.homeFragment);
+                if (navController != null && currentDestinationId() != R.id.focusAreasFragment) {
+                    navController.navigate(R.id.focusAreasFragment);
                 }
             }
             default -> binding.bottomNav.setSelectedItemId(R.id.homeFragment);
@@ -328,6 +353,8 @@ public final class MainNavigation implements DefaultLifecycleObserver {
             primary.setText(R.string.dock_log_vitals);
         } else if (tabId == R.id.periodFragment) {
             primary.setText(R.string.dock_log_symptoms);
+        } else if (tabId == R.id.reportFragment) {
+            primary.setVisibility(View.GONE); // the report has its own buttons
         } else {
             primary.setVisibility(View.GONE); // Home: only the AI orb
         }
@@ -442,13 +469,35 @@ public final class MainNavigation implements DefaultLifecycleObserver {
                 .start();
     }
 
+    /** The fourth tab follows focus areas: Cycle, or the Health report when Cycle is off. */
+    private void applyFocus(com.vitalflow.app.data.account.FocusChoice choice) {
+        boolean report = !choice.has(com.vitalflow.app.data.account.FocusChoice.CYCLE);
+        reportTab = report;
+        binding.bottomNav.getMenu().findItem(R.id.periodFragment).setVisible(!report);
+        binding.bottomNav.getMenu().findItem(R.id.reportFragment).setVisible(report);
+        int id = currentDestinationId();
+        if (isTab(id)) {
+            currentTab = id;
+            binding.bottomNav.getMenu().findItem(id).setChecked(true);
+            showBar();
+            showDock(id);
+            binding.bottomNav.post(() -> moveIndicator(id));
+        }
+    }
+
+    /** True while the Health report is a tab (Cycle isn't a focus area). */
+    public static boolean reportIsTab() {
+        return reportTab;
+    }
+
     public static boolean isTab(int destinationId) {
         return tabIndex(destinationId) >= 0;
     }
 
     private static int tabIndex(int destinationId) {
-        for (int i = 0; i < TABS.length; i++) {
-            if (TABS[i] == destinationId) return i;
+        int[] tabs = reportTab ? TABS_REPORT : TABS;
+        for (int i = 0; i < tabs.length; i++) {
+            if (tabs[i] == destinationId) return i;
         }
         return -1;
     }

@@ -393,6 +393,16 @@ public interface AppDao {
         return clearDeletion(SyncDeletion.PEOPLE, person.id).andThen(putPerson(person));
     }
 
+    /** Yours only (personId ''): what you've logged in each focus area. */
+    @Query("SELECT (SELECT COUNT(*) FROM medications WHERE personId = '') AS meds, "
+            + "(SELECT COUNT(*) FROM period_logs WHERE personId = '') AS cycleDays, "
+            + "(SELECT COUNT(*) FROM vitals WHERE personId = '' AND type != 'Weight') AS heartReadings, "
+            + "(SELECT COUNT(*) FROM vitals WHERE personId = '' AND type = 'Weight') AS weightReadings, "
+            + "(SELECT COUNT(*) FROM daily_health WHERE personId = '' AND sleepDuration IS NOT NULL "
+            + "AND sleepDuration NOT IN ('', '0h 0m', '0h')) AS sleepNights, "
+            + "(SELECT COUNT(*) FROM daily_health WHERE personId = '' AND stepCount > 0) AS stepDays")
+    io.reactivex.rxjava3.core.Single<com.vitalflow.app.data.account.FocusCounts> focusCounts();
+
     @Query("SELECT * FROM people ORDER BY createdAt, name")
     LiveData<List<Person>> observePeople();
 

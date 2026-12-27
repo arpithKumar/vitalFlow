@@ -699,6 +699,46 @@
                     app:drawableTint="@color/lumen_hue_violet" />
 
                 <TextView
+                    android:id="@+id/lblHealth"
+                    style="@style/Widget.VitalFlow.SettingsGroup"
+                    android:text="@string/settings_group_health" />
+
+                <LinearLayout
+                    android:id="@+id/rowFocus"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_violet"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_target"
+                        app:tint="@color/lumen_hue_violet" />
+
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/focus_page_title"
+                            android:textColor="@color/lumen_ink" />
+
+                        <TextView
+                            android:id="@+id/tvFocusSummary"
+                            style="@style/Widget.VitalFlow.SettingsSummary"
+                            android:text="@string/focus_settings_summary_all" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_tb_chevron_right"
+                        app:tint="@color/lumen_muted" />
+                </LinearLayout>
+
+                <TextView
                     android:id="@+id/lblFamily"
                     style="@style/Widget.VitalFlow.SettingsGroup"
                     android:text="@string/family_group" />
@@ -824,6 +864,7 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/lblNotifMeds"
                     style="@style/Widget.VitalFlow.SettingsSubhead"
                     android:text="@string/settings_notif_meds" />
 
@@ -914,6 +955,7 @@
                     tools:text="At 8:00 PM" />
 
                 <TextView
+                    android:id="@+id/lblNotifSleep"
                     style="@style/Widget.VitalFlow.SettingsSubhead"
                     android:text="@string/settings_group_sleep" />
 
@@ -965,6 +1007,7 @@
                     tools:text="At 8:00 AM" />
 
                 <TextView
+                    android:id="@+id/lblNotifCycle"
                     style="@style/Widget.VitalFlow.SettingsSubhead"
                     android:text="@string/settings_notif_cycle" />
 
@@ -1051,6 +1094,7 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/lblNotifReadings"
                     style="@style/Widget.VitalFlow.SettingsSubhead"
                     android:text="@string/settings_notif_readings" />
 

@@ -275,6 +275,7 @@ public class FloatingChatManager {
                     d.history = history;
                     d.vitals = readings;
                     d.periods = periods;
+                    d.focus = com.vitalflow.app.data.account.FocusAreas.read(activity);
                     return ChatLogs.text(d);
                 })
                 .subscribeOn(Schedulers.io())
@@ -360,7 +361,7 @@ public class FloatingChatManager {
                         due++;
                         if (d.status() == DosesToday.Status.TAKEN) taken++;
                     }
-                    return WeekForAi.text(week, today, taken, due);
+                    return WeekForAi.text(week, today, taken, due, com.vitalflow.app.data.account.FocusAreas.read(activity));
                 })
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())

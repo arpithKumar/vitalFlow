@@ -298,6 +298,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:id="@+id/headAdherence"
                         android:layout_marginTop="28dp"
                         android:baselineAligned="true"
                         android:orientation="horizontal">
@@ -391,6 +392,7 @@
                         android:orientation="vertical" />
 
                     <TextView
+                        android:id="@+id/headMeds"
                         style="@style/Widget.VitalFlow.HomeSectionTitle"
                         android:layout_width="wrap_content"
                         android:layout_marginTop="28dp"

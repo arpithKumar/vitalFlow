@@ -12,6 +12,7 @@
     <string name="nav_tab_meds">Meds</string>
     <string name="nav_tab_vitals">Vitals</string>
     <string name="nav_tab_cycle">Cycle</string>
+    <string name="nav_tab_report">Report</string>
     <plurals name="nav_meds_due">
         <item quantity="one">%d dose due now</item>
         <item quantity="other">%d doses due now</item>
@@ -517,6 +518,7 @@
     <string name="home_pet_thriving">Thriving! You\'re crushing it today!</string>
     <string name="home_pet_growing">Growing steady! Keep up the good work.</string>
     <string name="home_pet_wilting">Feeling sluggish. Feed me water or steps!</string>
+    <string name="home_pet_wilting_water">Feeling sluggish. Feed me some water!</string>
 
     <string name="home_hydration_title">Daily hydration</string>
     <string name="home_water_reminders">Water reminders</string>
@@ -1502,6 +1504,57 @@
     <!-- Home: the Sleep and Steps rows open their pages -->
     <string name="home_open_steps">Open steps history</string>
     <string name="home_open_sleep">Open sleep history</string>
+
+    <!-- Focus areas (Settings › Focus areas, onboarding, the one-time sheet) -->
+    <string name="focus_medicines">Medicines</string>
+    <string name="focus_medicines_note">Doses, refills, reminders</string>
+    <string name="focus_medicines_does">Medicines on Home, dose and refill reminders, Next medicine widget</string>
+    <string name="focus_cycle">Cycle</string>
+    <string name="focus_cycle_note">Periods, predictions, symptoms</string>
+    <string name="focus_cycle_does">Cycle tab, period reminders, Cycle widget</string>
+    <string name="focus_heart">Heart &amp; BP</string>
+    <string name="focus_heart_note">Heart rate, blood pressure, SpO2</string>
+    <string name="focus_heart_does">Heart rate on Home, heart and blood pressure check-ins</string>
+    <string name="focus_weight">Weight</string>
+    <string name="focus_weight_note">Weigh-ins and trend</string>
+    <string name="focus_weight_does">Weight readings and check-ins</string>
+    <string name="focus_sleep">Sleep</string>
+    <string name="focus_sleep_note">Nights and sleep goal</string>
+    <string name="focus_sleep_does">Sleep on Home, morning sleep reminder</string>
+    <string name="focus_steps">Steps</string>
+    <string name="focus_steps_note">Daily steps and goal</string>
+    <string name="focus_steps_does">Steps on Home</string>
+    <string name="focus_always_on">Water and mood are always on.</string>
+    <string name="onboarding_focus_title">What do you want VitalFlow for?</string>
+    <string name="onboarding_focus_body">Pick as many as you like. You can change this any time in Settings.</string>
+    <string name="onboarding_focus_pick_one">Pick at least one to continue.</string>
+    <string name="focus_page_title">Focus areas</string>
+    <string name="settings_group_health">Your health</string>
+    <string name="focus_settings_summary_none">Water and mood only</string>
+    <string name="focus_page_body">Turning one off hides it. Your logs are kept.</string>
+    <string name="focus_settings_summary_all">Everything</string>
+    <string name="focus_choose_title">Choose your focus</string>
+    <string name="focus_choose_body">VitalFlow can now show only what you use. We ticked what you\'ve already logged; change anything.</string>
+    <string name="focus_choose_keep">Keep everything on</string>
+    <string name="focus_save">Save</string>
+    <string name="home_voice_area_off">%1$s isn\'t one of your focus areas, so nothing was logged</string>
+    <string name="home_voice_area_off_action">Focus areas</string>
+    <string name="widget_cycle_off_title">Cycle is off</string>
+    <string name="widget_meds_off_title">Medicines are off</string>
+    <string name="widget_area_off_body">Tap to turn on in Focus areas</string>
+    <string name="focus_logged_none">Nothing logged yet</string>
+    <plurals name="focus_logged_meds"><item quantity="one">You have %d medicine</item><item quantity="other">You have %d medicines</item></plurals>
+    <plurals name="focus_logged_days"><item quantity="one">%d logged day</item><item quantity="other">%d logged days</item></plurals>
+    <plurals name="focus_logged_readings"><item quantity="one">%d reading</item><item quantity="other">%d readings</item></plurals>
+    <plurals name="focus_logged_nights"><item quantity="one">%d night</item><item quantity="other">%d nights</item></plurals>
+    <string name="focus_off_title">Turn off %1$s?</string>
+    <string name="focus_off_body">%1$s goes away from Home and its reminders stop. %2$s. Turn it back on any time to see them again.</string>
+    <string name="focus_off_body_cycle">The Cycle tab and period reminders go away, and your Health report takes its place in the bar. %1$s. Turn Cycle back on any time to see them again.</string>
+    <string name="focus_off_confirm">Turn off</string>
+    <plurals name="focus_kept_meds"><item quantity="one">Your %d medicine is kept</item><item quantity="other">Your %d medicines are kept</item></plurals>
+    <plurals name="focus_kept_days"><item quantity="one">Your %d logged day is kept</item><item quantity="other">Your %d logged days are kept</item></plurals>
+    <plurals name="focus_kept_nights"><item quantity="one">Your %d night is kept</item><item quantity="other">Your %d nights are kept</item></plurals>
+    <plurals name="focus_kept_readings"><item quantity="one">Your %d reading is kept</item><item quantity="other">Your %d readings are kept</item></plurals>
 
     <!-- Medical ID and emergency contacts (docs/design/lumen-v5-family-emergency-fitness.html) -->
     <string name="settings_group_emergency">Emergency</string>

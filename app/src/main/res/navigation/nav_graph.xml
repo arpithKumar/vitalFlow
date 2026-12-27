@@ -39,7 +39,16 @@
         <action
             android:id="@+id/action_profile_to_family"
             app:destination="@id/familyFragment" />
+        <action
+            android:id="@+id/action_profile_to_focus"
+            app:destination="@id/focusAreasFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/focusAreasFragment"
+        android:name="com.vitalflow.app.ui.focus.FocusAreasFragment"
+        android:label="Focus areas"
+        tools:layout="@layout/fragment_focus_areas" />
 
     <fragment
         android:id="@+id/familyFragment"

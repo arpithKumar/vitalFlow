@@ -2,6 +2,7 @@ package com.vitalflow.app.ui.chatbot;
 
 import androidx.annotation.Nullable;
 
+import com.vitalflow.app.data.account.FocusChoice;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.utils.DateKeys;
 
@@ -24,15 +25,27 @@ final class WeekForAi {
     private WeekForAi() {
     }
 
-    static String text(@Nullable List<DailyHealth> logged, LocalDate today, int dosesTaken, int dosesDue) {
-        return days(logged, today)
+    static String text(@Nullable List<DailyHealth> logged, LocalDate today, int dosesTaken, int dosesDue,
+                       FocusChoice focus) {
+        String days = days(logged, today, focus);
+        if (!focus.has(FocusChoice.MEDICINES)) return days;
+        return days
                 + (dosesDue > 0
                 ? "Medication doses today: " + dosesTaken + " of " + dosesDue + " taken. Earlier days' doses are not recorded."
                 : "No medication doses are due today.");
     }
 
-    /** One line per day for the last 7 days (oldest first), each ending in a new line. */
+    /**
+     * One line per day for the last 7 days (oldest first), each ending in a new line.
+     */
     static String days(@Nullable List<DailyHealth> logged, LocalDate today) {
+        return days(logged, today, FocusChoice.ALL);
+    }
+
+    /**
+     * Steps and sleep only when they are focus areas; water and mood always.
+     */
+    static String days(@Nullable List<DailyHealth> logged, LocalDate today, com.vitalflow.app.data.account.FocusChoice focus) {
         Map<String, DailyHealth> byDate = new HashMap<>();
         if (logged != null) for (DailyHealth d : logged) byDate.put(d.getDate(), d);
         StringBuilder out = new StringBuilder();
@@ -43,10 +56,12 @@ final class WeekForAi {
             if (d == null) {
                 out.append("nothing logged");
             } else {
-                out.append("water ").append(d.getWaterIntakeMl()).append(" of ").append(d.getWaterGoalMl()).append(" ml")
-                        .append(", steps ").append(d.getStepCount())
-                        .append(", sleep ").append(slept(d.getSleepDuration()) ? d.getSleepDuration() : "not logged")
-                        .append(", mood ").append(d.getMoodRating() > 0 ? d.getMoodRating() + " of 5" : "not logged");
+                out.append("water ").append(d.getWaterIntakeMl()).append(" of ").append(d.getWaterGoalMl()).append(" ml");
+                if (focus.has(FocusChoice.STEPS)) out.append(", steps ").append(d.getStepCount());
+                if (focus.has(FocusChoice.SLEEP)) {
+                    out.append(", sleep ").append(slept(d.getSleepDuration()) ? d.getSleepDuration() : "not logged");
+                }
+                out.append(", mood ").append(d.getMoodRating() > 0 ? d.getMoodRating() + " of 5" : "not logged");
             }
             out.append('\n');
         }

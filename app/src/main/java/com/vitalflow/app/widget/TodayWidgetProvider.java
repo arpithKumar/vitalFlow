@@ -1,17 +1,20 @@
 package com.vitalflow.app.widget;
 
-import com.vitalflow.app.data.people.Person;
 import android.annotation.SuppressLint;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.Context;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import androidx.core.content.ContextCompat;
 
 import com.vitalflow.app.R;
+import com.vitalflow.app.data.account.FocusAreas;
+import com.vitalflow.app.data.account.FocusChoice;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.DailyHealth;
+import com.vitalflow.app.data.people.Person;
 import com.vitalflow.app.ui.home.NextDose;
 import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.utils.DateKeys;
@@ -26,7 +29,9 @@ import dagger.hilt.android.EntryPointAccessors;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
-/** Water, steps, sleep and the next dose, as on Home; each figure opens its screen. */
+/**
+ * Water, steps, sleep and the next dose, as on Home; each figure opens its screen.
+ */
 public class TodayWidgetProvider extends AppWidgetProvider {
 
     private static final int OPEN_HOME_REQUEST = 4303;
@@ -79,6 +84,11 @@ public class TodayWidgetProvider extends AppWidgetProvider {
             default -> dose = c.getString(R.string.widget_none);
         }
         rv.setTextViewText(R.id.todayDoseValue, dose);
+        // Areas turned off in Settings › Focus areas leave the widget (water is always on).
+        com.vitalflow.app.data.account.FocusChoice focus = FocusAreas.read(c);
+        rv.setViewVisibility(R.id.todaySteps, focus.has(FocusChoice.STEPS) ? android.view.View.VISIBLE : View.GONE);
+        rv.setViewVisibility(R.id.todaySleep, focus.has(FocusChoice.SLEEP) ? android.view.View.VISIBLE : View.GONE);
+        rv.setViewVisibility(R.id.todayDose, focus.has(FocusChoice.MEDICINES) ? android.view.View.VISIBLE : View.GONE);
         rv.setTextColor(R.id.todayDoseValue, ContextCompat.getColor(c, overdue ? R.color.lumen_signal_text : R.color.lumen_ink));
         return rv;
     }

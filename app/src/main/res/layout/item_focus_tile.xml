@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One focus area on the onboarding slide: tap to pick it (checked = ink outline and tick). -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_margin="5dp"
+    android:checkable="true"
+    android:minHeight="104dp"
+    app:cardBackgroundColor="@color/lumen_card"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="0dp"
+    app:checkedIcon="@drawable/ic_tb_check"
+    app:checkedIconGravity="TOP_END"
+    app:checkedIconMargin="10dp"
+    app:checkedIconSize="18dp"
+    app:checkedIconTint="@color/lumen_ink"
+    app:rippleColor="@color/lumen_wash_violet"
+    app:strokeColor="@color/focus_tile_stroke"
+    app:strokeWidth="2dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <ImageView
+            android:id="@+id/imgFocus"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_lumen_circle"
+            android:importantForAccessibility="no"
+            android:padding="9dp"
+            tools:src="@drawable/ic_tb_pill" />
+
+        <TextView
+            android:id="@+id/tvFocusName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="@font/manrope"
+            android:textColor="@color/lumen_ink"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            tools:text="Medicines" />
+
+        <TextView
+            android:id="@+id/tvFocusNote"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/lumen_muted"
+            android:textSize="12sp"
+            tools:text="Doses, refills, reminders" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

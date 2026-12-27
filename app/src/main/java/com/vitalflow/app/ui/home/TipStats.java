@@ -20,6 +20,13 @@ final class TipStats {
     }
 
     static String recent(@Nullable List<DailyHealth> history, String todayKey) {
+        return recent(history, todayKey, com.vitalflow.app.data.account.FocusChoice.ALL);
+    }
+
+    /** Steps and sleep only when they are focus areas (water and mood always). */
+    static String recent(@Nullable List<DailyHealth> history, String todayKey, com.vitalflow.app.data.account.FocusChoice focus) {
+        boolean withSteps = focus.has(com.vitalflow.app.data.account.FocusChoice.STEPS);
+        boolean withSleep = focus.has(com.vitalflow.app.data.account.FocusChoice.SLEEP);
         LocalDate today = DateKeys.parseDay(todayKey);
         String yesterdayKey = today == null ? "" : DateKeys.day(today.minusDays(1));
         DailyHealth yesterday = null;
@@ -41,15 +48,18 @@ final class TipStats {
         if (yesterday == null) {
             out.append("Yesterday: nothing logged.");
         } else {
-            out.append(String.format(Locale.US, "Yesterday: water %d/%d ml, steps %d",
-                    yesterday.getWaterIntakeMl(), yesterday.getWaterGoalMl(), yesterday.getStepCount()));
+            out.append(String.format(Locale.US, "Yesterday: water %d/%d ml",
+                    yesterday.getWaterIntakeMl(), yesterday.getWaterGoalMl()));
+            if (withSteps) out.append(String.format(Locale.US, ", steps %d", yesterday.getStepCount()));
             String sleep = yesterday.getSleepDuration();
-            if (sleep != null && !sleep.isEmpty()) out.append(", sleep ").append(sleep);
+            if (withSleep && sleep != null && !sleep.isEmpty()) out.append(", sleep ").append(sleep);
             if (yesterday.getMoodRating() > 0) out.append(String.format(Locale.US, ", mood %d/5", yesterday.getMoodRating()));
             out.append('.');
         }
-        out.append(String.format(Locale.US, " Average of the last %d %s: water %d ml, steps %d.",
-                days, days == 1 ? "day" : "days", water / days, steps / days));
+        out.append(String.format(Locale.US, " Average of the last %d %s: water %d ml",
+                days, days == 1 ? "day" : "days", water / days));
+        if (withSteps) out.append(String.format(Locale.US, ", steps %d", steps / days));
+        out.append('.');
         return out.toString();
     }
 }

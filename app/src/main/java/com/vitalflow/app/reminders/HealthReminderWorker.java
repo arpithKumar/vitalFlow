@@ -63,6 +63,8 @@ public class HealthReminderWorker extends Worker {
             return Result.success();
         }
         if (!HealthReminders.isOn(c, slot)) return Result.success();
+        // An area turned off in Settings › Focus areas has no reminders (its logs are kept).
+        if (!FocusReminders.allowed(slot, com.vitalflow.app.data.account.FocusAreas.read(c))) return Result.success();
         AppDao dao = EntryPointAccessors.fromApplication(c, WidgetEntryPoint.class).getAppDao();
         try {
             switch (slot) {
@@ -127,7 +129,8 @@ public class HealthReminderWorker extends Worker {
     private static void readings(Context c, AppDao dao) {
         LocalDate today = LocalDate.now();
         List<String> due = HealthNudges.readingsDue(dao.getVitalsSync(Person.YOU).blockingGet(),
-                HealthReminders.readingTypes(c), today, ZoneId.systemDefault());
+                FocusReminders.readingTypes(HealthReminders.readingTypes(c),
+                        com.vitalflow.app.data.account.FocusAreas.read(c)), today, ZoneId.systemDefault());
         if (due.isEmpty()) return;
         // At most once a week while a reading is missing.
         String week = today.get(IsoFields.WEEK_BASED_YEAR) + "-" + today.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)
