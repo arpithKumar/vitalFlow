@@ -73,14 +73,16 @@
                         style="@style/Widget.VitalFlow.Segment.Ink"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/auth_tab_login" />
+                        android:text="@string/auth_tab_login"
+                        app:icon="@drawable/ic_tb_login" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnTabSignup"
                         style="@style/Widget.VitalFlow.Segment.Ink"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/auth_tab_signup" />
+                        android:text="@string/auth_tab_signup"
+                        app:icon="@drawable/ic_tb_user_plus" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
 
                 <TextView
@@ -179,7 +181,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:minHeight="54dp"
-                        android:text="@string/auth_login_action" />
+                        android:text="@string/auth_login_action"
+                        app:icon="@drawable/ic_tb_arrow_right" />
 
                     <com.google.android.material.progressindicator.CircularProgressIndicator
                         android:id="@+id/progressBar"

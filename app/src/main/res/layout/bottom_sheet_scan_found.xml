@@ -66,7 +66,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:minHeight="52dp" />
+            android:minHeight="52dp"
+            app:icon="@drawable/ic_tb_plus" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnFoundCancel"
@@ -75,6 +76,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:minHeight="52dp"
-            android:text="@android:string/cancel" />
+            android:text="@android:string/cancel"
+            app:icon="@drawable/ic_tb_x" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

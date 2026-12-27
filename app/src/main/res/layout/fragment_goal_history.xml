@@ -78,21 +78,24 @@
                     style="@style/Widget.VitalFlow.Segment"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/history_day" />
+                    android:text="@string/history_day"
+                    app:icon="@drawable/ic_tb_sun" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnHistoryWeek"
                     style="@style/Widget.VitalFlow.Segment"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/history_week" />
+                    android:text="@string/history_week"
+                    app:icon="@drawable/ic_tb_calendar_week" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnHistoryMonth"
                     style="@style/Widget.VitalFlow.Segment"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/history_month" />
+                    android:text="@string/history_month"
+                    app:icon="@drawable/ic_tb_calendar_month" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <!-- Earlier / later period, with the dates between -->

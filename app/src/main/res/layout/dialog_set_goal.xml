@@ -39,7 +39,8 @@
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/goalInputLayout"
             style="@style/Widget.VitalFlow.LineInputField"
-            android:layout_marginTop="4dp">
+            android:layout_marginTop="4dp"
+            app:startIconDrawable="@drawable/ic_tb_target">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etGoalAmount"
@@ -63,7 +64,8 @@
                 style="@style/VitalFlow.DialogButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@android:string/cancel" />
+                android:text="@android:string/cancel"
+                app:icon="@drawable/ic_tb_x" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSaveGoal"
@@ -71,7 +73,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="@string/goal_save" />
+                android:text="@string/goal_save"
+                app:icon="@drawable/ic_tb_check" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

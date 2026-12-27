@@ -57,7 +57,7 @@ public class StepsFragment extends GoalHistoryFragment {
     }
 
     private String metText(GoalHistory.Summary s) {
-        return getResources().getQuantityString(R.plurals.history_goal_met_of, s.daysCounted(), s.daysMet(), s.daysCounted());
+        return getResources().getQuantityString(R.plurals.history_goal_met_of, s.daysLogged(), s.daysMet(), s.daysLogged());
     }
 
     @Override protected String dayDetail(GoalHistory.Point p, @Nullable DailyHealth day) {

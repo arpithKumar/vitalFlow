@@ -390,14 +390,16 @@
                             style="@style/Widget.VitalFlow.Segment"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/cycle_history_timeline" />
+                            android:text="@string/cycle_history_timeline"
+                            app:icon="@drawable/ic_tb_list" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnCycleTrend"
                             style="@style/Widget.VitalFlow.Segment"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/cycle_history_trend" />
+                            android:text="@string/cycle_history_trend"
+                            app:icon="@drawable/ic_tb_trending_up" />
                     </com.google.android.material.button.MaterialButtonToggleGroup>
 
                     <com.vitalflow.app.ui.period.CycleTimelineView

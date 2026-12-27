@@ -73,7 +73,10 @@
                 android:imeOptions="actionDone"
                 android:inputType="textPersonName|textCapWords"
                 tools:ignore="LabelFor"
-                android:textSize="20sp" />
+                android:textSize="20sp"
+                android:drawableStart="@drawable/ic_tb_user"
+                android:drawablePadding="10dp"
+                android:drawableTint="@color/lumen_muted" />
 
             <TextView
                 style="@style/Widget.VitalFlow.OnboardingLabel"
@@ -96,7 +99,10 @@
                 android:inputType="number"
                 android:maxLength="4"
                 android:visibility="gone"
-                tools:ignore="LabelFor" />
+                tools:ignore="LabelFor"
+                android:drawableStart="@drawable/ic_tb_droplet"
+                android:drawablePadding="10dp"
+                android:drawableTint="@color/lumen_muted" />
 
             <TextView
                 android:id="@+id/tvWaterError"

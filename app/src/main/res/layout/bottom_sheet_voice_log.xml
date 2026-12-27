@@ -72,7 +72,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:minHeight="52dp"
-            android:text="@string/voice_log_confirm" />
+            android:text="@string/voice_log_confirm"
+            app:icon="@drawable/ic_tb_check" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnVoiceCancel"
@@ -81,6 +82,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:minHeight="52dp"
-            android:text="@android:string/cancel" />
+            android:text="@android:string/cancel"
+            app:icon="@drawable/ic_tb_x" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

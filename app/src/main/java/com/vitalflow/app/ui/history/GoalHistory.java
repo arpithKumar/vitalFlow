@@ -19,8 +19,12 @@ public final class GoalHistory {
                         boolean ongoing) {
     }
 
-    /** {@code daysCounted}: the days that count so far (not future days, nor today below its goal). */
-    public record Summary(List<Point> points, int daysLogged, int daysMet, int daysCounted, long total, int average,
+    /**
+     * {@code daysLogged}: days with a figure that count so far (not today while it is still going
+     * below its goal). A day with nothing logged is not a missed goal, so "goal met on X of Y" uses
+     * this as Y.
+     */
+    public record Summary(List<Point> points, int daysLogged, int daysMet, long total, int average,
                           @Nullable Point best, int bestStreak) {
     }
 
@@ -35,7 +39,7 @@ public final class GoalHistory {
     public static Summary summary(HistoryPeriod period, Map<LocalDate, Integer> values, int goal, LocalDate today,
                                   boolean todayGoing) {
         List<Point> points = new ArrayList<>();
-        int logged = 0, met = 0, counted = 0, streak = 0, bestStreak = 0;
+        int logged = 0, met = 0, streak = 0, bestStreak = 0;
         long total = 0;
         Point best = null;
         for (LocalDate day : period.days()) {
@@ -49,7 +53,6 @@ public final class GoalHistory {
             points.add(p);
             // Today is still going: it counts once its goal is met.
             if (future || ongoing) continue;
-            counted++;
             if (has) {
                 logged++;
                 total += value;
@@ -64,7 +67,7 @@ public final class GoalHistory {
             }
         }
         int average = logged == 0 ? 0 : Math.round((float) total / logged);
-        return new Summary(points, logged, met, counted, total, average, best, bestStreak);
+        return new Summary(points, logged, met, total, average, best, bestStreak);
     }
 
     /** Percent change of an average against the period before; null when either has nothing logged. */

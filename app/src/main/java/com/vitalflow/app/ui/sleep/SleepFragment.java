@@ -62,7 +62,7 @@ public class SleepFragment extends GoalHistoryFragment {
     }
 
     @Override protected String subline(GoalHistory.Summary s, HistoryPeriod period, LocalDate today) {
-        return getString(R.string.sleep_average, getResources().getQuantityString(R.plurals.sleep_goal_met_of, s.daysCounted(), s.daysMet(), s.daysCounted()));
+        return getString(R.string.sleep_average, getResources().getQuantityString(R.plurals.sleep_goal_met_of, s.daysLogged(), s.daysMet(), s.daysLogged()));
     }
 
     @Override protected String dayDetail(GoalHistory.Point p, @Nullable DailyHealth day) {

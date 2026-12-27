@@ -118,7 +118,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:minHeight="52dp"
-            android:text="@string/permission_allow" />
+            android:text="@string/permission_allow"
+            app:icon="@drawable/ic_tb_check" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSkip"
@@ -127,6 +128,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:minHeight="52dp"
-            android:text="@string/permission_not_now" />
+            android:text="@string/permission_not_now"
+            app:icon="@drawable/ic_tb_x" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

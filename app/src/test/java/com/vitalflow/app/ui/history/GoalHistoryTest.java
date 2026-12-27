@@ -59,7 +59,6 @@ public class GoalHistoryTest {
         // Today is still going and below its goal: shown, but not counted yet.
         assertEquals(4, s.daysLogged());
         assertEquals(3, s.daysMet());
-        assertEquals(6, s.daysCounted());
         assertEquals(33704, s.total());
         assertEquals(8426, s.average());
         assertEquals(LocalDate.of(2026, 12, 22), s.best().date());
@@ -83,7 +82,6 @@ public class GoalHistoryTest {
         GoalHistory.Summary s = GoalHistory.summary(week, steps, 9000, SUN_27, true);
         assertEquals(1, s.daysLogged());
         assertEquals(1, s.daysMet());
-        assertEquals(7, s.daysCounted());
         assertEquals(9100, s.average());
     }
 
@@ -95,7 +93,6 @@ public class GoalHistoryTest {
         sleep.put(SUN_27, 418);
         GoalHistory.Summary s = GoalHistory.summary(week, sleep, 450, SUN_27, false);
         assertEquals(1, s.daysLogged());
-        assertEquals(7, s.daysCounted());
         assertFalse(s.points().get(6).ongoing());
     }
 

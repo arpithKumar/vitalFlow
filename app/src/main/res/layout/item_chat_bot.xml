@@ -57,7 +57,9 @@
             android:layout_marginStart="-12dp"
             android:textColor="@color/lumen_action"
             android:visibility="gone"
-            tools:text="Open Meds" />
+            tools:text="Open Meds"
+            app:icon="@drawable/ic_tb_arrow_right"
+            app:iconGravity="textEnd" />
 
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/lottieLoading"

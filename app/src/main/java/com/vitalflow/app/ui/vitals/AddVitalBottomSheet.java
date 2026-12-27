@@ -116,6 +116,13 @@ public class AddVitalBottomSheet extends BottomSheetDialogFragment {
         binding.tvSlash.setVisibility(bp ? View.VISIBLE : View.GONE);
         binding.groupValue2.setVisibility(bp ? View.VISIBLE : View.GONE);
         binding.tvLabel1.setVisibility(bp ? View.VISIBLE : View.GONE);
+        // The fields show the chosen type's icon, in its colour.
+        for (android.widget.EditText field : new android.widget.EditText[]{binding.etValue1, binding.etValue2}) {
+            field.setCompoundDrawablesRelativeWithIntrinsicBounds(t.icon, 0, 0, 0);
+            field.setCompoundDrawablePadding(Math.round(8 * getResources().getDisplayMetrics().density));
+            androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(field,
+                    android.content.res.ColorStateList.valueOf(androidx.core.content.ContextCompat.getColor(requireContext(), t.hue)));
+        }
         // A number typed for another type would not mean the same here.
         binding.etValue1.setText("");
         binding.etValue2.setText("");

@@ -40,7 +40,8 @@
             android:layout_width="wrap_content"
             android:layout_height="48dp"
             android:text="@string/photo_crop_reset"
-            android:textColor="@color/lumen_crop_ink" />
+            android:textColor="@color/lumen_crop_ink"
+            app:icon="@drawable/ic_tb_arrow_back_up" />
     </LinearLayout>
 
     <com.vitalflow.app.ui.profile.PhotoCropView
@@ -77,5 +78,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
         android:minHeight="52dp"
-        android:text="@string/photo_crop_use" />
+        android:text="@string/photo_crop_use"
+        app:icon="@drawable/ic_tb_check" />
 </LinearLayout>

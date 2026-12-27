@@ -139,7 +139,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:minHeight="52dp"
-            android:text="@string/delete_confirm_button" />
+            android:text="@string/delete_confirm_button"
+            app:icon="@drawable/ic_tb_trash" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDeleteCancel"
@@ -148,7 +149,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:minHeight="52dp"
-            android:text="@android:string/cancel" />
+            android:text="@android:string/cancel"
+            app:icon="@drawable/ic_tb_x" />
 
         <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/deleteProgress"

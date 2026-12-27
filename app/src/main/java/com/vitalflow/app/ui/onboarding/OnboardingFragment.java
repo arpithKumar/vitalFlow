@@ -181,7 +181,7 @@ public class OnboardingFragment extends Fragment {
         boolean last = position == PAGES - 1;
         binding.btnSkip.setVisibility(last ? View.INVISIBLE : View.VISIBLE);
         binding.btnNext.setText(last ? R.string.onboarding_start : R.string.onboarding_next);
-        if (last) binding.btnNext.setIcon(null);
+        if (last) binding.btnNext.setIconResource(R.drawable.ic_tb_check);
         else binding.btnNext.setIconResource(R.drawable.ic_tb_arrow_right);
         binding.pageIndicator.setContentDescription(getString(R.string.onboarding_page, position + 1, PAGES));
     }
