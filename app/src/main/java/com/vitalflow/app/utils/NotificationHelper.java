@@ -65,6 +65,8 @@ public class NotificationHelper {
     public static final String DEST_REPORT  = "report";
     /** The Sleep page with the Log sleep sheet open (the morning sleep reminder). */
     public static final String DEST_SLEEP   = "sleep";
+    /** The Medical ID page (its lock-screen card). */
+    public static final String DEST_MEDICAL_ID = "medical_id";
 
     private static PendingIntent getOpenAppIntent(Context context) {
         Intent intent = new Intent(context, MainActivity.class);

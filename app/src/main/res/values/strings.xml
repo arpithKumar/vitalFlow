@@ -1495,4 +1495,67 @@
     <!-- Home: the Sleep and Steps rows open their pages -->
     <string name="home_open_steps">Open steps history</string>
     <string name="home_open_sleep">Open sleep history</string>
+
+    <!-- Medical ID and emergency contacts (docs/design/lumen-v5-family-emergency-fitness.html) -->
+    <string name="settings_group_emergency">Emergency</string>
+    <string name="medical_id_title">Medical ID</string>
+    <string name="medical_id_row_empty">Add emergency contacts and medical facts</string>
+    <plurals name="medical_id_row_contacts">
+        <item quantity="one">%d emergency contact</item>
+        <item quantity="other">%d emergency contacts</item>
+    </plurals>
+    <string name="medical_id_row_with_blood">%1$s · %2$s</string>
+    <string name="medical_id_intro">Shown on the emergency card when you need help, and on the lock screen if you choose.</string>
+    <string name="medical_id_contacts">Emergency contacts</string>
+    <string name="medical_id_contacts_empty">Add up to three people to call in an emergency.</string>
+    <string name="medical_id_add_contact">Add contact</string>
+    <string name="medical_id_contact_line">%1$s · %2$s</string>
+    <string name="medical_id_call">Call %s</string>
+    <string name="medical_id_edit_contact">Edit %s</string>
+    <string name="medical_id_facts">Medical facts</string>
+    <string name="medical_id_blood_type">Blood type</string>
+    <string name="medical_id_allergies">Allergies</string>
+    <string name="medical_id_allergies_hint">e.g. Penicillin, peanuts</string>
+    <string name="medical_id_conditions">Conditions</string>
+    <string name="medical_id_conditions_hint">e.g. Type 2 diabetes, asthma</string>
+    <string name="medical_id_medicines">Medicines</string>
+    <string name="medical_id_medicines_note">From your Meds list</string>
+    <string name="medical_id_medicines_none">No medicines in Meds</string>
+    <string name="medical_id_lock_title">Show on lock screen</string>
+    <string name="medical_id_lock_summary">Anyone holding your phone can read this card and see your contacts\' numbers</string>
+    <string name="medical_id_lock_needs_notifications">Allow notifications to show the Medical ID on the lock screen.</string>
+
+    <string name="emergency_contact_title">Emergency contact</string>
+    <string name="emergency_contact_pick">Choose from contacts</string>
+    <string name="emergency_contact_name">Name</string>
+    <string name="emergency_contact_name_hint">e.g. Mum</string>
+    <string name="emergency_contact_phone">Phone number</string>
+    <string name="emergency_contact_phone_hint">e.g. +91 98765 43210</string>
+    <string name="emergency_contact_relation">Who is this?</string>
+    <string name="emergency_contact_save">Save contact</string>
+    <string name="emergency_contact_remove">Remove</string>
+    <string name="emergency_contact_need_phone">Add a phone number</string>
+    <string name="emergency_contact_need_name">Add a name</string>
+    <string name="emergency_contact_no_number">That contact has no phone number.</string>
+    <string name="relation_parent">Parent</string>
+    <string name="relation_partner">Partner</string>
+    <string name="relation_sibling">Sibling</string>
+    <string name="relation_child">Child</string>
+    <string name="relation_friend">Friend</string>
+    <string name="relation_other">Other</string>
+
+    <string name="emergency_text_location">Text %s my location</string>
+    <string name="emergency_text_message">I need help.</string>
+    <string name="emergency_text_message_location">I need help. My location: %s</string>
+    <string name="emergency_text_finding">Finding your location…</string>
+    <string name="emergency_text_no_location">Couldn\'t find your location. The message is ready without it.</string>
+    <string name="emergency_no_sms_app">No messaging app on this phone.</string>
+
+    <string name="notif_medical_id_title">Medical ID · %s</string>
+    <string name="notif_medical_id_title_no_name">Medical ID</string>
+    <string name="notif_medical_id_blood">Blood type %s</string>
+    <string name="notif_medical_id_allergies">Allergies: %s</string>
+    <string name="notif_medical_id_conditions">Conditions: %s</string>
+    <string name="notif_medical_id_medicines">Medicines: %s</string>
+    <string name="notif_medical_id_contact">%1$s (%2$s): %3$s</string>
 </resources>

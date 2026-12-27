@@ -60,7 +60,11 @@ public final class NotificationChannels {
     public static final Spec HEALTH = new Spec("health_nudges", "Health reminders",
             "Period coming, doses left today and reading check-ins", NotificationManager.IMPORTANCE_DEFAULT, true);
 
-    public static final List<Spec> ALL = List.of(MEDS, DOWNLOADS, WATER, BACKUP, REPORTS, HEALTH);
+    /** The Medical ID on the lock screen, when the person turns it on: always there, silent. */
+    public static final Spec MEDICAL_ID = new Spec("medical_id", "Medical ID",
+            "Your Medical ID on the lock screen, when turned on in Settings", NotificationManager.IMPORTANCE_LOW, false);
+
+    public static final List<Spec> ALL = List.of(MEDS, DOWNLOADS, WATER, BACKUP, REPORTS, HEALTH, MEDICAL_ID);
 
     /** Earlier ids of MEDS and WATER, created without vibration. */
     public static final List<String> RETIRED_IDS = List.of("med_inventory_channel", "health_reminders");

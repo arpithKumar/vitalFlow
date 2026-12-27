@@ -12,6 +12,8 @@ import java.util.Set;
 
 import javax.inject.Inject;
 
+import com.vitalflow.app.ui.safety.MedicalIdNotification;
+
 import dagger.hilt.android.AndroidEntryPoint;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
@@ -41,6 +43,8 @@ public class ReminderRescheduleReceiver extends BroadcastReceiver {
         Schedulers.io().scheduleDirect(() -> {
             try {
                 scheduler.rescheduleAll();
+                // After a reboot the lock-screen Medical ID is gone too.
+                MedicalIdNotification.refreshNow(context);
             } catch (Exception e) {
                 AppLog.error("MedReminders", "Could not set reminders", e);
             } finally {

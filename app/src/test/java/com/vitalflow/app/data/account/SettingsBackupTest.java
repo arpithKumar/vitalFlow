@@ -80,4 +80,14 @@ public class SettingsBackupTest {
         assertTrue(SettingsBackup.fromDocument(doc).isEmpty());
         assertTrue(SettingsBackup.fromDocument(new HashMap<>()).isEmpty());
     }
+
+    @Test
+    public void medicalIdAndItsLockScreenChoice_areBackedUpAndRestored() {
+        String card = MedicalId.EMPTY.withBloodType("B+").toJson();
+        Map<String, Object> doc = SettingsBackup.toDocument(
+                Map.of("medical_id", card, "medical_id_lock", true), Map.of());
+        List<SettingsBackup.Write> writes = SettingsBackup.fromDocument(doc);
+        assertTrue(writes.contains(new SettingsBackup.Write("vital_prefs", "medical_id", card)));
+        assertTrue(writes.contains(new SettingsBackup.Write("vital_prefs", "medical_id_lock", true)));
+    }
 }

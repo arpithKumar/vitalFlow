@@ -211,6 +211,11 @@ public class FloatingChatManager {
             String text = etInput.getText().toString().trim();
             if (text.isEmpty() && selectedFileUri == null) return;
             Uri attachment = selectedFileUri;
+            // A possible emergency never goes to Gemini, so its card shows without the AI question first.
+            if (EmergencyCheck.of(text) != EmergencyCheck.Kind.NONE) {
+                sendMessage(text, attachment);
+                return;
+            }
             // Nothing goes to Gemini without the person's yes.
             AiConsentSheet.ensure(activity.getSupportFragmentManager(), activity, activity,
                     () -> sendMessage(text, attachment));
