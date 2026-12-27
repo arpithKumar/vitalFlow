@@ -39,6 +39,9 @@ import com.vitalflow.app.data.sync.SyncMerge;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.Collections;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BiFunction;
@@ -261,7 +264,9 @@ public class SyncRepository {
         dateRepair.run();
 
         notifyProgress(listener, ++step, steps);
-        for (Synced<?> c : collections) upload(uid, c);
+        for (Synced<?> c : collections) {
+            upload(uid, c, pulled.missingInCloud.getOrDefault(c.name, Collections.emptySet()));
+        }
         uploadDeletions(uid);
         syncSettings(uid, prefs);
         syncProfilePhoto(uid);
@@ -275,6 +280,8 @@ public class SyncRepository {
         int saved;
         /** Cloud records that could not be turned back into local ones. */
         int skipped;
+        /** Per collection: records on the phone that a full download found missing from the backup. */
+        final Map<String, Set<String>> missingInCloud = new HashMap<>();
     }
 
     private <T> void download(String uid, Synced<T> c, SharedPreferences prefs, Map<String, Long> pendingDeletions,
@@ -287,6 +294,17 @@ public class SyncRepository {
 
         Map<String, Long> phone = new HashMap<>();
         for (T item : c.all.get()) phone.put(c.id.apply(item), c.updatedAt.applyAsLong(item));
+
+        if (since == null) {
+            // The whole backup came down: anything this phone has that it lacks goes up again.
+            Set<String> cloudIds = new HashSet<>();
+            for (DocumentSnapshot doc : docs) cloudIds.add(doc.getId());
+            Set<String> missing = SyncMerge.missingInCloud(phone.keySet(), cloudIds);
+            if (!missing.isEmpty()) {
+                AppLog.warn(TAG, c.name + ": " + missing.size() + " records missing from the backup, uploading again");
+                pulled.missingInCloud.put(c.name, missing);
+            }
+        }
 
         Timestamp newest = since;
         for (DocumentSnapshot doc : docs) {
@@ -316,12 +334,14 @@ public class SyncRepository {
         if (newest != null) prefs.edit().putString(KEY_PULLED_PREFIX + c.name, writeTimestamp(newest)).apply();
     }
 
-    private <T> void upload(String uid, Synced<T> c) throws Exception {
+    /** Uploads this phone's changes, plus {@code alsoUpload}: records the backup turned out to lack. */
+    private <T> void upload(String uid, Synced<T> c, Set<String> alsoUpload) throws Exception {
         CollectionReference ref = collection(uid, c.name);
         List<T> changed = new ArrayList<>();
         for (T item : c.all.get()) {
             String id = c.id.apply(item);
-            if (id != null && !id.trim().isEmpty() && c.pending.test(item)) changed.add(item);
+            if (id == null || id.trim().isEmpty()) continue;
+            if (c.pending.test(item) || alsoUpload.contains(id)) changed.add(item);
         }
         AppLog.debug(TAG, c.name + ": uploading " + changed.size());
         for (int start = 0; start < changed.size(); start += RECORDS_PER_BATCH) {
