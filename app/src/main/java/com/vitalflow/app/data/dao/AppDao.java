@@ -127,8 +127,20 @@ public interface AppDao {
     Completable raiseDailySteps(String date, int steps, long now);
 
     @Query("UPDATE daily_health SET sleepDuration = :sleep, updatedAt = :now, pendingSync = 1 "
-            + "WHERE date = :date AND (sleepDuration IS NULL OR sleepDuration != :sleep)")
+            + "WHERE date = :date AND sleepByUser = 0 AND (sleepDuration IS NULL OR sleepDuration != :sleep)")
     Completable setDailySleep(String date, String sleep, long now);
+
+    @Query("UPDATE daily_health SET sleepDuration = :sleep, sleepStart = :start, sleepEnd = :end, sleepByUser = 1, "
+            + "updatedAt = :now, pendingSync = 1 WHERE date = :date")
+    Completable setOwnSleep(String date, String sleep, String start, String end, long now);
+
+    /** Removes the person's own entry for a night; Health Connect may fill it again. */
+    @Query("UPDATE daily_health SET sleepDuration = '0h 0m', sleepStart = NULL, sleepEnd = NULL, sleepByUser = 0, "
+            + "updatedAt = :now, pendingSync = 1 WHERE date = :date")
+    Completable clearSleepOfDay(String date, long now);
+
+    @Query("SELECT * FROM daily_health WHERE date >= :from AND date <= :to ORDER BY date")
+    LiveData<List<DailyHealth>> getDaysBetween(String from, String to);
 
     @Query("UPDATE daily_health SET waterIntakeMl = waterIntakeMl + :ml, updatedAt = :now, pendingSync = 1 WHERE date = :date")
     Completable addWaterToDay(String date, int ml, long now);
@@ -158,6 +170,14 @@ public interface AppDao {
 
     default Completable resetWater(String date, int goalMl, long now) {
         return ensureDay(date, goalMl, now).andThen(resetWaterOfDay(date, now));
+    }
+
+    /**
+     * A night the person logged ({@code date} is the morning they woke up); Health Connect leaves it
+     * alone from then on.
+     */
+    default Completable logSleep(String date, String sleep, String start, String end, int goalMl, long now) {
+        return ensureDay(date, goalMl, now).andThen(setOwnSleep(date, sleep, start, end, now));
     }
 
     default Completable setMood(String date, int mood, int goalMl, long now) {

@@ -108,7 +108,7 @@ public class VoiceHelpSheet extends BottomSheetDialogFragment {
         boolean canStart = requireArguments().getBoolean(ARG_CAN_START);
         if (!canStart) {
             binding.btnVoiceHelpAction.setText(R.string.voice_help_got_it);
-            binding.btnVoiceHelpAction.setIcon(null);
+            binding.btnVoiceHelpAction.setIconResource(R.drawable.ic_tb_check);
         }
         binding.btnVoiceHelpAction.setOnClickListener(v -> {
             if (canStart) getParentFragmentManager().setFragmentResult(REQUEST, new Bundle());

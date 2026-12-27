@@ -206,7 +206,8 @@ public class MainActivity extends AppCompatActivity
     /** Splash, onboarding and login show no personal data, so the lock does not cover them. */
     private boolean isOnProtectedScreen() {
         int id = navigation.currentDestinationId();
-        return MainNavigation.isTab(id) || id == R.id.profileFragment || id == R.id.reportFragment;
+        return MainNavigation.isTab(id) || id == R.id.profileFragment || id == R.id.reportFragment
+                || id == R.id.allReadingsFragment || id == R.id.stepsFragment || id == R.id.sleepFragment;
     }
 
     @Override

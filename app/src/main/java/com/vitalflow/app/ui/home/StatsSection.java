@@ -19,6 +19,7 @@ import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.databinding.FragmentHomeBinding;
 import com.vitalflow.app.utils.DateKeys;
+import com.vitalflow.app.utils.Goals;
 import com.vitalflow.app.utils.HealthConnectManager;
 import com.vitalflow.app.utils.HealthConnectVitals;
 import com.vitalflow.app.utils.HealthDataPermissions;
@@ -40,11 +41,6 @@ final class StatsSection extends HomeSection {
 
     /** Phone setting: the Health Connect permissions the user has been asked about. */
     private static final String KEY_HC_ASKED_FOR = "hc_perms_asked_for";
-    /** Goals the sleep and steps rings measure against (the person sets them by tapping the row). */
-    static final String KEY_STEP_GOAL = "step_goal";
-    static final String KEY_SLEEP_GOAL = "sleep_goal_hours";
-    private static final int DEFAULT_STEP_GOAL = 10_000;
-    private static final float DEFAULT_SLEEP_GOAL = 8f;
     private static final NumberFormat NUMBER = NumberFormat.getIntegerInstance();
 
     private final HealthConnectManager healthConnect;
@@ -68,12 +64,13 @@ final class StatsSection extends HomeSection {
             });
         }
 
-        binding.cardSleep.setOnClickListener(v -> editSleepGoal());
-        binding.cardSteps.setOnClickListener(v -> editStepGoal());
+        // Each row opens its history page, where its goal is set too.
+        binding.cardSleep.setOnClickListener(v -> host.openPage(R.id.sleepFragment));
+        binding.cardSteps.setOnClickListener(v -> host.openPage(R.id.stepsFragment));
         ViewCompat.replaceAccessibilityAction(binding.cardSleep, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
-                requireContext().getString(R.string.goal_sleep_title), null);
+                requireContext().getString(R.string.home_open_sleep), null);
         ViewCompat.replaceAccessibilityAction(binding.cardSteps, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
-                requireContext().getString(R.string.goal_steps_title), null);
+                requireContext().getString(R.string.home_open_steps), null);
 
         viewModel.getLatestHeartRate().observe(getViewLifecycleOwner(), vital -> {
             if (this.binding == null) return;
@@ -106,43 +103,12 @@ final class StatsSection extends HomeSection {
         showPet(day);
     }
 
-    private SharedPreferences prefs() {
-        return requireContext().getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
-    }
-
     private int stepGoal() {
-        return prefs().getInt(KEY_STEP_GOAL, DEFAULT_STEP_GOAL);
+        return Goals.steps(requireContext());
     }
 
     private float sleepGoal() {
-        return prefs().getFloat(KEY_SLEEP_GOAL, DEFAULT_SLEEP_GOAL);
-    }
-
-    private void editStepGoal() {
-        GoalDialog.show(requireContext(), R.string.goal_steps_title, R.string.goal_steps_hint,
-                R.drawable.ic_tb_walk, R.color.lumen_hue_green, R.color.lumen_wash_green,
-                String.valueOf(stepGoal()), false, R.string.goal_steps_range,
-                text -> WholeNumber.parse(text, 1_000, 50_000),
-                goal -> {
-                    prefs().edit().putInt(KEY_STEP_GOAL, goal).apply();
-                    refresh();
-                });
-    }
-
-    private void editSleepGoal() {
-        GoalDialog.show(requireContext(), R.string.goal_sleep_title, R.string.goal_sleep_hint,
-                R.drawable.ic_tb_moon, R.color.lumen_hue_amber, R.color.lumen_wash_amber,
-                GoalHours.format(sleepGoal()), true, R.string.goal_sleep_range,
-                GoalHours::parse,
-                goal -> {
-                    prefs().edit().putFloat(KEY_SLEEP_GOAL, goal).apply();
-                    refresh();
-                });
-    }
-
-    private void refresh() {
-        DailyHealth day = host.today();
-        if (day != null && binding != null) show(day);
+        return Goals.sleepHours(requireContext());
     }
 
     /** A step count from the sensor or Health Connect; kept when higher (or within a few steps). */
@@ -283,7 +249,9 @@ final class StatsSection extends HomeSection {
             if (getActivity() != null) getActivity().runOnUiThread(() -> {
                 DailyHealth day = host.today();
                 if (day == null) return;
-                if (!sleep.equals("0h 0m")) day.setSleepDuration(sleep);
+                // A night the person logged themselves stays theirs.
+                if (sleep.equals("0h 0m") || day.isSleepByUser() || sleep.equals(day.getSleepDuration())) return;
+                day.setSleepDuration(sleep);
                 host.saveDay();
                 show(day);
             });

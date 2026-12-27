@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Cycle in Lumen v5 (docs/design/lumen-v5-mockups.html, plan §9.7): the cycle wheel, the next
+<?xml version="1.0" encoding="utf-8"?><!-- Cycle in Lumen v5 (docs/design/lumen-v5-mockups.html, plan §9.7): the cycle wheel, the next
      period, the AI coach, the month calendar, flow history, past cycles and symptom trends. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -7,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/vfPaper"
-    tools:ignore="Overdraw">
+    tools:ignore="Overdraw,TooManyViews">
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeRefresh"
@@ -357,42 +356,78 @@
                             app:chipIconVisible="true" />
                     </LinearLayout>
 
-                    <!-- How long each recent cycle was, against the usual 21–35 days -->
-                    <LinearLayout
+                    <!-- Cycle history (docs/design/lumen-v5-steps-sleep-cycle.html): from two finished
+                         cycles, as a timeline or a trend; before that, how many are still needed -->
+                    <TextView
+                        style="@style/Widget.VitalFlow.HomeSectionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_marginTop="28dp"
+                        android:text="@string/cycle_history_title" />
+
+                    <TextView
+                        android:id="@+id/tvCycleHistorySummary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="28dp"
-                        android:baselineAligned="false"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:layout_marginTop="2dp"
+                        android:textColor="@color/lumen_muted"
+                        android:textSize="13sp"
+                        tools:text="Average 27 days · usually 26–29" />
 
-                        <!-- The title keeps its width; the note wraps beside it (large text) -->
-                        <TextView
-                            style="@style/Widget.VitalFlow.HomeSectionTitle"
-                            android:layout_width="wrap_content"
-                            android:text="@string/cycle_length_title" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_weight="1"
-                            android:gravity="end"
-                            android:text="@string/cycle_length_note"
-                            android:textColor="@color/lumen_muted"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <com.vitalflow.app.ui.period.CycleLengthChartView
-                        android:id="@+id/chartCycleLength"
-                        android:layout_width="match_parent"
-                        android:layout_height="150dp"
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/cycleHistoryView"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:focusable="true" />
+                        android:background="@drawable/bg_segmented"
+                        android:padding="3dp"
+                        app:checkedButton="@id/btnCycleTimeline"
+                        app:selectionRequired="true"
+                        app:innerCornerSize="50%"
+                        app:singleSelection="true">
 
-                    <!-- Key: what the bars, the dashed line and the green band mean -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnCycleTimeline"
+                            style="@style/Widget.VitalFlow.Segment"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/cycle_history_timeline"
+                            app:icon="@drawable/ic_tb_list" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnCycleTrend"
+                            style="@style/Widget.VitalFlow.Segment"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/cycle_history_trend"
+                            app:icon="@drawable/ic_tb_trending_up" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                    <com.vitalflow.app.ui.period.CycleTimelineView
+                        android:id="@+id/timelineCycles"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" />
+
+                    <com.vitalflow.app.ui.period.CycleTrendView
+                        android:id="@+id/trendCycles"
+                        android:layout_width="match_parent"
+                        android:layout_height="170dp"
+                        android:layout_marginTop="8dp"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/tvCycleTrendNotYet"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/cycle_history_trend_not_yet"
+                        android:textColor="@color/lumen_muted"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
+
+                    <!-- Key: timeline -->
                     <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/keyCycleLength"
+                        android:id="@+id/keyCycleTimeline"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
@@ -401,8 +436,13 @@
 
                         <TextView
                             style="@style/Widget.VitalFlow.CycleLegend"
-                            android:text="@string/cycle_length_key_bar"
+                            android:text="@string/cycle_history_key_period"
                             app:drawableTint="@color/lumen_hue_magenta" />
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.CycleLegend"
+                            android:text="@string/cycle_history_key_rest"
+                            app:drawableTint="@color/lumen_wash_magenta" />
 
                         <TextView
                             style="@style/Widget.VitalFlow.CycleLegend"
@@ -410,30 +450,104 @@
                             app:drawableStartCompat="@drawable/key_dashed_line" />
 
                         <TextView
+                            android:id="@+id/keyCycleTimelineDiffers"
                             style="@style/Widget.VitalFlow.CycleLegend"
-                            android:text="@string/cycle_length_usual"
-                            app:drawableTint="@color/lumen_hue_green" />
+                            android:text="@string/cycle_history_key_differs"
+                            app:drawableTint="@color/lumen_hue_amber" />
+                    </com.google.android.material.chip.ChipGroup>
+
+                    <!-- Key: trend -->
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/keyCycleTrend"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:visibility="gone"
+                        app:chipSpacingHorizontal="14dp"
+                        app:chipSpacingVertical="4dp">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.CycleLegend"
+                            android:text="@string/cycle_history_key_dot"
+                            app:drawableTint="@color/lumen_hue_magenta" />
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.CycleLegend"
+                            android:text="@string/cycle_history_key_usual"
+                            app:drawableTint="@color/lumen_wash_magenta" />
+
+                        <TextView
+                            android:id="@+id/keyCycleTrendDiffers"
+                            style="@style/Widget.VitalFlow.CycleLegend"
+                            android:text="@string/cycle_history_key_differs"
+                            app:drawableTint="@color/lumen_hue_amber" />
                     </com.google.android.material.chip.ChipGroup>
 
                     <TextView
-                        android:id="@+id/tvCycleLengthDetail"
+                        android:id="@+id/tvCycleHistoryDetail"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:accessibilityLiveRegion="polite"
                         android:textColor="@color/lumen_ink"
                         android:textSize="13sp"
-                        tools:text="Oct 14 – Nov 10 · 28 days · period 5 days" />
+                        android:visibility="gone"
+                        tools:text="Nov 25 – Dec 20 · 26 days · period 5 days" />
 
-                    <TextView
-                        android:id="@+id/tvCycleLengthEmpty"
+                    <!-- Not enough cycles yet -->
+                    <LinearLayout
+                        android:id="@+id/layoutCycleHistoryEmpty"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/cycle_length_empty"
-                        android:textColor="@color/lumen_muted"
-                        android:textSize="14sp"
-                        android:visibility="gone" />
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_card_soft"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:padding="18dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="@string/cycle_history_empty_title"
+                            android:textColor="@color/lumen_ink"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:importantForAccessibility="noHideDescendants"
+                            android:orientation="horizontal">
+
+                            <View
+                                android:id="@+id/dotCycle1"
+                                android:layout_width="12dp"
+                                android:layout_height="12dp"
+                                android:background="@drawable/bg_lumen_circle"
+                                android:backgroundTint="@color/lumen_wash_magenta" />
+
+                            <View
+                                android:id="@+id/dotCycle2"
+                                android:layout_width="12dp"
+                                android:layout_height="12dp"
+                                android:layout_marginStart="8dp"
+                                android:background="@drawable/bg_lumen_circle"
+                                android:backgroundTint="@color/lumen_wash_magenta" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvCycleHistoryProgress"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center"
+                            android:textColor="@color/lumen_muted"
+                            android:textSize="13sp"
+                            tools:text="1 of 2 · keep logging when your period starts" />
+                    </LinearLayout>
 
                     <!-- Past periods: dates, days of bleeding, cycle length -->
                     <TextView

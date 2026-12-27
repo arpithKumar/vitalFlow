@@ -10,6 +10,9 @@ import androidx.core.app.NotificationCompat;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import com.vitalflow.app.data.entity.DailyHealth;
+import com.vitalflow.app.ui.home.Trend;
+import com.vitalflow.app.utils.HealthConnectManager;
 import com.vitalflow.app.R;
 import com.vitalflow.app.data.dao.AppDao;
 import com.vitalflow.app.data.entity.Medication;
@@ -42,6 +45,7 @@ public class HealthReminderWorker extends Worker {
     static final int ID_CYCLE = 4501;
     static final int ID_DOSES = 4502;
     static final int ID_READINGS = 4503;
+    static final int ID_SLEEP = 4504;
 
     public HealthReminderWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);
@@ -64,6 +68,7 @@ public class HealthReminderWorker extends Worker {
                 case CYCLE -> cycle(c, dao);
                 case DOSES -> doses(c, dao);
                 case READINGS -> readings(c, dao);
+                case SLEEP -> sleep(c, dao);
             }
         } catch (RuntimeException e) {
             AppLog.error(TAG, "Health reminder not checked", e);
@@ -143,6 +148,26 @@ public class HealthReminderWorker extends Worker {
                 .addAction(0, c.getString(R.string.notif_reading_log), open)
                 .addAction(0, c.getString(R.string.notif_later), HealthReminderReceiver.dismiss(c, ID_READINGS)));
         prefs.edit().putString(HealthReminders.KEY_READINGS_LAST, week).apply();
+    }
+
+    /** Asks about last night when it isn't logged here or in Health Connect; once a day at most. */
+    private static void sleep(Context c, AppDao dao) {
+        LocalDate today = LocalDate.now();
+        SharedPreferences prefs = HealthReminders.prefs(c);
+        if (today.toString().equals(prefs.getString(HealthReminders.KEY_SLEEP_LAST, ""))) return;
+        DailyHealth day = dao.getDailyHealthSync(today.toString()).blockingGet();
+        if (day != null && Trend.sleepMinutes(day.getSleepDuration()) > 0) return;
+        // Health Connect may have the night before Home reads it.
+        java.time.Instant now = java.time.Instant.now();
+        Long fromHc = new HealthConnectManager(c).readSleepMinutesBlocking(now.minus(java.time.Duration.ofHours(16)), now);
+        if (fromHc != null && fromHc > 0) return;
+        PendingIntent open = NotificationHelper.getDeepLinkIntent(c, NotificationHelper.DEST_SLEEP, ID_SLEEP);
+        NotificationHelper.post(c, ID_SLEEP, base(c, R.color.lumen_hue_amber, open)
+                .setContentTitle(c.getString(R.string.notif_sleep_title))
+                .setContentText(c.getString(R.string.notif_sleep_body))
+                .addAction(0, c.getString(R.string.notif_sleep_log), open)
+                .addAction(0, c.getString(R.string.notif_not_now), HealthReminderReceiver.dismiss(c, ID_SLEEP)));
+        prefs.edit().putString(HealthReminders.KEY_SLEEP_LAST, today.toString()).apply();
     }
 
     private static NotificationCompat.Builder base(Context c, int hue, PendingIntent open) {

@@ -24,7 +24,8 @@
         android:layout_marginTop="8dp"
         android:layout_marginEnd="8dp"
         android:text="@string/onboarding_skip"
-        android:textColor="@color/lumen_muted" />
+        android:textColor="@color/lumen_muted"
+        app:icon="@drawable/ic_tb_chevron_right" />
 
     <LinearLayout
         android:id="@+id/layoutBottom"

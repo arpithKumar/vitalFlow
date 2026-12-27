@@ -80,7 +80,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:minHeight="52dp"
-        android:text="@string/app_lock_offer_not_now" />
+        android:text="@string/app_lock_offer_not_now"
+        app:icon="@drawable/ic_tb_x" />
 
     <TextView
         android:layout_width="match_parent"

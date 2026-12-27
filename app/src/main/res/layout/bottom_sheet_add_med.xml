@@ -219,7 +219,10 @@
                 android:hint="@string/add_med_name_hint"
                 android:importantForAutofill="no"
                 android:inputType="textCapWords"
-                android:textSize="22sp" />
+                android:textSize="22sp"
+                android:drawableStart="@drawable/ic_tb_pill"
+                android:drawablePadding="10dp"
+                android:drawableTint="@color/lumen_muted" />
 
             <!-- Dose and how many are in the pack -->
             <LinearLayout
@@ -247,7 +250,10 @@
                         style="@style/Widget.VitalFlow.LineField"
                         android:hint="@string/add_med_dose_hint"
                         android:importantForAutofill="no"
-                        android:inputType="text" />
+                        android:inputType="text"
+                        android:drawableStart="@drawable/ic_tb_capsule"
+                        android:drawablePadding="10dp"
+                        android:drawableTint="@color/lumen_muted" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -269,7 +275,10 @@
                         android:importantForAutofill="no"
                         android:inputType="number"
                         android:maxLength="5"
-                        tools:hint="30" />
+                        tools:hint="30"
+                        android:drawableStart="@drawable/ic_tb_package"
+                        android:drawablePadding="10dp"
+                        android:drawableTint="@color/lumen_muted" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -650,7 +659,8 @@
                 android:layout_gravity="end"
                 android:text="@string/add_med_remove_end"
                 android:textColor="@color/lumen_action"
-                android:visibility="gone" />
+                android:visibility="gone"
+                app:icon="@drawable/ic_tb_infinity" />
 
             <!-- Doctor and hospital (optional) -->
             <TextView

@@ -36,17 +36,6 @@ final class Week {
         return names;
     }
 
-    static float[] water(List<DailyHealth> logged, LocalDate today) {
-        float[] values = new float[7];
-        if (logged != null) {
-            for (DailyHealth d : logged) {
-                int i = index(d.getDate(), today);
-                if (i >= 0) values[i] = d.getWaterIntakeMl();
-            }
-        }
-        return values;
-    }
-
     static float[] calories(List<FoodLog> meals, LocalDate today) {
         float[] values = new float[7];
         if (meals != null) {

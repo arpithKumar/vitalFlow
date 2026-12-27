@@ -1,6 +1,8 @@
 package com.vitalflow.app.utils;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertNull;
 
 import com.vitalflow.app.data.entity.DailyHealth;
@@ -57,7 +59,11 @@ public class ExcelBackupTest {
         d.meds.add(m);
         d.vitals.add(new Vital("Blood Pressure", "120", "80", "mmHg", "2026-12-26 08:30:00", 0L, "Stressed", "Dizziness"));
         d.vitals.add(new Vital("Heart Rate", "72", null, "bpm", "2026-12-26 09:00:00", 0L, "", ""));
-        d.days.add(new DailyHealth("2026-12-26", 1750, 2500, 6400, "7h 30m", 4));
+        DailyHealth logged = new DailyHealth("2026-12-26", 1750, 2500, 6400, "7h 30m", 4);
+        logged.setSleepStart("23:05");
+        logged.setSleepEnd("06:35");
+        logged.setSleepByUser(true);
+        d.days.add(logged);
         d.days.add(new DailyHealth("2026-12-25", 500, 2500, 0, "", 0));
         d.periods.add(new PeriodLog("2026-12-20", true, 2, "Cramps,Headache"));
         d.food.add(new FoodLog("2026-12-26", "13:15", "Dal rice", 450, "P: 15g, C: 70g, F: 8g"));
@@ -111,7 +117,12 @@ public class ExcelBackupTest {
         assertEquals(6400, day.getStepCount());
         assertEquals("7h 30m", day.getSleepDuration());
         assertEquals(4, day.getMoodRating());
+        assertEquals("23:05", day.getSleepStart());
+        assertEquals("06:35", day.getSleepEnd());
+        assertTrue("a night the person logged stays theirs", day.isSleepByUser());
         assertEquals(0, out.days.get(1).getMoodRating());
+        assertFalse(out.days.get(1).isSleepByUser());
+        assertNull(out.days.get(1).getSleepStart());
 
         PeriodLog p = out.periods.get(0);
         assertEquals("2026-12-20", p.date);

@@ -1,6 +1,7 @@
 package com.vitalflow.app.data.entity;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
@@ -19,6 +20,14 @@ public class DailyHealth {
     private int stepCount;
     private String sleepDuration; // e.g. "7h 30m"
     private int moodRating; // 1-5
+    /** When the person went to bed and woke up ("23:15", "06:35"), for a night they logged themselves. */
+    @Nullable
+    private String sleepStart;
+    @Nullable
+    private String sleepEnd;
+    /** The night was logged or edited by the person; Health Connect then leaves it alone. */
+    @ColumnInfo(defaultValue = "0")
+    private boolean sleepByUser;
     /** When this record last changed on a phone (ms since 1970); the newer change wins when syncing. */
     @ColumnInfo(defaultValue = "0")
     private long updatedAt;
@@ -89,6 +98,32 @@ public class DailyHealth {
 
     public void setMoodRating(int moodRating) {
         this.moodRating = moodRating;
+    }
+
+    @Nullable
+    public String getSleepStart() {
+        return sleepStart;
+    }
+
+    public void setSleepStart(@Nullable String sleepStart) {
+        this.sleepStart = sleepStart;
+    }
+
+    @Nullable
+    public String getSleepEnd() {
+        return sleepEnd;
+    }
+
+    public void setSleepEnd(@Nullable String sleepEnd) {
+        this.sleepEnd = sleepEnd;
+    }
+
+    public boolean isSleepByUser() {
+        return sleepByUser;
+    }
+
+    public void setSleepByUser(boolean sleepByUser) {
+        this.sleepByUser = sleepByUser;
     }
 
     public long getUpdatedAt() {

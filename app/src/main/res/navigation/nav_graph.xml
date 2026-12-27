@@ -64,6 +64,18 @@
     </fragment>
 
     <fragment
+        android:id="@+id/stepsFragment"
+        android:name="com.vitalflow.app.ui.steps.StepsFragment"
+        android:label="Steps"
+        tools:layout="@layout/fragment_goal_history" />
+
+    <fragment
+        android:id="@+id/sleepFragment"
+        android:name="com.vitalflow.app.ui.sleep.SleepFragment"
+        android:label="Sleep"
+        tools:layout="@layout/fragment_goal_history" />
+
+    <fragment
         android:id="@+id/medsFragment"
         android:name="com.vitalflow.app.ui.meds.MedsFragment"
         android:label="Meds"

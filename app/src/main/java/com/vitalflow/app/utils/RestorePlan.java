@@ -104,12 +104,19 @@ public final class RestorePlan {
         return plan;
     }
 
+    private static void copySleep(DailyHealth from, DailyHealth to) {
+        to.setSleepStart(from.getSleepStart());
+        to.setSleepEnd(from.getSleepEnd());
+        to.setSleepByUser(from.isSleepByUser());
+    }
+
     /** The phone's day with the values it is missing taken from the file; null if nothing is missing. */
     @Nullable
     private static DailyHealth fillGaps(DailyHealth phone, DailyHealth file) {
         boolean changed = false;
         DailyHealth out = new DailyHealth(phone.getDate(), phone.getWaterIntakeMl(), phone.getWaterGoalMl(),
                 phone.getStepCount(), phone.getSleepDuration(), phone.getMoodRating());
+        copySleep(phone, out);
         if (out.getWaterIntakeMl() <= 0 && file.getWaterIntakeMl() > 0) {
             out.setWaterIntakeMl(file.getWaterIntakeMl());
             changed = true;
@@ -120,6 +127,7 @@ public final class RestorePlan {
         }
         if (noSleep(out.getSleepDuration()) && !noSleep(file.getSleepDuration())) {
             out.setSleepDuration(file.getSleepDuration());
+            copySleep(file, out);
             changed = true;
         }
         if (out.getMoodRating() <= 0 && file.getMoodRating() > 0) {

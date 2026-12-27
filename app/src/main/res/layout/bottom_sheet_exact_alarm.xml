@@ -70,7 +70,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:minHeight="52dp"
-            android:text="@string/exact_alarm_allow" />
+            android:text="@string/exact_alarm_allow"
+            app:icon="@drawable/ic_tb_alarm" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnExactNotNow"
@@ -79,7 +80,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:minHeight="52dp"
-            android:text="@string/exact_alarm_not_now" />
+            android:text="@string/exact_alarm_not_now"
+            app:icon="@drawable/ic_tb_x" />
 
         <TextView
             style="@style/Widget.VitalFlow.SheetNote"

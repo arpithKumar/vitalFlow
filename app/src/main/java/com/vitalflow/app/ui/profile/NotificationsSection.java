@@ -26,11 +26,12 @@ final class NotificationsSection extends ProfileSection {
 
     private static final String PICK_DOSES = "pick_doses_time";
     private static final String PICK_CYCLE = "pick_cycle_time";
+    private static final String PICK_SLEEP = "pick_sleep_time";
 
     NotificationsSection(ProfileFragment host, FragmentProfileBinding binding) {
         super(host, binding);
         Context c = requireContext();
-        LumenPickers.dropStale(getParentFragmentManager(), PICK_DOSES, PICK_CYCLE);
+        LumenPickers.dropStale(getParentFragmentManager(), PICK_DOSES, PICK_CYCLE, PICK_SLEEP);
 
         SwitchRow.bind(binding.rowDosesLeft, binding.switchDosesLeft);
         binding.switchDosesLeft.setChecked(HealthReminders.isOn(c, HealthReminders.Slot.DOSES));
@@ -39,6 +40,13 @@ final class NotificationsSection extends ProfileSection {
             show();
         });
         binding.btnDosesLeftTime.setOnClickListener(v -> pickTime(HealthReminders.Slot.DOSES, PICK_DOSES));
+        SwitchRow.bind(binding.rowSleepReminder, binding.switchSleepReminder);
+        binding.switchSleepReminder.setChecked(HealthReminders.isOn(c, HealthReminders.Slot.SLEEP));
+        binding.switchSleepReminder.setOnCheckedChangeListener((b, on) -> {
+            HealthReminders.setOn(requireContext(), HealthReminders.Slot.SLEEP, on);
+            show();
+        });
+        binding.btnSleepReminderTime.setOnClickListener(v -> pickTime(HealthReminders.Slot.SLEEP, PICK_SLEEP));
 
         SwitchRow.bind(binding.rowPeriodComing, binding.switchPeriodComing);
         binding.switchPeriodComing.setChecked(HealthReminders.isOn(c, HealthReminders.Slot.CYCLE));
@@ -85,6 +93,8 @@ final class NotificationsSection extends ProfileSection {
                 HealthReminders.time(c, HealthReminders.Slot.DOSES));
         showTime(binding.btnPeriodTime, R.string.settings_period_coming, binding.switchPeriodComing.isChecked(),
                 HealthReminders.time(c, HealthReminders.Slot.CYCLE));
+        showTime(binding.btnSleepReminderTime, R.string.settings_sleep_reminder, binding.switchSleepReminder.isChecked(),
+                HealthReminders.time(c, HealthReminders.Slot.SLEEP));
         binding.chipGroupReadingTypes.setVisibility(binding.switchReadingCheck.isChecked() ? View.VISIBLE : View.GONE);
         boolean cycleOn = binding.switchPeriodComing.isChecked();
         binding.rowFertile.setEnabled(cycleOn);

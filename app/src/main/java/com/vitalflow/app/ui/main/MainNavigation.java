@@ -213,6 +213,15 @@ public final class MainNavigation implements DefaultLifecycleObserver {
                     navController.navigate(R.id.reportFragment);
                 }
             }
+            case NotificationHelper.DEST_SLEEP -> {
+                // Sleep sits over Home, with the Log sleep sheet open.
+                binding.bottomNav.setSelectedItemId(R.id.homeFragment);
+                if (navController != null && currentDestinationId() != R.id.sleepFragment) {
+                    android.os.Bundle args = new android.os.Bundle();
+                    args.putBoolean(com.vitalflow.app.ui.sleep.SleepFragment.ARG_LOG, true);
+                    navController.navigate(R.id.sleepFragment, args);
+                }
+            }
             default -> binding.bottomNav.setSelectedItemId(R.id.homeFragment);
         }
     }

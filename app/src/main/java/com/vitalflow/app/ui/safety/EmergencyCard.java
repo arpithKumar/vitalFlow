@@ -46,12 +46,14 @@ public final class EmergencyCard {
             if (i == 0) {
                 button.setBackgroundTintList(ColorStateList.valueOf(danger));
                 button.setTextColor(ContextCompat.getColor(context, R.color.text_on_primary));
-                button.setIconResource(action.uri.startsWith("tel:") ? R.drawable.ic_phone : 0);
                 button.setIconTint(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.text_on_primary)));
             } else {
                 button.setTextColor(ContextCompat.getColor(context, R.color.notice_danger_text));
+                button.setIconTint(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.notice_danger_text)));
                 button.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.notice_danger_stroke)));
             }
+            // A call shows a phone; anything else opens a page or app.
+            button.setIconResource(action.uri.startsWith("tel:") ? R.drawable.ic_phone : R.drawable.ic_tb_external_link);
             button.setText(action.label);
             button.setAllCaps(false);
             button.setCornerRadius((int) (24 * context.getResources().getDisplayMetrics().density));

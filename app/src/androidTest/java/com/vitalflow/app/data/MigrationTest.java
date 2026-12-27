@@ -107,14 +107,32 @@ public class MigrationTest {
     }
 
     @Test
-    public void from9To14_runsEveryStep() throws Exception {
+    public void from14To15_keepsDaysAndAddsSleepTimes() throws Exception {
+        try (SupportSQLiteDatabase db = helper.createDatabase(DB, 14)) {
+            db.execSQL("INSERT INTO daily_health (date, waterIntakeMl, waterGoalMl, stepCount, sleepDuration, moodRating, "
+                    + "updatedAt, pendingSync) VALUES ('2026-12-26', 500, 2500, 6400, '7h 30m', 4, 1, 0)");
+        }
+
+        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 15, true, Migrations.MIGRATION_14_15);
+
+        try (Cursor c = db.query("SELECT sleepDuration, sleepStart, sleepEnd, sleepByUser FROM daily_health")) {
+            assertTrue(c.moveToFirst());
+            assertEquals("7h 30m", c.getString(0));
+            assertTrue(c.isNull(1));
+            assertTrue(c.isNull(2));
+            assertEquals("Health Connect may still update it", 0, c.getInt(3));
+        }
+    }
+
+    @Test
+    public void from9To15_runsEveryStep() throws Exception {
         try (SupportSQLiteDatabase db = helper.createDatabase(DB, 9)) {
             insertMedication(db);
         }
 
-        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 14, true,
+        SupportSQLiteDatabase db = helper.runMigrationsAndValidate(DB, 15, true,
                 Migrations.MIGRATION_9_10, Migrations.MIGRATION_10_11, Migrations.MIGRATION_11_12,
-                Migrations.MIGRATION_12_13, Migrations.MIGRATION_13_14);
+                Migrations.MIGRATION_12_13, Migrations.MIGRATION_13_14, Migrations.MIGRATION_14_15);
 
         try (Cursor c = db.query("SELECT COUNT(*) FROM medications")) {
             assertTrue(c.moveToFirst());

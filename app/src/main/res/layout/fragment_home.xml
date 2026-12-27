@@ -443,6 +443,14 @@
                                 android:id="@+id/tvSleepTrend"
                                 style="@style/Widget.VitalFlow.TrendCapsule"
                                 tools:text="12m" />
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_marginStart="6dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_tb_chevron_right"
+                                app:tint="@color/lumen_muted" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -479,6 +487,14 @@
                                 android:id="@+id/tvStepsTrend"
                                 style="@style/Widget.VitalFlow.TrendCapsule"
                                 tools:text="8%" />
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_marginStart="6dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_tb_chevron_right"
+                                app:tint="@color/lumen_muted" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -534,7 +550,7 @@
                             android:src="@drawable/ic_tb_mood_happy" />
                     </LinearLayout>
 
-                    <!-- Hydration trend -->
+                    <!-- Hydration trend: Drops or Wave line, each day against its own goal -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -556,13 +572,62 @@
                             android:textSize="12sp" />
                     </LinearLayout>
 
-                    <com.vitalflow.app.ui.lumen.PebbleBarsView
+                    <TextView
+                        android:id="@+id/tvHydrationTrendSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="@color/lumen_muted"
+                        android:textSize="13sp"
+                        tools:text="Goal reached on 4 of 7 days · 2.1 L a day" />
+
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/hydrationTrendView"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_segmented"
+                        android:padding="3dp"
+                        app:checkedButton="@id/btnHydrationDrops"
+                        app:innerCornerSize="50%"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnHydrationDrops"
+                            style="@style/Widget.VitalFlow.Segment"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_hydration_drops"
+                            app:icon="@drawable/ic_tb_droplet"
+                            app:iconSize="16dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnHydrationLine"
+                            style="@style/Widget.VitalFlow.Segment"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_hydration_line"
+                            app:icon="@drawable/ic_tb_trending_up"
+                            app:iconSize="16dp" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                    <com.vitalflow.app.ui.lumen.HydrationTrendView
                         android:id="@+id/chartWeekly"
                         android:layout_width="match_parent"
-                        android:layout_height="112dp"
-                        android:layout_marginTop="12dp"
-                        app:pebbleColor="@color/lumen_hue_blue"
-                        app:pebbleTint="@color/lumen_wash_blue" />
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp" />
+
+                    <TextView
+                        android:id="@+id/tvHydrationDay"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:textColor="@color/lumen_ink"
+                        android:textSize="13sp"
+                        android:visibility="gone"
+                        tools:text="Wed, Dec 23 · 1.8 of 2.5 L" />
 
                     <!-- Monthly recap (first days of the month) -->
                     <LinearLayout

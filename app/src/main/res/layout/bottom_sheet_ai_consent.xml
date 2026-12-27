@@ -75,7 +75,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:minHeight="52dp"
-            android:text="@string/ai_consent_allow" />
+            android:text="@string/ai_consent_allow"
+            app:icon="@drawable/ic_tb_sparkles" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnNotNow"
@@ -84,7 +85,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:minHeight="52dp"
-            android:text="@string/ai_consent_not_now" />
+            android:text="@string/ai_consent_not_now"
+            app:icon="@drawable/ic_tb_x" />
 
         <TextView
             style="@style/Widget.VitalFlow.SheetNote"

@@ -1,0 +1,377 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Steps and Sleep history (docs/design/lumen-v5-steps-sleep-cycle.html): opened from Home's rows.
+     One layout for both; ui/history/GoalHistoryFragment fills it, Sleep shows its extra rows. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/vfPaper"
+    tools:ignore="Overdraw">
+
+    <ImageView
+        android:id="@+id/imgHistoryHero"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        tools:src="@drawable/bg_hero_waves_green" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollHistory"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
+
+        <!-- paddingTop and paddingBottom get the system bars added in GoalHistoryFragment -->
+        <LinearLayout
+            android:id="@+id/historyContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="32dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHistoryBack"
+                    style="@style/Widget.VitalFlow.RoundButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/history_back"
+                    app:icon="@drawable/ic_tb_arrow_left" />
+
+                <TextView
+                    android:id="@+id/tvHistoryTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:accessibilityHeading="true"
+                    android:fontFamily="@font/fraunces"
+                    android:textColor="@color/lumen_ink"
+                    android:textSize="26sp"
+                    tools:targetApi="p"
+                    tools:text="Steps" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/historyKindGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_segmented"
+                android:padding="3dp"
+                app:checkedButton="@id/btnHistoryWeek"
+                app:selectionRequired="true"
+                app:innerCornerSize="50%"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHistoryDay"
+                    style="@style/Widget.VitalFlow.Segment"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/history_day"
+                    app:icon="@drawable/ic_tb_sun" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHistoryWeek"
+                    style="@style/Widget.VitalFlow.Segment"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/history_week"
+                    app:icon="@drawable/ic_tb_calendar_week" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHistoryMonth"
+                    style="@style/Widget.VitalFlow.Segment"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/history_month"
+                    app:icon="@drawable/ic_tb_calendar_month" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <!-- Earlier / later period, with the dates between -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHistoryEarlier"
+                    style="@style/Widget.VitalFlow.RoundButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/history_earlier"
+                    app:icon="@drawable/ic_tb_chevron_left" />
+
+                <TextView
+                    android:id="@+id/tvHistoryPeriod"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:accessibilityLiveRegion="polite"
+                    android:gravity="center"
+                    android:textColor="@color/lumen_ink"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    tools:text="Dec 21 – 27" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHistoryLater"
+                    style="@style/Widget.VitalFlow.RoundButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/history_later"
+                    app:icon="@drawable/ic_tb_chevron_right" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvHistoryBig"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:fontFamily="@font/fraunces"
+                android:textColor="@color/lumen_ink"
+                android:textSize="40sp"
+                tools:text="7,180" />
+
+            <TextView
+                android:id="@+id/tvHistorySub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/lumen_muted"
+                android:textSize="13sp"
+                tools:text="a day on average · goal met on 3 of 7 days" />
+
+            <com.vitalflow.app.ui.lumen.GoalBarsView
+                android:id="@+id/chartHistory"
+                android:layout_width="match_parent"
+                android:layout_height="190dp"
+                android:layout_marginTop="12dp" />
+
+            <TextView
+                android:id="@+id/tvHistoryHourlyHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card_soft"
+                android:padding="14dp"
+                android:text="@string/steps_hourly_needs_hc"
+                android:textColor="@color/lumen_muted"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <!-- Key: what the colours and the dashed line mean -->
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/keyHistory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                app:chipSpacingHorizontal="14dp"
+                app:chipSpacingVertical="4dp">
+
+                <TextView
+                    android:id="@+id/keyHistoryMet"
+                    style="@style/Widget.VitalFlow.CycleLegend"
+                    android:text="@string/history_key_met" />
+
+                <TextView
+                    android:id="@+id/keyHistoryBelow"
+                    style="@style/Widget.VitalFlow.CycleLegend"
+                    android:text="@string/history_key_below" />
+
+                <TextView
+                    style="@style/Widget.VitalFlow.CycleLegend"
+                    android:text="@string/history_key_goal"
+                    app:drawableStartCompat="@drawable/key_dashed_line" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <TextView
+                android:id="@+id/tvHistorySelected"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:accessibilityLiveRegion="polite"
+                android:textColor="@color/lumen_ink"
+                android:textSize="13sp"
+                android:visibility="gone"
+                tools:text="Tue, Dec 22 · 11,204 steps" />
+
+            <!-- Three figures for the period -->
+            <LinearLayout
+                android:id="@+id/historyStats"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card_soft"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:id="@+id/tvStat1"
+                        style="@style/Widget.VitalFlow.HistoryStatValue"
+                        tools:text="11,204" />
+
+                    <TextView
+                        android:id="@+id/tvStat1Label"
+                        style="@style/Widget.VitalFlow.HistoryStatLabel"
+                        tools:text="Best · Tue" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card_soft"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:id="@+id/tvStat2"
+                        style="@style/Widget.VitalFlow.HistoryStatValue"
+                        tools:text="50,260" />
+
+                    <TextView
+                        android:id="@+id/tvStat2Label"
+                        style="@style/Widget.VitalFlow.HistoryStatLabel"
+                        tools:text="This week" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card_soft"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:id="@+id/tvStat3"
+                        style="@style/Widget.VitalFlow.HistoryStatValue"
+                        tools:text="+8%" />
+
+                    <TextView
+                        android:id="@+id/tvStat3Label"
+                        style="@style/Widget.VitalFlow.HistoryStatLabel"
+                        tools:text="vs last week" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Sleep: log a night -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLogSleep"
+                style="@style/Widget.VitalFlow.ActionCapsule"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/sleep_log_last_night"
+                android:visibility="gone"
+                app:icon="@drawable/ic_tb_moon" />
+
+            <!-- The goal -->
+            <LinearLayout
+                android:id="@+id/rowHistoryGoal"
+                style="@style/Widget.VitalFlow.SettingsRow"
+                android:layout_marginTop="12dp">
+
+                <ImageView
+                    android:id="@+id/imgHistoryGoal"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_lumen_circle"
+                    android:importantForAccessibility="no"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_tb_target" />
+
+                <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                    <TextView
+                        android:id="@+id/tvHistoryGoalTitle"
+                        style="@style/Widget.VitalFlow.SettingsTitle"
+                        android:textColor="@color/lumen_ink"
+                        tools:text="Daily goal" />
+
+                    <TextView
+                        android:id="@+id/tvHistoryGoal"
+                        style="@style/Widget.VitalFlow.SettingsSummary"
+                        tools:text="9,000 steps" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHistoryGoal"
+                    style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/history_change"
+                    app:icon="@drawable/ic_tb_pencil" />
+            </LinearLayout>
+
+            <!-- Sleep: the morning reminder -->
+            <LinearLayout
+                android:id="@+id/rowSleepReminder"
+                style="@style/Widget.VitalFlow.SettingsRow"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_lumen_circle"
+                    android:backgroundTint="@color/lumen_wash_amber"
+                    android:importantForAccessibility="no"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_tb_bell"
+                    app:tint="@color/lumen_hue_amber" />
+
+                <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                    <TextView
+                        style="@style/Widget.VitalFlow.SettingsTitle"
+                        android:text="@string/settings_sleep_reminder"
+                        android:textColor="@color/lumen_ink" />
+
+                    <TextView
+                        style="@style/Widget.VitalFlow.SettingsSummary"
+                        android:text="@string/settings_sleep_reminder_summary" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchSleepReminder"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:importantForAccessibility="no" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSleepReminderTime"
+                style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="50dp"
+                android:visibility="gone"
+                app:icon="@drawable/ic_tb_clock"
+                tools:text="At 8:00 AM" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>

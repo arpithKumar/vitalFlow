@@ -47,7 +47,8 @@
                 style="@style/VitalFlow.DialogButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@android:string/cancel" />
+                android:text="@android:string/cancel"
+                app:icon="@drawable/ic_tb_x" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnConfirmReset"
@@ -55,7 +56,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="@string/water_reset_confirm" />
+                android:text="@string/water_reset_confirm"
+                app:icon="@drawable/ic_tb_refresh" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

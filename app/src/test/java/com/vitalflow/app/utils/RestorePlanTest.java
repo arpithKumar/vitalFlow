@@ -128,4 +128,40 @@ public class RestorePlanTest {
 
         assertTrue(RestorePlan.of(file, phone).history.isEmpty());
     }
+
+    @Test
+    public void ownSleep_onThePhone_isKeptWhenTheFileFillsOtherGaps() {
+        DailyHealth onPhone = new DailyHealth("2026-12-26", 0, 2000, 0, "7h 20m", 0);
+        onPhone.setSleepStart("23:15");
+        onPhone.setSleepEnd("06:35");
+        onPhone.setSleepByUser(true);
+        ExcelBackup.Data phone = new ExcelBackup.Data();
+        phone.days.add(onPhone);
+        ExcelBackup.Data file = new ExcelBackup.Data();
+        file.days.add(new DailyHealth("2026-12-26", 1500, 2000, 3000, "6h 0m", 4));
+
+        DailyHealth d = RestorePlan.of(file, phone).days.get(0);
+        assertEquals(1500, d.getWaterIntakeMl());
+        assertEquals("7h 20m", d.getSleepDuration());
+        assertEquals("23:15", d.getSleepStart());
+        assertEquals("06:35", d.getSleepEnd());
+        assertTrue(d.isSleepByUser());
+    }
+
+    @Test
+    public void ownSleep_fromTheFile_fillsANightThePhoneLacks() {
+        ExcelBackup.Data phone = new ExcelBackup.Data();
+        phone.days.add(new DailyHealth("2026-12-26", 900, 2000, 0, "0h 0m", 0));
+        DailyHealth inFile = new DailyHealth("2026-12-26", 900, 2000, 0, "7h 20m", 0);
+        inFile.setSleepStart("23:15");
+        inFile.setSleepEnd("06:35");
+        inFile.setSleepByUser(true);
+        ExcelBackup.Data file = new ExcelBackup.Data();
+        file.days.add(inFile);
+
+        DailyHealth d = RestorePlan.of(file, phone).days.get(0);
+        assertEquals("7h 20m", d.getSleepDuration());
+        assertEquals("23:15", d.getSleepStart());
+        assertTrue(d.isSleepByUser());
+    }
 }

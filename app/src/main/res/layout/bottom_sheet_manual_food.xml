@@ -52,7 +52,8 @@
             android:id="@+id/tilFoodName"
             style="@style/Widget.VitalFlow.LineInputField"
             android:layout_marginTop="12dp"
-            android:hint="@string/food_name">
+            android:hint="@string/food_name"
+            app:startIconDrawable="@drawable/ic_tb_salad">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etFoodName"
@@ -65,7 +66,8 @@
             android:id="@+id/tilCalories"
             style="@style/Widget.VitalFlow.LineInputField"
             android:layout_marginTop="14dp"
-            android:hint="@string/food_calories">
+            android:hint="@string/food_calories"
+            app:startIconDrawable="@drawable/ic_tb_flame">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etCalories"
@@ -79,7 +81,8 @@
             android:id="@+id/tilMacros"
             style="@style/Widget.VitalFlow.LineInputField"
             android:layout_marginTop="14dp"
-            android:hint="@string/food_macros">
+            android:hint="@string/food_macros"
+            app:startIconDrawable="@drawable/ic_tb_leaf">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etMacros"
@@ -95,6 +98,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:minHeight="52dp"
-            android:text="@string/food_save" />
+            android:text="@string/food_save"
+            app:icon="@drawable/ic_tb_check" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

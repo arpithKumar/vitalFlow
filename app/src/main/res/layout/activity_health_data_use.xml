@@ -267,7 +267,8 @@
             app:backgroundTint="@color/lumen_card"
             app:cornerRadius="28dp"
             app:strokeColor="@color/lumen_outline"
-            app:strokeWidth="1.5dp" />
+            app:strokeWidth="1.5dp"
+            app:icon="@drawable/ic_tb_external_link" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDone"
@@ -282,6 +283,7 @@
             android:textColor="@color/lumen_on_action"
             android:textSize="16sp"
             app:backgroundTint="@color/lumen_action"
-            app:cornerRadius="28dp" />
+            app:cornerRadius="28dp"
+            app:icon="@drawable/ic_tb_check" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

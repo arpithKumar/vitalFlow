@@ -63,9 +63,14 @@ public class CycleLengthsTest {
     }
 
     @Test
-    public void usualRange() {
-        assertTrue(CycleLengths.isUsual(21));
-        assertTrue(CycleLengths.isUsual(35));
-        assertTrue(!CycleLengths.isUsual(20) && !CycleLengths.isUsual(36));
+    public void listLength_runsToTheNextStart_andTheCycleGoingOnHasNone() {
+        // Newest first; each cycle's lengthDays counts back to the start before it.
+        List<CyclePrediction.Cycle> cycles = new ArrayList<>();
+        cycles.add(new CyclePrediction.Cycle(LocalDate.of(2026, 12, 21), LocalDate.of(2026, 12, 24), 4, 28));
+        cycles.add(new CyclePrediction.Cycle(LocalDate.of(2026, 11, 23), LocalDate.of(2026, 11, 26), 4, 30));
+        cycles.add(new CyclePrediction.Cycle(LocalDate.of(2026, 10, 24), LocalDate.of(2026, 10, 28), 5, 0));
+        assertEquals("still going", 0, CycleLengths.lengthOf(cycles, 0));
+        assertEquals("Nov 23 to Dec 21", 28, CycleLengths.lengthOf(cycles, 1));
+        assertEquals("Oct 24 to Nov 23", 30, CycleLengths.lengthOf(cycles, 2));
     }
 }
