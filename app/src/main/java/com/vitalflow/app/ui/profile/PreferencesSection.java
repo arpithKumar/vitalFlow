@@ -2,7 +2,8 @@ package com.vitalflow.app.ui.profile;
 
 import android.content.Context;
 
-import com.vitalflow.app.reminders.ReportReminderWorker;
+import com.vitalflow.app.reminders.ReminderAlarms;
+import com.vitalflow.app.reminders.ReportReminderCheck;
 import com.vitalflow.app.reminders.ReportReminders;
 
 import android.content.ActivityNotFoundException;
@@ -30,10 +31,10 @@ import com.vitalflow.app.reminders.MedReminderScheduler;
 import com.vitalflow.app.ui.chatbot.GeminiKeyBottomSheet;
 import com.vitalflow.app.ui.healthdata.HealthDataUseActivity;
 import com.vitalflow.app.ui.meds.ExactAlarmSheet;
+import com.vitalflow.app.utils.AppLog;
 import com.vitalflow.app.ui.privacy.AiConsentSheet;
 import com.vitalflow.app.ui.privacy.DeleteAccountSheet;
 import com.vitalflow.app.ui.theme.ThemeMode;
-import com.vitalflow.app.utils.NotificationHelper;
 import com.vitalflow.app.utils.SecurePrefsHelper;
 
 /**
@@ -59,8 +60,8 @@ final class PreferencesSection extends ProfileSection {
         binding.switchNotifications.setChecked(prefs.getBoolean("notifications", true));
         binding.switchNotifications.setOnCheckedChangeListener((button, on) -> {
             prefs.edit().putBoolean("notifications", on).apply();
-            if (on) NotificationHelper.scheduleDailyReminder(requireContext(), 24 * 60);
-            else NotificationHelper.cancelReminders(requireContext());
+            // Water reminders follow this switch (at the interval chosen on Home).
+            ReminderAlarms.changed(requireContext(), ReminderAlarms.Kind.WATER);
         });
 
         // Reminders to look at the report: one popup, as the backup schedule.
@@ -104,8 +105,8 @@ final class PreferencesSection extends ProfileSection {
             R.string.report_reminders_monthly, R.string.report_reminders_both};
 
     private ReportReminders.Choice reportChoice() {
-        return ReportReminders.Choice.of(prefs.getBoolean(ReportReminderWorker.KEY_WEEKLY, true),
-                prefs.getBoolean(ReportReminderWorker.KEY_MONTHLY, true));
+        return ReportReminders.Choice.of(prefs.getBoolean(ReportReminderCheck.KEY_WEEKLY, true),
+                prefs.getBoolean(ReportReminderCheck.KEY_MONTHLY, true));
     }
 
     private void showReportReminders() {
@@ -128,8 +129,12 @@ final class PreferencesSection extends ProfileSection {
                     dialog.dismiss();
                     if (which == current) return;
                     ReportReminders.Choice chosen = ReportReminders.Choice.values()[which];
-                    prefs.edit().putBoolean(ReportReminderWorker.KEY_WEEKLY, chosen.weekly)
-                            .putBoolean(ReportReminderWorker.KEY_MONTHLY, chosen.monthly).apply();
+                    prefs.edit().putBoolean(ReportReminderCheck.KEY_WEEKLY, chosen.weekly)
+                            .putBoolean(ReportReminderCheck.KEY_MONTHLY, chosen.monthly).apply();
+                    ReminderAlarms.changed(context, ReminderAlarms.Kind.REPORT);
+                    if (chosen != ReportReminders.Choice.OFF) {
+                        ExactAlarmSheet.askOnce(getChildFragmentManager(), context);
+                    }
                     showReportReminders();
                 })
                 .show();
@@ -273,6 +278,20 @@ final class PreferencesSection extends ProfileSection {
                 onTime ? R.color.lumen_hue_green : R.color.lumen_hue_amber));
         binding.btnAllowExactAlarm.setVisibility(onTime ? View.GONE : View.VISIBLE);
         binding.btnAllowExactAlarm.setOnClickListener(v -> ExactAlarmSheet.openSystemSetting(requireContext()));
+        // Battery savers: the person changes it in the app's own settings page.
+        View.OnClickListener battery = v -> openAppSettings();
+        binding.btnBatterySettings.setOnClickListener(battery);
+        binding.rowBatteryNote.setOnClickListener(battery);
+    }
+
+    private void openAppSettings() {
+        Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + requireContext().getPackageName()));
+        try {
+            host.startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            AppLog.warn("Settings", "No app settings screen", e);
+        }
     }
 
     private void openPrivacyPolicy() {

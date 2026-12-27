@@ -13,6 +13,7 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.BloodPressureRecord
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
@@ -23,6 +24,8 @@ import androidx.health.connect.client.request.AggregateGroupByDurationRequest
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
+import com.vitalflow.app.data.fitness.HealthConnectWorkouts
+import com.vitalflow.app.data.fitness.Workout
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -171,6 +174,33 @@ class HealthConnectManager(
     }
 
     // --- 2. READ HEART RATE ---
+    /**
+     * Average heart rate between two times (a workout you just finished), 0 when there's none, Health
+     * Connect isn't there or heart rate isn't allowed. Called back on the main thread.
+     */
+    fun readAvgHeartRateBetween(
+        startMs: Long,
+        endMs: Long,
+        callback: (Long) -> Unit,
+    ) {
+        scope.launch {
+            val bpm =
+                try {
+                    client
+                        ?.aggregate(
+                            AggregateRequest(
+                                metrics = setOf(HeartRateRecord.BPM_AVG),
+                                timeRangeFilter =
+                                    TimeRangeFilter.between(Instant.ofEpochMilli(startMs), Instant.ofEpochMilli(endMs)),
+                            ),
+                        )?.get(HeartRateRecord.BPM_AVG) ?: 0L
+                } catch (e: Exception) {
+                    0L
+                }
+            withContext(Dispatchers.Main) { callback(bpm) }
+        }
+    }
+
     fun readAvgHeartRate(callback: (Long) -> Unit) {
         scope.launch {
             if (client == null) {
@@ -355,6 +385,57 @@ class HealthConnectManager(
                 }
             }
             out
+        }
+
+    /**
+     * Exercise sessions recorded by other apps (runs, rides, yoga…) that are new or changed since
+     * [changedAfter], as your workouts ([HealthConnectWorkouts]). VitalFlow's own workouts are never
+     * written to Health Connect, so nothing read here is one of ours.
+     *
+     * @throws Exception when Health Connect could not be read, so the caller keeps its place and tries again
+     */
+    @WorkerThread
+    @Throws(Exception::class)
+    fun readNewWorkoutsBlocking(changedAfter: Instant): List<Workout> =
+        runBlocking {
+            val c = client ?: return@runBlocking emptyList()
+            if (HealthPermission.getReadPermission(ExerciseSessionRecord::class) !in c.permissionController.getGrantedPermissions()) {
+                return@runBlocking emptyList()
+            }
+            val range = TimeRangeFilter.after(Instant.now().minus(VITALS_LOOKBACK))
+            readChanged(c, ExerciseSessionRecord::class, range, changedAfter).map {
+                HealthConnectWorkouts.of(
+                    it.metadata.id,
+                    it.startTime.toEpochMilli(),
+                    it.endTime.toEpochMilli(),
+                    activityName(it.exerciseType),
+                    it.title,
+                    it.metadata.lastModifiedTime.toEpochMilli(),
+                )
+            }
+        }
+
+    /** The activity's English name (stored, never shown as is in other languages). */
+    private fun activityName(type: Int): String =
+        when (type) {
+            ExerciseSessionRecord.EXERCISE_TYPE_RUNNING -> "Running"
+            ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL -> "Running on a treadmill"
+            ExerciseSessionRecord.EXERCISE_TYPE_WALKING -> "Walking"
+            ExerciseSessionRecord.EXERCISE_TYPE_HIKING -> "Hiking"
+            ExerciseSessionRecord.EXERCISE_TYPE_BIKING -> "Biking"
+            ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY -> "Stationary biking"
+            ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
+            ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER -> "Swimming"
+            ExerciseSessionRecord.EXERCISE_TYPE_YOGA -> "Yoga"
+            ExerciseSessionRecord.EXERCISE_TYPE_PILATES -> "Pilates"
+            ExerciseSessionRecord.EXERCISE_TYPE_STRETCHING -> "Stretching"
+            ExerciseSessionRecord.EXERCISE_TYPE_WEIGHTLIFTING -> "Weightlifting"
+            ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING -> "Strength training"
+            ExerciseSessionRecord.EXERCISE_TYPE_ROWING_MACHINE -> "Rowing"
+            ExerciseSessionRecord.EXERCISE_TYPE_ELLIPTICAL -> "Elliptical"
+            ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING -> "HIIT"
+            ExerciseSessionRecord.EXERCISE_TYPE_DANCING -> "Dancing"
+            else -> "Workout"
         }
 
     private suspend fun <T : Record> readChanged(

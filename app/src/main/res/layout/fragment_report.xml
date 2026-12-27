@@ -405,6 +405,75 @@
                         android:layout_marginTop="6dp"
                         android:orientation="vertical" />
 
+                    <!-- Workouts in the last 30 days (Fitness); opens the Fitness tab -->
+                    <TextView
+                        android:id="@+id/headWorkouts"
+                        style="@style/Widget.VitalFlow.HomeSectionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_marginTop="28dp"
+                        android:text="@string/report_workouts"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/rowWorkouts"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <com.vitalflow.app.ui.lumen.RingView
+                            android:layout_width="64dp"
+                            android:layout_height="64dp"
+                            app:ringColor="@color/lumen_hue_green"
+                            app:ringFill="@color/lumen_wash_green">
+
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_tb_barbell"
+                                app:tint="@color/lumen_hue_green" />
+                        </com.vitalflow.app.ui.lumen.RingView>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvWorkoutsCount"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/lumen_ink"
+                                android:textSize="15sp"
+                                tools:text="11 workouts · 9 h 20 min" />
+
+                            <TextView
+                                android:id="@+id/tvWorkoutsLine"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/lumen_muted"
+                                android:textSize="13sp"
+                                tools:text="142 sets · 3 weeks in a row at your goal · new bests: Squat" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_tb_chevron_right"
+                            app:tint="@color/lumen_muted" />
+                    </LinearLayout>
+
                 </LinearLayout>
             </LinearLayout>
         </FrameLayout>

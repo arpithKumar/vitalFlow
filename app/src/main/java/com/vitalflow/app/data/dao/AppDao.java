@@ -400,7 +400,8 @@ public interface AppDao {
             + "(SELECT COUNT(*) FROM vitals WHERE personId = '' AND type = 'Weight') AS weightReadings, "
             + "(SELECT COUNT(*) FROM daily_health WHERE personId = '' AND sleepDuration IS NOT NULL "
             + "AND sleepDuration NOT IN ('', '0h 0m', '0h')) AS sleepNights, "
-            + "(SELECT COUNT(*) FROM daily_health WHERE personId = '' AND stepCount > 0) AS stepDays")
+            + "(SELECT COUNT(*) FROM daily_health WHERE personId = '' AND stepCount > 0) AS stepDays, "
+            + "(SELECT COUNT(*) FROM workouts WHERE personId = '' AND endedAt > 0) AS workouts")
     io.reactivex.rxjava3.core.Single<com.vitalflow.app.data.account.FocusCounts> focusCounts();
 
     @Query("SELECT * FROM people ORDER BY createdAt, name")

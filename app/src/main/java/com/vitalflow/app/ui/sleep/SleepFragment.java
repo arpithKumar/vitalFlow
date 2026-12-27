@@ -11,6 +11,7 @@ import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.databinding.FragmentGoalHistoryBinding;
 import com.vitalflow.app.reminders.HealthReminders;
+import com.vitalflow.app.ui.meds.ExactAlarmSheet;
 import com.vitalflow.app.ui.history.GoalHistory;
 import com.vitalflow.app.ui.history.GoalHistoryFragment;
 import com.vitalflow.app.ui.history.HistoryPeriod;
@@ -112,6 +113,7 @@ public class SleepFragment extends GoalHistoryFragment {
         b.switchSleepReminder.setChecked(HealthReminders.isOn(requireContext(), HealthReminders.Slot.SLEEP));
         b.switchSleepReminder.setOnCheckedChangeListener((s, on) -> {
             HealthReminders.setOn(requireContext(), HealthReminders.Slot.SLEEP, on);
+            if (on) ExactAlarmSheet.askOnce(getChildFragmentManager(), requireContext());
             showReminderTime();
         });
         b.btnSleepReminderTime.setOnClickListener(v -> LumenPickers.time(requireContext(), getChildFragmentManager(),

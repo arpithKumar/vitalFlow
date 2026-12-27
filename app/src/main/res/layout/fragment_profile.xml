@@ -738,6 +738,41 @@
                         app:tint="@color/lumen_muted" />
                 </LinearLayout>
 
+                <!-- Fitness settings (shown while Fitness is one of the focus areas) -->
+                <LinearLayout
+                    android:id="@+id/rowFitnessSettings"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_green"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_barbell"
+                        app:tint="@color/lumen_hue_green" />
+
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/fitness_settings_title"
+                            android:textColor="@color/lumen_ink" />
+
+                        <TextView
+                            android:id="@+id/tvFitnessSummary"
+                            style="@style/Widget.VitalFlow.SettingsSummary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_tb_chevron_right"
+                        app:tint="@color/lumen_muted" />
+                </LinearLayout>
+
                 <TextView
                     android:id="@+id/lblFamily"
                     style="@style/Widget.VitalFlow.SettingsGroup"
@@ -904,6 +939,45 @@
                         android:insetBottom="4dp"
                         android:text="@string/settings_exact_alarm_allow"
                         app:icon="@drawable/ic_tb_alarm" />
+                </LinearLayout>
+
+                <!-- For phones whose battery saver holds reminders back; opens the app's settings
+                     (never asks Android to exempt the app by itself). -->
+                <LinearLayout
+                    android:id="@+id/rowBatteryNote"
+                    style="@style/Widget.VitalFlow.SettingsRow">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_lumen_circle"
+                        android:backgroundTint="@color/lumen_wash_amber"
+                        android:importantForAccessibility="no"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_tb_settings"
+                        app:tint="@color/lumen_hue_amber" />
+
+                    <LinearLayout style="@style/Widget.VitalFlow.GlanceText">
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsTitle"
+                            android:text="@string/settings_battery_title"
+                            android:textColor="@color/lumen_ink" />
+
+                        <TextView
+                            style="@style/Widget.VitalFlow.SettingsSummary"
+                            android:text="@string/settings_battery_body" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnBatterySettings"
+                        style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:insetTop="4dp"
+                        android:insetBottom="4dp"
+                        android:text="@string/settings_battery_open" />
                 </LinearLayout>
 
                 <LinearLayout

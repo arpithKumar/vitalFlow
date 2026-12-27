@@ -23,6 +23,8 @@ public class FocusAreas {
     public static final String KEY = "focus_areas";
     /** The one-time "Choose your focus" sheet was shown (people who used the app before). */
     public static final String KEY_ASKED = "focus_areas_asked";
+    /** The one-time "New: Fitness" offer was answered (or a choice was saved with Fitness listed). */
+    public static final String KEY_FITNESS_ASKED = "focus_fitness_asked";
 
     private final SharedPreferences prefs;
     private final MutableLiveData<FocusChoice> choice;
@@ -53,7 +55,7 @@ public class FocusAreas {
     }
 
     public void save(FocusChoice next) {
-        prefs.edit().putString(KEY, next.stored()).putBoolean(KEY_ASKED, true).apply();
+        prefs.edit().putString(KEY, next.stored()).putBoolean(KEY_ASKED, true).putBoolean(KEY_FITNESS_ASKED, true).apply();
         choice.setValue(next);
     }
 
@@ -63,6 +65,15 @@ public class FocusAreas {
     }
 
     /** "Keep everything on" or ✕ on the one-time sheet: nothing changes, never asked again. */
+    /** Show the "New: Fitness" sheet now (a choice made before Fitness, not yet answered). */
+    public boolean shouldOfferFitness() {
+        return get().offerFitness(prefs.getBoolean(KEY_FITNESS_ASKED, false));
+    }
+
+    public void fitnessAnswered() {
+        prefs.edit().putBoolean(KEY_FITNESS_ASKED, true).apply();
+    }
+
     public void keepEverything() {
         prefs.edit().putBoolean(KEY_ASKED, true).apply();
     }

@@ -92,6 +92,7 @@ public class PdfReportManager {
             }
             pdf.readings(readings);
             if (focus.has(com.vitalflow.app.data.account.FocusChoice.CYCLE)) pdf.cycle(data.recentCycles);
+            pdf.training(data.fitness); // set only when Fitness is shown for this person
             pdf.notes();
             pdf.finish();
             return savePdf(context, pdf.doc);
@@ -476,6 +477,26 @@ public class PdfReportManager {
                                 c.getResources().getQuantityString(R.plurals.pdf_days, cycle.durationDays(), cycle.durationDays()),
                                 length, String.join(", ", names)},
                         new int[]{R.color.lumen_hue_magenta, 0, 0, 0});
+            }
+        }
+
+        /** Training in the last 30 days (weights in kg, as stored). */
+        void training(@Nullable com.vitalflow.app.data.fitness.FitnessFigures f) {
+            if (f == null || f.empty()) return;
+            section(R.string.pdf_training, R.color.lumen_hue_green, 60);
+            float[] cols = {0f, 0.40f};
+            String time = com.vitalflow.app.ui.fitness.FitnessFormat.duration(c, f.minutes());
+            row(cols, new String[]{c.getString(R.string.pdf_training_workouts), String.valueOf(f.workouts())}, new int[]{0, 0});
+            row(cols, new String[]{c.getString(R.string.pdf_training_time), time}, new int[]{0, 0});
+            row(cols, new String[]{c.getString(R.string.pdf_training_sets), String.valueOf(f.sets())}, new int[]{0, 0});
+            row(cols, new String[]{c.getString(R.string.pdf_training_volume),
+                    c.getString(R.string.pdf_training_kg, Math.round(f.volumeKg()))}, new int[]{0, 0});
+            row(cols, new String[]{c.getString(R.string.pdf_training_goal),
+                    c.getResources().getQuantityString(R.plurals.pdf_training_weeks, f.weeksAtGoal(), f.weeksAtGoal(), f.weekGoal())},
+                    new int[]{0, 0});
+            if (!f.bests().isEmpty()) {
+                row(cols, new String[]{c.getString(R.string.pdf_training_bests), String.join(", ", f.bests())},
+                        new int[]{0, R.color.lumen_hue_green});
             }
         }
 

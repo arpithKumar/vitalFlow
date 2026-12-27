@@ -31,7 +31,8 @@ import com.vitalflow.app.R;
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.databinding.FragmentHomeBinding;
 import com.vitalflow.app.utils.AppLog;
-import com.vitalflow.app.utils.NotificationHelper;
+import com.vitalflow.app.reminders.ReminderAlarms;
+import com.vitalflow.app.ui.meds.ExactAlarmSheet;
 
 import java.text.NumberFormat;
 import java.time.LocalDate;
@@ -237,13 +238,13 @@ final class HydrationSection extends HomeSection {
                     if (which < 4) {
                         int selectedInterval = predefinedIntervals[which];
                         prefs.edit().putInt("water_reminder_interval", selectedInterval).apply();
+                        ReminderAlarms.changed(requireContext(), ReminderAlarms.Kind.WATER);
                         if (selectedInterval == 0) {
-                            NotificationHelper.cancelReminders(requireContext());
                             Toast.makeText(getContext(), R.string.home_reminders_off, Toast.LENGTH_SHORT).show();
                         } else {
-                            NotificationHelper.scheduleDailyReminder(requireContext(), selectedInterval);
                             Toast.makeText(getContext(), c.getString(R.string.home_reminding_every,
                                     interval(c, selectedInterval)), Toast.LENGTH_SHORT).show();
+                            ExactAlarmSheet.askOnce(getChildFragmentManager(), c);
                         }
                     } else {
                         showCustomReminderDialog(prefs);
@@ -301,9 +302,10 @@ final class HydrationSection extends HomeSection {
                     // At least 15 minutes, so reminders don't become spam.
                     if (totalMinutes >= 15 && totalMinutes <= 1440) {
                         prefs.edit().putInt("water_reminder_interval", totalMinutes).apply();
-                        NotificationHelper.scheduleDailyReminder(context, totalMinutes);
+                        ReminderAlarms.changed(context, ReminderAlarms.Kind.WATER);
                         Toast.makeText(context, context.getString(R.string.home_reminding_every,
                                 interval(context, totalMinutes)), Toast.LENGTH_SHORT).show();
+                        ExactAlarmSheet.askOnce(getChildFragmentManager(), context);
                     } else {
                         Toast.makeText(context, R.string.home_reminder_too_short, Toast.LENGTH_SHORT).show();
                     }

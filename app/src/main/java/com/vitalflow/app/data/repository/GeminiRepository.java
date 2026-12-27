@@ -92,6 +92,19 @@ public class GeminiRepository {
         runText(AiTask.DAILY_TIP, () -> new GeminiRequest(prompt), callback);
     }
 
+    /**
+     * The Fitness coach line: one short, encouraging line about this person's training week from the
+     * numbers given (FitnessForAi; no name). Asked for only when the person taps the coach line.
+     */
+    public void getFitnessCoach(String training, GeminiCallback callback) {
+        String prompt = "This person's own workout log (from their fitness tracker): [" + training + "].\n"
+                + "Write one short, encouraging line for them about their training this week (at most 30 words), "
+                + "based only on these numbers. You may notice consistency, a new best, a gap, or suggest rest "
+                + "after many days in a row. Suggest only small, gradual steps; never push through pain. "
+                + "Don't give calorie, weight-loss or body targets. Don't greet.";
+        runText(AiTask.FITNESS_COACH, () -> new GeminiRequest(prompt), callback);
+    }
+
     public void getDailyHealthPlan(List<PeriodLog> recentLogs,
                                    int cycleDay,
                                    List<FoodLog> recentFood,

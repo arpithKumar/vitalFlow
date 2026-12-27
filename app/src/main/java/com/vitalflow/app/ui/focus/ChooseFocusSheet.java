@@ -142,6 +142,7 @@ public class ChooseFocusSheet extends BottomSheetDialogFragment {
             case MEDICINES -> getResources().getQuantityString(R.plurals.focus_logged_meds, n, n);
             case CYCLE, STEPS -> getResources().getQuantityString(R.plurals.focus_logged_days, n, n);
             case SLEEP -> getResources().getQuantityString(R.plurals.focus_logged_nights, n, n);
+            case FITNESS -> getResources().getQuantityString(R.plurals.focus_logged_workouts, n, n);
             default -> getResources().getQuantityString(R.plurals.focus_logged_readings, n, n);
         };
     }

@@ -219,8 +219,8 @@
 
     <!-- Exact medication reminders -->
     <string name="exact_alarm_title">Get reminders on time?</string>
-    <string name="exact_alarm_intro">Android needs your OK for VitalFlow to ring at the exact minute of each dose.</string>
-    <string name="exact_alarm_point_only_meds">Only used for medication reminders</string>
+    <string name="exact_alarm_intro">Android needs your OK for VitalFlow to ring at the exact minute of each reminder, even while the app is closed.</string>
+    <string name="exact_alarm_point_only_meds">Only used for your reminders: medicines, water, health and workouts</string>
     <string name="exact_alarm_point_late">Without it, Android may deliver reminders up to an hour late</string>
     <string name="exact_alarm_allow">Allow on-time reminders</string>
     <string name="exact_alarm_not_now">Not now</string>
@@ -228,6 +228,9 @@
     <string name="settings_exact_alarm_on">On</string>
     <string name="settings_exact_alarm_off">Off · reminders can be up to an hour late</string>
     <string name="settings_exact_alarm_allow">Allow</string>
+    <string name="settings_battery_title">Reminders late or missing?</string>
+    <string name="settings_battery_body">Some phones\' battery savers stop apps\' reminders. If yours does, set VitalFlow\'s battery use to Unrestricted in the app\'s settings.</string>
+    <string name="settings_battery_open">App settings</string>
 
     <!-- Vitals -->
     <string name="add_vital_devices_hint">Readings from your watch, blood pressure cuff or scale appear automatically when its app saves them to Health Connect.</string>
@@ -541,7 +544,7 @@
     <string name="home_reminders_120">Every 2 hours</string>
     <string name="home_reminders_custom">Custom…</string>
     <string name="home_reminders_off">Water reminders turned off</string>
-    <string name="home_reminding_every">Reminding every %s</string>
+    <string name="home_reminding_every">Reminding every %s, quiet 10 pm to 7 am</string>
     <string name="home_reminder_custom_title">Custom interval</string>
     <string name="home_reminder_custom_message">Remind me to drink water every:</string>
     <string name="home_reminder_hours_unit">h</string>
@@ -1524,6 +1527,9 @@
     <string name="focus_steps">Steps</string>
     <string name="focus_steps_note">Daily steps and goal</string>
     <string name="focus_steps_does">Steps on Home</string>
+    <string name="focus_fitness">Fitness</string>
+    <string name="focus_fitness_note">Workouts, routines and personal bests</string>
+    <string name="focus_fitness_does">The Fitness tab and workouts on Home</string>
     <string name="focus_always_on">Water and mood are always on.</string>
     <string name="onboarding_focus_title">What do you want VitalFlow for?</string>
     <string name="onboarding_focus_body">Pick as many as you like. You can change this any time in Settings.</string>
@@ -1546,6 +1552,7 @@
     <plurals name="focus_logged_meds"><item quantity="one">You have %d medicine</item><item quantity="other">You have %d medicines</item></plurals>
     <plurals name="focus_logged_days"><item quantity="one">%d logged day</item><item quantity="other">%d logged days</item></plurals>
     <plurals name="focus_logged_readings"><item quantity="one">%d reading</item><item quantity="other">%d readings</item></plurals>
+    <plurals name="focus_logged_workouts"><item quantity="one">%d workout</item><item quantity="other">%d workouts</item></plurals>
     <plurals name="focus_logged_nights"><item quantity="one">%d night</item><item quantity="other">%d nights</item></plurals>
     <string name="focus_off_title">Turn off %1$s?</string>
     <string name="focus_off_body">%1$s goes away from Home and its reminders stop. %2$s. Turn it back on any time to see them again.</string>
@@ -1671,6 +1678,7 @@
     <string name="whose_meds">You\'re looking at %1$s\'s medicines. Doses you mark here are theirs.</string>
     <string name="whose_vitals">You\'re looking at %1$s\'s readings. Readings you add here are theirs.</string>
     <string name="whose_cycle">You\'re looking at %1$s\'s cycle. Days you log here are theirs.</string>
+    <string name="whose_fitness">You\'re looking at %1$s\'s workouts. Workouts you start here are theirs.</string>
     <string name="whose_home">You\'re looking at %1$s. Water and mood you log here are theirs.</string>
     <string name="whose_switch_back">Switch to you</string>
     <string name="whose_not_tracked">You\'re looking at %1$s. %2$s isn\'t tracked for them.</string>
@@ -1686,4 +1694,97 @@
     <string name="assistant_yours_hint">Switch back to yourself to chat.</string>
     <string name="assistant_yours_switch">Switch to you</string>
     <string name="settings_ai_family_note">The assistant only helps with your own health. Family members\' data is never sent to the AI, except a prescription photo you choose to scan for them.</string>
+    <!-- Built-in exercises, same order as data/fitness/ExerciseLibrary.ALL. -->
+    <string-array name="fitness_exercise_names">
+        <item>Bench press</item>
+        <item>Incline bench press</item>
+        <item>Dumbbell bench press</item>
+        <item>Incline dumbbell press</item>
+        <item>Dumbbell fly</item>
+        <item>Cable fly</item>
+        <item>Chest press machine</item>
+        <item>Push-up</item>
+        <item>Dips</item>
+        <item>Deadlift</item>
+        <item>Barbell row</item>
+        <item>Dumbbell row</item>
+        <item>Pull-up</item>
+        <item>Chin-up</item>
+        <item>Lat pulldown</item>
+        <item>Seated cable row</item>
+        <item>T-bar row</item>
+        <item>Back extension</item>
+        <item>Face pull</item>
+        <item>Squat</item>
+        <item>Front squat</item>
+        <item>Goblet squat</item>
+        <item>Leg press</item>
+        <item>Romanian deadlift</item>
+        <item>Walking lunges</item>
+        <item>Bulgarian split squat</item>
+        <item>Leg extension</item>
+        <item>Leg curl</item>
+        <item>Hip thrust</item>
+        <item>Calf raise</item>
+        <item>Step-up</item>
+        <item>Overhead press</item>
+        <item>Dumbbell shoulder press</item>
+        <item>Shoulder press machine</item>
+        <item>Lateral raise</item>
+        <item>Front raise</item>
+        <item>Rear delt fly</item>
+        <item>Upright row</item>
+        <item>Shrug</item>
+        <item>Barbell curl</item>
+        <item>Dumbbell curl</item>
+        <item>Hammer curl</item>
+        <item>Cable curl</item>
+        <item>Triceps pushdown</item>
+        <item>Skull crusher</item>
+        <item>Overhead triceps extension</item>
+        <item>Close-grip bench press</item>
+        <item>Plank</item>
+        <item>Crunch</item>
+        <item>Hanging leg raise</item>
+        <item>Cable crunch</item>
+        <item>Russian twist</item>
+        <item>Ab wheel rollout</item>
+        <item>Side plank</item>
+        <item>Treadmill</item>
+        <item>Exercise bike</item>
+        <item>Rowing machine</item>
+        <item>Elliptical</item>
+        <item>Jump rope</item>
+        <item>Burpees</item>
+        <item>Kettlebell swing</item>
+        <item>Cat-cow</item>
+        <item>Hip flexor stretch</item>
+        <item>Hamstring stretch</item>
+        <item>World\'s greatest stretch</item>
+        <item>Thoracic rotation</item>
+        <item>Child\'s pose</item>
+    </string-array>
+    <!-- Same order as ExerciseLibrary.MUSCLES / EQUIPMENT. -->
+    <string-array name="fitness_muscles">
+        <item>Chest</item>
+        <item>Back</item>
+        <item>Legs</item>
+        <item>Shoulders</item>
+        <item>Arms</item>
+        <item>Core</item>
+        <item>Cardio</item>
+        <item>Mobility</item>
+    </string-array>
+    <string-array name="fitness_equipment">
+        <item>Barbell</item>
+        <item>Dumbbell</item>
+        <item>Machine</item>
+        <item>Cable</item>
+        <item>Body weight</item>
+        <item>Kettlebell</item>
+        <item>Other</item>
+    </string-array>
+    <!-- Fitness (docs/design/lumen-v5-fitness.html) -->
+    <string name="nav_tab_fitness">Fitness</string>
+    <string name="dock_start_workout">Start workout</string>
 </resources>

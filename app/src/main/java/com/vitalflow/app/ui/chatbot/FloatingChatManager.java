@@ -276,7 +276,7 @@ public class FloatingChatManager {
                     d.vitals = readings;
                     d.periods = periods;
                     d.focus = com.vitalflow.app.data.account.FocusAreas.read(activity);
-                    return ChatLogs.text(d);
+                    return ChatLogs.text(d) + training(d.focus, d.today);
                 })
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
@@ -351,6 +351,19 @@ public class FloatingChatManager {
         return out.toString();
     }
 
+    /**
+     * Your workouts (FitnessForAi: names of workouts and exercises, sets, weights; nothing else), only
+     * while Fitness is one of your focus areas. Read on the background thread that calls it.
+     */
+    private String training(com.vitalflow.app.data.account.FocusChoice focus, LocalDate today) {
+        if (!focus.has(com.vitalflow.app.data.account.FocusChoice.FITNESS)) return "";
+        com.vitalflow.app.data.fitness.FitnessDao dao = dagger.hilt.android.EntryPointAccessors
+                .fromApplication(activity.getApplicationContext(), com.vitalflow.app.widget.WidgetEntryPoint.class).getFitnessDao();
+        return "\nTraining:\n" + com.vitalflow.app.data.fitness.FitnessForAi.text(
+                dao.getWorkoutsSync(Person.YOU).blockingGet(), dao.getAllSetsSync(Person.YOU).blockingGet(),
+                com.vitalflow.app.data.fitness.FitnessSettings.of(activity).weekGoal(), today, java.time.ZoneId.systemDefault());
+    }
+
     /** The last 7 days' numbers go with the request; the person sees only what they asked. */
     private void summariseWeek() {
         show(new ChatMessage(activity.getString(R.string.chat_suggest_week), true, UploadType.TEXT));
@@ -361,7 +374,8 @@ public class FloatingChatManager {
                         due++;
                         if (d.status() == DosesToday.Status.TAKEN) taken++;
                     }
-                    return WeekForAi.text(week, today, taken, due, com.vitalflow.app.data.account.FocusAreas.read(activity));
+                    com.vitalflow.app.data.account.FocusChoice focus = com.vitalflow.app.data.account.FocusAreas.read(activity);
+                    return WeekForAi.text(week, today, taken, due, focus) + training(focus, today);
                 })
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())

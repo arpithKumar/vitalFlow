@@ -21,8 +21,6 @@ import android.app.Application;
 import com.vitalflow.app.data.repair.StoredDateRepairJob;
 import com.vitalflow.app.ai.safety.AiRemoteConfig;
 import com.vitalflow.app.backup.BackupScheduler;
-import com.vitalflow.app.reminders.HealthReminders;
-import com.vitalflow.app.reminders.ReportReminderWorker;
 import com.vitalflow.app.diagnostics.CrashReporting;
 
 import javax.inject.Inject;
@@ -73,8 +71,8 @@ public class VitalFlowApp extends Application {
 
         // Automatic backups at the time chosen in Settings (moves older schedules over).
         BackupScheduler.ensureScheduled(this);
-        ReportReminderWorker.ensureScheduled(this);
-        HealthReminders.ensureScheduled(this);
+        // Water, health, report and workout reminders: alarms, so they ring while the app is closed.
+        com.vitalflow.app.reminders.ReminderAlarms.ensureAll(this);
 
         // The lock-screen Medical ID, when turned on (it isn't kept over an app update or a crash).
         MedicalIdNotification.refresh(this);

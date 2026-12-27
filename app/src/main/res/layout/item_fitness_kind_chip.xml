@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A routine-kind filter on the Fitness tab (All / Strength / Cardio / Mobility). -->
+<com.google.android.material.chip.Chip xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.VitalFlow.Chip.Filter"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:checkable="true"
+    app:chipIconSize="18dp"
+    app:chipIconTint="@color/filter_chip_text"
+    app:chipIconVisible="true" />

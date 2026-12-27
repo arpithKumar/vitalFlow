@@ -19,7 +19,13 @@
         android:id="@+id/periodFragment"
         android:title="@string/nav_tab_cycle"
         android:icon="@drawable/ic_tb_calendar" />
-    <!-- In place of Cycle when Cycle isn't a focus area (Settings › Focus areas) -->
+    <!-- Fitness, last, when it is a focus area (ui/main/BarTabs) -->
+    <item
+        android:id="@+id/fitnessFragment"
+        android:title="@string/nav_tab_fitness"
+        android:icon="@drawable/ic_tb_barbell"
+        android:visible="false" />
+    <!-- In the last place when neither Cycle nor Fitness is a focus area (Settings › Focus areas) -->
     <item
         android:id="@+id/reportFragment"
         android:title="@string/nav_tab_report"

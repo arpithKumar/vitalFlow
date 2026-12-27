@@ -6,10 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 
-import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
-import androidx.work.Worker;
-import androidx.work.WorkerParameters;
 
 import com.vitalflow.app.data.entity.DailyHealth;
 import com.vitalflow.app.ui.home.Trend;
@@ -36,11 +33,11 @@ import java.util.List;
 import dagger.hilt.android.EntryPointAccessors;
 
 /**
- * One daily check for one health reminder ({@link HealthReminders.Slot}): works out with
- * {@link HealthNudges} whether it is due and sends it, at most once per event. Details stay off the
- * lock screen.
+ * One daily check for one health reminder ({@link HealthReminders.Slot}), when its alarm rings: works
+ * out with {@link HealthNudges} whether it is due and sends it, at most once per event. Details stay
+ * off the lock screen.
  */
-public class HealthReminderWorker extends Worker {
+final class HealthReminderCheck {
 
     private static final String TAG = "HealthReminders";
     static final int ID_CYCLE = 4501;
@@ -48,23 +45,14 @@ public class HealthReminderWorker extends Worker {
     static final int ID_READINGS = 4503;
     static final int ID_SLEEP = 4504;
 
-    public HealthReminderWorker(@NonNull Context context, @NonNull WorkerParameters params) {
-        super(context, params);
+    private HealthReminderCheck() {
     }
 
-    @NonNull
-    @Override
-    public Result doWork() {
-        Context c = getApplicationContext();
-        HealthReminders.Slot slot;
-        try {
-            slot = HealthReminders.Slot.valueOf(getInputData().getString(HealthReminders.SLOT));
-        } catch (IllegalArgumentException | NullPointerException e) {
-            return Result.success();
-        }
-        if (!HealthReminders.isOn(c, slot)) return Result.success();
+    /** Runs on a background thread (it reads the database and Health Connect). */
+    static void run(Context c, HealthReminders.Slot slot) {
+        if (!HealthReminders.isOn(c, slot)) return;
         // An area turned off in Settings › Focus areas has no reminders (its logs are kept).
-        if (!FocusReminders.allowed(slot, com.vitalflow.app.data.account.FocusAreas.read(c))) return Result.success();
+        if (!FocusReminders.allowed(slot, com.vitalflow.app.data.account.FocusAreas.read(c))) return;
         AppDao dao = EntryPointAccessors.fromApplication(c, WidgetEntryPoint.class).getAppDao();
         try {
             switch (slot) {
@@ -76,7 +64,6 @@ public class HealthReminderWorker extends Worker {
         } catch (RuntimeException e) {
             AppLog.error(TAG, "Health reminder not checked", e);
         }
-        return Result.success();
     }
 
     private static void cycle(Context c, AppDao dao) {

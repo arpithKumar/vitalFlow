@@ -3,6 +3,7 @@ package com.vitalflow.app.utils
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BloodPressureRecord
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.SleepSessionRecord
@@ -11,7 +12,7 @@ import androidx.health.connect.client.records.WeightRecord
 
 /** The Health Connect permissions VitalFlow asks for. It only reads, and nothing is written back. */
 object HealthDataPermissions {
-    /** Day stats for Home, and readings from cuffs, oximeters and scales for Vitals. */
+    /** Day stats for Home, readings from cuffs, oximeters and scales for Vitals, and workouts for Fitness. */
     @JvmField
     val READ: Set<String> =
         setOf(
@@ -21,6 +22,8 @@ object HealthDataPermissions {
             HealthPermission.getReadPermission(BloodPressureRecord::class),
             HealthPermission.getReadPermission(OxygenSaturationRecord::class),
             HealthPermission.getReadPermission(WeightRecord::class),
+            // Runs, rides and other sessions recorded by other apps, for Fitness (Fitness settings can turn it off).
+            HealthPermission.getReadPermission(ExerciseSessionRecord::class),
         )
 
     /**

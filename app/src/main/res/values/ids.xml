@@ -3,6 +3,7 @@
     <!-- Screen reader action on a reading in Recent logs -->
     <item name="action_delete_reading" type="id" />
     <item name="tag_sheet_base_padding" type="id" />
+    <item name="tag_step_actions" type="id" />
     <!-- Home: a part's visibility kept while someone else is shown (HomeFragment.showYoursOnly) -->
     <item name="tag_yours_visibility" type="id" />
 </resources>

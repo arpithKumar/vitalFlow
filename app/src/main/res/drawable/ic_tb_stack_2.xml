@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tabler icon "stack-2" (MIT, see assets/licenses/Tabler-MIT.txt). Tint to recolour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12 4l-8 4l8 4l8 -4l-8 -4"
+        android:strokeWidth="2"
+        android:strokeColor="@color/lumen_ink"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M4 12l8 4l8 -4"
+        android:strokeWidth="2"
+        android:strokeColor="@color/lumen_ink"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M4 16l8 4l8 -4"
+        android:strokeWidth="2"
+        android:strokeColor="@color/lumen_ink"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

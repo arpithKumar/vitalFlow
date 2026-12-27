@@ -34,14 +34,14 @@ public class HealthReminderReceiver extends BroadcastReceiver {
     private static final int MEDIUM_FLOW = 2;
 
     static PendingIntent logPeriod(Context c) {
-        return PendingIntent.getBroadcast(c, HealthReminderWorker.ID_CYCLE,
-                HealthReminderWorker.intent(c, ACTION_LOG_PERIOD),
+        return PendingIntent.getBroadcast(c, HealthReminderCheck.ID_CYCLE,
+                HealthReminderCheck.intent(c, ACTION_LOG_PERIOD),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     static PendingIntent dismiss(Context c, int notificationId) {
         return PendingIntent.getBroadcast(c, notificationId + 100,
-                HealthReminderWorker.intent(c, ACTION_DISMISS).putExtra(EXTRA_ID, notificationId),
+                HealthReminderCheck.intent(c, ACTION_DISMISS).putExtra(EXTRA_ID, notificationId),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
@@ -53,7 +53,7 @@ public class HealthReminderReceiver extends BroadcastReceiver {
             return;
         }
         if (!ACTION_LOG_PERIOD.equals(action)) return;
-        NotificationManagerCompat.from(context).cancel(HealthReminderWorker.ID_CYCLE);
+        NotificationManagerCompat.from(context).cancel(HealthReminderCheck.ID_CYCLE);
         PendingResult pending = goAsync();
         AppDao dao = EntryPointAccessors.fromApplication(context, WidgetEntryPoint.class).getAppDao();
         String today = DateKeys.today();

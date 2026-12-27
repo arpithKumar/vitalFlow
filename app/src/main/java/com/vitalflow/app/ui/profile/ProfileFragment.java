@@ -141,10 +141,18 @@ public class ProfileFragment extends Fragment {
             showNotificationArea(choice.has(com.vitalflow.app.data.account.FocusChoice.HEART)
                             || choice.has(com.vitalflow.app.data.account.FocusChoice.WEIGHT),
                     binding.lblNotifReadings, binding.rowReadingCheck, binding.chipGroupReadingTypes);
+            boolean fitnessOn = choice.has(com.vitalflow.app.data.account.FocusChoice.FITNESS);
+            binding.rowFitnessSettings.setVisibility(fitnessOn ? View.VISIBLE : View.GONE);
+            if (fitnessOn) {
+                int goal = com.vitalflow.app.data.fitness.FitnessSettings.of(requireContext()).weekGoal();
+                binding.tvFitnessSummary.setText(getResources().getQuantityString(R.plurals.fitness_goal_summary, goal, goal));
+            }
             binding.tvFocusSummary.setText(!choice.chosen() ? getString(R.string.focus_settings_summary_all)
                     : names.isEmpty() ? getString(R.string.focus_settings_summary_none)
                     : android.icu.text.ListFormatter.getInstance().format(names));
         });
+        binding.rowFitnessSettings.setOnClickListener(v ->
+                Navigation.findNavController(v).navigate(R.id.fitnessSettingsFragment));
         binding.rowFamily.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.action_profile_to_family));
         people.people().observe(getViewLifecycleOwner(), list -> {

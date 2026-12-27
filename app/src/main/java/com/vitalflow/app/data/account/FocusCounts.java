@@ -11,6 +11,7 @@ public class FocusCounts {
     public int weightReadings;
     public int sleepNights;
     public int stepDays;
+    public int workouts;
 
     public int of(String area) {
         return switch (area) {
@@ -20,6 +21,7 @@ public class FocusCounts {
             case FocusChoice.WEIGHT -> weightReadings;
             case FocusChoice.SLEEP -> sleepNights;
             case FocusChoice.STEPS -> stepDays;
+            case FocusChoice.FITNESS -> workouts;
             default -> 0;
         };
     }
@@ -27,6 +29,6 @@ public class FocusCounts {
     /** The areas with anything logged. */
     public FocusChoice logged() {
         return FocusChoice.fromLogs(meds > 0, cycleDays > 0, heartReadings > 0, weightReadings > 0,
-                sleepNights > 0, stepDays > 0);
+                sleepNights > 0, stepDays > 0, workouts > 0);
     }
 }

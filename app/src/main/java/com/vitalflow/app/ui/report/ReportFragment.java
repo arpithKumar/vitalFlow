@@ -162,6 +162,7 @@ public class ReportFragment extends Fragment {
         showAdherence(report.activeMedications);
         showVitals(report.latestVitals);
         showMedicines(report.activeMedications);
+        showWorkouts(report.fitness);
 
         binding.btnExportPdf.setOnClickListener(v -> exportPdf(report));
         // The export shows its own progress and result.
@@ -237,6 +238,28 @@ public class ReportFragment extends Fragment {
             binding.tvAvgSleep.setText(R.string.report_none);
             binding.ringSleep.setProgress(0);
         }
+    }
+
+    /** Training in the last 30 days; hidden when Fitness isn't shown for this person. Opens the Fitness tab. */
+    private void showWorkouts(@Nullable com.vitalflow.app.data.fitness.FitnessFigures f) {
+        int shown = f != null ? View.VISIBLE : View.GONE;
+        binding.headWorkouts.setVisibility(shown);
+        binding.rowWorkouts.setVisibility(shown);
+        if (f == null) return;
+        binding.rowWorkouts.setOnClickListener(v -> TabSwitcher.open(this, R.id.fitnessFragment));
+        if (f.empty()) {
+            binding.tvWorkoutsCount.setText(R.string.report_workouts_none);
+            binding.tvWorkoutsLine.setVisibility(View.GONE);
+            return;
+        }
+        String time = com.vitalflow.app.ui.fitness.FitnessFormat.duration(requireContext(), f.minutes());
+        binding.tvWorkoutsCount.setText(getResources().getQuantityString(R.plurals.report_workouts_count,
+                f.workouts(), f.workouts(), time));
+        StringBuilder line = new StringBuilder(getResources().getQuantityString(R.plurals.fitness_sets, f.sets(), f.sets()));
+        if (f.weeksAtGoal() > 1) line.append(" · ").append(getResources().getQuantityString(R.plurals.report_workouts_streak, f.weeksAtGoal(), f.weeksAtGoal()));
+        if (!f.bests().isEmpty()) line.append(" · ").append(getString(R.string.report_workouts_bests, String.join(", ", f.bests())));
+        binding.tvWorkoutsLine.setText(line);
+        binding.tvWorkoutsLine.setVisibility(View.VISIBLE);
     }
 
     /** Areas turned off in Settings › Focus areas leave the report (their logs are kept). */

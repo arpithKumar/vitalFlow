@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One exercise on a finished workout: its name (opens progress) and each set as a line. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rowDetailExercise"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/ripple_rounded"
+    android:minHeight="48dp"
+    android:orientation="vertical"
+    android:paddingVertical="10dp">
+
+    <TextView
+        android:id="@+id/tvDetailExercise"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/manrope_medium"
+        android:textColor="@color/lumen_ink"
+        android:textSize="16sp"
+        tools:text="Squat" />
+
+    <TextView
+        android:id="@+id/tvDetailSets"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:lineSpacingMultiplier="1.3"
+        android:textColor="@color/lumen_muted"
+        android:textSize="14sp"
+        tools:text="8 × 70 kg · 8 × 72.5 kg · 7 × 72.5 kg" />
+</LinearLayout>

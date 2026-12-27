@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- New / Edit routine (docs/design/lumen-v5-fitness.html part 3): name, exercises in order (drag),
+     sets, reps and rest for each, Add exercise, Save, Delete. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/vfPaper"
+    tools:ignore="Overdraw">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:id="@+id/routineContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="32dp">
+
+            <include
+                android:id="@+id/header"
+                layout="@layout/include_fitness_header" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:labelFor="@+id/etRoutineName"
+                android:text="@string/fitness_routine_name"
+                android:textColor="@color/lumen_muted"
+                android:textSize="13sp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutRoutineName"
+                style="@style/Widget.VitalFlow.LineInputField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                app:hintEnabled="false"
+                app:startIconDrawable="@drawable/ic_tb_pencil">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etRoutineName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/fitness_routine_name_hint"
+                    android:inputType="textCapSentences"
+                    android:maxLength="30"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/Widget.VitalFlow.SettingsGroup"
+                android:layout_marginTop="20dp"
+                android:text="@string/fitness_routine_exercises" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/listSteps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAddStep"
+                style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/fitness_add_exercise"
+                app:icon="@drawable/ic_tb_plus" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSaveRoutine"
+                style="@style/Widget.VitalFlow.ActionCapsule"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/fitness_save"
+                app:icon="@drawable/ic_tb_check" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDeleteRoutine"
+                style="@style/Widget.VitalFlow.ActionCapsule.Danger"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/fitness_delete_routine"
+                app:icon="@drawable/ic_tb_trash" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>

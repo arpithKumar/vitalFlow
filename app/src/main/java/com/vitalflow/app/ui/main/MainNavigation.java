@@ -51,10 +51,8 @@ public final class MainNavigation implements DefaultLifecycleObserver {
 
     private static final long BADGE_REFRESH_MS = 60_000;
     private static final String STATE_PENDING = "pending_destination";
-    private static final int[] TABS = {R.id.homeFragment, R.id.medsFragment, R.id.vitalsFragment, R.id.periodFragment};
-    private static final int[] TABS_REPORT = {R.id.homeFragment, R.id.medsFragment, R.id.vitalsFragment, R.id.reportFragment};
-    /** Cycle isn't a focus area: the Health report is the fourth tab instead (one activity, so static). */
-    private static boolean reportTab;
+    /** The bar's tabs now (ui/main/BarTabs, from focus areas; one activity, so static). */
+    private static int[] tabs = BarTabs.of(com.vitalflow.app.data.account.FocusChoice.ALL);
 
     private final AppCompatActivity activity;
     private final ActivityMainBinding binding;
@@ -257,8 +255,24 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         switch (destination) {
             case NotificationHelper.DEST_MEDS -> binding.bottomNav.setSelectedItemId(R.id.medsFragment);
             case NotificationHelper.DEST_VITALS -> binding.bottomNav.setSelectedItemId(R.id.vitalsFragment);
+            case NotificationHelper.DEST_FITNESS -> {
+                if (isTab(R.id.fitnessFragment)) {
+                    binding.bottomNav.setSelectedItemId(R.id.fitnessFragment);
+                } else {
+                    binding.bottomNav.setSelectedItemId(R.id.homeFragment);
+                    if (navController != null && currentDestinationId() != R.id.focusAreasFragment) {
+                        navController.navigate(R.id.focusAreasFragment);
+                    }
+                }
+            }
+            case NotificationHelper.DEST_WORKOUT -> {
+                // The Fitness tab opens the workout that is going (FitnessFragment.openGoingWorkout).
+                com.vitalflow.app.ui.fitness.FitnessFragment.openGoingWorkout();
+                if (currentDestinationId() == R.id.workoutFragment) break;
+                binding.bottomNav.setSelectedItemId(isTab(R.id.fitnessFragment) ? R.id.fitnessFragment : R.id.homeFragment);
+            }
             case NotificationHelper.DEST_PERIOD -> {
-                if (!reportTab) {
+                if (isTab(R.id.periodFragment)) {
                     binding.bottomNav.setSelectedItemId(R.id.periodFragment);
                 } else {
                     // Cycle is turned off: open Focus areas (never a dead end), over Home.
@@ -269,7 +283,7 @@ public final class MainNavigation implements DefaultLifecycleObserver {
                 }
             }
             case NotificationHelper.DEST_REPORT -> {
-                if (reportTab) {
+                if (reportIsTab()) {
                     binding.bottomNav.setSelectedItemId(R.id.reportFragment);
                     return;
                 }
@@ -353,6 +367,8 @@ public final class MainNavigation implements DefaultLifecycleObserver {
             primary.setText(R.string.dock_log_vitals);
         } else if (tabId == R.id.periodFragment) {
             primary.setText(R.string.dock_log_symptoms);
+        } else if (tabId == R.id.fitnessFragment) {
+            primary.setText(R.string.dock_start_workout);
         } else if (tabId == R.id.reportFragment) {
             primary.setVisibility(View.GONE); // the report has its own buttons
         } else {
@@ -469,12 +485,12 @@ public final class MainNavigation implements DefaultLifecycleObserver {
                 .start();
     }
 
-    /** The fourth tab follows focus areas: Cycle, or the Health report when Cycle is off. */
+    /** The last tabs follow focus areas (BarTabs): Cycle and/or Fitness, or the Health report. */
     private void applyFocus(com.vitalflow.app.data.account.FocusChoice choice) {
-        boolean report = !choice.has(com.vitalflow.app.data.account.FocusChoice.CYCLE);
-        reportTab = report;
-        binding.bottomNav.getMenu().findItem(R.id.periodFragment).setVisible(!report);
-        binding.bottomNav.getMenu().findItem(R.id.reportFragment).setVisible(report);
+        tabs = BarTabs.of(choice);
+        for (int id : new int[]{R.id.periodFragment, R.id.fitnessFragment, R.id.reportFragment}) {
+            binding.bottomNav.getMenu().findItem(id).setVisible(isTab(id));
+        }
         int id = currentDestinationId();
         if (isTab(id)) {
             currentTab = id;
@@ -485,9 +501,9 @@ public final class MainNavigation implements DefaultLifecycleObserver {
         }
     }
 
-    /** True while the Health report is a tab (Cycle isn't a focus area). */
+    /** True while the Health report is a tab (neither Cycle nor Fitness is a focus area). */
     public static boolean reportIsTab() {
-        return reportTab;
+        return isTab(R.id.reportFragment);
     }
 
     public static boolean isTab(int destinationId) {
@@ -495,7 +511,6 @@ public final class MainNavigation implements DefaultLifecycleObserver {
     }
 
     private static int tabIndex(int destinationId) {
-        int[] tabs = reportTab ? TABS_REPORT : TABS;
         for (int i = 0; i < tabs.length; i++) {
             if (tabs[i] == destinationId) return i;
         }

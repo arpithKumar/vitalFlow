@@ -64,7 +64,19 @@ public final class NotificationChannels {
     public static final Spec MEDICAL_ID = new Spec("medical_id", "Medical ID",
             "Your Medical ID on the lock screen, when turned on in Settings", NotificationManager.IMPORTANCE_LOW, false);
 
-    public static final List<Spec> ALL = List.of(MEDS, DOWNLOADS, WATER, BACKUP, REPORTS, HEALTH, MEDICAL_ID);
+    /** The workout in progress and the rest countdown while you're away from the app: silent. */
+    public static final Spec WORKOUT = new Spec("workout_status", "Workout in progress",
+            "The workout in progress and the rest timer", NotificationManager.IMPORTANCE_LOW, false);
+
+    /** "Rest over": buzzes, so you know to start the next set. */
+    public static final Spec REST_OVER = new Spec("workout_rest_over", "Rest timer",
+            "When the rest between sets is over", NotificationManager.IMPORTANCE_HIGH, true);
+
+    public static final Spec WORKOUT_REMINDERS = new Spec("workout_reminders", "Workout reminders",
+            "A reminder on the days you choose to train", NotificationManager.IMPORTANCE_DEFAULT, true);
+
+    public static final List<Spec> ALL = List.of(MEDS, DOWNLOADS, WATER, BACKUP, REPORTS, HEALTH, MEDICAL_ID,
+            WORKOUT, REST_OVER, WORKOUT_REMINDERS);
 
     /** Earlier ids of MEDS and WATER, created without vibration. */
     public static final List<String> RETIRED_IDS = List.of("med_inventory_channel", "health_reminders");

@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The workout going (docs/design/lumen-v5-fitness.html part 2): each exercise with its sets, pre-filled
+     from last time; tick a set to start the rest timer. Leaving keeps the workout going. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/workoutRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/vfPaper"
+    tools:ignore="Overdraw">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/workoutScroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:overScrollMode="never">
+
+        <!-- paddingTop gets the status bar's height added in WorkoutFragment -->
+        <LinearLayout
+            android:id="@+id/workoutContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="120dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnBack"
+                    style="@style/Widget.VitalFlow.RoundButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/fitness_workout_back"
+                    app:icon="@drawable/ic_tb_arrow_left" />
+
+                <TextView
+                    android:id="@+id/tvWorkoutTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:accessibilityHeading="true"
+                    tools:targetApi="p"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/fraunces"
+                    android:maxLines="1"
+                    android:textColor="@color/lumen_ink"
+                    android:textSize="28sp"
+                    tools:text="Legs" />
+
+                <TextView
+                    android:id="@+id/tvElapsed"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fraunces"
+                    android:textColor="@color/lumen_ink"
+                    android:textSize="20sp"
+                    tools:text="24:10" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnViewToggle"
+                    style="@style/Widget.VitalFlow.RoundButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="10dp"
+                    android:contentDescription="@string/fitness_view_list"
+                    app:icon="@drawable/ic_tb_list" />
+            </LinearLayout>
+
+            <!-- Focus view (default): one exercise at a time, the big rest ring after each ticked set -->
+            <LinearLayout
+                android:id="@+id/focusPanel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvFocusStep"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:letterSpacing="0.08"
+                    android:textAllCaps="true"
+                    android:textColor="@color/lumen_muted"
+                    android:textSize="12sp"
+                    tools:text="Exercise 1 of 4" />
+
+                <com.vitalflow.app.ui.fitness.FocusSegmentsView
+                    android:id="@+id/segFocus"
+                    android:layout_width="match_parent"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="8dp" />
+
+                <FrameLayout
+                    android:id="@+id/focusTile"
+                    android:layout_width="match_parent"
+                    android:layout_height="120dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_card_soft"
+                    android:importantForAccessibility="noHideDescendants">
+
+                    <ImageView
+                        android:id="@+id/imgFocus"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_tb_barbell"
+                        tools:ignore="ContentDescription" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvFocusName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:accessibilityHeading="true"
+                    tools:targetApi="p"
+                    android:background="@drawable/ripple_rounded"
+                    android:fontFamily="@font/fraunces"
+                    android:minHeight="48dp"
+                    android:gravity="center_vertical"
+                    android:textColor="@color/lumen_ink"
+                    android:textSize="26sp"
+                    tools:text="Goblet squat" />
+
+                <TextView
+                    android:id="@+id/tvFocusSet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/lumen_muted"
+                    android:textSize="15sp"
+                    tools:text="Set 2 of 3 · 10 reps · 24 kg" />
+
+                <!-- Resting: the ring -->
+                <FrameLayout
+                    android:id="@+id/focusRest"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:focusable="true"
+                    android:importantForAccessibility="yes">
+
+                    <com.vitalflow.app.ui.fitness.RestRingView
+                        android:id="@+id/ringRest"
+                        android:layout_width="240dp"
+                        android:layout_height="240dp"
+                        android:layout_gravity="center_horizontal" />
+                </FrameLayout>
+
+                <!-- Working a set: reps and weight as two tiles (tap to change) -->
+                <LinearLayout
+                    android:id="@+id/focusWork"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:id="@+id/tileReps"
+                            style="@style/Widget.VitalFlow.FitnessTile"
+                            android:layout_marginEnd="6dp"
+                            android:clickable="true"
+                            android:foreground="@drawable/ripple_rounded">
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.FitnessTileLabel"
+                                android:layout_marginTop="0dp"
+                                android:text="@string/fitness_edit_reps" />
+
+                            <TextView
+                                android:id="@+id/tvFocusReps"
+                                style="@style/Widget.VitalFlow.FitnessTileValue"
+                                android:textSize="32sp"
+                                tools:text="10" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/tileWeight"
+                            style="@style/Widget.VitalFlow.FitnessTile"
+                            android:layout_marginStart="6dp"
+                            android:clickable="true"
+                            android:foreground="@drawable/ripple_rounded">
+
+                            <TextView
+                                style="@style/Widget.VitalFlow.FitnessTileLabel"
+                                android:layout_marginTop="0dp"
+                                android:text="@string/fitness_weight_label" />
+
+                            <TextView
+                                android:id="@+id/tvFocusWeight"
+                                style="@style/Widget.VitalFlow.FitnessTileValue"
+                                android:textSize="32sp"
+                                tools:text="24 kg" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/fitness_focus_hint"
+                        android:textColor="@color/lumen_muted"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvFocusAllDone"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/fitness_focus_all_done"
+                    android:textColor="@color/lumen_ink"
+                    android:textSize="15sp"
+                    android:visibility="gone" />
+
+                <!-- Previous exercise · pause rest / Done · next exercise -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnFocusPrev"
+                        style="@style/Widget.VitalFlow.RoundButton"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:contentDescription="@string/fitness_focus_prev"
+                        app:icon="@drawable/ic_tb_player_skip_back" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnRestPause"
+                        style="@style/Widget.VitalFlow.RoundButton.Action"
+                        android:layout_width="68dp"
+                        android:layout_height="68dp"
+                        android:layout_marginHorizontal="20dp"
+                        android:contentDescription="@string/fitness_focus_pause"
+                        app:icon="@drawable/ic_tb_player_pause"
+                        app:iconSize="28dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnFocusDone"
+                        style="@style/Widget.VitalFlow.ActionCapsule"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="12dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/lumen_hue_green"
+                        android:textColor="@color/lumen_on_hue"
+                        app:icon="@drawable/ic_tb_check"
+                        app:iconTint="@color/lumen_on_hue"
+                        tools:text="Done · set 3" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnFocusNext"
+                        style="@style/Widget.VitalFlow.RoundButton"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:contentDescription="@string/fitness_focus_next"
+                        app:icon="@drawable/ic_tb_player_skip_forward" />
+                </LinearLayout>
+
+                <!-- While resting: more time, or skip it -->
+                <LinearLayout
+                    android:id="@+id/rowRestActions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnFocusMore"
+                        style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:text="@string/fitness_rest_more"
+                        app:icon="@drawable/ic_tb_plus" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnFocusSkip"
+                        style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/fitness_focus_skip"
+                        app:icon="@drawable/ic_tb_player_skip_forward" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvUpNext"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:background="@drawable/bg_card_soft"
+                    android:padding="14dp"
+                    android:textColor="@color/lumen_ink"
+                    android:textSize="14sp"
+                    tools:text="Up next: Reverse lunge · 3 × 10" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/listExercises"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAddExercise"
+                style="@style/Widget.VitalFlow.ActionCapsule.Outline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/fitness_add_exercise"
+                app:icon="@drawable/ic_tb_plus" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFinish"
+                style="@style/Widget.VitalFlow.ActionCapsule"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/fitness_finish"
+                app:icon="@drawable/ic_tb_check" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDiscard"
+                style="@style/Widget.VitalFlow.ActionCapsule.Danger"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/fitness_discard"
+                app:icon="@drawable/ic_tb_trash" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- The rest timer, pinned at the bottom while resting -->
+    <LinearLayout
+        android:id="@+id/restBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_rest_bar"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingVertical="6dp"
+        android:paddingStart="20dp"
+        android:paddingEnd="8dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/tvRest"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityLiveRegion="polite"
+            android:fontFamily="@font/manrope_medium"
+            android:textColor="@color/lumen_paper"
+            android:textSize="17sp"
+            tools:text="Rest 1:24" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRestMore"
+            style="@style/Widget.VitalFlow.RestButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/fitness_rest_more"
+            app:icon="@drawable/ic_tb_plus" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRestSkip"
+            style="@style/Widget.VitalFlow.RestButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="@string/fitness_rest_skip"
+            app:icon="@drawable/ic_tb_arrow_right" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/statusScrim"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:alpha="0"
+        android:background="?attr/vfPaper"
+        android:importantForAccessibility="no" />
+</FrameLayout>

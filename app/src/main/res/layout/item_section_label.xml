@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A small heading in a list made in code (RECENT, LEGS). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.VitalFlow.SettingsGroup"
+    android:accessibilityHeading="true"
+    tools:targetApi="p" />

@@ -27,7 +27,7 @@ public class FocusChoiceTest {
 
     @Test
     public void storedText_keepsTheListOrder_andDropsUnknownNames() {
-        FocusChoice choice = FocusChoice.parse("Sleep, Fitness ,Medicines");
+        FocusChoice choice = FocusChoice.parse("Sleep, Yoga ,Medicines");
         assertEquals("Medicines,Sleep", choice.stored());
     }
 
@@ -52,5 +52,21 @@ public class FocusChoiceTest {
     public void fromLogs_ticksOnlyWhatWasLogged() {
         FocusChoice choice = FocusChoice.fromLogs(true, false, true, false, true, false);
         assertEquals("Medicines,Heart,Sleep", choice.stored());
+    }
+
+    @Test
+    public void fitness_isAnArea_keptInListOrder() {
+        FocusChoice choice = FocusChoice.parse("Fitness,Medicines");
+        assertTrue(choice.has(FocusChoice.FITNESS));
+        assertEquals("Medicines,Fitness", choice.stored());
+        assertTrue(FocusChoice.ALL.has(FocusChoice.FITNESS));
+    }
+
+    @Test
+    public void newFitnessOffer_onlyForAChoiceMadeBeforeFitness_once() {
+        assertTrue(FocusChoice.parse("Medicines,Sleep").offerFitness(false));
+        assertFalse(FocusChoice.parse("Medicines,Sleep").offerFitness(true));   // already answered
+        assertFalse(FocusChoice.parse("Medicines,Fitness").offerFitness(false)); // already on
+        assertFalse(FocusChoice.ALL.offerFitness(false));                        // nothing chosen: everything on
     }
 }

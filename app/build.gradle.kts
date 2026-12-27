@@ -10,9 +10,10 @@ plugins {
 
 // The upload key for Play lives outside git: keystore.properties in the project root
 // (storeFile, storePassword, keyAlias, keyPassword). Without it the release build is unsigned.
-val uploadKey = rootProject.file("keystore.properties").takeIf { it.isFile }?.let { file ->
-    Properties().apply { file.inputStream().use { load(it) } }
-}
+val uploadKey =
+    rootProject.file("keystore.properties").takeIf { it.isFile }?.let { file ->
+        Properties().apply { file.inputStream().use { load(it) } }
+    }
 
 android {
     // Migration tests read the exported Room schemas (app/schemas) from the test APK's assets.
@@ -124,7 +125,6 @@ dependencies {
     // Accessibility Test Framework (labels, touch targets, contrast) for the screen audit.
     androidTestImplementation(libs.espresso.accessibility)
     androidTestImplementation(libs.androidx.room.testing)
-
 
     implementation(libs.androidx.core.splashscreen)
 

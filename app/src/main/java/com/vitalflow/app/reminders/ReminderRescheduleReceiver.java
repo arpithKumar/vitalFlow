@@ -18,8 +18,9 @@ import dagger.hilt.android.AndroidEntryPoint;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 /**
- * Alarms are lost on reboot, and a dose's time is local time: when the clock, the time zone or the
- * exact-alarm permission changes, every reminder is set again. These are system-only broadcasts.
+ * Alarms are lost on reboot, and reminder times are local time: when the clock, the time zone or the
+ * exact-alarm permission changes, every reminder (medicines, water, health, report, workout) is set
+ * again. These are system-only broadcasts.
  */
 @AndroidEntryPoint
 public class ReminderRescheduleReceiver extends BroadcastReceiver {
@@ -43,6 +44,7 @@ public class ReminderRescheduleReceiver extends BroadcastReceiver {
         Schedulers.io().scheduleDirect(() -> {
             try {
                 scheduler.rescheduleAll();
+                ReminderAlarms.ensureAll(context);
                 // After a reboot the lock-screen Medical ID is gone too.
                 MedicalIdNotification.refreshNow(context);
             } catch (Exception e) {

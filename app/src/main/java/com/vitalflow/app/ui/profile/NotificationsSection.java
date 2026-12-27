@@ -10,6 +10,7 @@ import com.vitalflow.app.R;
 import com.vitalflow.app.databinding.FragmentProfileBinding;
 import com.vitalflow.app.reminders.HealthReminders;
 import com.vitalflow.app.ui.lumen.LumenPickers;
+import com.vitalflow.app.ui.meds.ExactAlarmSheet;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -37,6 +38,7 @@ final class NotificationsSection extends ProfileSection {
         binding.switchDosesLeft.setChecked(HealthReminders.isOn(c, HealthReminders.Slot.DOSES));
         binding.switchDosesLeft.setOnCheckedChangeListener((b, on) -> {
             HealthReminders.setOn(requireContext(), HealthReminders.Slot.DOSES, on);
+            if (on) ExactAlarmSheet.askOnce(getChildFragmentManager(), requireContext());
             show();
         });
         binding.btnDosesLeftTime.setOnClickListener(v -> pickTime(HealthReminders.Slot.DOSES, PICK_DOSES));
@@ -44,6 +46,7 @@ final class NotificationsSection extends ProfileSection {
         binding.switchSleepReminder.setChecked(HealthReminders.isOn(c, HealthReminders.Slot.SLEEP));
         binding.switchSleepReminder.setOnCheckedChangeListener((b, on) -> {
             HealthReminders.setOn(requireContext(), HealthReminders.Slot.SLEEP, on);
+            if (on) ExactAlarmSheet.askOnce(getChildFragmentManager(), requireContext());
             show();
         });
         binding.btnSleepReminderTime.setOnClickListener(v -> pickTime(HealthReminders.Slot.SLEEP, PICK_SLEEP));
@@ -52,6 +55,7 @@ final class NotificationsSection extends ProfileSection {
         binding.switchPeriodComing.setChecked(HealthReminders.isOn(c, HealthReminders.Slot.CYCLE));
         binding.switchPeriodComing.setOnCheckedChangeListener((b, on) -> {
             HealthReminders.setOn(requireContext(), HealthReminders.Slot.CYCLE, on);
+            if (on) ExactAlarmSheet.askOnce(getChildFragmentManager(), requireContext());
             show();
         });
         binding.btnPeriodTime.setOnClickListener(v -> pickTime(HealthReminders.Slot.CYCLE, PICK_CYCLE));
@@ -64,6 +68,7 @@ final class NotificationsSection extends ProfileSection {
         binding.switchReadingCheck.setChecked(HealthReminders.isOn(c, HealthReminders.Slot.READINGS));
         binding.switchReadingCheck.setOnCheckedChangeListener((b, on) -> {
             HealthReminders.setOn(requireContext(), HealthReminders.Slot.READINGS, on);
+            if (on) ExactAlarmSheet.askOnce(getChildFragmentManager(), requireContext());
             show();
         });
         Set<String> types = HealthReminders.readingTypes(c);

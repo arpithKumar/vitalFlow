@@ -25,6 +25,7 @@ import io.reactivex.rxjava3.core.Single;
 @Singleton
 public class PeopleRepository {
 
+    private final com.vitalflow.app.data.fitness.FitnessDao fitness;
     private final AppDao dao;
     private final CurrentPerson current;
     private final LiveData<List<Person>> people;
@@ -38,8 +39,9 @@ public class PeopleRepository {
     }
 
     @Inject
-    public PeopleRepository(AppDao dao, CurrentPerson current) {
+    public PeopleRepository(AppDao dao, com.vitalflow.app.data.fitness.FitnessDao fitness, CurrentPerson current) {
         this.dao = dao;
+        this.fitness = fitness;
         this.current = current;
         this.people = dao.observePeople();
         shown.addSource(people, list -> update());
@@ -100,6 +102,7 @@ public class PeopleRepository {
                     }
                     for (DailyHealth d : r.days) steps.add(dao.deleteDailyHealth(id, d.getDate()));
                     for (PeriodLog p : r.periods) steps.add(dao.deletePeriodLog(id, p.date));
+                    steps.add(Completable.fromAction(() -> fitness.deleteEverythingOfBlocking(id)));
                     steps.add(dao.logDeletion(SyncDeletion.PEOPLE, id).andThen(dao.removePerson(id)));
                     return Completable.concat(steps);
                 })

@@ -164,4 +164,45 @@ public class RestorePlanTest {
         assertEquals("23:15", d.getSleepStart());
         assertTrue(d.isSleepByUser());
     }
+
+    @Test
+    public void workouts_onlyNewOnesAreAdded_andSetsOnlyWithTheirWorkout() {
+        ExcelBackup.Data phone = new ExcelBackup.Data();
+        phone.workouts.add(new com.vitalflow.app.data.fitness.Workout("w1", "", "Legs (edited)"));
+        phone.sets.add(new com.vitalflow.app.data.fitness.WorkoutSet("s1", "w1", "", "squat", "Squat"));
+        ExcelBackup.Data file = new ExcelBackup.Data();
+        file.workouts.add(new com.vitalflow.app.data.fitness.Workout("w1", "", "Legs"));
+        file.workouts.add(new com.vitalflow.app.data.fitness.Workout("w2", "", "Push"));
+        file.sets.add(new com.vitalflow.app.data.fitness.WorkoutSet("s1", "w1", "", "squat", "Squat"));
+        file.sets.add(new com.vitalflow.app.data.fitness.WorkoutSet("s2", "w2", "", "bench", "Bench"));
+        file.sets.add(new com.vitalflow.app.data.fitness.WorkoutSet("s3", "gone", "", "row", "Row"));
+
+        ExcelBackup.Data plan = RestorePlan.of(file, phone);
+
+        assertEquals(1, plan.workouts.size());
+        assertEquals("w2", plan.workouts.get(0).id);
+        assertEquals(1, plan.sets.size());
+        assertEquals("s2", plan.sets.get(0).id);
+    }
+
+    @Test
+    public void routinesAndOwnExercises_onlyNewOnesAreAdded() {
+        ExcelBackup.Data phone = new ExcelBackup.Data();
+        phone.routines.add(new com.vitalflow.app.data.fitness.Routine("r1", "", "Push (edited)"));
+        phone.exercises.add(new com.vitalflow.app.data.fitness.CustomExercise("c:1", "Hip thrust", "Glutes"));
+        ExcelBackup.Data file = new ExcelBackup.Data();
+        file.routines.add(new com.vitalflow.app.data.fitness.Routine("r1", "", "Push"));
+        file.routines.add(new com.vitalflow.app.data.fitness.Routine("r2", "", "Legs"));
+        file.exercises.add(new com.vitalflow.app.data.fitness.CustomExercise("c:1", "Hip thrust", "Glutes"));
+        file.exercises.add(new com.vitalflow.app.data.fitness.CustomExercise("c:2", "hip THRUST", "Glutes"));
+        file.exercises.add(new com.vitalflow.app.data.fitness.CustomExercise("c:3", "Nordic curl", "Hamstrings"));
+
+        ExcelBackup.Data plan = RestorePlan.of(file, phone);
+
+        assertEquals(1, plan.routines.size());
+        assertEquals("r2", plan.routines.get(0).id);
+        // Same id, or the same name made again on another phone: not added twice.
+        assertEquals(1, plan.exercises.size());
+        assertEquals("c:3", plan.exercises.get(0).id);
+    }
 }

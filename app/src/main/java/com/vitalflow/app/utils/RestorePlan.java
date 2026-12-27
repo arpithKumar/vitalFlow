@@ -99,6 +99,37 @@ public final class RestorePlan {
             historyKeys.add(key(h));
         }
 
+        // Workouts and sets by ID; a set comes back only with its workout (on the phone or in this restore).
+        Set<String> workoutIds = new HashSet<>();
+        for (com.vitalflow.app.data.fitness.Workout w : phone.workouts) workoutIds.add(w.id);
+        for (com.vitalflow.app.data.fitness.Workout w : file.workouts) {
+            if (workoutIds.add(w.id)) plan.workouts.add(w);
+        }
+        Set<String> setIds = new HashSet<>();
+        for (com.vitalflow.app.data.fitness.WorkoutSet set : phone.sets) setIds.add(set.id);
+        for (com.vitalflow.app.data.fitness.WorkoutSet set : file.sets) {
+            if (workoutIds.contains(set.workoutId) && setIds.add(set.id)) plan.sets.add(set);
+        }
+        Set<String> routineIds = new HashSet<>();
+        for (com.vitalflow.app.data.fitness.Routine r : phone.routines) routineIds.add(r.id);
+        for (com.vitalflow.app.data.fitness.Routine r : file.routines) {
+            if (routineIds.add(r.id)) plan.routines.add(r);
+        }
+        // Your own exercises by ID, and by name too: the same one made again on another phone isn't doubled.
+        Set<String> exerciseIds = new HashSet<>();
+        Set<String> exerciseNames = new HashSet<>();
+        for (com.vitalflow.app.data.fitness.CustomExercise e : phone.exercises) {
+            exerciseIds.add(e.id);
+            exerciseNames.add(e.name.trim().toLowerCase(java.util.Locale.ROOT));
+        }
+        for (com.vitalflow.app.data.fitness.CustomExercise e : file.exercises) {
+            String name = e.name.trim().toLowerCase(java.util.Locale.ROOT);
+            if (!exerciseIds.contains(e.id) && exerciseNames.add(name)) {
+                exerciseIds.add(e.id);
+                plan.exercises.add(e);
+            }
+        }
+
         plan.waterGoalMl = file.waterGoalMl;
         plan.sleepGoalHours = file.sleepGoalHours;
         return plan;
