@@ -32,7 +32,8 @@ public class SnoozeWorker extends Worker {
             snoozeMed.setName(medName);
             snoozeMed.setDosage("");
             String now = LocalTime.now().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT));
-            NotificationHelper.sendMedicationReminder(getApplicationContext(), snoozeMed, now);
+            NotificationHelper.sendMedicationReminder(getApplicationContext(), snoozeMed, now,
+                    getInputData().getString("person_name"));
         }
 
         return Result.success();

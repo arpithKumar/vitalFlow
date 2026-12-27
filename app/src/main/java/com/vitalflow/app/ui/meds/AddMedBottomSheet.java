@@ -57,6 +57,20 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
     @Inject
     GeminiRepository geminiRepository;
 
+    @Inject
+    com.vitalflow.app.data.people.PeopleRepository people;
+
+    @Inject
+    com.vitalflow.app.data.people.CurrentPerson currentPerson;
+
+    private static final String STATE_FOR = "for_person";
+    /** The next medicine of a scanned prescription stays with whoever the last one was saved for. */
+    private static final String ARG_FOR = "for_person";
+    /** Whose medicine this is ({@code ""} = you). Starts on whoever is shown, or the edited medicine's person. */
+    private String forPerson = "";
+    /** The people added, so the button can name the chosen one. Empty: the For row stays hidden. */
+    private List<com.vitalflow.app.data.people.Person> family = new ArrayList<>();
+
     /** Sent to the parent's fragment manager when a medication was saved. */
     public static final String RESULT_SAVED = "add_med_saved";
     private static final String TAG = "AddMedSheet";
@@ -120,6 +134,12 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
      */
     public static void showScanned(FragmentManager fragmentManager, List<GeminiRepository.PrescriptionResult> found,
                                    int index, String prescriptionUri) {
+        showScanned(fragmentManager, found, index, prescriptionUri, null);
+    }
+
+    /** @param forPerson whose the earlier medicines from this prescription were saved for; null = whoever is shown */
+    private static void showScanned(FragmentManager fragmentManager, List<GeminiRepository.PrescriptionResult> found,
+                                    int index, String prescriptionUri, @Nullable String forPerson) {
         if (index < 0 || index >= found.size()) return;
         GeminiRepository.PrescriptionResult med = found.get(index);
         Bundle args = new Bundle();
@@ -130,6 +150,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         args.putString(ARG_SCAN_URI, prescriptionUri);
         args.putString(ARG_SCAN_QUEUE, new Gson().toJson(found, SCANNED));
         args.putInt(ARG_SCAN_INDEX, index);
+        if (forPerson != null) args.putString(ARG_FOR, forPerson);
         show(fragmentManager, args);
     }
 
@@ -177,6 +198,13 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         super.onViewCreated(view, savedInstanceState);
 
         String editId = getArguments() != null ? getArguments().getString(ARG_MED_ID) : null;
+        if (savedInstanceState != null) forPerson = savedInstanceState.getString(STATE_FOR, "");
+        else if (getArguments() != null && getArguments().containsKey(ARG_FOR)) forPerson = getArguments().getString(ARG_FOR, "");
+        else forPerson = currentPerson.get();
+        people.people().observe(getViewLifecycleOwner(), list -> {
+            family = list;
+            showPeople();
+        });
         if (savedInstanceState != null) {
             // Turned the phone: the text fields and chips restore themselves; draw the rest from state.
             binding.tvFrequency.setText(String.valueOf(frequency));
@@ -211,9 +239,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
             binding.tvScanHint.setText(getString(R.string.add_med_scan_progress, scanIndex + 1, scanQueue.size()));
             if (scanIndex + 1 < scanQueue.size()) binding.btnSaveMed.setText(R.string.add_med_save_next);
         }
-        // Said only when the check will run: a new medication, with AI on.
-        binding.tvInteractionNote.setVisibility(editId == null && AiConsent.isAllowed(requireContext())
-                ? View.VISIBLE : View.GONE);
+        showInteractionNote();
         binding.btnCloseSheet.setOnClickListener(v -> dismiss());
         binding.btnNoEndDate.setOnClickListener(v -> {
             endDate = null;
@@ -265,8 +291,8 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
             return;
         }
 
-        // Editing, or AI is off: no interaction check.
-        if (medToEdit != null || !AiConsent.isAllowed(requireContext())) {
+        // Editing, AI is off, or someone else's medicine (the assistant is yours only): no check.
+        if (!interactionCheckRuns()) {
             finalizeSave(name, dosage);
             return;
         }
@@ -284,7 +310,8 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
             @Override
             public void setChecking(boolean checking) {
                 binding.btnSaveMed.setEnabled(!checking);
-                binding.btnSaveMed.setText(checking ? R.string.add_med_checking : R.string.add_med_save);
+                if (checking) binding.btnSaveMed.setText(R.string.add_med_checking);
+                else showSaveText();
             }
 
             @Override
@@ -389,6 +416,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
                     startDate, endDate, quantity, frequency, finalDaysString, savedPrescriptionUri);
             newMed.setDoseTimes(doseTimes);
             newMed.setRepeatRule(repeatRule);
+            newMed.setPersonId(forPerson);
             saveAndClose(newMed);
         } else {
             medToEdit.setName(name);
@@ -404,6 +432,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
             medToEdit.setPillsLeft(quantity);
             medToEdit.setSelectedDays(finalDaysString);
             medToEdit.setRepeatRule(repeatRule);
+            medToEdit.setPersonId(forPerson);
             if (savedPrescriptionUri != null) {
                 medToEdit.setPrescriptionUri(savedPrescriptionUri);
             }
@@ -426,7 +455,8 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
                         List<GeminiRepository.PrescriptionResult> queue = scanQueue;
                         int next = scanIndex + 1;
                         String uri = savedPrescriptionUri;
-                        new Handler(Looper.getMainLooper()).post(() -> showScanned(fragmentManager, queue, next, uri));
+                        String person = forPerson;
+                        new Handler(Looper.getMainLooper()).post(() -> showScanned(fragmentManager, queue, next, uri, person));
                     }
                 }, e -> {
                     AppLog.error(TAG, "Medication not saved", e);
@@ -445,13 +475,95 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(med -> {
                     medToEdit = med;
+                    if (fillForm) forPerson = med.getPersonId();
                     if (binding == null) return;
+                    showPeople();
                     if (fillForm) prefillData();
                     binding.btnSaveMed.setEnabled(true);
                 }, e -> {
                     AppLog.error(TAG, "Medication to edit not found", e);
                     dismissAllowingStateLoss();
                 }));
+    }
+
+    /**
+     * The For row: You and each person added, as a pick list. Hidden while nobody is added, so the
+     * sheet is as before. The note and the Save button name the chosen person.
+     */
+    private void showPeople() {
+        if (binding == null) return;
+        boolean known = forPerson.isEmpty();
+        for (com.vitalflow.app.data.people.Person p : family) known |= p.id.equals(forPerson);
+        if (!known) forPerson = "";
+        binding.groupFor.setVisibility(family.isEmpty() ? View.GONE : View.VISIBLE);
+        com.google.android.material.chip.ChipGroup group = binding.chipGroupFor;
+        group.setOnCheckedStateChangeListener(null);
+        group.removeAllViews();
+        if (!family.isEmpty()) {
+            LayoutInflater inflater = LayoutInflater.from(requireContext());
+            addForChip(inflater, "", getString(R.string.family_you), com.vitalflow.app.ui.people.PersonLook.YOU);
+            for (com.vitalflow.app.data.people.Person p : family) addForChip(inflater, p.id, p.firstName(), p.hue);
+            group.setOnCheckedStateChangeListener((g, ids) -> {
+                View chip = g.findViewById(g.getCheckedChipId());
+                if (chip == null) return;
+                forPerson = String.valueOf(chip.getTag());
+                showForChoice();
+            });
+        }
+        showForChoice();
+    }
+
+    private void addForChip(LayoutInflater inflater, String id, String label, String hue) {
+        Chip chip = (Chip) inflater.inflate(R.layout.item_choice_chip, binding.chipGroupFor, false);
+        chip.setId(View.generateViewId());
+        chip.setTag(id);
+        chip.setText(label);
+        com.vitalflow.app.ui.lumen.ChoiceChips.tint(chip, com.vitalflow.app.ui.people.PersonLook.wash(hue));
+        binding.chipGroupFor.addView(chip);
+        if (id.equals(forPerson)) chip.setChecked(true);
+    }
+
+    /** The chosen person's first name, or null for you. */
+    @Nullable
+    private String forName() {
+        for (com.vitalflow.app.data.people.Person p : family) if (p.id.equals(forPerson)) return p.firstName();
+        return null;
+    }
+
+    private void showForChoice() {
+        if (binding == null) return;
+        String name = forName();
+        binding.tvForNote.setVisibility(name != null ? View.VISIBLE : View.GONE);
+        if (name != null) binding.tvForNote.setText(getString(R.string.med_for_note, name));
+        showInteractionNote();
+        showSaveText();
+    }
+
+    /** "Save for Mum" for someone else; otherwise the usual text. */
+    private void showSaveText() {
+        if (binding == null) return;
+        String name = forName();
+        if (medToEdit != null || (getArguments() != null && getArguments().getString(ARG_MED_ID) != null)) {
+            binding.btnSaveMed.setText(R.string.add_med_update);
+        } else if (scanIndex + 1 < scanQueue.size()) {
+            binding.btnSaveMed.setText(R.string.add_med_save_next);
+        } else if (name != null) {
+            binding.btnSaveMed.setText(getString(R.string.med_save_for, name));
+        } else {
+            binding.btnSaveMed.setText(R.string.add_med_save);
+        }
+    }
+
+    /** The interaction check runs only for a new medicine of yours, while you are shown, with AI on. */
+    private boolean interactionCheckRuns() {
+        boolean editing = medToEdit != null || (getArguments() != null && getArguments().getString(ARG_MED_ID) != null);
+        return !editing && forPerson.isEmpty() && currentPerson.isYou() && AiConsent.isAllowed(requireContext());
+    }
+
+    /** Said only when the check will run. */
+    private void showInteractionNote() {
+        if (binding == null) return;
+        binding.tvInteractionNote.setVisibility(interactionCheckRuns() ? View.VISIBLE : View.GONE);
     }
 
     private void showEditTitles() {
@@ -468,6 +580,7 @@ public class AddMedBottomSheet extends BottomSheetDialogFragment {
         if (endDate != null) outState.putString(STATE_END, DateKeys.day(endDate));
         outState.putString(STATE_RX_URI, savedPrescriptionUri);
         outState.putBoolean(STATE_MORE_FORMS, moreForms);
+        outState.putString(STATE_FOR, forPerson);
         repeat.save(outState);
     }
 

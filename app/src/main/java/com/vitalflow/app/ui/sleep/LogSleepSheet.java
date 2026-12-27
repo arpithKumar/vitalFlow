@@ -167,7 +167,7 @@ public class LogSleepSheet extends BottomSheetDialogFragment {
     private void loadNight() {
         stored = null;
         LocalDate morning = new SleepNight(evening, bed, wake).morning();
-        disposables.add(repository.dayOnce(morning.toString())
+        disposables.add(repository.yourDayOnce(morning.toString())
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(day -> {

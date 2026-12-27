@@ -1,5 +1,6 @@
 package com.vitalflow.app.utils;
 
+import com.vitalflow.app.data.people.Person;
 import com.vitalflow.app.R;
 
 import androidx.core.content.ContextCompat;
@@ -55,12 +56,12 @@ public class DataExportHelper {
 
     private static Uri writeReport(Context context, AppDao appDao) throws IOException {
         ExcelBackup.Data data = new ExcelBackup.Data();
-        data.meds.addAll(appDao.getAllMedicationsSync().blockingGet());
-        data.vitals.addAll(appDao.getAllVitalsSync().blockingGet());
-        data.days.addAll(appDao.getAllDailyHealthSync().blockingGet());
-        data.periods.addAll(appDao.getAllLogsSync().blockingGet());
+        data.meds.addAll(appDao.getMedicationsSync(Person.YOU).blockingGet());
+        data.vitals.addAll(appDao.getVitalsSync(Person.YOU).blockingGet());
+        data.days.addAll(appDao.getAllDailyHealthSync(Person.YOU).blockingGet());
+        data.periods.addAll(appDao.getAllLogsSync(Person.YOU).blockingGet());
         data.food.addAll(appDao.getAllFoodLogsSync().blockingGet());
-        data.history.addAll(appDao.getEveryMedicationHistorySync().blockingGet());
+        data.history.addAll(appDao.getEveryMedicationHistorySync(Person.YOU).blockingGet());
         data.waterGoalMl = Goals.water(context);
         android.content.SharedPreferences prefs = context.getSharedPreferences("vital_prefs", Context.MODE_PRIVATE);
         if (prefs.contains(SLEEP_GOAL)) data.sleepGoalHours = prefs.getFloat(SLEEP_GOAL, 8f);

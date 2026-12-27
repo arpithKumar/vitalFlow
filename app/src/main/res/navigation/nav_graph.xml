@@ -36,7 +36,16 @@
         <action
             android:id="@+id/action_profile_to_medicalId"
             app:destination="@id/medicalIdFragment" />
+        <action
+            android:id="@+id/action_profile_to_family"
+            app:destination="@id/familyFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/familyFragment"
+        android:name="com.vitalflow.app.ui.people.FamilyFragment"
+        android:label="Family"
+        tools:layout="@layout/fragment_family" />
 
     <fragment
         android:id="@+id/medicalIdFragment"

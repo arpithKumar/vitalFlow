@@ -1,5 +1,6 @@
 package com.vitalflow.app.data.repository;
 
+import com.vitalflow.app.data.people.CurrentPerson;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -68,11 +69,13 @@ public class GeminiRepository {
     private final GeminiApiService apiService;
     private final Context context;
     private final AiRemoteConfig remoteConfig;
+    private final CurrentPerson currentPerson;
     private final Gson gson = new Gson();
 
     @Inject
     public GeminiRepository(GeminiApiService apiService, @ApplicationContext Context context,
-                            AiRemoteConfig remoteConfig) {
+                            AiRemoteConfig remoteConfig, CurrentPerson currentPerson) {
+        this.currentPerson = currentPerson;
         this.apiService = apiService;
         this.context = context;
         this.remoteConfig = remoteConfig;
@@ -405,6 +408,13 @@ public class GeminiRepository {
 
     @SuppressLint("CheckResult") // see the comment on the call below
     private void run(AiTask task, RequestBuilder builder, Reply reply) {
+        // Family members' data never goes to the AI: nothing is sent while someone else is shown.
+        // One exception (owner, 27 Dec 2026): scanning their prescription. Only the photo you pick is
+        // sent, never their logs, and the medicines it reads are filled in for you to check.
+        if (!currentPerson.isYou() && task != AiTask.LABEL_SCAN) {
+            reply.error(new AiException(AiException.Reason.YOURS_ONLY));
+            return;
+        }
         AiSwitches switches = remoteConfig.switches();
         if (switches.isOff(task)) {
             reply.error(new AiException(AiException.Reason.FEATURE_OFF));

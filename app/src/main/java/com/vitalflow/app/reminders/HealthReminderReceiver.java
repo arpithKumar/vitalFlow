@@ -1,5 +1,6 @@
 package com.vitalflow.app.reminders;
 
+import com.vitalflow.app.data.people.Person;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -57,7 +58,7 @@ public class HealthReminderReceiver extends BroadcastReceiver {
         AppDao dao = EntryPointAccessors.fromApplication(context, WidgetEntryPoint.class).getAppDao();
         String today = DateKeys.today();
         @SuppressWarnings("unused")
-        Disposable d = dao.getAllLogsSync()
+        Disposable d = dao.getAllLogsSync(Person.YOU)
                 .flatMapCompletable(logs -> {
                     String symptoms = "";
                     for (PeriodLog log : logs) if (today.equals(log.date) && log.symptoms != null) symptoms = log.symptoms;

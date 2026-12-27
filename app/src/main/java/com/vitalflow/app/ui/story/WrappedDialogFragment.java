@@ -25,10 +25,11 @@ import androidx.fragment.app.DialogFragment;
 
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.vitalflow.app.R;
-import com.vitalflow.app.ui.lumen.MotionImageView;
+import com.vitalflow.app.data.people.Person;
 import com.vitalflow.app.data.repository.DailyHealthRepository;
 import com.vitalflow.app.data.repository.GeminiRepository;
 import com.vitalflow.app.databinding.FragmentWrappedBinding;
+import com.vitalflow.app.ui.lumen.MotionImageView;
 import com.vitalflow.app.utils.AppLog;
 
 import java.text.NumberFormat;
@@ -45,7 +46,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 
 /**
  * The monthly recap (Lumen v5): last month's water, steps and a one-sentence summary from the AI,
- * as full-screen pages in each figure's colour. Pages move on by themselves every few seconds;
+ * as full-screen pages in each figure's color. Pages move on by themselves every few seconds;
  * tap right for the next, left for the one before. The icon moves gently (still when animations
  * are off), and the timer pauses while the recap isn't in view.
  */
@@ -54,24 +55,32 @@ public class WrappedDialogFragment extends DialogFragment {
 
     private static final long PAGE_MS = 5000;
 
-    @Inject DailyHealthRepository days;
-    @Inject GeminiRepository geminiRepository;
+    @Inject
+    DailyHealthRepository days;
+    @Inject
+    GeminiRepository geminiRepository;
 
     private final CompositeDisposable disposables = new CompositeDisposable();
     private FragmentWrappedBinding binding;
     private LinearProgressIndicator[] bars;
 
-    /** One page: colours, icon, the big figure and its words. */
+    /**
+     * One page: colors, icon, the big figure and its words.
+     */
     private record Page(@ColorRes int wash, @ColorRes int hue, @DrawableRes int icon,
                         String value, String title, String body, boolean ai) {
     }
 
-    /** Water and steps only when logged that month; the AI sentence always comes last. */
+    /**
+     * Water and steps only when logged that month; the AI sentence always comes last.
+     */
     private final java.util.List<Page> pages = new java.util.ArrayList<>();
     private int current = 0;
     private String month = "";
-    @Nullable private ObjectAnimator timer;
-    @Nullable private ObjectAnimator iconMotion;
+    @Nullable
+    private ObjectAnimator timer;
+    @Nullable
+    private ObjectAnimator iconMotion;
     private boolean ready;
 
     @Override
@@ -128,7 +137,7 @@ public class WrappedDialogFragment extends DialogFragment {
     @Override
     public void onPause() {
         super.onPause();
-        // Off screen: hold the page where it is.
+        // Off-screen: hold the page where it is.
         stopTimer();
         stopIcon();
     }
@@ -147,7 +156,7 @@ public class WrappedDialogFragment extends DialogFragment {
     private void load() {
         YearMonth last = YearMonth.now().minusMonths(1);
         month = last.format(DateTimeFormatter.ofPattern("MMMM", Locale.getDefault()));
-        disposables.add(days.month(last.toString())
+        disposables.add(days.monthOf(Person.YOU, last.toString())
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(list -> {
@@ -163,23 +172,28 @@ public class WrappedDialogFragment extends DialogFragment {
         Locale locale = Locale.getDefault();
         NumberFormat number = NumberFormat.getIntegerInstance(locale);
         pages.clear();
-        if (f.waterDays() > 0) pages.add(new Page(R.color.lumen_wash_blue, R.color.lumen_hue_blue, R.drawable.ic_tb_droplet,
-                c.getString(R.string.recap_litres, RecapFigures.litres(f.waterMl(), locale)),
-                c.getString(R.string.recap_water_title),
-                c.getString(R.string.recap_water_body, RecapFigures.litres(f.waterPerDayMl(), locale)), false));
-        if (f.stepDays() > 0) pages.add(new Page(R.color.lumen_wash_green, R.color.lumen_hue_green, R.drawable.ic_tb_walk,
-                number.format(f.steps()), c.getString(R.string.recap_steps_title),
-                c.getString(R.string.recap_steps_body, number.format(f.stepsPerDay())), false));
+        if (f.waterDays() > 0)
+            pages.add(new Page(R.color.lumen_wash_blue, R.color.lumen_hue_blue, R.drawable.ic_tb_droplet,
+                    c.getString(R.string.recap_litres, RecapFigures.litres(f.waterMl(), locale)),
+                    c.getString(R.string.recap_water_title),
+                    c.getString(R.string.recap_water_body, RecapFigures.litres(f.waterPerDayMl(), locale)), false));
+        if (f.stepDays() > 0)
+            pages.add(new Page(R.color.lumen_wash_green, R.color.lumen_hue_green, R.drawable.ic_tb_walk,
+                    number.format(f.steps()), c.getString(R.string.recap_steps_title),
+                    c.getString(R.string.recap_steps_body, number.format(f.stepsPerDay())), false));
         pages.add(new Page(R.color.lumen_wash_violet, R.color.lumen_hue_violet, R.drawable.ic_tb_sparkles,
                 "", c.getString(R.string.recap_ai_title), c.getString(R.string.recap_ai_waiting), true));
         // One bar per page.
-        for (int i = 0; i < bars.length; i++) bars[i].setVisibility(i < pages.size() ? View.VISIBLE : View.GONE);
+        for (int i = 0; i < bars.length; i++)
+            bars[i].setVisibility(i < pages.size() ? View.VISIBLE : View.GONE);
         ready = true;
         show(0);
         askForSummary(f);
     }
 
-    /** The last page's sentence; the plain message if the AI is off or can't answer. */
+    /**
+     * The last page's sentence; the plain message if the AI is off or can't answer.
+     */
     private void askForSummary(RecapFigures f) {
         String stats = "Month: " + month + ". Total steps: " + f.steps() + ". Total water: " + f.waterMl() + " ml.";
         geminiRepository.getDailyTip(stats, new GeminiRepository.GeminiCallback() {
@@ -279,7 +293,9 @@ public class WrappedDialogFragment extends DialogFragment {
         if (binding != null) binding.getRoot().removeCallbacks(advance);
     }
 
-    /** A gentle bob of the page's icon; still when the system's animations are off. */
+    /**
+     * A gentle bob of the page's icon; still when the system's animations are off.
+     */
     private void animateIcon() {
         stopIcon();
         if (!ValueAnimator.areAnimatorsEnabled()) return;

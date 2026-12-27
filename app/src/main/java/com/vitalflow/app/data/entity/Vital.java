@@ -1,5 +1,6 @@
 package com.vitalflow.app.data.entity;
 
+import androidx.annotation.Nullable;
 import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
@@ -11,7 +12,7 @@ import com.google.firebase.firestore.Exclude;
 
 import java.util.UUID;
 
-@Entity(tableName = "vitals", indices = {@Index({"type", "timestamp"}), @Index("timestamp")})
+@Entity(tableName = "vitals", indices = {@Index({"type", "timestamp"}), @Index("timestamp"), @Index("personId")})
 public class Vital {
     @PrimaryKey
     @NonNull
@@ -30,6 +31,10 @@ public class Vital {
     private boolean pendingSync;
     private String contextTags;  // "Missed Meds, Stressed"
     private String symptoms;     // "Dizziness"
+    /** Whose record this is: empty for you, else a {@link com.vitalflow.app.data.people.Person} id. */
+    @NonNull
+    @ColumnInfo(defaultValue = "")
+    private String personId = "";
 
     /** Used by Firestore when it restores a record; the values then arrive through the setters. */
     @Ignore
@@ -140,5 +145,14 @@ public class Vital {
     @Exclude
     public void setPendingSync(boolean pendingSync) {
         this.pendingSync = pendingSync;
+    }
+
+    @NonNull
+    public String getPersonId() {
+        return personId;
+    }
+
+    public void setPersonId(@Nullable String personId) {
+        this.personId = personId == null ? "" : personId;
     }
 }

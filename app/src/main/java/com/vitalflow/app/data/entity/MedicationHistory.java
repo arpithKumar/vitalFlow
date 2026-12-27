@@ -36,6 +36,10 @@ public class MedicationHistory {
     public String medName;
     /** "TAKEN" or "SKIPPED" */
     public String action;
+    /** Whose record this is: empty for you, else a {@link com.vitalflow.app.data.people.Person} id. */
+    @NonNull
+    @ColumnInfo(defaultValue = "")
+    public String personId = "";
     /** Unix epoch millis — use {@link java.text.SimpleDateFormat} for display. */
     public long timestamp;
 

@@ -1,6 +1,9 @@
 package com.vitalflow.app.ui.home;
 
 
+import com.vitalflow.app.utils.Goals;
+import com.vitalflow.app.data.people.Person;
+import com.vitalflow.app.data.people.PeopleRepository;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
@@ -41,6 +44,7 @@ public class HomeViewModel extends ViewModel {
     private final FoodRepository food;
     private final VitalsRepository vitals;
     private final CycleRepository cycle;
+    private final PeopleRepository people;
     private final GeminiRepository geminiRepository;
     private final CompositeDisposable disposables = new CompositeDisposable();
 
@@ -55,7 +59,9 @@ public class HomeViewModel extends ViewModel {
 
     @Inject
     public HomeViewModel(MedicationRepository medications, DailyHealthRepository days, FoodRepository food,
-                         VitalsRepository vitals, CycleRepository cycle, GeminiRepository geminiRepository) {
+                         VitalsRepository vitals, CycleRepository cycle, GeminiRepository geminiRepository,
+                         PeopleRepository people) {
+        this.people = people;
         this.cycle = cycle;
         this.medications = medications;
         this.days = days;
@@ -72,6 +78,50 @@ public class HomeViewModel extends ViewModel {
             java.time.LocalDate day = DateKeys.parseDay(date);
             return food.since(DateKeys.day((day != null ? day : java.time.LocalDate.now()).minusDays(6)));
         });
+    }
+
+    public PeopleRepository people() {
+        return people;
+    }
+
+    /** Today's water goal of whoever is shown: yours is the setting, others' is on their record. */
+    public int waterGoal(android.content.Context context) {
+        Person p = people.shownNow();
+        return p == null ? Goals.water(context) : p.waterGoalMl;
+    }
+
+    public Completable addWater(String date, int ml, int goalMl) {
+        return days.addWater(date, ml, goalMl);
+    }
+
+    public Completable resetWater(String date, int goalMl) {
+        return days.resetWater(date, goalMl);
+    }
+
+    public Completable setMood(String date, int mood, int goalMl) {
+        return days.setMood(date, mood, goalMl);
+    }
+
+    /** Sets the water goal of whoever is shown, from today on. */
+    public Completable setWaterGoal(android.content.Context context, String date, int goalMl) {
+        Person p = people.shownNow();
+        Completable setting;
+        if (p == null) {
+            Goals.setWater(context, goalMl);
+            setting = Completable.complete();
+        } else {
+            p.waterGoalMl = goalMl;
+            setting = people.save(p);
+        }
+        return setting.andThen(days.setWaterGoal(date, goalMl));
+    }
+
+    public Completable yourSteps(android.content.Context context, String date, long steps) {
+        return days.yourSteps(date, steps, Goals.water(context));
+    }
+
+    public Completable yourSleep(android.content.Context context, String date, String sleep) {
+        return days.yourSleep(date, sleep, Goals.water(context));
     }
 
     public void setDate(String dateKey) {
@@ -134,10 +184,6 @@ public class HomeViewModel extends ViewModel {
         run(food.save(log), "Couldn't save the meal");
     }
 
-    public Completable insertDailyHealthCompletable(DailyHealth dh) {
-        return days.save(dh);
-    }
-
     public Completable deleteFoodLogCompletable(FoodLog log) {
         // The deletion is logged; the next sync removes it from the backup and other phones.
         return food.delete(log);
@@ -157,8 +203,14 @@ public class HomeViewModel extends ViewModel {
         }), "Couldn't log the period");
     }
 
+    /** Health Connect's heart rate: always yours. */
     public void insertVital(Vital v) {
         run(vitals.save(v), "Couldn't save the reading");
+    }
+
+    /** A spoken reading: saved for whoever is shown. */
+    public void addVital(Vital v) {
+        run(vitals.add(v), "Couldn't save the reading");
     }
 
     /** Saves in the background; a failure is logged instead of crashing the app. */

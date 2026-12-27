@@ -1,5 +1,6 @@
 package com.vitalflow.app.utils;
 
+import com.vitalflow.app.data.people.Person;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.net.Uri;
@@ -91,8 +92,8 @@ public class DataImportHelper {
         ExcelBackup.Data phone = new ExcelBackup.Data();
         phone.meds.addAll(appDao.getAllMedicationsSync().blockingGet());
         phone.vitals.addAll(appDao.getAllVitalsSync().blockingGet());
-        phone.days.addAll(appDao.getAllDailyHealthSync().blockingGet());
-        phone.periods.addAll(appDao.getAllLogsSync().blockingGet());
+        phone.days.addAll(appDao.getAllDailyHealthSync(Person.YOU).blockingGet());
+        phone.periods.addAll(appDao.getAllLogsSync(Person.YOU).blockingGet());
         phone.food.addAll(appDao.getAllFoodLogsSync().blockingGet());
         phone.history.addAll(appDao.getEveryMedicationHistorySync().blockingGet());
         ExcelBackup.Data plan = RestorePlan.of(file, phone);

@@ -66,6 +66,10 @@
                             android:textSize="30sp" />
                     </LinearLayout>
 
+                    <include
+                        android:id="@+id/whose"
+                        layout="@layout/layout_whose_banner" />
+
                     <!-- Today in the cycle: one dot per day, the day and phase in the middle -->
                     <FrameLayout
                         android:id="@+id/wheelFrame"

@@ -1,5 +1,6 @@
 package com.vitalflow.app.widget;
 
+import com.vitalflow.app.data.people.Person;
 import io.reactivex.rxjava3.core.Completable;
 import com.vitalflow.app.utils.Goals;
 import com.vitalflow.app.utils.DateKeys;
@@ -86,9 +87,9 @@ public class WaterWidgetProvider extends AppWidgetProvider {
         String today = DateKeys.today();
         Context app = context.getApplicationContext();
         Single.zip(
-                        appDao.getDailyHealthSync(today)
+                        appDao.getDailyHealthSync(Person.YOU, today)
                                 .defaultIfEmpty(new DailyHealth(today, 0, DEFAULT_GOAL_ML, 0, "0h", 0)),
-                        appDao.getAllLogsSync(),
+                        appDao.getAllLogsSync(Person.YOU),
                         WidgetData::new
                 )
                 .subscribeOn(Schedulers.io())
@@ -144,15 +145,15 @@ public class WaterWidgetProvider extends AppWidgetProvider {
         Completable write;
         String done, failure;
         if (ACTION_ADD_WATER.equals(action)) {
-            write = appDao.addWater(today, 250, Goals.water(context), now);
+            write = appDao.addWater(Person.YOU, today, 250, Goals.water(context), now);
             done = context.getString(R.string.widget_water_added);
             failure = "Water not added from the widget";
         } else if (ACTION_RESET_WATER.equals(action)) {
-            write = appDao.resetWater(today, Goals.water(context), now);
+            write = appDao.resetWater(Person.YOU, today, Goals.water(context), now);
             done = context.getString(R.string.widget_water_reset);
             failure = "Water not reset from the widget";
         } else if (ACTION_LOG_MOOD.equals(action)) {
-            write = appDao.setMood(today, intent.getIntExtra(EXTRA_MOOD_VALUE, 3), Goals.water(context), now);
+            write = appDao.setMood(Person.YOU, today, intent.getIntExtra(EXTRA_MOOD_VALUE, 3), Goals.water(context), now);
             done = context.getString(R.string.widget_mood_saved);
             failure = "Mood not saved from the widget";
         } else {

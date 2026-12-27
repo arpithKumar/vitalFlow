@@ -158,4 +158,51 @@ public final class Migrations {
             database.execSQL("ALTER TABLE `daily_health` ADD COLUMN `sleepByUser` INTEGER NOT NULL DEFAULT 0");
         }
     };
+
+    /**
+     * Family members: a {@code people} table, and every health record says whose it is
+     * ({@code personId}, empty for you, so everything already here stays yours). Day and cycle rows
+     * were keyed by the date alone; they are rebuilt keyed by person and date, so someone else can
+     * have the same day. Rows keep their sync state, so nothing is uploaded again.
+     */
+    public static final Migration MIGRATION_15_16 = new Migration(15, 16) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            for (String table : new String[]{"medications", "vitals", "medication_history"}) {
+                database.execSQL("ALTER TABLE `" + table + "` ADD COLUMN `personId` TEXT NOT NULL DEFAULT ''");
+            }
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_medications_personId` ON `medications` (`personId`)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_vitals_personId` ON `vitals` (`personId`)");
+
+            database.execSQL("CREATE TABLE IF NOT EXISTS `daily_health_new` (`personId` TEXT NOT NULL DEFAULT '', "
+                    + "`date` TEXT NOT NULL, `waterIntakeMl` INTEGER NOT NULL, `waterGoalMl` INTEGER NOT NULL, "
+                    + "`stepCount` INTEGER NOT NULL, `sleepDuration` TEXT, `moodRating` INTEGER NOT NULL, "
+                    + "`sleepStart` TEXT, `sleepEnd` TEXT, `sleepByUser` INTEGER NOT NULL DEFAULT 0, "
+                    + "`updatedAt` INTEGER NOT NULL DEFAULT 0, `pendingSync` INTEGER NOT NULL DEFAULT 0, "
+                    + "PRIMARY KEY(`personId`, `date`))");
+            database.execSQL("INSERT INTO `daily_health_new` (`personId`, `date`, `waterIntakeMl`, `waterGoalMl`, "
+                    + "`stepCount`, `sleepDuration`, `moodRating`, `sleepStart`, `sleepEnd`, `sleepByUser`, "
+                    + "`updatedAt`, `pendingSync`) SELECT '', `date`, `waterIntakeMl`, `waterGoalMl`, `stepCount`, "
+                    + "`sleepDuration`, `moodRating`, `sleepStart`, `sleepEnd`, `sleepByUser`, `updatedAt`, "
+                    + "`pendingSync` FROM `daily_health`");
+            database.execSQL("DROP TABLE `daily_health`");
+            database.execSQL("ALTER TABLE `daily_health_new` RENAME TO `daily_health`");
+
+            database.execSQL("CREATE TABLE IF NOT EXISTS `period_logs_new` (`personId` TEXT NOT NULL DEFAULT '', "
+                    + "`date` TEXT NOT NULL, `isFlow` INTEGER NOT NULL, `flowIntensity` INTEGER NOT NULL, "
+                    + "`symptoms` TEXT, `updatedAt` INTEGER NOT NULL DEFAULT 0, "
+                    + "`pendingSync` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`personId`, `date`))");
+            database.execSQL("INSERT INTO `period_logs_new` (`personId`, `date`, `isFlow`, `flowIntensity`, "
+                    + "`symptoms`, `updatedAt`, `pendingSync`) SELECT '', `date`, `isFlow`, `flowIntensity`, "
+                    + "`symptoms`, `updatedAt`, `pendingSync` FROM `period_logs`");
+            database.execSQL("DROP TABLE `period_logs`");
+            database.execSQL("ALTER TABLE `period_logs_new` RENAME TO `period_logs`");
+
+            database.execSQL("CREATE TABLE IF NOT EXISTS `people` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, "
+                    + "`relation` TEXT NOT NULL, `birthYear` INTEGER NOT NULL, `hue` TEXT NOT NULL, "
+                    + "`tracks` TEXT NOT NULL DEFAULT 'Medicines,Water,Readings', "
+                    + "`waterGoalMl` INTEGER NOT NULL DEFAULT 2000, `createdAt` INTEGER NOT NULL DEFAULT 0, `updatedAt` INTEGER NOT NULL DEFAULT 0, "
+                    + "`pendingSync` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))");
+        }
+    };
 }

@@ -61,6 +61,17 @@
                 app:icon="@drawable/ic_tb_history" />
         </LinearLayout>
 
+        <include
+            android:id="@+id/whose"
+            layout="@layout/layout_whose_banner"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="12dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/headerContent" />
+
         <HorizontalScrollView
             android:id="@+id/scrollFilters"
             android:layout_width="match_parent"
@@ -69,7 +80,7 @@
             android:clipToPadding="false"
             android:paddingHorizontal="20dp"
             android:scrollbars="none"
-            app:layout_constraintTop_toBottomOf="@id/headerContent">
+            app:layout_constraintTop_toBottomOf="@id/whose">
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipGroupFilters"
@@ -173,7 +184,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/headerContent">
+            app:layout_constraintTop_toBottomOf="@id/whose">
 
             <com.vitalflow.app.ui.lumen.RingView
                 android:layout_width="72dp"

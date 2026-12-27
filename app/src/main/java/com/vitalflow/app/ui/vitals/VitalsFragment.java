@@ -62,6 +62,12 @@ import dagger.hilt.android.AndroidEntryPoint;
 @AndroidEntryPoint
 public class VitalsFragment extends Fragment implements DockActions {
 
+    @javax.inject.Inject
+    com.vitalflow.app.data.people.PeopleRepository people;
+
+    @javax.inject.Inject
+    com.vitalflow.app.data.people.CurrentPerson currentPerson;
+
     /** Recent logs show this many until "Show all". */
     private static final int RECENT_SHOWN = 15;
 
@@ -90,6 +96,8 @@ public class VitalsFragment extends Fragment implements DockActions {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        com.vitalflow.app.ui.people.WhoseBanner.bind(getViewLifecycleOwner(), binding.whose, people, currentPerson,
+                com.vitalflow.app.R.string.whose_vitals, "Readings");
         StatusBarFit.apply(binding.getRoot(), binding.vitalsContent, binding.statusScrim, binding.vitalsScroll, binding.swipeRefresh);
         // The end of the page clears the system navigation too (three buttons need more room).
         UiUtils.clearNavigationBar(binding.vitalsContent);
@@ -410,7 +418,7 @@ public class VitalsFragment extends Fragment implements DockActions {
     public void onDockPrimary() {
         if (binding == null) return;
         AddVitalBottomSheet sheet = new AddVitalBottomSheet();
-        sheet.setListener(vital -> viewModel.insertVital(vital));
+        sheet.setListener(vital -> viewModel.addVital(vital));
         sheet.show(getParentFragmentManager(), "AddVitalSheet");
     }
 

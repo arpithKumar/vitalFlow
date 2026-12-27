@@ -16,6 +16,7 @@ public class SyncDeletion {
     public static final String PERIOD_LOGS = "period_logs";
     public static final String FOOD_LOGS = "food_logs";
     public static final String MEDICATION_HISTORY = "medication_history";
+    public static final String PEOPLE = "people";
 
     /** The cloud collection: "medications", "vitals", "daily_health", "period_logs", "food_logs" or "medication_history". */
     @NonNull

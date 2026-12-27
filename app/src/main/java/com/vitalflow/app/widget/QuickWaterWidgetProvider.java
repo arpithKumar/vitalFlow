@@ -1,5 +1,6 @@
 package com.vitalflow.app.widget;
 
+import com.vitalflow.app.data.people.Person;
 import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
@@ -27,7 +28,7 @@ public class QuickWaterWidgetProvider extends AppWidgetProvider {
         PendingResult pending = goAsync();
         Context app = context.getApplicationContext();
         EntryPointAccessors.fromApplication(app, WidgetEntryPoint.class).getAppDao()
-                .getDailyHealthSync(DateKeys.today())
+                .getDailyHealthSync(Person.YOU, DateKeys.today())
                 .map(day -> day.getWaterIntakeMl())
                 .defaultIfEmpty(0)
                 .subscribeOn(Schedulers.io())

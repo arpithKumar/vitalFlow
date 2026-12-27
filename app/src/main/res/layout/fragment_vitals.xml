@@ -67,6 +67,10 @@
                             android:textSize="30sp" />
                     </LinearLayout>
 
+                    <include
+                        android:id="@+id/whose"
+                        layout="@layout/layout_whose_banner" />
+
                     <!-- Latest critical readings: tap one to chart it -->
                     <TextView
                         style="@style/Widget.VitalFlow.HomeSectionTitle"

@@ -1,5 +1,6 @@
 package com.vitalflow.app.widget;
 
+import com.vitalflow.app.data.people.Person;
 import android.annotation.SuppressLint;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -28,7 +29,7 @@ public class CycleWidgetProvider extends AppWidgetProvider {
         PendingResult pending = goAsync();
         Context app = context.getApplicationContext();
         EntryPointAccessors.fromApplication(app, WidgetEntryPoint.class).getAppDao()
-                .getAllLogsSync()
+                .getAllLogsSync(Person.YOU)
                 .map(logs -> CyclePrediction.glance(logs, LocalDate.now()))
                 .subscribeOn(Schedulers.io())
                 .doFinally(pending::finish)

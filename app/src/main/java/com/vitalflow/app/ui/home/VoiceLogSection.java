@@ -153,7 +153,7 @@ final class VoiceLogSection extends HomeSection {
                     DailyHealth day = host.today();
                     if (day != null) {
                         day.setMoodRating(a.mood);
-                        host.saveDay();
+                        host.write(viewModel.setMood(day.getDate(), a.mood, day.getWaterGoalMl()));
                         logged.add(requireContext().getString(R.string.home_voice_mood));
                     }
                     break;
@@ -162,7 +162,7 @@ final class VoiceLogSection extends HomeSection {
                     VitalType t = VoiceItems.type(a);
                     if (t == null || a.reading1 == null) break;
                     String date = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(new Date());
-                    viewModel.insertVital(new Vital(t.stored, a.reading1, a.reading2, t.unit, date,
+                    viewModel.addVital(new Vital(t.stored, a.reading1, a.reading2, t.unit, date,
                             System.currentTimeMillis(), null, null));
                     logged.add(requireContext().getString(t.label));
                     break;

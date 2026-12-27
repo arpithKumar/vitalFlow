@@ -48,6 +48,12 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 @AndroidEntryPoint
 public class PeriodFragment extends Fragment implements DockActions {
 
+    @javax.inject.Inject
+    com.vitalflow.app.data.people.PeopleRepository people;
+
+    @javax.inject.Inject
+    com.vitalflow.app.data.people.CurrentPerson currentPerson;
+
     private static final String TAG = "PeriodFragment";
     private static final String LOG_SHEET = "PeriodLogSheet";
 
@@ -76,6 +82,12 @@ public class PeriodFragment extends Fragment implements DockActions {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        com.vitalflow.app.ui.people.WhoseBanner.bind(getViewLifecycleOwner(), binding.whose, people, currentPerson,
+                com.vitalflow.app.R.string.whose_cycle, "Cycle");
+        // The AI coach makes plans for you only (the assistant is yours only).
+        people.shown().observe(getViewLifecycleOwner(), shown -> {
+            if (binding != null) binding.cardCoach.setVisibility(shown.isYou() ? View.VISIBLE : View.GONE);
+        });
         viewModel = new ViewModelProvider(this).get(PeriodViewModel.class);
 
         StatusBarFit.apply(binding.getRoot(), binding.cycleContent, binding.statusScrim, binding.cycleScroll, binding.swipeRefresh);

@@ -319,6 +319,10 @@
         <item quantity="one">Found %d medicine</item>
         <item quantity="other">Found %d medicines</item>
     </plurals>
+    <plurals name="scan_found_title_for">
+        <item quantity="one">Found %1$d medicine for %2$s</item>
+        <item quantity="other">Found %1$d medicines for %2$s</item>
+    </plurals>
     <string name="scan_found_note">From your prescription. Untick any you don\'t want; you\'ll check each one before it\'s saved.</string>
     <plurals name="scan_found_add">
         <item quantity="one">Add %d medicine</item>
@@ -893,6 +897,7 @@
     <string name="report_back">Back</string>
     <string name="report_generated">Generated %1$s · last 30 days</string>
     <string name="report_generating">Making your report…</string>
+    <string name="report_summary_family">Summaries are written only for your own report. %1$s\'s data isn\'t sent to the AI.</string>
     <string name="report_summary_off">AI summary is off. Turn on AI features in Settings to include one.</string>
     <string name="report_summary_failed">No AI summary this time. %1$s</string>
     <string name="report_share_subject">My VitalFlow health report</string>
@@ -1258,6 +1263,8 @@
         <item quantity="other">Only %1$d left</item>
     </plurals>
     <string name="notif_dose_title">Time for %1$s</string>
+    <!-- A reminder for someone you look after: "Mum · Levothyroxine" -->
+    <string name="notif_for_person">%1$s · %2$s</string>
     <string name="notif_dose_body">%1$s · %2$s</string>
     <string name="notif_dose_body_time">Due at %1$s</string>
     <string name="notif_dose_taken">Taken</string>
@@ -1558,4 +1565,72 @@
     <string name="notif_medical_id_conditions">Conditions: %s</string>
     <string name="notif_medical_id_medicines">Medicines: %s</string>
     <string name="notif_medical_id_contact">%1$s (%2$s): %3$s</string>
+
+    <!-- Family profiles (docs/design/lumen-v5-family-emergency-fitness.html part 2) -->
+    <string name="family_group">Family</string>
+    <string name="family_row_title">People you look after</string>
+    <string name="family_row_empty">Track a parent\'s or child\'s medicines, water and readings</string>
+    <string name="family_title">Family</string>
+    <string name="family_intro">Everyone here lives under your account on this phone and is backed up with your data. They don\'t need a phone or an account.</string>
+    <string name="family_add">Add a person</string>
+    <string name="family_you">You</string>
+    <string name="family_row_summary">%1$s · born %2$d</string>
+    <string name="family_assistant_note">The assistant stays yours only. Their medicines, readings and logs are never sent to the AI. Only a prescription photo you choose to scan for them is read by it.</string>
+    <string name="person_add_title">Add a person</string>
+    <string name="person_edit_title">Edit %1$s</string>
+    <string name="person_name">Name</string>
+    <string name="person_name_hint">e.g. Mum</string>
+    <string name="person_need_name">Add their name</string>
+    <string name="person_relation">Who is this?</string>
+    <string name="person_birth_year">Year of birth</string>
+    <string name="person_birth_year_hint">e.g. 1958</string>
+    <string name="person_birth_year_range">A year between 1900 and this year</string>
+    <string name="person_colour">Colour</string>
+    <string name="person_track">Track for %1$s</string>
+    <string name="person_track_them">Track for them</string>
+    <string name="person_sensors_note">Steps and sleep from your phone or watch stay with you only.</string>
+    <string name="person_add_named">Add %1$s</string>
+    <string name="person_add_plain">Add</string>
+    <string name="person_save">Save</string>
+    <string name="person_remove">Remove</string>
+    <string name="person_remove_title">Remove %1$s?</string>
+    <string name="person_remove_body">Everything logged for %1$s (medicines, readings, water, mood and cycle) is deleted from this phone and your backup. This can\'t be undone.</string>
+    <string name="person_remove_confirm">Remove</string>
+    <string name="person_removed">%1$s was removed</string>
+    <string name="person_colour_rose">Rose</string>
+    <string name="person_colour_violet">Violet</string>
+    <string name="person_colour_blue">Blue</string>
+    <string name="person_colour_green">Green</string>
+    <string name="person_colour_amber">Amber</string>
+    <string name="area_medicines">Medicines</string>
+    <string name="area_water">Water</string>
+    <string name="area_readings">Readings</string>
+    <string name="area_cycle">Cycle</string>
+    <string name="area_fitness">Fitness</string>
+    <string name="person_added_title">%1$s is added</string>
+    <string name="person_added_body">What would you like to do first?</string>
+    <string name="person_added_medicine">Add %1$s\'s first medicine</string>
+    <string name="person_added_scan">Scan %1$s\'s prescription</string>
+    <string name="person_added_reading">Log a reading</string>
+    <string name="person_added_later">Not now</string>
+    <string name="people_row_switch">Show %1$s</string>
+    <string name="people_row_add">Add a person</string>
+    <string name="whose_meds">You\'re looking at %1$s\'s medicines. Doses you mark here are theirs.</string>
+    <string name="whose_vitals">You\'re looking at %1$s\'s readings. Readings you add here are theirs.</string>
+    <string name="whose_cycle">You\'re looking at %1$s\'s cycle. Days you log here are theirs.</string>
+    <string name="whose_home">You\'re looking at %1$s. Water and mood you log here are theirs.</string>
+    <string name="whose_switch_back">Switch to you</string>
+    <string name="whose_not_tracked">You\'re looking at %1$s. %2$s isn\'t tracked for them.</string>
+    <string name="whose_track">Track %1$s</string>
+    <string name="meds_empty_for">No medicines for %1$s yet</string>
+    <string name="meds_empty_for_body">Add one and their reminders will ring on this phone.</string>
+    <string name="meds_add_for">Add for %1$s</string>
+    <string name="med_for_pick">Whose medicine is this?</string>
+    <string name="med_save_for">Save for %1$s</string>
+    <string name="med_for_note">Reminders for %1$s ring on this phone and say “%1$s · medicine”. On the lock screen they only say “Reminder”.</string>
+    <string name="assistant_yours_title">Viewing %1$s</string>
+    <string name="assistant_yours_body">The assistant only helps with your own health. %1$s\'s medicines, readings and logs are never sent to the AI. You can still scan their prescription in Meds.</string>
+    <string name="assistant_yours_hint">Switch back to yourself to chat.</string>
+    <string name="assistant_yours_switch">Switch to you</string>
+    <string name="settings_ai_family_note">The assistant only helps with your own health. Family members\' data is never sent to the AI, except a prescription photo you choose to scan for them.</string>
 </resources>

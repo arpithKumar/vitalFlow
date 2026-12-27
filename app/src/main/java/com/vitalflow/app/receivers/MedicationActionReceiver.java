@@ -56,7 +56,7 @@ public class MedicationActionReceiver extends BroadcastReceiver {
 
         } else if ("ACTION_SNOOZE".equals(action) && medId != null) {
             String medName = intent.getStringExtra("med_name");
-            NotificationHelper.scheduleSnooze(context, medId, medName);
+            NotificationHelper.scheduleSnooze(context, medId, medName, intent.getStringExtra("person_name"));
             Toast.makeText(context, R.string.notif_toast_snoozed, Toast.LENGTH_SHORT).show();
         }
     }

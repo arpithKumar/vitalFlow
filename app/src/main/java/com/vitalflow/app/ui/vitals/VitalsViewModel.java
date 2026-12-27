@@ -33,6 +33,16 @@ public class VitalsViewModel extends ViewModel {
         return allVitals;
     }
 
+    /** A new reading from the sheet: saved for whoever is shown. */
+    public void addVital(Vital vital) {
+        disposables.add(
+                vitals.add(vital)
+                        .subscribeOn(Schedulers.io())
+                        .subscribe(() -> { }, e -> AppLog.error("VitalsViewModel", "Reading not saved", e))
+        );
+    }
+
+    /** Puts a reading back as it was (Undo after a delete). */
     public void insertVital(Vital vital) {
         disposables.add(
                 vitals.save(vital)

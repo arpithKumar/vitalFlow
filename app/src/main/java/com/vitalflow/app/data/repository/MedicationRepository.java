@@ -1,5 +1,7 @@
 package com.vitalflow.app.data.repository;
 
+import androidx.lifecycle.Transformations;
+import com.vitalflow.app.data.people.CurrentPerson;
 import android.content.Context;
 import android.content.SharedPreferences;
 
@@ -27,10 +29,12 @@ public class MedicationRepository {
 
     private final AppDao dao;
     private final PillLedger pills;
+    private final CurrentPerson person;
 
     @Inject
-    public MedicationRepository(AppDao dao, @ApplicationContext Context context) {
+    public MedicationRepository(AppDao dao, @ApplicationContext Context context, CurrentPerson person) {
         this.dao = dao;
+        this.person = person;
         SharedPreferences prefs = context.getSharedPreferences("pill_ledger", Context.MODE_PRIVATE);
         this.pills = new PillLedger(new PillLedger.Store() {
             @Override
@@ -63,10 +67,24 @@ public class MedicationRepository {
     }
 
     public LiveData<List<Medication>> all() {
-        return dao.getAllMedications();
+        return Transformations.switchMap(person.id(), dao::getAllMedications);
     }
 
     public Single<List<Medication>> allOnce() {
+        return dao.getMedicationsSync(person.get());
+    }
+
+    /** One person's medicines ({@link com.vitalflow.app.data.people.Person#YOU} for yours). */
+    public LiveData<List<Medication>> allOf(String personId) {
+        return dao.getAllMedications(personId);
+    }
+
+    public Single<List<Medication>> allOnceOf(String personId) {
+        return dao.getMedicationsSync(personId);
+    }
+
+    /** Everyone's medicines (reminders, backup). */
+    public Single<List<Medication>> everyoneOnce() {
         return dao.getAllMedicationsSync();
     }
 
@@ -84,7 +102,9 @@ public class MedicationRepository {
 
     /** Adds a TAKEN or SKIPPED entry to the medication's history. */
     public Completable recordHistory(Medication med, String action) {
-        return dao.insertMedicationHistory(new MedicationHistory(med.getId(), med.getName(), action));
+        MedicationHistory entry = new MedicationHistory(med.getId(), med.getName(), action);
+        entry.personId = med.getPersonId();
+        return dao.insertMedicationHistory(entry);
     }
 
     /** Takes back the newest TAKEN or SKIPPED entry (when the person taps Undo). */
@@ -108,11 +128,16 @@ public class MedicationRepository {
 
     /** Every taken/skipped entry since {@code since} (epoch ms), newest first. */
     public Single<List<MedicationHistory>> historySince(long since) {
-        return dao.getMedicationHistorySince(since);
+        return dao.getMedicationHistorySince(person.get(), since);
     }
 
     /** The history of one medication, or of all when {@code medId} is null, newest first. */
     public Single<List<MedicationHistory>> history(@Nullable String medId) {
-        return medId != null ? dao.getHistoryForMed(medId) : dao.getAllMedicationHistory();
+        return medId != null ? dao.getHistoryForMed(medId) : dao.getAllMedicationHistory(person.get());
+    }
+
+    /** One person's latest taken/skipped entries, newest first. */
+    public Single<List<MedicationHistory>> historyOf(String personId) {
+        return dao.getAllMedicationHistory(personId);
     }
 }

@@ -59,13 +59,16 @@ public class ReportViewModel extends ViewModel {
     private final Context app;
     /** How regular the cycle is, from all period logs (the report itself lists the latest three). */
     private final MutableLiveData<CycleRegularity.Level> regularity = new MutableLiveData<>(CycleRegularity.Level.UNKNOWN);
+    private final com.vitalflow.app.data.people.PeopleRepository people;
     private final OnlyOnce<Report> exported = new OnlyOnce<>();
     private final OnlyOnce<String> reportedErrors = new OnlyOnce<>();
 
     @Inject
     public ReportViewModel(@ApplicationContext Context app, DailyHealthRepository days, CycleRepository cycle,
                            MedicationRepository medications, VitalsRepository vitals, DataTransfer dataTransfer,
-                           GeminiRepository geminiRepository) {
+                           GeminiRepository geminiRepository,
+                           com.vitalflow.app.data.people.PeopleRepository people) {
+        this.people = people;
         this.app = app;
         this.days = days;
         this.cycle = cycle;
@@ -118,7 +121,11 @@ public class ReportViewModel extends ViewModel {
     /** A new report every time (Home's PDF button). */
     public void generateFullReport() {
         isLoading.setValue(true);
-        String userName = FirebaseAuth.getInstance().getCurrentUser() != null
+        // Someone you look after: the report is theirs, under their name, with no AI summary
+        // (the assistant is yours only).
+        com.vitalflow.app.data.people.Person shown = people.shownNow();
+        String userName = shown != null ? shown.name
+                : FirebaseAuth.getInstance().getCurrentUser() != null
                 ? FirebaseAuth.getInstance().getCurrentUser().getDisplayName()
                 : null; // the PDF falls back to the onboarding name
 
@@ -146,6 +153,13 @@ public class ReportViewModel extends ViewModel {
                                 (health, cycles, meds, all, history) -> new RawData(health, cycles, meds,
                                         all.subList(0, Math.min(10, all.size())), LatestVitals.of(all), history))
                         .flatMap(data -> {
+                            if (shown != null) {
+                                Report report = new Report(userName, data.cycles, data.health, data.vitals, data.meds,
+                                        app.getString(R.string.report_summary_family, shown.firstName()));
+                                report.latestVitals = data.latest;
+                                report.medicineHistory = data.history;
+                                return Single.just(report);
+                            }
                             // The AI gets the logged numbers only: no name or account details.
                             LocalDate today = LocalDate.now();
                             LocalDate start = AiNotice.last30DaysStart(today);

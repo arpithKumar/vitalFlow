@@ -117,7 +117,8 @@ final class HydrationSection extends HomeSection {
             return;
         }
         day.setWaterIntakeMl(newTotal);
-        host.saveDay();
+        show(day);
+        host.write(host.viewModel().addWater(day.getDate(), amount, day.getWaterGoalMl()));
         binding.getRoot().performHapticFeedback(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.VIRTUAL_KEY);
     }
@@ -188,10 +189,10 @@ final class HydrationSection extends HomeSection {
                 goal -> {
                     DailyHealth now = host.today();
                     if (now == null) return;
-                    // The goal is a setting: today and every day after start from it.
-                    Goals.setWater(requireContext(), goal);
+                    // The goal is a setting (yours) or on their record: today and every day after start from it.
                     now.setWaterGoalMl(goal);
-                    host.saveDay();
+                    show(now);
+                    host.write(host.viewModel().setWaterGoal(requireContext(), now.getDate(), goal));
                 });
     }
 
@@ -206,7 +207,8 @@ final class HydrationSection extends HomeSection {
             if (day != null) {
                 day.setWaterIntakeMl(0);
                 goalReachedTriggered = false;
-                host.saveDay();
+                show(day);
+                host.write(host.viewModel().resetWater(day.getDate(), day.getWaterGoalMl()));
             }
             dialog.dismiss();
         });

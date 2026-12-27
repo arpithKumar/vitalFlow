@@ -4,14 +4,15 @@ import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
-import androidx.room.PrimaryKey;
 
 import com.google.firebase.firestore.Exclude;
 
-@Entity(tableName = "period_logs")
+@Entity(tableName = "period_logs", primaryKeys = {"personId", "date"})
 public class PeriodLog {
-    // FIX: Make date the Primary Key so we don't get duplicates
-    @PrimaryKey
+    /** Whose record this is: empty for you, else a {@link com.vitalflow.app.data.people.Person} id. */
+    @NonNull
+    @ColumnInfo(defaultValue = "")
+    public String personId = "";
     @NonNull
     public String date;       // Format: YYYY-MM-DD
 

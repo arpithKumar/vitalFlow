@@ -15,6 +15,8 @@ public class AiException extends Exception {
     public enum Reason {
         /** Turned off remotely by the owner. */
         FEATURE_OFF("This AI feature is paused for now. Everything else works as usual."),
+        /** Someone you added is shown: the AI only ever helps with your own health. */
+        YOURS_ONLY("The assistant only helps with your own health. Switch back to yourself to use it."),
         /** The model or the safety filters gave no answer. */
         BLOCKED("I can't help with that one. For anything about your health, a doctor or pharmacist can."),
         NOT_FOOD("That doesn't look like food or a drink. Try another photo."),
