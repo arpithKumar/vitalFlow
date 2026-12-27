@@ -48,6 +48,12 @@ public class ReminderTimesTest {
     }
 
     @Test
+    public void water_onTheWholeMinute() {
+        // Rung a little late: the next one does not drift.
+        assertEquals(at(1, 10, 15), ReminderTimes.nextWater(15, at(1, 10, 0).plusNanos(53_000_000)));
+    }
+
+    @Test
     public void water_inQuietHours_waitsForTheMorning() {
         // 21:30 + 1 h = 22:30, quiet → 07:00 next day.
         assertEquals(at(2, 7, 0), ReminderTimes.nextWater(60, at(1, 21, 30)));

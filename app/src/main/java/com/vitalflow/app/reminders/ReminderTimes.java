@@ -3,6 +3,7 @@ package com.vitalflow.app.reminders;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 
 /**
@@ -26,9 +27,12 @@ public final class ReminderTimes {
         return Objects.requireNonNull(ReminderPlan.nextTrigger(minutesOfDay, now, day -> true));
     }
 
-    /** The water reminder after one at {@code after}: one interval later, moved out of the quiet hours. */
+    /**
+     * The water reminder after one at {@code after}: one interval later, on the whole minute (so a ring a
+     * few milliseconds late never adds up), moved out of the quiet hours.
+     */
     public static ZonedDateTime nextWater(int intervalMinutes, ZonedDateTime after) {
-        ZonedDateTime next = after.plusMinutes(intervalMinutes);
+        ZonedDateTime next = after.truncatedTo(ChronoUnit.MINUTES).plusMinutes(intervalMinutes);
         if (!isQuiet(next.toLocalTime(), QUIET_FROM, QUIET_UNTIL)) return next;
         ZonedDateTime morning = next.with(QUIET_UNTIL);
         return morning.isAfter(next) ? morning : morning.plusDays(1).with(QUIET_UNTIL);
