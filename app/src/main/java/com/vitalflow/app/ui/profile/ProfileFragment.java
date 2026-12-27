@@ -50,6 +50,7 @@ public class ProfileFragment extends Fragment {
     private static final String EXCEL_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
     @Inject PeopleRepository people;
+    @Inject com.vitalflow.app.data.account.FocusAreas focusAreas;
     @Inject SyncRepository syncRepository;
     @Inject LocalAccountData localAccountData;
     @Inject DataTransfer dataTransfer;
@@ -108,7 +109,7 @@ public class ProfileFragment extends Fragment {
         prefs.registerOnSharedPreferenceChangeListener(lockSettingListener);
 
         StatusBarFit.apply(binding.getRoot(), binding.settingsContent, binding.statusScrim, binding.scrollSettings, null);
-        for (View heading : new View[]{binding.lblCloud, binding.lblReports, binding.lblAi, binding.lblFamily, binding.lblEmergency, binding.lblNotifications, binding.lblPref,
+        for (View heading : new View[]{binding.lblCloud, binding.lblReports, binding.lblAi, binding.lblHealth, binding.lblFamily, binding.lblEmergency, binding.lblNotifications, binding.lblPref,
                 binding.lblPrivacy}) {
             ViewCompat.setAccessibilityHeading(heading, true);
         }
@@ -122,6 +123,28 @@ public class ProfileFragment extends Fragment {
         binding.cardImport.setOnClickListener(v -> restoreLauncher.launch(EXCEL_TYPE));
         binding.rowMedicalId.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.action_profile_to_medicalId));
+        binding.rowFocus.setOnClickListener(v ->
+                Navigation.findNavController(v).navigate(R.id.action_profile_to_focus));
+        focusAreas.choice().observe(getViewLifecycleOwner(), choice -> {
+            if (binding == null) return;
+            java.util.List<String> names = new java.util.ArrayList<>();
+            for (com.vitalflow.app.ui.focus.FocusLook look : com.vitalflow.app.ui.focus.FocusLook.values()) {
+                if (choice.has(look.area)) names.add(getString(look.label));
+            }
+            // Reminders for areas turned off can't ring, so their part of Notifications hides.
+            showNotificationArea(choice.has(com.vitalflow.app.data.account.FocusChoice.MEDICINES),
+                    binding.lblNotifMeds, binding.rowExactAlarm, binding.rowDosesLeft, binding.btnDosesLeftTime);
+            showNotificationArea(choice.has(com.vitalflow.app.data.account.FocusChoice.SLEEP),
+                    binding.lblNotifSleep, binding.rowSleepReminder, binding.btnSleepReminderTime);
+            showNotificationArea(choice.has(com.vitalflow.app.data.account.FocusChoice.CYCLE),
+                    binding.lblNotifCycle, binding.rowPeriodComing, binding.btnPeriodTime, binding.rowFertile);
+            showNotificationArea(choice.has(com.vitalflow.app.data.account.FocusChoice.HEART)
+                            || choice.has(com.vitalflow.app.data.account.FocusChoice.WEIGHT),
+                    binding.lblNotifReadings, binding.rowReadingCheck, binding.chipGroupReadingTypes);
+            binding.tvFocusSummary.setText(!choice.chosen() ? getString(R.string.focus_settings_summary_all)
+                    : names.isEmpty() ? getString(R.string.focus_settings_summary_none)
+                    : android.icu.text.ListFormatter.getInstance().format(names));
+        });
         binding.rowFamily.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.action_profile_to_family));
         people.people().observe(getViewLifecycleOwner(), list -> {
@@ -173,6 +196,23 @@ public class ProfileFragment extends Fragment {
     public void onPause() {
         super.onPause();
         if (backup != null) backup.pause();
+    }
+
+    /**
+     * Hides a focus area's reminders; shown again, each part as it was (a time button only shows
+     * while its switch is on), when the area is turned back on.
+     */
+    private static void showNotificationArea(boolean on, View... views) {
+        for (View v : views) {
+            Object kept = v.getTag(R.id.tag_yours_visibility);
+            if (!on) {
+                if (kept == null) v.setTag(R.id.tag_yours_visibility, v.getVisibility());
+                v.setVisibility(View.GONE);
+            } else if (kept != null) {
+                v.setVisibility((Integer) kept);
+                v.setTag(R.id.tag_yours_visibility, null);
+            }
+        }
     }
 
     @Override

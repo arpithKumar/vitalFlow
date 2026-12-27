@@ -70,7 +70,7 @@ public class ChatDataTest {
     public void week_oneLinePerDay_oldestFirst_withGapsSaidPlainly() {
         DailyHealth mon = new DailyHealth("2026-12-07", 1500, 2000, 4200, "7h 10m", 4);
         DailyHealth sat = new DailyHealth("2026-12-05", 0, 2000, 0, "0h 0m", 0);
-        String text = WeekForAi.text(Arrays.asList(mon, sat), TODAY, 1, 2);
+        String text = WeekForAi.text(Arrays.asList(mon, sat), TODAY, 1, 2, com.vitalflow.app.data.account.FocusChoice.ALL);
 
         String[] lines = text.split("\n");
         assertTrue(lines[0].startsWith("Tue 1 Dec: nothing logged"));
@@ -81,7 +81,7 @@ public class ChatDataTest {
 
     @Test
     public void week_neverContainsTheMedicationNames() {
-        String text = WeekForAi.text(Collections.emptyList(), TODAY, 0, 0);
+        String text = WeekForAi.text(Collections.emptyList(), TODAY, 0, 0, com.vitalflow.app.data.account.FocusChoice.ALL);
         assertTrue(text.endsWith("No medication doses are due today."));
         assertFalse(text.contains("Metformin"));
     }

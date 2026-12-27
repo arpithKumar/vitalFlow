@@ -226,6 +226,19 @@ public class ReportViewModel extends ViewModel {
 
     /** The person's logged data as plain lines, for the AI summary. */
     private String buildLoggedData(List<DailyHealth> stats, List<PeriodLog> cycles, List<Vital> vitals, List<Medication> meds) {
+        // Only your focus areas go to the AI (Settings › Focus areas); water always.
+        com.vitalflow.app.data.account.FocusChoice focus = com.vitalflow.app.data.account.FocusAreas.read(app);
+        boolean withSleep = focus.has(com.vitalflow.app.data.account.FocusChoice.SLEEP);
+        boolean withCycle = focus.has(com.vitalflow.app.data.account.FocusChoice.CYCLE);
+        boolean withMeds = focus.has(com.vitalflow.app.data.account.FocusChoice.MEDICINES);
+        List<Vital> readings = new java.util.ArrayList<>();
+        if (vitals != null) {
+            for (Vital v : vitals) {
+                boolean weight = "Weight".equals(v.getType());
+                if (focus.has(weight ? com.vitalflow.app.data.account.FocusChoice.WEIGHT
+                        : com.vitalflow.app.data.account.FocusChoice.HEART)) readings.add(v);
+            }
+        }
         StringBuilder sb = new StringBuilder();
         // Averages count only days with a value, so days without a log don't read as zero.
         int days = stats == null ? 0 : stats.size();
@@ -236,17 +249,19 @@ public class ReportViewModel extends ViewModel {
         long sleepDays = stats == null ? 0 : stats.stream().filter(d -> parseSleep(d.getSleepDuration()) > 0).count();
         long waterDays = stats == null ? 0 : stats.stream().filter(d -> d.getWaterIntakeMl() > 0).count();
         sb.append("Days with any log: ").append(days).append('\n');
-        sb.append("Sleep: ").append(!sleep.isPresent() ? "not logged"
-                : String.format(Locale.ROOT, "%.1f hours on average over %d days", sleep.getAsDouble(), sleepDays)).append('\n');
+        if (withSleep) {
+            sb.append("Sleep: ").append(!sleep.isPresent() ? "not logged"
+                    : String.format(Locale.ROOT, "%.1f hours on average over %d days", sleep.getAsDouble(), sleepDays)).append('\n');
+        }
         sb.append("Water: ").append(!water.isPresent() ? "not logged"
                 : Math.round(water.getAsDouble()) + " ml on average over " + waterDays + " days").append('\n');
 
-        sb.append("Periods (latest first): ");
         List<com.vitalflow.app.ui.period.CyclePrediction.Cycle> found = ReportFigures.cycles(cycles);
-        if (found.isEmpty()) {
-            sb.append("none logged\n");
-        } else {
-            sb.append('\n');
+        // Cycle isn't a focus area: nothing about periods is sent.
+        if (withCycle && found.isEmpty()) {
+            sb.append("Periods (latest first): none logged\n");
+        } else if (withCycle) {
+            sb.append("Periods (latest first):\n");
             for (com.vitalflow.app.ui.period.CyclePrediction.Cycle c : found) {
                 sb.append("- started ").append(c.start()).append(", ").append(c.durationDays()).append(" days of flow");
                 if (c.lengthDays() > 0) sb.append(", ").append(c.lengthDays()).append(" days after the previous start");
@@ -255,17 +270,18 @@ public class ReportViewModel extends ViewModel {
         }
 
         sb.append("Recent readings: ");
-        if (vitals == null || vitals.isEmpty()) {
+        if (readings.isEmpty()) {
             sb.append("none\n");
         } else {
             sb.append('\n');
-            for (Vital v : vitals) {
+            for (Vital v : readings) {
                 sb.append("- ").append(v.getType()).append(' ').append(v.getValue1());
                 if (v.getValue2() != null) sb.append('/').append(v.getValue2());
                 sb.append(' ').append(v.getUnit() == null ? "" : v.getUnit()).append('\n');
             }
         }
 
+        if (!withMeds) return sb.toString();
         sb.append("Medicines: ");
         if (meds == null || meds.isEmpty()) {
             sb.append("none\n");

@@ -40,4 +40,11 @@ public class TipStatsTest {
                 TipStats.recent(Collections.singletonList(day("2026-12-27", 500, 0, "", 0)), "2026-12-27"));
         assertEquals("No earlier days logged yet.", TipStats.recent(null, "2026-12-27"));
     }
+
+    @Test
+    public void stepsAndSleep_onlyWhenTheyAreFocusAreas() {
+        String text = TipStats.recent(Collections.singletonList(day("2026-12-26", 1500, 6000, "7h 0m", 4)), "2026-12-27",
+                com.vitalflow.app.data.account.FocusChoice.parse("Medicines"));
+        assertEquals("Yesterday: water 1500/2000 ml, mood 4/5. Average of the last 1 day: water 1500 ml.", text);
+    }
 }

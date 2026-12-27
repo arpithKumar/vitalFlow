@@ -42,6 +42,12 @@ public class CycleWidgetProvider extends AppWidgetProvider {
         RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_cycle);
         rv.setOnClickPendingIntent(R.id.widgetCycleRoot,
                 NotificationHelper.getDeepLinkIntent(c, NotificationHelper.DEST_PERIOD, OPEN_CYCLE_REQUEST));
+        // Cycle turned off in Settings › Focus areas: say so; a tap opens Focus areas to turn it on.
+        if (!com.vitalflow.app.data.account.FocusAreas.read(c).has(com.vitalflow.app.data.account.FocusChoice.CYCLE)) {
+            rv.setTextViewText(R.id.tvWidgetCycleDay, c.getString(R.string.widget_cycle_off_title));
+            rv.setTextViewText(R.id.tvWidgetCycleNext, c.getString(R.string.widget_area_off_body));
+            return rv;
+        }
         if (g.day() == null || g.daysUntilNext() == null) {
             rv.setTextViewText(R.id.tvWidgetCycleDay, c.getString(R.string.widget_cycle_none_title));
             rv.setTextViewText(R.id.tvWidgetCycleNext, c.getString(R.string.widget_cycle_none_body));

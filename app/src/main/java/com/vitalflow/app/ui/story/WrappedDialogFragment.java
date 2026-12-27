@@ -177,7 +177,8 @@ public class WrappedDialogFragment extends DialogFragment {
                     c.getString(R.string.recap_litres, RecapFigures.litres(f.waterMl(), locale)),
                     c.getString(R.string.recap_water_title),
                     c.getString(R.string.recap_water_body, RecapFigures.litres(f.waterPerDayMl(), locale)), false));
-        if (f.stepDays() > 0)
+        if (f.stepDays() > 0 && com.vitalflow.app.data.account.FocusAreas.read(c)
+                .has(com.vitalflow.app.data.account.FocusChoice.STEPS))
             pages.add(new Page(R.color.lumen_wash_green, R.color.lumen_hue_green, R.drawable.ic_tb_walk,
                     number.format(f.steps()), c.getString(R.string.recap_steps_title),
                     c.getString(R.string.recap_steps_body, number.format(f.stepsPerDay())), false));
@@ -195,7 +196,11 @@ public class WrappedDialogFragment extends DialogFragment {
      * The last page's sentence; the plain message if the AI is off or can't answer.
      */
     private void askForSummary(RecapFigures f) {
-        String stats = "Month: " + month + ". Total steps: " + f.steps() + ". Total water: " + f.waterMl() + " ml.";
+        // Only your focus areas go to the AI: steps only when Steps is one.
+        boolean steps = com.vitalflow.app.data.account.FocusAreas.read(requireContext())
+                .has(com.vitalflow.app.data.account.FocusChoice.STEPS);
+        String stats = "Month: " + month + "." + (steps ? " Total steps: " + f.steps() + "." : "")
+                + " Total water: " + f.waterMl() + " ml.";
         geminiRepository.getDailyTip(stats, new GeminiRepository.GeminiCallback() {
             @Override
             public void onSuccess(String tip) {

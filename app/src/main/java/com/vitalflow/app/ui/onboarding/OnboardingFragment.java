@@ -34,7 +34,15 @@ import com.google.android.material.chip.ChipGroup;
 import com.vitalflow.app.R;
 import com.vitalflow.app.ui.lumen.Motion;
 import com.vitalflow.app.databinding.FragmentOnboardingBinding;
+import android.widget.GridLayout;
+
+import com.vitalflow.app.data.account.FocusAreas;
+import com.vitalflow.app.data.account.FocusChoice;
+import com.vitalflow.app.databinding.ItemFocusTileBinding;
+import com.vitalflow.app.databinding.ItemOnboardingFocusBinding;
 import com.vitalflow.app.databinding.ItemOnboardingGoalsBinding;
+import com.vitalflow.app.ui.focus.FocusLook;
+import com.vitalflow.app.ui.focus.FocusTiles;
 import com.vitalflow.app.databinding.ItemOnboardingSlideBinding;
 import com.vitalflow.app.ui.chatbot.GeminiKeyBottomSheet;
 import com.vitalflow.app.ui.lumen.ChoiceChips;
@@ -43,8 +51,8 @@ import com.vitalflow.app.utils.SecurePrefsHelper;
 import java.util.Locale;
 
 /**
- * Onboarding (Lumen v5): four feature slides in their colours with a living icon, then the goals
- * slide (name, daily water, sleep). Skip goes to the goals; Back goes to the previous slide; Get
+ * Onboarding (Lumen v5): four feature slides in their colours with a living icon, then focus areas
+ * (what you want VitalFlow for), then the goals slide (name, daily water, sleep). Skip goes to focus areas, then the goals; Back goes to the previous slide; Get
  * started saves the goals and opens sign-in. Choices survive rotation.
  */
 public class OnboardingFragment extends Fragment {
@@ -81,7 +89,10 @@ public class OnboardingFragment extends Fragment {
         }
     }
 
-    private static final int PAGES = Slide.values().length + 1;
+    /** Feature slides, then focus areas, then goals. */
+    private static final int PAGES = Slide.values().length + 2;
+    private static final int FOCUS_PAGE = Slide.values().length;
+    private static final String STATE_FOCUS = "focus";
 
     private FragmentOnboardingBinding binding;
     /** The goals as chosen so far (kept here, not read back from the page). */
@@ -89,6 +100,8 @@ public class OnboardingFragment extends Fragment {
     private int waterChoice = indexOf(OnboardingGoals.WATER_CHOICES_ML, OnboardingGoals.DEFAULT_WATER_ML);
     private String waterOther = "";
     private int sleepChoice = indexOf(OnboardingGoals.SLEEP_CHOICES_H, OnboardingGoals.DEFAULT_SLEEP_H);
+    /** Focus areas picked so far; null until one is picked (Skip leaves everything on). */
+    @Nullable private FocusChoice focus;
     /** The icon moving on the page in view; stopped when the page changes or the view goes. */
     @Nullable private ObjectAnimator motion;
     private int statusBarTop;
@@ -114,6 +127,8 @@ public class OnboardingFragment extends Fragment {
             waterChoice = savedInstanceState.getInt(STATE_WATER, waterChoice);
             waterOther = savedInstanceState.getString(STATE_WATER_OTHER, "");
             sleepChoice = savedInstanceState.getInt(STATE_SLEEP, sleepChoice);
+            String stored = savedInstanceState.getString(STATE_FOCUS);
+            focus = stored == null ? null : FocusChoice.parse(stored);
         }
 
         // Pages start below the status bar; Skip sits under it; the bottom bar clears the navigation bar.
@@ -141,10 +156,16 @@ public class OnboardingFragment extends Fragment {
 
         binding.btnNext.setOnClickListener(v -> {
             int current = binding.viewPager.getCurrentItem();
+            if (current == FOCUS_PAGE && !pickedAny()) {
+                showPickOne(true); // at least one area to continue
+                return;
+            }
             if (current < PAGES - 1) binding.viewPager.setCurrentItem(current + 1);
             else finish();
         });
-        binding.btnSkip.setOnClickListener(v -> binding.viewPager.setCurrentItem(PAGES - 1, true));
+        // Skip goes to the first question (focus areas); skipped there, everything stays on.
+        binding.btnSkip.setOnClickListener(v -> binding.viewPager.setCurrentItem(
+                binding.viewPager.getCurrentItem() < FOCUS_PAGE ? FOCUS_PAGE : PAGES - 1, true));
 
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), new OnBackPressedCallback(true) {
             @Override
@@ -168,6 +189,7 @@ public class OnboardingFragment extends Fragment {
         outState.putInt(STATE_WATER, waterChoice);
         outState.putString(STATE_WATER_OTHER, waterOther);
         outState.putInt(STATE_SLEEP, sleepChoice);
+        if (focus != null) outState.putString(STATE_FOCUS, focus.stored());
     }
 
     @Override
@@ -230,6 +252,9 @@ public class OnboardingFragment extends Fragment {
                 .putBoolean("IS_FIRST_RUN", false)
                 .putInt(OnboardingGoals.KEY_WATER, water)
                 .putFloat(OnboardingGoals.KEY_SLEEP, OnboardingGoals.SLEEP_CHOICES_H[sleepChoice]);
+        // Focus areas: what was picked (Skip past the slide leaves everything on). Never asked again.
+        if (focus != null && pickedAny()) editor.putString(FocusAreas.KEY, focus.stored());
+        editor.putBoolean(FocusAreas.KEY_ASKED, true);
         String cleaned = OnboardingGoals.cleanName(name);
         if (cleaned != null) editor.putString(OnboardingGoals.KEY_NAME, cleaned);
         editor.apply();
@@ -243,6 +268,19 @@ public class OnboardingFragment extends Fragment {
         if (holder instanceof GoalsHolder) {
             ((GoalsHolder) holder).b.tvWaterError.setVisibility(show ? View.VISIBLE : View.GONE);
             if (show) ((GoalsHolder) holder).b.etOnboardWater.requestFocus();
+        }
+    }
+
+    private boolean pickedAny() {
+        return focus != null && !focus.stored().isEmpty();
+    }
+
+    private void showPickOne(boolean show) {
+        if (binding == null) return;
+        RecyclerView pages = (RecyclerView) binding.viewPager.getChildAt(0);
+        RecyclerView.ViewHolder holder = pages.findViewHolderForAdapterPosition(FOCUS_PAGE);
+        if (holder instanceof FocusHolder) {
+            ((FocusHolder) holder).b.tvFocusPickOne.setVisibility(show ? View.VISIBLE : View.GONE);
         }
     }
 
@@ -262,6 +300,15 @@ public class OnboardingFragment extends Fragment {
         }
     }
 
+    private static final class FocusHolder extends RecyclerView.ViewHolder {
+        final ItemOnboardingFocusBinding b;
+
+        FocusHolder(ItemOnboardingFocusBinding b) {
+            super(b.getRoot());
+            this.b = b;
+        }
+    }
+
     private static final class GoalsHolder extends RecyclerView.ViewHolder {
         final ItemOnboardingGoalsBinding b;
 
@@ -275,20 +322,23 @@ public class OnboardingFragment extends Fragment {
 
         @Override
         public int getItemViewType(int position) {
-            return position < Slide.values().length ? 0 : 1;
+            if (position < Slide.values().length) return 0;
+            return position == FOCUS_PAGE ? 2 : 1;
         }
 
         @NonNull
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-            return viewType == 0 ? new SlideHolder(ItemOnboardingSlideBinding.inflate(inflater, parent, false))
-                    : new GoalsHolder(ItemOnboardingGoalsBinding.inflate(inflater, parent, false));
+            if (viewType == 0) return new SlideHolder(ItemOnboardingSlideBinding.inflate(inflater, parent, false));
+            if (viewType == 2) return new FocusHolder(ItemOnboardingFocusBinding.inflate(inflater, parent, false));
+            return new GoalsHolder(ItemOnboardingGoalsBinding.inflate(inflater, parent, false));
         }
 
         @Override
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             if (holder instanceof SlideHolder s) bindSlide(s.b, Slide.values()[position]);
+            else if (holder instanceof FocusHolder f) bindFocus(f.b);
             else bindGoals(((GoalsHolder) holder).b);
         }
 
@@ -331,6 +381,33 @@ public class OnboardingFragment extends Fragment {
         b.btnAction.setText(connected ? R.string.onboarding_ai_connected : R.string.onboarding_ai_connect);
         b.btnAction.setIconResource(connected ? R.drawable.ic_tb_check : R.drawable.ic_tb_sparkles);
         b.btnAction.setEnabled(!connected);
+    }
+
+    /** Six tiles; nothing picked at first. Picking one clears the "at least one" note. */
+    private void bindFocus(ItemOnboardingFocusBinding b) {
+        if (b.slideContent.getTag() == null) {
+            addStatusBar(b.slideContent);
+            b.slideContent.setTag(Boolean.TRUE);
+        }
+        b.gridFocus.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(b.getRoot().getContext());
+        for (FocusLook look : FocusLook.values()) {
+            ItemFocusTileBinding tile = ItemFocusTileBinding.inflate(inflater, b.gridFocus, false);
+            FocusTiles.bind(tile, look);
+            tile.getRoot().setChecked(focus != null && focus.has(look.area));
+            tile.getRoot().setOnClickListener(v -> {
+                boolean on = !tile.getRoot().isChecked();
+                tile.getRoot().setChecked(on);
+                focus = (focus == null ? FocusChoice.parse("") : focus).with(look.area, on);
+                if (on) b.tvFocusPickOne.setVisibility(View.GONE);
+            });
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
+                    GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
+            lp.width = 0;
+            int m = Math.round(5 * getResources().getDisplayMetrics().density);
+            lp.setMargins(m, m, m, m);
+            b.gridFocus.addView(tile.getRoot(), lp);
+        }
     }
 
     private void bindGoals(ItemOnboardingGoalsBinding b) {

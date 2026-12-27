@@ -118,4 +118,26 @@ public class ChatLogsTest {
             assertFalse(n, n.contains("name") || n.contains("email") || n.contains("account"));
         }
     }
+
+    @Test
+    public void areasNotInFocus_areNotSent() {
+        ChatLogs.Data d = data();
+        d.focus = com.vitalflow.app.data.account.FocusChoice.parse("Weight");
+        d.week = Collections.singletonList(new DailyHealth("2026-12-16", 750, 2000, 4200, "7h 0m", 4));
+        d.doses = Collections.singletonList(
+                new DosesToday.Dose("Metformin", "500 mg", LocalTime.of(8, 0), DosesToday.Status.TAKEN));
+        d.history = Collections.singletonList(history("Metformin", "TAKEN", NOW.minusDays(1)));
+        d.vitals = Arrays.asList(vital("Weight", "71.5", null, "kg", NOW.minusDays(1)),
+                vital("Blood Pressure", "124", "82", "mmHg", NOW.minusDays(1)));
+        d.periods = Collections.singletonList(new PeriodLog("2026-12-10", true, 2, null));
+        String text = ChatLogs.text(d);
+        assertFalse(text, text.contains("Metformin"));
+        assertFalse(text, text.contains("Cycle"));
+        assertFalse(text, text.contains("Blood Pressure"));
+        assertFalse(text, text.contains("steps"));
+        assertFalse(text, text.contains("sleep"));
+        assertTrue(text, text.contains("Weight: 71.5 kg"));
+        assertTrue(text, text.contains("water 750 of 2000 ml"));
+        assertTrue(text, text.contains("mood 4 of 5"));
+    }
 }

@@ -76,7 +76,9 @@ yes: the app asks before the first AI feature runs, and **Settings > Privacy & a
 turns them off again at any time. Without AI, tips come from the app itself. When one of these features runs, the
 app sends Google what it needs: for example your recent stats, cycle logs, medications, your message,
 or the photo you chose. Google processes it under the terms that apply to your API key. VitalFlow
-keeps no copy on any server of its own.
+keeps no copy on any server of its own. Only the areas you track in **Settings > Focus areas** are
+sent: an area you turned off (for example Cycle or Medicines) is never included, though its logs stay on
+your phone.
 
 AI features only ever work on your own health. Nothing you log for a family member is sent to
 Gemini: while you are looking at someone else's data the assistant stays closed and says so. The one

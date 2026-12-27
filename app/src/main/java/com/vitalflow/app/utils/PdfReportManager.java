@@ -68,14 +68,30 @@ public class PdfReportManager {
 
     public static Uri createReport(Context context, Report data) {
         Pdf pdf = new Pdf(PrintColors.light(context));
+        // Your own report leaves out areas turned off in Settings › Focus areas (logs are kept);
+        // someone else's follows what's tracked for them.
+        com.vitalflow.app.data.account.FocusChoice focus = new com.vitalflow.app.data.people.CurrentPerson(context).isYou()
+                ? com.vitalflow.app.data.account.FocusAreas.read(context)
+                : com.vitalflow.app.data.account.FocusChoice.ALL;
+        pdf.focus = focus;
+        List<Vital> readings = new ArrayList<>();
+        if (data.recentVitals != null) {
+            for (Vital v : data.recentVitals) {
+                boolean weight = "Weight".equals(v.getType());
+                if (focus.has(weight ? com.vitalflow.app.data.account.FocusChoice.WEIGHT
+                        : com.vitalflow.app.data.account.FocusChoice.HEART)) readings.add(v);
+            }
+        }
         try {
             pdf.header(data);
             pdf.summary(data);
             pdf.glance(data);
-            pdf.heartRate(data.recentVitals);
-            pdf.medicines(data.activeMedications, data.medicineHistory);
-            pdf.readings(data.recentVitals);
-            pdf.cycle(data.recentCycles);
+            pdf.heartRate(readings);
+            if (focus.has(com.vitalflow.app.data.account.FocusChoice.MEDICINES)) {
+                pdf.medicines(data.activeMedications, data.medicineHistory);
+            }
+            pdf.readings(readings);
+            if (focus.has(com.vitalflow.app.data.account.FocusChoice.CYCLE)) pdf.cycle(data.recentCycles);
             pdf.notes();
             pdf.finish();
             return savePdf(context, pdf.doc);
@@ -90,6 +106,7 @@ public class PdfReportManager {
     private static final class Pdf {
         final Context c;
         final PdfDocument doc = new PdfDocument();
+        com.vitalflow.app.data.account.FocusChoice focus = com.vitalflow.app.data.account.FocusChoice.ALL;
         final Typeface serif, sans, sansBold;
         PdfDocument.Page page;
         Canvas canvas;
@@ -250,14 +267,23 @@ public class PdfReportManager {
             });
 
             section(R.string.pdf_glance, R.color.lumen_hue_green, 70);
-            float gap = 10, tileW = (W - 2 * M - 2 * gap) / 3f;
+            // Steps and Cycle tiles only for focus areas; the tiles share the width.
+            boolean withSteps = focus.has(com.vitalflow.app.data.account.FocusChoice.STEPS);
+            boolean withCycle = focus.has(com.vitalflow.app.data.account.FocusChoice.CYCLE);
+            int count = 1 + (withSteps ? 1 : 0) + (withCycle ? 1 : 0);
+            float gap = 10, tileW = (W - 2 * M - (count - 1) * gap) / count;
+            float x = M;
             String notLogged = c.getString(R.string.pdf_not_logged);
-            tile(M, c.getString(R.string.pdf_avg_steps), steps == null ? notLogged : whole.format(Math.round(steps)),
-                    R.color.lumen_wash_green, R.color.lumen_hue_green, tileW);
-            tile(M + tileW + gap, c.getString(R.string.pdf_avg_water),
+            if (withSteps) {
+                tile(x, c.getString(R.string.pdf_avg_steps), steps == null ? notLogged : whole.format(Math.round(steps)),
+                        R.color.lumen_wash_green, R.color.lumen_hue_green, tileW);
+                x += tileW + gap;
+            }
+            tile(x, c.getString(R.string.pdf_avg_water),
                     water == null ? notLogged : c.getString(R.string.widget_litres, litres.format(water / 1000.0)),
                     R.color.lumen_wash_blue, R.color.lumen_hue_blue, tileW);
-            tile(M + 2 * (tileW + gap), c.getString(R.string.pdf_cycle), cycle, R.color.lumen_wash_magenta, R.color.lumen_hue_magenta, tileW);
+            x += tileW + gap;
+            if (withCycle) tile(x, c.getString(R.string.pdf_cycle), cycle, R.color.lumen_wash_magenta, R.color.lumen_hue_magenta, tileW);
             y += 70;
         }
 

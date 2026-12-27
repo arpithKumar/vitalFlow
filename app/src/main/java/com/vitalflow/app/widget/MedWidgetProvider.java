@@ -49,6 +49,16 @@ public class MedWidgetProvider extends AppWidgetProvider {
                 NotificationHelper.getDeepLinkIntent(context, NotificationHelper.DEST_MEDS, MED_WIDGET_REQUEST));
         String name, line = "";
         boolean overdue = false;
+        // Medicines turned off in Settings › Focus areas: say so; a tap opens Focus areas.
+        if (!com.vitalflow.app.data.account.FocusAreas.read(context).has(com.vitalflow.app.data.account.FocusChoice.MEDICINES)) {
+            rv.setOnClickPendingIntent(R.id.widgetMedRoot,
+                    NotificationHelper.getDeepLinkIntent(context, NotificationHelper.DEST_FOCUS, MED_WIDGET_REQUEST));
+            rv.setTextViewText(R.id.tvWidgetMedName, context.getString(R.string.widget_meds_off_title));
+            rv.setTextViewText(R.id.tvWidgetMedTime, context.getString(R.string.widget_area_off_body));
+            rv.setViewVisibility(R.id.tvWidgetMedTime, android.view.View.VISIBLE);
+            rv.setTextColor(R.id.tvWidgetMedTime, ContextCompat.getColor(context, R.color.lumen_muted));
+            return rv;
+        }
         switch (next.kind()) {
             case NEXT, OVERDUE -> {
                 name = next.med().getName();

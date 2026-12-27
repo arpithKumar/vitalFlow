@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Onboarding: what you want VitalFlow for (focus areas), before the goals slide. Tiles are made in code. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:overScrollMode="never">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="300dp"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            android:src="@drawable/bg_hero_waves_violet" />
+
+        <LinearLayout
+            android:id="@+id/slideContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="23dp"
+            android:paddingTop="56dp"
+            android:paddingBottom="120dp">
+
+            <ImageView
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:layout_marginStart="5dp"
+                android:background="@drawable/bg_lumen_circle"
+                android:backgroundTint="@color/lumen_card"
+                android:importantForAccessibility="no"
+                android:padding="14dp"
+                android:src="@drawable/ic_tb_target"
+                app:tint="@color/lumen_hue_violet" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_marginTop="16dp"
+                android:accessibilityHeading="true"
+                android:fontFamily="@font/fraunces"
+                android:text="@string/onboarding_focus_title"
+                android:textColor="@color/lumen_ink"
+                android:textSize="32sp"
+                tools:targetApi="p" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:text="@string/onboarding_focus_body"
+                android:textColor="@color/lumen_muted"
+                android:textSize="15sp" />
+
+            <GridLayout
+                android:id="@+id/gridFocus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:columnCount="2"
+                android:useDefaultMargins="false" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="5dp"
+                android:background="@drawable/bg_card_soft"
+                android:drawablePadding="8dp"
+                android:gravity="center_vertical"
+                android:padding="12dp"
+                android:text="@string/focus_always_on"
+                android:textColor="@color/lumen_muted"
+                android:textSize="13sp"
+                app:drawableStartCompat="@drawable/ic_tb_droplet"
+                app:drawableTint="@color/lumen_hue_blue" />
+
+            <TextView
+                android:id="@+id/tvFocusPickOne"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_marginTop="6dp"
+                android:text="@string/onboarding_focus_pick_one"
+                android:textColor="@color/lumen_signal_text"
+                android:textSize="13sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </FrameLayout>
+</androidx.core.widget.NestedScrollView>

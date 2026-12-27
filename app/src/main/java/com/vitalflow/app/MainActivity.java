@@ -53,6 +53,8 @@ public class MainActivity extends AppCompatActivity
         implements AppLockDialogFragment.Host, ProfileFragment.Host, TabSwitcher, FloatingBars {
 
     @Inject
+    com.vitalflow.app.data.account.FocusAreas focusAreas;
+    @Inject
     GeminiRepository geminiRepository;
     @Inject
     AiFeedback aiFeedback;
@@ -101,7 +103,7 @@ public class MainActivity extends AppCompatActivity
         // Created on every onCreate so that a prompt left open across a rotation reports to this activity.
         lockPrompt = createLockPrompt();
 
-        navigation = new MainNavigation(this, binding, medications.all(), this::onScreenChanged);
+        navigation = new MainNavigation(this, binding, medications.all(), focusAreas.choice(), this::onScreenChanged);
         binding.aiOrb.setOnClickListener(v -> {
             if (!showAssistantIsYours()) chatManager.open(binding.aiOrb);
         });

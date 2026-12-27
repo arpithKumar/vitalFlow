@@ -36,6 +36,8 @@ import dagger.hilt.android.HiltAndroidApp;
 public class VitalFlowApp extends Application {
 
     @Inject
+    com.vitalflow.app.data.account.FocusAreas focusAreas;
+    @Inject
     CrashReporting crashReporting;
 
     @Inject
@@ -111,6 +113,9 @@ public class VitalFlowApp extends Application {
                         WidgetUpdateHelper.updateWidgets(VitalFlowApp.this);
                     }
                 });
+
+        // Widgets also follow focus areas (an area turned off says so on its widget).
+        focusAreas.choice().observeForever(choice -> WidgetUpdateHelper.updateWidgets(VitalFlowApp.this));
 
         // Reminders used to come from a check every 15 minutes; alarms replace it.
         WorkManager.getInstance(this).cancelUniqueWork("MedicationCheck");

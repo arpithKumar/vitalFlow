@@ -83,6 +83,13 @@ public class HomeFragment extends Fragment implements SensorEventListener {
     @Inject
     DataTransfer dataTransfer;
 
+    @Inject
+    com.vitalflow.app.data.account.FocusAreas focusAreas;
+
+    @androidx.annotation.Nullable
+    private com.vitalflow.app.data.people.Person shownPerson;
+    private com.vitalflow.app.data.account.FocusChoice focus = com.vitalflow.app.data.account.FocusChoice.ALL;
+
     private HomeViewModel viewModel;
     private ReportViewModel reportViewModel;
     private FragmentHomeBinding binding;
@@ -187,7 +194,14 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         new com.vitalflow.app.ui.people.PeopleRow(this, binding.scrollPeople, binding.chipGroupPeople, people, currentPerson);
         com.vitalflow.app.ui.people.WhoseBanner.bind(getViewLifecycleOwner(), binding.whose, people, currentPerson,
                 R.string.whose_home, null);
-        people.shown().observe(getViewLifecycleOwner(), shown -> showYoursOnly(shown.person()));
+        people.shown().observe(getViewLifecycleOwner(), shown -> {
+            shownPerson = shown.person();
+            showWhatsTracked();
+        });
+        focusAreas.choice().observe(getViewLifecycleOwner(), choice -> {
+            focus = choice;
+            showWhatsTracked();
+        });
         viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
         reportViewModel = new ViewModelProvider(this).get(ReportViewModel.class);
         todayKey = DateKeys.today();
@@ -356,6 +370,8 @@ public class HomeFragment extends Fragment implements SensorEventListener {
         super.onResume();
         // Just signed in: offer the app lock once (Settings → App lock changes it later).
         AppLockOfferSheet.showIfDue(requireActivity().getSupportFragmentManager(), requireContext());
+        // Used the app before focus areas: ask once what it's for (ticked from what was logged).
+        com.vitalflow.app.ui.focus.ChooseFocusSheet.showIfDue(requireActivity().getSupportFragmentManager(), focusAreas);
         if (stepSensor != null) sensorManager.registerListener(this, stepSensor, SensorManager.SENSOR_DELAY_UI);
     }
 
@@ -431,16 +447,23 @@ public class HomeFragment extends Fragment implements SensorEventListener {
      * streak, the AI tip, food) hide while someone else is shown, and come back as they were.
      * Areas not tracked for the person shown hide too.
      */
-    private void showYoursOnly(@androidx.annotation.Nullable com.vitalflow.app.data.people.Person shown) {
+    private void showWhatsTracked() {
         if (binding == null) return;
-        View[] yours = {binding.tvStreakCount, binding.cardHealthPet, binding.cardSleep, binding.cardSteps,
-                binding.cardWrappedTrigger, binding.cardDailyTip, binding.cardNutrition, binding.cardCalorieChart};
+        com.vitalflow.app.data.people.Person shown = shownPerson;
+        com.vitalflow.app.data.account.FocusChoice you = focus;
+        View[] yours = {binding.tvStreakCount, binding.cardHealthPet, binding.cardWrappedTrigger,
+                binding.cardDailyTip, binding.cardNutrition, binding.cardCalorieChart};
         for (View v : yours) hideFor(v, shown != null);
-        // What isn't tracked for them hides too (changed in Settings › Family, or the tabs' banners).
+        // Someone else: what isn't tracked for them hides (Settings › Family, or the tabs' banners).
+        // You: what isn't one of your focus areas hides (Settings › Focus areas). Logs are kept.
+        boolean meds = shown != null ? shown.tracks("Medicines") : you.has(com.vitalflow.app.data.account.FocusChoice.MEDICINES);
+        boolean readings = shown != null ? shown.tracks("Readings") : you.has(com.vitalflow.app.data.account.FocusChoice.HEART);
         hideFor(binding.cardHydration, shown != null && !shown.tracks("Water"));
-        hideFor(binding.cardMeds, shown != null && !shown.tracks("Medicines"));
-        hideFor(binding.cardAdherence, shown != null && !shown.tracks("Medicines"));
-        hideFor(binding.cardVitals, shown != null && !shown.tracks("Readings"));
+        hideFor(binding.cardMeds, !meds);
+        hideFor(binding.cardAdherence, !meds);
+        hideFor(binding.cardVitals, !readings);
+        hideFor(binding.cardSleep, shown != null || !you.has(com.vitalflow.app.data.account.FocusChoice.SLEEP));
+        hideFor(binding.cardSteps, shown != null || !you.has(com.vitalflow.app.data.account.FocusChoice.STEPS));
     }
 
     /** Hides a part, keeping how it was; shows it again as it was once {@code hide} is false. */

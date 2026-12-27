@@ -58,6 +58,8 @@ public class MedReminderReceiver extends BroadcastReceiver {
     }
 
     private static void remindIfDue(Context context, Medication med, int index, @androidx.annotation.Nullable String person) {
+        // Medicines turned off in Settings › Focus areas: no reminders for your own (family's still ring).
+        if (!FocusReminders.doseRemindersOn(com.vitalflow.app.data.account.FocusAreas.read(context), med.getPersonId())) return;
         LocalDate today = LocalDate.now();
         if (!MedSchedule.isScheduledOn(med, today)) return;
         boolean actedToday = DateKeys.day(today).equals(med.getLastActionDate());
