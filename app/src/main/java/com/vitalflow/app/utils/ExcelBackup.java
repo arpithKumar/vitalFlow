@@ -121,10 +121,10 @@ public final class ExcelBackup {
         }
 
         XlsxWriter.Sheet history = workbook.sheet(DOSE_HISTORY).tab(look.tab(DOSE_HISTORY))
-                .row("Date and time", "Medicine", "Action", "Medicine ID");
+                .row("Date and time", "Medicine", "Action", "Medicine ID", "Entry ID");
         for (MedicationHistory h : d.history) {
             history.row(LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(h.timestamp), ZoneId.systemDefault())
-                    .format(STAMP), orEmpty(h.medName), orEmpty(h.action), orEmpty(h.medId));
+                    .format(STAMP), orEmpty(h.medName), orEmpty(h.action), orEmpty(h.medId), orEmpty(h.syncId));
         }
 
         XlsxWriter.Sheet goals = workbook.sheet(GOALS).tab(look.tab(GOALS)).row("Setting", "Value");
@@ -243,6 +243,8 @@ public final class ExcelBackup {
         if (when == null || action.isEmpty()) return null;
         MedicationHistory h = new MedicationHistory(cell(row, 3), cell(row, 1), action);
         h.timestamp = when.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        // Files from before the column get the new id the constructor made.
+        if (!cell(row, 4).isEmpty()) h.syncId = cell(row, 4);
         return h;
     }
 

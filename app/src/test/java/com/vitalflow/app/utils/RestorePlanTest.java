@@ -107,4 +107,25 @@ public class RestorePlanTest {
         assertEquals(Integer.valueOf(3000), plan.waterGoalMl);
         assertEquals(Float.valueOf(8f), plan.sleepGoalHours);
     }
+
+    @Test
+    public void doseHistory_fromAFile_isNotDuplicated() {
+        MedicationHistory onPhone = new MedicationHistory("m1", "Amlodipine", "TAKEN");
+        onPhone.timestamp = 1798366352387L;               // milliseconds
+        onPhone.syncId = "abc";
+        ExcelBackup.Data phone = new ExcelBackup.Data();
+        phone.history.add(onPhone);
+
+        MedicationHistory sameId = new MedicationHistory("m1", "Amlodipine", "TAKEN");
+        sameId.timestamp = 1798366352000L;                 // the file keeps whole seconds
+        sameId.syncId = "abc";
+        MedicationHistory olderFile = new MedicationHistory("m1", "Amlodipine", "TAKEN");
+        olderFile.timestamp = 1798366352000L;
+        olderFile.syncId = "random-new-id";                // files before ids get a new one on reading
+        ExcelBackup.Data file = new ExcelBackup.Data();
+        file.history.add(sameId);
+        file.history.add(olderFile);
+
+        assertTrue(RestorePlan.of(file, phone).history.isEmpty());
+    }
 }

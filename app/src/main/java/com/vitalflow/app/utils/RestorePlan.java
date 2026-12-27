@@ -86,10 +86,17 @@ public final class RestorePlan {
             foodKeys.add(key(f));
         }
 
+        Set<String> historyIds = new HashSet<>();
         Set<String> historyKeys = new HashSet<>();
-        for (MedicationHistory h : phone.history) historyKeys.add(key(h));
+        for (MedicationHistory h : phone.history) {
+            historyIds.add(h.syncId);
+            historyKeys.add(key(h));
+        }
         for (MedicationHistory h : file.history) {
-            if (historyKeys.add(key(h))) plan.history.add(h);
+            if (historyIds.contains(h.syncId) || historyKeys.contains(key(h))) continue;
+            plan.history.add(h);
+            historyIds.add(h.syncId);
+            historyKeys.add(key(h));
         }
 
         plan.waterGoalMl = file.waterGoalMl;
@@ -139,7 +146,8 @@ public final class RestorePlan {
     }
 
     private static String key(MedicationHistory h) {
-        return lower(h.medName) + "|" + h.action + "|" + h.timestamp;
+        // To the second: a file keeps whole seconds, the phone milliseconds.
+        return lower(h.medName) + "|" + h.action + "|" + h.timestamp / 1000;
     }
 
     private static String lower(@Nullable String s) {

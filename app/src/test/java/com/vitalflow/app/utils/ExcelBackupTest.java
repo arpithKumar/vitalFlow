@@ -62,8 +62,8 @@ public class ExcelBackupTest {
         d.periods.add(new PeriodLog("2026-12-20", true, 2, "Cramps,Headache"));
         d.food.add(new FoodLog("2026-12-26", "13:15", "Dal rice", 450, "P: 15g, C: 70g, F: 8g"));
         MedicationHistory h = new MedicationHistory(m.getId(), "Acnedap Gel", "TAKEN");
-        h.timestamp = java.time.LocalDateTime.of(2026, 12, 27, 9, 5)
-                .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+        h.timestamp = java.time.LocalDateTime.of(2026, 12, 27, 9, 5, 41)
+                .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() + 387;
         d.history.add(h);
         d.waterGoalMl = 2500;
         d.sleepGoalHours = 7.5f;
@@ -126,7 +126,9 @@ public class ExcelBackupTest {
         assertEquals(450, f.calories);
 
         MedicationHistory h = out.history.get(0);
-        assertEquals(in.history.get(0).timestamp, h.timestamp);
+        assertEquals(in.history.get(0).syncId, h.syncId);
+        // The file keeps whole seconds; the phone has milliseconds.
+        assertEquals(in.history.get(0).timestamp / 1000, h.timestamp / 1000);
         assertEquals(original.getId(), h.medId);
         assertEquals("TAKEN", h.action);
 
