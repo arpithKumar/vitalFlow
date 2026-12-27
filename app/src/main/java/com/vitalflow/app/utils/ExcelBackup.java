@@ -41,6 +41,8 @@ public final class ExcelBackup {
     public static final String GOALS = "Goals";
     public static final String WORKOUTS = "Workouts";
     public static final String SETS = "Sets";
+    public static final String ROUTINES = "Routines";
+    public static final String EXERCISES = "Exercises";
 
     private static final String GOAL_WATER = "Water goal (ml)";
     private static final String GOAL_SLEEP = "Sleep goal (hours)";
@@ -61,6 +63,9 @@ public final class ExcelBackup {
         public final List<MedicationHistory> history = new ArrayList<>();
         public final List<com.vitalflow.app.data.fitness.Workout> workouts = new ArrayList<>();
         public final List<com.vitalflow.app.data.fitness.WorkoutSet> sets = new ArrayList<>();
+        public final List<com.vitalflow.app.data.fitness.Routine> routines = new ArrayList<>();
+        /** Exercises you created (the built-in ones aren't saved). */
+        public final List<com.vitalflow.app.data.fitness.CustomExercise> exercises = new ArrayList<>();
         @Nullable
         public Integer waterGoalMl;
         @Nullable
@@ -68,7 +73,7 @@ public final class ExcelBackup {
 
         public int recordCount() {
             return meds.size() + vitals.size() + days.size() + periods.size() + food.size() + history.size()
-                    + workouts.size() + sets.size();
+                    + workouts.size() + sets.size() + routines.size() + exercises.size();
         }
     }
 
@@ -147,6 +152,17 @@ public final class ExcelBackup {
             sets.row(set.workoutId, set.exerciseName, set.exerciseId, set.position, set.setIndex, set.reps, set.weightKg,
                     set.warmup ? "Yes" : "", set.done ? "Yes" : "", set.id);
         }
+        // Routines keep their steps as the app stores them (JSON), so they come back exactly.
+        XlsxWriter.Sheet routines = workbook.sheet(ROUTINES).tab(look.tab(ROUTINES))
+                .row("Name", "Steps", "Created", "ID");
+        for (com.vitalflow.app.data.fitness.Routine r : d.routines) {
+            routines.row(r.name, r.steps, r.createdAt > 0 ? stamp(r.createdAt) : "", r.id);
+        }
+        XlsxWriter.Sheet exercises = workbook.sheet(EXERCISES).tab(look.tab(EXERCISES))
+                .row("Name", "Muscle", "Equipment", "ID");
+        for (com.vitalflow.app.data.fitness.CustomExercise e : d.exercises) {
+            exercises.row(e.name, e.muscle, e.equipment, e.id);
+        }
 
         XlsxWriter.Sheet goals = workbook.sheet(GOALS).tab(look.tab(GOALS)).row("Setting", "Value");
         if (d.waterGoalMl != null) goals.row(GOAL_WATER, d.waterGoalMl);
@@ -190,6 +206,14 @@ public final class ExcelBackup {
         for (List<String> row : rows(workbook, SETS)) {
             com.vitalflow.app.data.fitness.WorkoutSet set = set(row);
             if (set != null) d.sets.add(set);
+        }
+        for (List<String> row : rows(workbook, ROUTINES)) {
+            com.vitalflow.app.data.fitness.Routine r = routine(row);
+            if (r != null) d.routines.add(r);
+        }
+        for (List<String> row : rows(workbook, EXERCISES)) {
+            com.vitalflow.app.data.fitness.CustomExercise e = exercise(row);
+            if (e != null) d.exercises.add(e);
         }
         for (List<String> row : rows(workbook, GOALS)) {
             String name = cell(row, 0);
@@ -299,6 +323,28 @@ public final class ExcelBackup {
         w.note = cell(row, 5).isEmpty() ? null : cell(row, 5);
         w.routineId = cell(row, 6).isEmpty() ? null : cell(row, 6);
         return w;
+    }
+
+    @Nullable
+    private static com.vitalflow.app.data.fitness.Routine routine(List<String> row) {
+        String id = cell(row, 3);
+        if (id.isEmpty() || cell(row, 0).isEmpty()) return null;
+        com.vitalflow.app.data.fitness.Routine r = new com.vitalflow.app.data.fitness.Routine(id,
+                com.vitalflow.app.data.people.Person.YOU, cell(row, 0));
+        r.steps = cell(row, 1);
+        LocalDateTime created = stamp(cell(row, 2));
+        r.createdAt = created != null ? millis(created) : 0;
+        return r;
+    }
+
+    @Nullable
+    private static com.vitalflow.app.data.fitness.CustomExercise exercise(List<String> row) {
+        String id = cell(row, 3);
+        if (id.isEmpty() || cell(row, 0).isEmpty()) return null;
+        com.vitalflow.app.data.fitness.CustomExercise e = new com.vitalflow.app.data.fitness.CustomExercise(id,
+                cell(row, 0), cell(row, 1).isEmpty() ? "Other" : cell(row, 1));
+        e.equipment = cell(row, 2).isEmpty() ? "Other" : cell(row, 2);
+        return e;
     }
 
     @Nullable

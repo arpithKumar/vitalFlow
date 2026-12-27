@@ -100,6 +100,8 @@ public class DataImportHelper {
                 .fromApplication(context.getApplicationContext(), com.vitalflow.app.widget.WidgetEntryPoint.class).getFitnessDao();
         phone.workouts.addAll(fitness.getWorkoutsSync(Person.YOU).blockingGet());
         phone.sets.addAll(fitness.getAllSetsSync(Person.YOU).blockingGet());
+        phone.routines.addAll(fitness.getRoutinesSync(Person.YOU).blockingGet());
+        phone.exercises.addAll(fitness.getExercisesSync().blockingGet());
         ExcelBackup.Data plan = RestorePlan.of(file, phone);
 
         // ---- Persist to Room (blocking is fine: this runs on Schedulers.io()) ----
@@ -115,6 +117,8 @@ public class DataImportHelper {
         }
         for (com.vitalflow.app.data.fitness.Workout w : plan.workouts) fitness.saveWorkout(w).blockingAwait();
         for (com.vitalflow.app.data.fitness.WorkoutSet set : plan.sets) fitness.saveSet(set).blockingAwait();
+        for (com.vitalflow.app.data.fitness.Routine r : plan.routines) fitness.saveRoutine(r).blockingAwait();
+        for (com.vitalflow.app.data.fitness.CustomExercise e : plan.exercises) fitness.saveExercise(e).blockingAwait();
         if (plan.waterGoalMl != null && plan.waterGoalMl > 0) Goals.setWater(context, plan.waterGoalMl);
         if (plan.sleepGoalHours != null && plan.sleepGoalHours > 0) {
             context.getSharedPreferences("vital_prefs", Context.MODE_PRIVATE).edit()

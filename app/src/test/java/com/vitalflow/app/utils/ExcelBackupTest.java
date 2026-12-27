@@ -238,4 +238,32 @@ public class ExcelBackupTest {
         assertTrue(set.done);
         assertEquals(3, out.recordCount());
     }
+
+    @Test
+    public void routinesAndOwnExercises_comeBackAsTheyWere() throws IOException {
+        ExcelBackup.Data in = new ExcelBackup.Data();
+        com.vitalflow.app.data.fitness.Routine r = new com.vitalflow.app.data.fitness.Routine("r1", "", "Push day");
+        r.steps = "bench|3|8|90\nc:abc|3|12|60";
+        r.createdAt = 1_766_800_000_000L;
+        in.routines.add(r);
+        com.vitalflow.app.data.fitness.CustomExercise e = new com.vitalflow.app.data.fitness.CustomExercise("c:abc", "Hip thrust", "Glutes");
+        e.equipment = "Barbell";
+        in.exercises.add(e);
+
+        ExcelBackup.Data out = roundTrip(in);
+
+        assertEquals(1, out.routines.size());
+        com.vitalflow.app.data.fitness.Routine back = out.routines.get(0);
+        assertEquals("r1", back.id);
+        assertEquals("Push day", back.name);
+        assertEquals(r.steps, back.steps);
+        assertEquals(r.createdAt, back.createdAt);
+        assertEquals(1, out.exercises.size());
+        com.vitalflow.app.data.fitness.CustomExercise ex = out.exercises.get(0);
+        assertEquals("c:abc", ex.id);
+        assertEquals("Hip thrust", ex.name);
+        assertEquals("Glutes", ex.muscle);
+        assertEquals("Barbell", ex.equipment);
+        assertEquals(2, out.recordCount());
+    }
 }
